@@ -1,4 +1,4 @@
-# Especificação do protótipo: central de pessoas e vagas internas
+# Especificação do protótipo: Talentos em Movimento (central de pessoas e mobilidade interna)
 
 22/12/2026 · versão 1. Base: requisitos do estudo de caso e [decisões de produto](decisoes.md).
 

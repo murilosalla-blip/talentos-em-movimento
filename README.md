@@ -1,4 +1,6 @@
-# Central de pessoas e vagas internas
+# Talentos em Movimento
+
+Central de pessoas e mobilidade interna.
 
 Protótipo conceitual de um estudo de caso de produto. Usa apenas dados fictícios e não é um produto oficial da Mereo.
 
