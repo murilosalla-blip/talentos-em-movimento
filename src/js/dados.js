@@ -247,10 +247,9 @@
     return {
       familia: familiaDe(cargo), senioridade: senioridadeDe(cargo),
       id: id, titulo: titulo.indexOf(' · ') > -1 ? titulo : comNivel(titulo), funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
-      formacaoExigida: formacao || null,
+      // cada competência com o seu peso; a demonstração distribui igualmente
       exigencias: exigencias.split(' ').map(function (t) {
-        var p = t.split(':'); // comp:nivel:E (essencial) ou D (desejável)
-        return { competencia: p[0], nivel: parseInt(p[1], 10), essencial: p[2] === 'E' };
+        return { competencia: t.split(':')[0], peso: 1 };
       })
     };
   }
@@ -270,7 +269,7 @@
       'ven:4:E neg:4:E cli:3:E com:3:D res:3:D'),
     vaga('po', 'Product Owner', 'Product Owner', 5, 5, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
-      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po'),
+      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D'),
     vaga('cs-sr', 'Analista de Customer Success Sênior', 'Analista de Customer Success', 5, 5, 'cs', 'rafael',
       'Cuidar de clientes estratégicos, da entrada à renovação.',
       'cli:4:E com:4:E dad:3:D prj:3:D res:3:D'),
@@ -438,9 +437,6 @@
     });
   });
 
-  // cenário de risco: uma vaga com formação que ninguém tem ainda
-  vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
-
   // Vagas que já saíram do ar, para simular cada status de candidatura: uma por área, senioridade e status
   var vagasFinalizadas = [];
   listaAreas.forEach(function (area) {
@@ -502,6 +498,17 @@
   // Módulo Pesquisas: somente agregado por área
   var engajamento = { cs: 78, com: 71, ops: 62, tec: 74, mkt: 76, fin: 69, rh: 81 };
 
+  // A base fictícia nasce em níveis por cargo; aqui vira a nota de 1 a 4 da Mereo,
+  // em relação ao esperado para o cargo atual de cada pessoa (3 = atende o esperado)
+  pessoas.forEach(function (p) {
+    var esperado = {};
+    if (tecnicas[p.area]) exigenciasDe(p.area, degrauDe(p.cargo), p.cargo).forEach(function (x) { esperado[x[0]] = x[1]; });
+    Object.keys(p.competencias).forEach(function (k) {
+      var c = p.competencias[k], nota = Math.max(1, Math.min(4, c.nivel - (esperado[k] || 3) + 3));
+      p.competencias[k] = c.origem === 'autodeclarada' ? { nota: nota, origem: c.origem, auto: nota } : { nota: nota, origem: c.origem };
+    });
+  });
+
   /* ---------- Dados de apoio da demonstração: a tela só lê ---------- */
   var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
   var base = {
@@ -537,32 +544,21 @@
     },
     // explicações mostradas ao passar o mouse nas competências da vaga
     explicacoes: {
-      obrigatoria: 'Requisito principal da vaga. Pesa o dobro no farol.',
-      desejavel: 'Conta a favor, com metade do peso de uma obrigatória.',
-      dentro: 'Você atende o que a vaga pede.',
-      parcial: 'Falta pouco para o que a vaga pede.',
-      distante: 'Falta bastante para o que a vaga pede.',
-      sem: 'Ainda não está no seu perfil.',
-      lider: 'Avaliação do seu líder. Vale sobre a autoavaliação.',
+      peso: 'Quanto esta competência vale na nota da vaga.',
+      lider: 'Nota do seu líder. Vale sobre a autoavaliação.',
       voce: 'Sua autoavaliação. Vale até o líder avaliar.',
-      ninguem: 'Ainda sem avaliação.'
+      ninguem: 'Sem nota: não entra na média.',
+      sem: 'N/A: não entra na média.'
     },
-    // como cada competência aparece em relação à vaga (a escala de 1 a 4 fica só no Perfil)
-    resultados: { dentro: 'Atende a vaga', parcial: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada' },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
-    // a regra de pontos de cada nível do farol (os mesmos cortes do matching.js)
-    // elegibilidade (fora da aderência): pouco tempo no cargo só avisa; vaga fora do nível impede a candidatura
-    elegibilidade: {
-      mesesNoCargo: 6,
-      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
-    },
+    // faixa de classificação: intervalos da nota final
     textosFaixa: {
-      agora: '90% dos pontos ou mais',
-      breve: 'De 70% a 89% dos pontos',
-      desenvolvimento: 'Menos de 70% dos pontos'
+      agora: 'Nota de 3,50 a 4,00',
+      breve: 'Nota de 2,50 a 3,49',
+      desenvolvimento: 'Nota de 1,00 a 2,49',
+      sem: 'Nenhuma competência desta vaga tem nota'
     },
-
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
   };
@@ -656,12 +652,12 @@
         if (!v) return;
         v.exigencias.forEach(function (e) {
           var atual = p.competencias[e.competencia];
-          if (!atual || atual.nivel < e.nivel) p.competencias[e.competencia] = { nivel: e.nivel, origem: 'avaliada' };
+          if (!atual || atual.nota < 3) p.competencias[e.competencia] = { nota: 3, origem: 'avaliada' };
         });
       });
       // metade fica só com autoavaliação, para haver os dois cenários na candidatura
       Object.keys(p.competencias).forEach(function (k, i) {
-        if (i % 2 === 1) p.competencias[k] = { nivel: p.competencias[k].nivel, origem: 'autodeclarada', auto: Math.max(1, Math.min(4, p.competencias[k].nivel)) };
+        if (i % 2 === 1) p.competencias[k] = { nota: p.competencias[k].nota, origem: 'autodeclarada', auto: p.competencias[k].nota };
       });
       var alvo = vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
         .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];

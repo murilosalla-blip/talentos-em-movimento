@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v17';
+  var CHAVE = 'talentos-v18';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -65,12 +65,13 @@
   function farol(r) {
     return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id], true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
-  // formação exigida conta como requisito, igual ao texto do cartão
+  // nota final no formato da Mereo
+  function nota(n) { return n === null ? '–' : n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }); }
   function anel(r, vg) {
-    var extra = vg.formacaoExigida ? 1 : 0, total = r.total + extra, ok = r.atendidas + (extra && !r.faltaFormacao ? 1 : 0);
-    var v = total ? Math.round(ok / total * 100) : 0;
-    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica('Você atende ' + ok + ' de ' + total + '. Clique para ver.') + ' aria-label="Você atende ' + ok + ' de ' + total + ' requisitos. Ver requisitos">' +
-      '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + ok + '/' + total + '</b></button>';
+    var v = Math.round(r.aderencia * 100);
+    var frase = r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' de 4';
+    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica(frase + '. Clique para ver.') + ' aria-label="' + frase + '. Ver competências">' +
+      '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + nota(r.nota) + '</b></button>';
   }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança direta e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
 
@@ -205,44 +206,27 @@
       ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi informada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>' + 'Liderança direta informada' + '</span>'
       : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Sua liderança direta é quem contrata para esta vaga e já vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será informada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Informar sua liderança direta</button>';
   }
-  // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
+  // Escala da Plataforma Mereo: a mesma no Perfil e nas vagas
   var ESCALA = D.base.escala;
-  function baseDe(p, k) {
-    if (D.areasVagas.indexOf(p.area) < 0) return 3;
-    var x = D.exigenciasDe(p.area, M.degrau(p.cargo), p.cargo).filter(function (e) { return e[0] === k; })[0];
-    return x ? x[1] : 3;
-  }
-  function paraConceito(p, k, nivel) { return Math.max(1, Math.min(4, nivel - baseDe(p, k) + 3)); }
-  function paraNivel(p, k, conceito) { return Math.max(1, Math.min(5, baseDe(p, k) + conceito - 3)); }
-  // Na vaga, a distância até o exigido usa os termos da escala da Mereo: é ela que explica o farol
-  function conceito(i) {
-    return D.base.resultados[chaveConceito(i)];
-  }
+  function conceito(i) { return i.semAvaliacao ? 'N/A' : ESCALA[i.nota - 1]; }
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
-  function chaveConceito(i) { return i.atende ? 'dentro' : i.semAvaliacao ? 'sem' : i.exigido - i.nivel === 1 ? 'parcial' : 'distante'; }
-  function classeConceito(i) { return i.atende ? '' : i.semAvaliacao ? ' sem' : i.exigido - i.nivel === 1 ? ' parcial' : ' distante'; }
-  function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
+  function classeNota(i) { return i.semAvaliacao ? 'sem' : 'n' + i.nota; }
+  function quemAvaliou(i) { return i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
-  // Requisitos da vaga, abertos ao lado do número clicado
+  // Competências da vaga, abertas ao lado da nota clicada
   function verRequisitos(id, origem) {
     var v = vaga(id), r = M.avaliar(eu(), v);
-    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
-    var linha = function (ok, nome, detalhe, obrigatoria) {
-      return '<li class="' + (ok ? 'ok' : 'falta') + '"><b aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '✕') + '</b><span>' + esc(nome) +
-        ' <em>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</em></span><small>' + detalhe + '</small></li>';
+    var linha = function (i) {
+      return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(comp(i.competencia)) +
+        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + conceito(i) + '</b>' + quemAvaliou(i) + '</small></li>';
     };
-    // primeiro o que falta, depois o que já atende; obrigatórias antes das desejáveis
-    var todos = r.itens.map(function (i) {
-      return { ok: i.atende, essencial: i.essencial, nome: comp(i.competencia),
-        detalhe: '<b>' + conceito(i) + '</b>' + quemAvaliou(i) };
-    });
-    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: '<b>' + D.base.resultados[r.faltaFormacao ? 'sem' : 'dentro'] + '</b>' });
-    var grupo = function (titulo, atende) {
-      var itens = todos.filter(function (x) { return x.ok === atende; }).sort(function (a, b) { return b.essencial - a.essencial; });
-      return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' +
-        itens.map(function (x) { return linha(x.ok, x.nome, x.detalhe, x.essencial); }).join('') + '</ul>' : '';
+    var grupo = function (titulo, itens) {
+      return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' + itens.map(linha).join('') + '</ul>' : '';
     };
-    abrirJanela(v.titulo, '<p><b>Você atende ' + atendidos + ' de ' + total + '</b></p>' + grupo('O que falta', false) + grupo('O que você atende', true) +
+    abrirJanela(v.titulo, '<p><b>' + (r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' · ' + r.faixa.nome) + '</b></p>' +
+      grupo('A desenvolver', r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; })) +
+      grupo('N/A', r.itens.filter(function (i) { return i.semAvaliacao; })) +
+      grupo('Atende ou supera', r.itens.filter(function (i) { return i.atende; })) +
       '<div class="linha"><a class="botao mini" href="#c-vaga-' + v.id + '">Ver vaga</a><button type="button" class="sec mini" data-acao="fechar">Fechar</button></div>', 'ancora');
     if (origem && window.matchMedia('(min-width:901px)').matches) {
       var caixa = janela.querySelector('.caixa'), a = origem.getBoundingClientRect(), largura = caixa.offsetWidth, altura = caixa.offsetHeight;
@@ -268,7 +252,7 @@
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p></div></div>' +
       '<div class="linha">' + farol(x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
-        : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
+        : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
   }
   // O gap que, desenvolvido, melhora a aderência no maior número de vagas
   function gapQueAbre() {
@@ -278,8 +262,8 @@
         var ex = v.exigencias.filter(function (e) { return e.competencia === k; })[0];
         if (!ex) return false;
         var comps = JSON.parse(JSON.stringify(p.competencias));
-        if (comps[k] && comps[k].nivel >= ex.nivel) return false;
-        comps[k] = { nivel: ex.nivel, origem: 'avaliada' };
+        if (comps[k] && comps[k].nota >= M.NOTA_REFERENCIA) return false;
+        comps[k] = { nota: M.NOTA_REFERENCIA, origem: 'avaliada' };
         return M.calcular(comps, p.certificacoes, v).faixa.ordem < M.avaliar(p, v).faixa.ordem;
       });
       return { k: k, vagas: melhora };
@@ -323,7 +307,7 @@
     };
     var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.slice().sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); }).map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
-      var falta = r.itens.filter(function (i) { return !i.atende; }).map(function (i) { return comp(i.competencia); });
+      var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(function (i) { return comp(i.competencia); });
       return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p><p>' + chip(c.situacao) + '</p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
@@ -338,7 +322,7 @@
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
       coluna('Com base no seu interesse', 'Vagas nas áreas, cargos e senioridades que você marcou.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
         lista(interesses, 'Em Editar, escolha uma área para ver vagas aqui.')) +
-      coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você é aderente, fora do seu interesse.', '<span class="conta">' + combinam.length + '</span>',
+      coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que sua nota fica dentro ou acima do esperado, fora do seu interesse.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
     [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
@@ -440,77 +424,59 @@
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
     var processo = c || candidaturasMinhas().filter(function (x) { return x.vaga === v.id; })[0];
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
-    var lacunas = r.itens.filter(function (i) { return !i.atende; });
-    // formação não tem ação de PDI: o atalho leva ao perfil para informar
-    var botaoPdi = function (id) {
-      if (id === 'formacao') return '<a href="#c-perfil">Informar no perfil</a>';
-      return p.pdi.indexOf(D.acoes[id]) > -1
-        ? '<span class="status-pdi">' + statusAcao(p, D.acoes[id]) + '</span> <button type="button" class="texto" data-acao="remover-pdi" data-id="' + id + '">Excluir ação</button>'
-        : '<button type="button" class="texto" data-acao="pdi" data-id="' + id + '">Cadastrar ação de PDI</button>';
+    var botaoPdi = function (i) {
+      if (i.semAvaliacao) return '<a href="#c-perfil">Informar no perfil</a>';
+      return p.pdi.indexOf(D.acoes[i.competencia]) > -1
+        ? '<span class="status-pdi">' + statusAcao(p, D.acoes[i.competencia]) + '</span> <button type="button" class="texto" data-acao="remover-pdi" data-id="' + i.competencia + '">Excluir ação</button>'
+        : '<button type="button" class="texto" data-acao="pdi" data-id="' + i.competencia + '">Cadastrar ação de PDI</button>';
     };
-    var linha = function (ok, id, nome, obrigatoria, quem, resultado, classe) {
-      return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + nome + '</span><span class="exigencia"' + explica(obrigatoria ? 'obrigatoria' : 'desejavel') + '>' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
-        '<span class="resultado' + (classe || '') + '"' + explica(ok ? 'dentro' : classe ? classe.trim() : 'sem') + '>' + (resultado || D.base.resultados[ok ? 'dentro' : 'sem']) + '</span>' +
-        '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '"' + explica(quem === 'Líder' ? 'lider' : quem === 'Autoavaliação' ? 'voce' : 'ninguem') + '>' + quem + '</span>' +
-        (ok ? '' : '<span class="acao">' + botaoPdi(id) + '</span>') + '</li>';
+    var linha = function (i) {
+      var quem = i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação';
+      return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</i>' +
+        '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
+        '<span class="resultado ' + classeNota(i) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + conceito(i) + '</span>' +
+        '<span class="quem' + (i.semAvaliacao ? ' ninguem' : '') + '"' + explica(i.semAvaliacao ? 'ninguem' : i.validado ? 'lider' : 'voce') + '>' + quem + '</span>' +
+        (i.atende ? '' : '<span class="acao">' + botaoPdi(i) + '</span>') + '</li>';
     };
     var cabecalho = function (titulo) {
-      return '<div class="cab-comps"><h3 class="titulo-grupo">' + titulo + '</h3><span aria-hidden="true">Exigência</span><span aria-hidden="true">Resultado</span><span aria-hidden="true">Avaliado por</span></div>';
+      return '<div class="cab-comps"><h3 class="titulo-grupo">' + titulo + '</h3><span aria-hidden="true">Peso</span><span aria-hidden="true">Resultado</span><span aria-hidden="true">Avaliado por</span></div>';
     };
     var grupo = function (titulo, tipo) {
-      var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
-      return itens.length ? '<section>' + cabecalho(titulo) + '<ul class="limpa comps">' + itens.map(function (i) {
-        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação', conceito(i), classeConceito(i));
-      }).join('') + '</ul></section>' : '';
+      var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.nota - b.nota; });
+      return itens.length ? '<section>' + cabecalho(titulo) + '<ul class="limpa comps">' + itens.map(linha).join('') + '</ul></section>' : '';
     };
-    var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    // a barra: um pedaço por competência, com os pontos que ela soma, e o total no fim
-    var num = function (n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
-    var pedacos = r.itens.map(function (i) {
-      var peso = i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel, ganho = Math.min(i.nivel / i.exigido, 1) * peso;
-      return { chave: chaveConceito(i), nome: comp(i.competencia), ganho: ganho, peso: peso, texto: num(ganho), dica: comp(i.competencia) + ' · ' + (i.essencial ? 'Obrigatória' : 'Desejável') + ' · peso ' + peso + ' · ' + num(ganho) + ' de ' + peso + (peso > 1 ? ' pontos' : ' ponto') };
-    });
-    var feito = pedacos.reduce(function (s, x) { return s + x.ganho; }, 0), possivel = pedacos.reduce(function (s, x) { return s + x.peso; }, 0);
-    if (v.formacaoExigida) pedacos.push({ chave: r.faltaFormacao ? 'sem' : 'dentro', texto: '–', dica: D.certificacoes[v.formacaoExigida] + ': não soma pontos' });
-    var ordem = Object.keys(D.base.resultados);
-    pedacos.sort(function (a, b) { return ordem.indexOf(a.chave) - ordem.indexOf(b.chave); });
-    var contagem = ordem.map(function (c) { return { chave: c, nome: D.base.resultados[c], n: pedacos.filter(function (x) { return x.chave === c; }).length }; })
-      .filter(function (c) { return c.n; });
-    var conta = num(feito) + ' de ' + possivel + ' pontos = ' + Math.floor(r.aderencia * 100 + 1e-6) + '% de aderência. Obrigatória vale até ' + M.PESOS.obrigatoria + ' e desejável até ' + M.PESOS.desejavel + '.';
+    // a barra: um pedaço por competência com a nota, e a nota final no fim
+    var pedacos = r.itens.slice().sort(function (a, b) { return b.nota - a.nota; });
+    var contagem = [4, 3, 2, 1, 0].map(function (n) { return { n: n, total: r.itens.filter(function (i) { return i.nota === n; }).length }; }).filter(function (c) { return c.total; });
     var placar = '<div class="placar"><div class="barra-placar">' +
-      pedacos.map(function (x) { return '<span class="pedaco ' + x.chave + '"' + dica(x.dica, true) + '>' + x.texto + '</span>'; }).join('') +
-      '<b class="total"' + dica(conta, true) + '>' + num(feito) + ' de ' + possivel + '</b></div><ul class="limpa">' +
-      contagem.map(function (c) { return '<li class="' + c.chave + '"' + explica(c.chave) + '><b>' + c.n + '</b> ' + c.nome + '</li>'; }).join('') + '</ul></div>';    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
+      pedacos.map(function (i) {
+        return '<span class="pedaco ' + classeNota(i) + '"' + dica(comp(i.competencia) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + (i.semAvaliacao ? 'N/A' : 'nota ' + i.nota + ', ' + conceito(i)), true) + '>' + (i.semAvaliacao ? '–' : i.nota) + '</span>';
+      }).join('') +
+      '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. N/A não entra.', true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
+      contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '"><b>' + c.total + '</b> ' + (c.n ? ESCALA[c.n - 1] : 'N/A') + '</li>'; }).join('') + '</ul></div>';
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
-        : v.situacao !== 'aberta' ? '' : barrada(v) ? avisoElegibilidade(v) : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
+        : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       (processo ? historicoProcesso(v, processo) : '') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
-      grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
+      grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') +
       '</article>';
   }
 
   /* ---------- candidatura ---------- */
-  function criterios(v) { return M.foraDoCriterio(eu(), v, D.HOJE, D.base.elegibilidade.mesesNoCargo); }
-  function avisoElegibilidade(v) {
-    var fora = criterios(v), textos = D.base.elegibilidade.textos;
-    return fora.length ? '<p class="elegibilidade">' + fora.map(function (f) { return textos[f]; }).join(' ') + '</p>' : '';
-  }
-  // fora do nível ou do próximo, a candidatura não é aceita; tempo no cargo só avisa
-  function barrada(v) { return criterios(v).indexOf('nivel') > -1; }
   // a pergunta aparece sempre, inclusive quando a vaga é da própria liderança direta
   function perguntaEnvio(v) {
-    if (barrada(v)) return avisoElegibilidade(v);
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
-    return avisoElegibilidade(v) + (jaCompartilhada
+    return (jaCompartilhada
       ? '<p>Você já informou sua liderança direta sobre esta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Deseja informar sua liderança direta sobre esta vaga?</b><br><span class="pequeno">Ela pode orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Enviar e informar</b>', 'escolha') +
@@ -624,13 +590,13 @@
     var p = eu(), c = p.competencias[k];
     var gestor = c && c.origem === 'avaliada';
     if (modoGestor && c) {
-      var g = gestor ? paraConceito(p, k, c.nivel) : 0;
+      var g = gestor ? c.nota : 0;
       return '<li class="item"><div><h3>' + comp(k) + '</h3><span class="pequeno">' + (c.auto ? 'Autoavaliação: ' + ESCALA[c.auto - 1] : 'Sem autoavaliação') + '</span></div>' +
         '<span class="linha">' + notas('gestor', k, g, 'avaliação do líder') + (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
     }
     // no resultado mostramos só o conceito; a nota aparece no formulário
     var direita = gestor
-      ? '<span class="campo-conceito"' + dica('Avaliação do líder no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[paraConceito(p, k, c.nivel) - 1] + '</span>'
+      ? '<span class="campo-conceito"' + dica('Avaliação do líder no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[c.nota - 1] + '</span>'
       : notas('nivel', k, c && c.auto, 'autoavaliação');
     var origem = gestor ? '<span class="origem validada"' + dica('Seu líder confirmou esta competência.', true) + '>✓ Avaliada pelo líder</span>'
       : c ? '<span class="origem"' + dica('Vale o que você informou até o líder avaliar.', true) + '>Autoavaliação</span>'
@@ -750,7 +716,7 @@
 
   function ajuda() {
     abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e o que há de novo para você.</p>' +
-      '<p><b>Farol:</b> aderente, parcialmente aderente ou pouco aderente, pela porcentagem de pontos nas competências.</p>' +
+      '<p><b>Farol:</b> abaixo, dentro ou acima do esperado, pela nota média nas competências da vaga.</p>' +
       '<p><b>Interesse e disponibilidade de mudança:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
       '<p><b>Pessoas:</b> toque em um nome para mover o organograma.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
@@ -759,9 +725,8 @@
 
   function avaliarComoGestor(k, valor) {
     var p = eu(), c = p.competencias[k];
-    if (valor) p.competencias[k] = { nivel: paraNivel(p, k, Number(valor)), origem: 'avaliada', auto: c.auto };
-    else if (c.auto) p.competencias[k] = { nivel: paraNivel(p, k, c.auto), origem: 'autodeclarada', auto: c.auto };
-    else p.competencias[k] = { nivel: c.nivel, origem: 'autodeclarada', auto: paraConceito(p, k, c.nivel) };
+    if (valor) p.competencias[k] = { nota: Number(valor), origem: 'avaliada', auto: c.auto };
+    else p.competencias[k] = { nota: c.auto || c.nota, origem: 'autodeclarada', auto: c.auto || c.nota };
   }
 
   /* ---------- rotas ---------- */
@@ -852,7 +817,6 @@
     'abrir-vaga': function (id) { janelaVaga(id); },
     enviar: function (id) {
       var parte = id.split(':'), v = vaga(parte[0]);
-      if (barrada(v)) return;
       var antiga = candidaturasMinhas().filter(function (c) { return c.vaga === v.id; })[0];
       var anteriores = [];
       if (antiga) {
@@ -861,7 +825,7 @@
       }
       var jaSabe = anteriores.some(function (a) { return a.alinhamento === 'sim' || a.liderInformado || D.base.etapaDe[a.situacaoAntes] >= 2; });
       E.candidaturas = E.candidaturas.filter(function (c) { return !(c.pessoa === EU && c.vaga === v.id); });
-      E.candidaturas.unshift({ foraDoCriterio: criterios(v), anteriores: anteriores, liderInformado: jaSabe, pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
+      E.candidaturas.unshift({ anteriores: anteriores, liderInformado: jaSabe, pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
       salvar(); fecharJanela();
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
@@ -892,7 +856,7 @@
     },
     nivel: function (id) {
       var parte = id.split(':'), p = eu(), k = parte[0], n = Number(parte[1]);
-      p.competencias[k] = { nivel: paraNivel(p, k, n), origem: 'autodeclarada', auto: n };
+      p.competencias[k] = { nota: n, origem: 'autodeclarada', auto: n };
       salvar(); desenhar();
     },
     gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do líder removida.' : 'Avaliação do líder registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },

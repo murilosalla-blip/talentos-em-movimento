@@ -467,3 +467,20 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .pedaco.sem { color:var(--texto); }
 .barra-placar .total { flex:none; margin-left:8px; font-size:.82rem; white-space:nowrap; cursor:help; border-bottom:1px dotted #9A9DA6; }
 .elegibilidade { background:var(--ambar-claro); color:var(--ambar); border-radius:6px; padding:8px 12px; font-size:.78rem; }
+/* cores pela nota da escala Mereo: 4 e 3 atendem, 2 parcial, 1 distante, sem nota */
+.farol.breve { color:var(--acao-escura); }
+.farol.breve i { background:var(--acao); border-color:var(--acao); }
+.anel.breve .valor { stroke:var(--acao); }
+.farol.sem { color:var(--texto2); }
+.farol.sem i { background:#B4B6BD; border-color:#B4B6BD; }
+.anel.sem .valor { stroke:#B4B6BD; }
+.comps .resultado.n4, .comps .resultado.n3 { color:#17663A; font-weight:600; }
+.comps li.falta .resultado.n2, .comps .resultado.n2 { color:var(--ambar); font-weight:700; }
+.comps li.falta .resultado.n1, .comps .resultado.n1 { color:#A32424; font-weight:700; }
+.comps li.falta .resultado.sem, .comps .resultado.sem { color:var(--texto2); }
+.barra-placar .pedaco.n4, .placar li.n4::before { background:#14703A; }
+.barra-placar .pedaco.n3, .placar li.n3::before { background:#3AA564; }
+.barra-placar .pedaco.n2, .placar li.n2::before { background:#B97A00; }
+.barra-placar .pedaco.n1, .placar li.n1::before { background:#C43333; }
+.barra-placar .pedaco.sem, .placar li.sem::before { background:#B4B6BD; }
+.barra-placar .pedaco.sem { color:var(--texto); }

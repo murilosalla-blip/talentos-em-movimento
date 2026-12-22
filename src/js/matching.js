@@ -7,39 +7,35 @@
 (function (global) {
   'use strict';
 
+  // Padrão da Plataforma Mereo: nota de 1 a 4 por competência, média ponderada pelo peso,
+  // N/A fora da média e faixa de classificação sobre a nota final
   var FAIXAS = {
-    agora: { id: 'agora', nome: 'Aderente', prazo: '', ordem: 0 },
-    breve: { id: 'breve', nome: 'Parcialmente aderente', prazo: 'estimativa de 4 a 6 meses', ordem: 1 },
-    desenvolvimento: { id: 'desenvolvimento', nome: 'Pouco aderente', prazo: 'estimativa de pelo menos 1 ano', ordem: 2 }
+    agora: { id: 'agora', nome: 'Acima do esperado', ordem: 0 },
+    breve: { id: 'breve', nome: 'Dentro do esperado', ordem: 1 },
+    desenvolvimento: { id: 'desenvolvimento', nome: 'Abaixo do esperado', ordem: 2 },
+    sem: { id: 'sem', nome: 'Sem nota', ordem: 3 }
   };
-  var PESO_ESSENCIAL = 2, PESO_DESEJAVEL = 1;
-  var CORTE_AGORA = 0.9, CORTE_BREVE = 0.7, FOLGA = 1e-9;
+  var NOTA_REFERENCIA = 3, MINIMO_DENTRO = 2.5, MINIMO_ACIMA = 3.5, NOTA_MAXIMA = 4;
 
   function calcular(competencias, certificacoes, vaga) {
+    var pesoTotal = 0;
+    vaga.exigencias.forEach(function (ex) { pesoTotal += ex.peso || 1; });
     var soma = 0, pesos = 0;
     var itens = vaga.exigencias.map(function (ex) {
       var registro = competencias[ex.competencia];
       var declarado = !!registro && registro.origem === 'autodeclarada';
-      var nivel = registro ? registro.nivel : 0; // R5: gestor; sem ele, autoavaliação
-      var peso = ex.essencial ? PESO_ESSENCIAL : PESO_DESEJAVEL;
-      var cobertura = Math.min(nivel / ex.nivel, 1); // R1
-      soma += cobertura * peso;
-      pesos += peso;
+      var nota = registro ? registro.nota : 0; // nota do líder; sem ela, a autoavaliação
+      var peso = ex.peso || 1;
+      if (registro) { soma += nota * peso; pesos += peso; }
       return {
-        competencia: ex.competencia, exigido: ex.nivel, nivel: nivel, essencial: ex.essencial,
-        atende: nivel >= ex.nivel, semAvaliacao: !registro,
-        validado: !!registro && !declarado
+        competencia: ex.competencia, peso: peso, parte: peso / pesoTotal, nota: nota,
+        atende: nota >= NOTA_REFERENCIA, semAvaliacao: !registro, validado: !!registro && !declarado
       };
     });
-
-    var aderencia = pesos ? soma / pesos : 0;
-    var faltaFormacao = !!vaga.formacaoExigida && certificacoes.indexOf(vaga.formacaoExigida) < 0;
-
-    // o farol vem só da porcentagem; obrigatória distante e formação aparecem na vaga para quem avalia decidir
-    var faixa = aderencia >= CORTE_AGORA - FOLGA ? FAIXAS.agora : aderencia >= CORTE_BREVE - FOLGA ? FAIXAS.breve : FAIXAS.desenvolvimento;
-
+    var nota = pesos ? Math.round(soma / pesos * 100) / 100 : null;
+    var faixa = nota === null ? FAIXAS.sem : nota >= MINIMO_ACIMA ? FAIXAS.agora : nota >= MINIMO_DENTRO ? FAIXAS.breve : FAIXAS.desenvolvimento;
     return {
-      aderencia: aderencia, faixa: faixa, itens: itens, faltaFormacao: faltaFormacao,
+      nota: nota, aderencia: nota === null ? 0 : nota / NOTA_MAXIMA, faixa: faixa, itens: itens,
       atendidas: itens.filter(function (i) { return i.atende; }).length, total: itens.length
     };
   }
@@ -102,20 +98,10 @@
   function pontos(pessoa, vaga) {
     return (quer(pessoa, vaga) ? 8 : 0) + (vaga.degrau > degrau(pessoa.cargo) ? 4 : 0) + (pessoa.area === vaga.area ? 2 : 0) + avaliar(pessoa, vaga).aderencia;
   }
-  // Sugestão criteriosa: próximo nível e aderente (90% dos pontos ou mais)
+  // Sugestão: nível atual ou próximo e nota dentro ou acima do esperado
   function sugerivel(pessoa, vaga) {
-    return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && avaliar(pessoa, vaga).faixa.id === 'agora';
-  }
-  // Elegibilidade (fora da aderência): tempo no cargo atual e vaga do mesmo nível ou um acima
-  function foraDoCriterio(pessoa, vaga, hoje, meses) {
-    var atual = (pessoa.historico || []).filter(function (h) { return !h[2]; }).slice(-1)[0];
-    var inicio = atual ? atual[1] : pessoa.admissao;
-    var limite = new Date(hoje + 'T00:00:00Z');
-    limite.setUTCMonth(limite.getUTCMonth() - meses);
-    var fora = [];
-    if (inicio > limite.toISOString().slice(0, 10)) fora.push('tempo');
-    if (!proximo(pessoa, vaga.degrau)) fora.push('nivel');
-    return fora;
+    var faixa = avaliar(pessoa, vaga).faixa.id;
+    return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && (faixa === 'agora' || faixa === 'breve');
   }
   // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
   function quer(pessoa, vaga) {
@@ -134,5 +120,5 @@
     return t;
   }
 
-  global.Matching = { foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, PESOS: { obrigatoria: PESO_ESSENCIAL, desejavel: PESO_DESEJAVEL }, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);
