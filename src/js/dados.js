@@ -247,7 +247,6 @@
     return {
       familia: familiaDe(cargo), senioridade: senioridadeDe(cargo),
       id: id, titulo: titulo.indexOf(' · ') > -1 ? titulo : comNivel(titulo), funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
-      formacaoExigida: formacao || null, // informativa: não entra na nota
       // cada competência com o seu peso; a demonstração distribui igualmente
       exigencias: exigencias.split(' ').map(function (t) {
         return { competencia: t.split(':')[0], peso: 1 };
@@ -270,7 +269,7 @@
       'ven:4:E neg:4:E cli:3:E com:3:D res:3:D'),
     vaga('po', 'Product Owner', 'Product Owner', 5, 5, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
-      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po'),
+      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D'),
     vaga('cs-sr', 'Analista de Customer Success Sênior', 'Analista de Customer Success', 5, 5, 'cs', 'rafael',
       'Cuidar de clientes estratégicos, da entrada à renovação.',
       'cli:4:E com:4:E dad:3:D prj:3:D res:3:D'),
@@ -438,9 +437,6 @@
     });
   });
 
-  // cenário de risco: uma vaga com formação que ninguém tem ainda
-  vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
-
   // Vagas que já saíram do ar, para simular cada status de candidatura: uma por área, senioridade e status
   var vagasFinalizadas = [];
   listaAreas.forEach(function (area) {
@@ -456,6 +452,34 @@
         vagasFinalizadas.push(v);
       });
     });
+  });
+
+  // Áreas gerais de formação da CINE Brasil (INEP)
+  var areasFormacao = {
+    '01': 'Educação', '02': 'Artes e humanidades', '03': 'Ciências sociais, jornalismo e informação', '04': 'Negócios, administração e direito',
+    '05': 'Ciências naturais, matemática e estatística', '06': 'Tecnologias da informação e comunicação (TIC)', '07': 'Engenharia, produção e construção',
+    '08': 'Agricultura, silvicultura, pesca e veterinária', '09': 'Saúde e bem-estar', '10': 'Serviços'
+  };
+  var areaDoCurso = { 'Administração': '04', 'Gestão de Clientes': '04', 'Economia': '03', 'Psicologia': '03', 'Comunicação Social': '03',
+    'Sistemas de Informação': '06', 'Engenharia de Produção': '07' };
+  var cursoPadrao = { com: '04', cs: '04', mkt: '04', ops: '07', tec: '06', fin: '04', rh: '03', dir: '04' };
+  pessoas.forEach(function (p) {
+    p.formacao = p.formacao.map(function (f) {
+      var curso = f[0].replace(/^(Graduação|MBA) em /, '');
+      return [f[0], f[1], f[2], areaDoCurso[curso] || cursoPadrao[p.area]];
+    });
+  });
+
+  // Formação pedida e modelo de trabalho de cada vaga (dados fictícios, sorteio fixo).
+  // formacao: null aceita qualquer área
+  var formacoesDaArea = { com: ['04', null], cs: [null, '04', '03'], mkt: ['04', '03', null], ops: ['07', '04', null], tec: ['06', '07', null], fin: ['04', '03'], rh: ['03', '04', null] };
+  var sorteioTipo = 29;
+  function sortear(n) { sorteioTipo = (sorteioTipo * 48271) % 2147483647; return sorteioTipo % n; }
+  vagas.concat(vagasFinalizadas).forEach(function (v) {
+    var opcoes = formacoesDaArea[v.area];
+    v.formacao = opcoes[sortear(opcoes.length)];
+    v.modelo = ['Presencial', 'Híbrida', 'Remota'][sortear(3)];
+    v.diasPresenciais = v.modelo === 'Híbrida' ? 2 + sortear(3) : null;
   });
 
   // ID de cada vaga: duas letras e quatro números, sorteio fixo e sem repetição
@@ -568,6 +592,9 @@
       desenvolvimento: 'Nota de 0,00 a 2,49',
       sem: 'Nenhuma competência desta vaga tem nota'
     },
+    areasFormacao: areasFormacao,
+    // nota da formação na conta da vaga: aderente vale "Atende o esperado"
+    notaFormacao: 3,
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
   };

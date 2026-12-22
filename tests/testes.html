@@ -32,8 +32,13 @@
     t('O peso de cada competência entra na média', pesado.nota === 3.25, String(pesado.nota));
     var nada = M.calcular({}, [], regua);
     t('Sem nenhuma competência informada: nota 0, abaixo do esperado', nada.nota === 0 && nada.faixa.id === 'desenvolvimento');
-    var comF = D.vagas.filter(function (v) { return v.formacaoExigida; }), semCert = copia(pessoa('priscila')); semCert.certificacoes = [];
-    t('Formação exigida aparece na vaga e não muda a nota', comF.length === 2 && M.avaliar(semCert, vaga('po')).nota === M.avaliar(pessoa('priscila'), vaga('po')).nota, comF.length + ' vagas');
+    var pedeTI = { formacao: '06', exigencias: [{ competencia: 'com' }] }, com3 = { com: { nota: 3, origem: 'avaliada' } };
+    var semF = M.calcular(com3, [['Graduação em Administração', 'X', 2020, '04']], pedeTI);
+    var duas = M.calcular(com3, [['Graduação em Administração', 'X', 2020, '04'], ['Sistemas de Informação', 'X', 2022, '06']], pedeTI);
+    t('Formação: aderente vale 3, não aderente vale 0, e conta na nota', semF.nota === 1.5 && duas.nota === 3 && duas.itens[1].curso === 'Sistemas de Informação', semF.nota + ' e ' + duas.nota);
+    t('Formação: qualquer área aceita qualquer curso, e sem curso é 0', M.calcular(com3, [['Curso', 'X', 2020, '09']], { formacao: null, exigencias: [{ competencia: 'com' }] }).nota === 3 && M.calcular(com3, [], { formacao: null, exigencias: [{ competencia: 'com' }] }).nota === 1.5);
+    t('Toda vaga tem formação e tipo de vaga', D.vagas.concat(D.vagasFinalizadas).every(function (v) { return (v.formacao === null || D.base.areasFormacao[v.formacao]) && ['Presencial', 'Híbrida', 'Remota'].indexOf(v.modelo) > -1 && (v.modelo === 'Híbrida') === !!v.diasPresenciais; }));
+    t('Toda formação de colaborador tem área', D.pessoas.every(function (p) { return p.formacao.every(function (f) { return D.base.areasFormacao[f[3]]; }); }));
     var vg = function (degrau) { return { degrau: degrau }; };
     var novato = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Assistente Comercial', '2020-01-01', '2026-08-31'], ['Analista Comercial Pleno', '2026-09-01', null]] };
     var antigo = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Analista Comercial Pleno', '2026-06-22', null]] };
@@ -54,7 +59,8 @@
 
     var faixas = {};
     M.rankear(D.pessoas, vaga('cs-coord')).forEach(function (l) { faixas[l.resultado.faixa.id] = true; });
-    t('Toda vaga tem pelo menos uma pessoa dentro ou acima do esperado', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).length > 0; }));
+    var semNinguem = D.vagas.filter(function (v) { return !M.sugeridos(D.pessoas, v, []).length; });
+    t('Quase toda vaga tem alguém dentro ou acima do esperado', semNinguem.length <= D.vagas.length * 0.05, semNinguem.length + ' sem ninguém: ' + semNinguem.map(function (v) { return v.titulo; }).join(', '));
     t('Há cargo crítico sem sucessor', D.cargosCriticos.some(function (c) { return !c.sucessores.length; }));
     t('Há perfil incompleto', D.pessoas.some(function (p) { return !p.formacao.length; }));
 

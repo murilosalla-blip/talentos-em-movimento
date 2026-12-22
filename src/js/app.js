@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v18';
+  var CHAVE = 'talentos-v19';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -169,6 +169,9 @@
   var ETAPAS = D.base.etapas, ETAPA_DE = D.base.etapaDe, SITUACOES = D.base.situacoes;
 
   function chip(situacao) { return '<span class="chip-status ' + situacao + '"' + dica(D.base.dicasSituacao[situacao], true) + '>' + SITUACOES[situacao] + '</span>'; }
+  function modelo(v) { return v.modelo + (v.diasPresenciais ? ' (' + v.diasPresenciais + ' dias)' : ''); }
+  function formacaoPedida(v) { return v.formacao ? D.base.areasFormacao[v.formacao] : 'Qualquer área de formação'; }
+  function nomeItem(i) { return i.formacao ? 'Formação' : comp(i.competencia); }
   function idVaga(v) { return '<span class="id-vaga">ID ' + v.codigo + '</span>'; }
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
@@ -211,13 +214,13 @@
   function conceito(i) { return i.semAvaliacao ? 'Não informada' : ESCALA[i.nota - 1]; }
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
   function classeNota(i) { return i.semAvaliacao ? 'sem' : 'n' + i.nota; }
-  function quemAvaliou(i) { return i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
+  function quemAvaliou(i) { return i.formacao ? 'Formação do perfil' : i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
   // Competências da vaga, abertas ao lado da nota clicada
   function verRequisitos(id, origem) {
     var v = vaga(id), r = M.avaliar(eu(), v);
     var linha = function (i) {
-      return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(comp(i.competencia)) +
+      return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(nomeItem(i)) +
         ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + conceito(i) + '</b>' + quemAvaliou(i) + '</small></li>';
     };
     var grupo = function (titulo, itens) {
@@ -239,7 +242,7 @@
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + modelo(v) + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r) + tagGestor(c) + '</div>' +
       etapas(c) +
       ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
@@ -249,7 +252,7 @@
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + modelo(x.v) + ' · ' + idVaga(x.v) + '</p></div></div>' +
       '<div class="linha">' + farol(x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
@@ -264,7 +267,7 @@
         var comps = JSON.parse(JSON.stringify(p.competencias));
         if (comps[k] && comps[k].nota >= M.NOTA_REFERENCIA) return false;
         comps[k] = { nota: M.NOTA_REFERENCIA, origem: 'avaliada' };
-        return M.calcular(comps, p.certificacoes, v).faixa.ordem < M.avaliar(p, v).faixa.ordem;
+        return M.calcular(comps, p.formacao, v).faixa.ordem < M.avaliar(p, v).faixa.ordem;
       });
       return { k: k, vagas: melhora };
     }).filter(function (g) { return g.vagas.length; }).sort(function (a, b) { return b.vagas.length - a.vagas.length; })[0];
@@ -307,7 +310,7 @@
     };
     var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.slice().sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); }).map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
-      var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(function (i) { return comp(i.competencia); });
+      var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(nomeItem);
       return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p><p>' + chip(c.situacao) + '</p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
@@ -406,7 +409,7 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r) +
+          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + modelo(x.v) + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r) +
           (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>';
       }).join('');
     }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
@@ -442,7 +445,7 @@
       return '<div class="cab-comps"><h3 class="titulo-grupo">' + titulo + '</h3><span aria-hidden="true">Peso</span><span aria-hidden="true">Resultado</span><span aria-hidden="true">Avaliado por</span></div>';
     };
     var grupo = function (titulo, tipo) {
-      var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.nota - b.nota; });
+      var itens = r.itens.filter(function (i) { return !i.formacao && D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.nota - b.nota; });
       return itens.length ? '<section>' + cabecalho(titulo) + '<ul class="limpa comps">' + itens.map(linha).join('') + '</ul></section>' : '';
     };
     // a barra: um pedaço por competência com a nota, e a nota final no fim
@@ -450,19 +453,20 @@
     var contagem = [4, 3, 2, 1, 0].map(function (n) { return { n: n, total: r.itens.filter(function (i) { return i.nota === n; }).length }; }).filter(function (c) { return c.total; });
     var placar = '<div class="placar"><div class="barra-placar">' +
       pedacos.map(function (i) {
-        return '<span class="pedaco ' + classeNota(i) + '"' + dica(comp(i.competencia) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
+        return '<span class="pedaco ' + classeNota(i) + '"' + dica(nomeItem(i) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
       }).join('') +
       '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. Competência não informada conta 0.', true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
       contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '"><b>' + c.total + '</b> ' + (c.n ? ESCALA[c.n - 1] : 'Não informada') + '</li>'; }).join('') + '</ul></div>';
-    // formação exigida é informativa: aparece na vaga e não entra na nota
+    // formação pedida: conta como mais um item da nota
     var formacao = '';
-    if (v.formacaoExigida) {
-      var tem = p.certificacoes.indexOf(v.formacaoExigida) > -1;
-      formacao = '<section><h3 class="titulo-grupo">Formação exigida</h3><ul class="limpa comps"><li class="' + (tem ? 'ok' : 'falta') + '"><i aria-label="' + (tem ? 'Atende' : 'Não informada') + '">' + (tem ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + D.certificacoes[v.formacaoExigida] + '</span><span class="resultado ' + (tem ? 'n3' : 'sem') + '">' + (tem ? 'Informada' : 'Não informada') + '</span>' +
-        (tem ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
-    }
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
+    r.itens.filter(function (i) { return i.formacao; }).forEach(function (i) {
+      formacao = '<section>' + cabecalho('Formação') + '<ul class="limpa comps"><li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'Não informada') + '">' + (i.atende ? '✓' : '!') + '</i>' +
+        '<span class="nome">' + formacaoPedida(v) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
+        '<span class="resultado ' + classeNota(i) + '"' + (i.atende ? dica('Atende pela sua formação: ' + i.curso, true) : explica('sem')) + '>' + conceito(i) + '</span>' +
+        '<span class="quem' + (i.atende ? '' : ' ninguem') + '">' + (i.atende ? 'Perfil' : '—') + '</span>' +
+        (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
+    });
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       placar +
@@ -580,7 +584,7 @@
   }
   function listaFormacao(p, edita) {
     var certs = p.certificacoes.map(function (c) { return '<li class="item"><div><h3>' + esc(D.certificacoes[c] || c) + '</h3><p class="pequeno">Certificação</p></div></li>'; }).join('');
-    var cursos = p.formacao.map(function (f, i) { return '<li class="item"><div><h3>' + esc(f[0]) + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + esc(f[2]) + '</p></div>' + (edita ? acoesItem('formacao', i) : '') + '</li>'; }).join('');
+    var cursos = p.formacao.map(function (f, i) { return '<li class="item"><div><h3>' + esc(f[0]) + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + esc(f[2]) + (f[3] ? ' · ' + D.base.areasFormacao[f[3]] : '') + '</p></div>' + (edita ? acoesItem('formacao', i) : '') + '</li>'; }).join('');
     return cursos + certs ? '<ul class="limpa">' + cursos + certs + '</ul>' : '<p class="sub">Nenhuma formação informada.</p>';
   }
 
@@ -648,6 +652,7 @@
     var novaForm = parte[0] === 'formacao'
       ? formulario(editando, campo('Curso', 'curso', entradaTexto('curso', 'text', curso[0], 'maxlength="80"')) +
         campo('Instituição', 'instituicao', entradaTexto('instituicao', 'text', curso[1], 'maxlength="80"')) +
+        campo('Área de formação', 'areaFormacao', escolha('areaFormacao', [['', 'Selecione']].concat(Object.keys(D.base.areasFormacao).sort().map(function (k) { return [k, D.base.areasFormacao[k]]; })), curso[3] || '')) +
         campo('Ano de conclusão', 'ano', entradaTexto('ano', 'number', curso[2])) +
         campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma']].concat(Object.keys(D.certificacoes).map(function (k) { return [k, D.certificacoes[k]]; })), ''))) : '';
     var linhaMeta = function (m) { return '<li class="item"><div>' + esc(m[0]) + '</div><span class="selo">' + m[1] + '%</span></li>'; };
@@ -696,8 +701,9 @@
       var ano = Number(v('ano')), cert = v('certificacao');
       if (!v('curso') || !v('instituicao')) return 'Informe o curso e a instituição.';
       if (!ano || ano < 1960 || ano > 2030) return 'Informe o ano de conclusão, de 1960 a 2030.';
-      if (indice > -1) p.formacao[indice] = [v('curso'), v('instituicao'), ano];
-      else p.formacao.push([v('curso'), v('instituicao'), ano]);
+      if (!v('areaFormacao')) return 'Selecione a área de formação.';
+      if (indice > -1) p.formacao[indice] = [v('curso'), v('instituicao'), ano, v('areaFormacao')];
+      else p.formacao.push([v('curso'), v('instituicao'), ano, v('areaFormacao')]);
       if (cert && p.certificacoes.indexOf(cert) < 0) p.certificacoes.push(cert);
     }
     return '';

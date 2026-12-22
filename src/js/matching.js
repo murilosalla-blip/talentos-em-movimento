@@ -17,8 +17,13 @@
   };
   var NOTA_REFERENCIA = 3, MINIMO_DENTRO = 2.5, MINIMO_ACIMA = 3.5, NOTA_MAXIMA = 4;
 
-  function calcular(competencias, certificacoes, vaga) {
-    var pesoTotal = 0;
+  // Formação da pessoa que atende a vaga: se houver mais de uma, vale a que bate com a área pedida
+  function formacaoAderente(formacoes, area) {
+    return (formacoes || []).filter(function (f) { return !area || f[3] === area; })[0] || null;
+  }
+  function calcular(competencias, formacoes, vaga) {
+    var temFormacao = vaga.formacao !== undefined;
+    var pesoTotal = temFormacao ? 1 : 0;
     vaga.exigencias.forEach(function (ex) { pesoTotal += ex.peso || 1; });
     var soma = 0, pesos = 0;
     var itens = vaga.exigencias.map(function (ex) {
@@ -33,6 +38,13 @@
         atende: nota >= NOTA_REFERENCIA, semAvaliacao: !registro, validado: !!registro && !declarado
       };
     });
+    // a formação entra na conta como mais um item: aderente vale 3, sem formação aderente vale 0
+    if (temFormacao) {
+      var curso = formacaoAderente(formacoes, vaga.formacao), valor = curso ? NOTA_REFERENCIA : 0;
+      soma += valor; pesos += 1;
+      itens.push({ competencia: 'formacao', formacao: true, curso: curso ? curso[0] : null, peso: 1, parte: 1 / pesoTotal, nota: valor,
+        atende: !!curso, semAvaliacao: !curso, validado: false });
+    }
     var nota = pesos ? Math.round(soma / pesos * 100) / 100 : null;
     var faixa = nota === null ? FAIXAS.sem : nota >= MINIMO_ACIMA ? FAIXAS.agora : nota >= MINIMO_DENTRO ? FAIXAS.breve : FAIXAS.desenvolvimento;
     return {
@@ -42,7 +54,7 @@
   }
 
   function avaliar(pessoa, vaga) {
-    return calcular(pessoa.competencias, pessoa.certificacoes, vaga);
+    return calcular(pessoa.competencias, pessoa.formacao, vaga);
   }
 
   // R9: faixa, depois aderência, depois nome
