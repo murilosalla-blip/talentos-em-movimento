@@ -114,6 +114,17 @@
   function sugerivel(pessoa, vaga) {
     return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && avaliar(pessoa, vaga).faixa.id === 'agora';
   }
+  // Elegibilidade (fora da aderência): tempo no cargo atual e vaga do mesmo nível ou um acima
+  function foraDoCriterio(pessoa, vaga, hoje, meses) {
+    var atual = (pessoa.historico || []).filter(function (h) { return !h[2]; }).slice(-1)[0];
+    var inicio = atual ? atual[1] : pessoa.admissao;
+    var limite = new Date(hoje + 'T00:00:00Z');
+    limite.setUTCMonth(limite.getUTCMonth() - meses);
+    var fora = [];
+    if (inicio > limite.toISOString().slice(0, 10)) fora.push('tempo');
+    if (!proximo(pessoa, vaga.degrau)) fora.push('nivel');
+    return fora;
+  }
   // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
   function quer(pessoa, vaga) {
     var r = pessoa.rumo || {};
@@ -131,5 +142,5 @@
     return t;
   }
 
-  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, PESOS: { obrigatoria: PESO_ESSENCIAL, desejavel: PESO_DESEJAVEL }, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, PESOS: { obrigatoria: PESO_ESSENCIAL, desejavel: PESO_DESEJAVEL }, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

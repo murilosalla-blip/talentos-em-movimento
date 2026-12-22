@@ -151,6 +151,11 @@
       return Math.abs(ok / tot - a.aderencia) > 1e-9;
     });
     t('A conta mostrada na vaga bate com a aderência', !fora.length, fora.length + ' diferentes');
+    var vg = function (degrau) { return { degrau: degrau }; };
+    var novato = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Assistente Comercial', '2020-01-01', '2026-08-31'], ['Analista Comercial Pleno', '2026-09-01', null]] };
+    var antigo = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Analista Comercial Pleno', '2026-06-22', null]] };
+    t('Elegibilidade: menos de 6 meses no cargo atual é avisado', M.foraDoCriterio(novato, vg(5), D.HOJE, 6).join() === 'tempo' && !M.foraDoCriterio(antigo, vg(5), D.HOJE, 6).length);
+    t('Elegibilidade: só mesmo nível ou um acima', M.foraDoCriterio(antigo, vg(6), D.HOJE, 6).join() === 'nivel' && M.foraDoCriterio(antigo, vg(3), D.HOJE, 6).join() === 'nivel' && !M.foraDoCriterio(antigo, vg(4), D.HOJE, 6).length);
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {

@@ -496,18 +496,23 @@
   }
 
   /* ---------- candidatura ---------- */
+  function criterios(v) { return M.foraDoCriterio(eu(), v, D.HOJE, D.base.elegibilidade.mesesNoCargo); }
+  function avisoElegibilidade(v) {
+    var fora = criterios(v), textos = D.base.elegibilidade.textos;
+    return fora.length ? '<p class="elegibilidade">' + fora.map(function (f) { return textos[f]; }).join(' ') + ' ' + textos.fim + '</p>' : '';
+  }
   // a pergunta aparece sempre, inclusive quando a vaga é da própria liderança direta
   function perguntaEnvio(v) {
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
-    return jaCompartilhada
+    return avisoElegibilidade(v) + (jaCompartilhada
       ? '<p>Você já informou sua liderança direta sobre esta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Deseja informar sua liderança direta sobre esta vaga?</b><br><span class="pequeno">Ela pode orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Enviar e informar</b>', 'escolha') +
         botao('sigilo', '<b>Enviar sem informar por enquanto</b><span>Você pode informar depois</span>', 'escolha') + '</div>' +
-        '<p class="pequeno">Se você avançar para a entrevista, informaremos sua liderança direta, para planejarem juntos a transição.</p>';
+        '<p class="pequeno">Se você avançar para a entrevista, informaremos sua liderança direta, para planejarem juntos a transição.</p>');
   }
 
   function abrirCandidatura(vagaId) {
@@ -852,7 +857,7 @@
       }
       var jaSabe = anteriores.some(function (a) { return a.alinhamento === 'sim' || a.liderInformado || D.base.etapaDe[a.situacaoAntes] >= 2; });
       E.candidaturas = E.candidaturas.filter(function (c) { return !(c.pessoa === EU && c.vaga === v.id); });
-      E.candidaturas.unshift({ anteriores: anteriores, liderInformado: jaSabe, pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
+      E.candidaturas.unshift({ foraDoCriterio: criterios(v), anteriores: anteriores, liderInformado: jaSabe, pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
       salvar(); fecharJanela();
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
