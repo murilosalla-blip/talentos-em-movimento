@@ -787,14 +787,14 @@
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
     },
     'remover-pdi': function (k) {
-      var antes = foto(), p = eu();
+      var p = eu();
       p.pdi = p.pdi.filter(function (a) { return a !== D.acoes[k]; });
-      salvar(); desenhar(); avisar(comp(k) + ' removida do seu PDI.', voltarPara(antes));
+      salvar(); desenhar();
     },
     pdi: function (k) {
-      var antes = foto(), p = eu();
+      var p = eu();
       if (p.pdi.indexOf(D.acoes[k]) < 0) p.pdi.push(D.acoes[k]);
-      salvar(); desenhar(); avisar(comp(k) + ' adicionada ao seu PDI.', voltarPara(antes));
+      salvar(); desenhar();
     },
     'tirar-pdi': function (i) { var antes = foto(); eu().pdi.splice(Number(i), 1); salvar(); desenhar(); avisar('Ação removida do PDI.', voltarPara(antes)); },
     gap: function (id) {
