@@ -247,7 +247,7 @@
     return cartoes.join('');
   }
   function coluna(titulo, ajudaTitulo, extra, corpo) {
-    return '<section class="coluna"><div class="cab-coluna"><h2' + dica(ajudaTitulo, true) + '>' + titulo + '</h2>' + extra + '</div>' + corpo + '</section>';
+    return '<section class="coluna"><div class="cab-coluna"><h2' + dica(ajudaTitulo, true) + '>' + titulo + '</h2>' + extra + '</div><div class="lista-coluna" role="region" tabindex="0" aria-label="' + titulo + '">' + corpo + '</div></section>';
   }
   function telaInicio() {
     var p = eu();
@@ -257,8 +257,7 @@
     var livres = vagasOrdenadas().filter(function (x) { return !minhaCandidatura(x.v.id); });
     var interesses = livres.filter(GRUPOS_VAGA[0][1]), combinam = livres.filter(GRUPOS_VAGA[1][1]);
     var lista = function (itens, vazioTexto) {
-      return (itens.length ? itens.slice(0, 2).map(cartaoVaga).join('') : '<div class="cartao"><p class="sub">' + vazioTexto + '</p></div>') +
-        (itens.length > 2 ? '<a href="#c-vagas">Ver todas (' + itens.length + ')</a>' : '');
+      return itens.length ? itens.map(cartaoVaga).join('') : '<div class="cartao"><p class="sub">' + vazioTexto + '</p></div>';
     };
     var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
@@ -267,6 +266,7 @@
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
     var extras = destaques();
+    var posicoes = [].map.call(app.querySelectorAll('.lista-coluna'), function (e) { return e.scrollTop; });
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
       '<p class="rumo">' + esc(p.cargo) + ' · Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a></p>' +
@@ -274,11 +274,12 @@
       '<div class="colunas">' +
       coluna('Minhas candidaturas', 'Vagas em que você está participando.', '<span class="conta">' + andamento.length + '</span>',
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
-      coluna('Com base nos seus interesses', 'Vagas nas áreas e cargos que você marcou como interesse.', '<button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
+      coluna('Com base nos seus interesses', 'Vagas nas áreas e cargos que você marcou como interesse.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
         lista(interesses, 'Marque áreas e cargos para ver vagas aqui.')) +
       coluna('Combinam com seu perfil', 'Vagas aderentes às suas competências, fora dos interesses marcados.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
+    [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
   }
 
   /* ---------- interesses de carreira ---------- */
@@ -778,7 +779,7 @@
     if (el && !el.closest('a,button,summary')) mostrarDica(el);
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') esconderDica(); });
-  window.addEventListener('scroll', esconderDica, { passive: true });
+  window.addEventListener('scroll', esconderDica, { passive: true, capture: true });
 
   window.addEventListener('hashchange', function () {
     esconderDica(); fecharJanela();
