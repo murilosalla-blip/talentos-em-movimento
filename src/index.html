@@ -4,62 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Talentos em Movimento</title>
-<meta name="claude:search" content="Protótipo conceitual de uma central de pessoas e mobilidade interna com dados fictícios. A tela inicial permite escolher entre os perfis colaborador, líder e administrador. Esta versão serve para testar o link.">
+<meta name="claude:search" content="Protótipo conceitual de uma central de pessoas e mobilidade interna com dados fictícios. A pessoa escolhe o perfil de colaborador, líder ou administrador; como colaborador, atualiza o perfil, vê vagas compatíveis, o que falta para cada uma e se candidata. Funciona no computador e no celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
-<style>
-  :root { --coral:#FF5C39; --escuro:#14151B; --fundo:#F6F6F7; --borda:#E4E4E6; --texto2:#5A5D66; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Inter,Arial,sans-serif; background:var(--fundo); color:var(--escuro); line-height:1.5; }
-  header { background:var(--escuro); color:#fff; padding:14px 20px; font-weight:700; }
-  header span { color:var(--coral); }
-  main { max-width:920px; margin:0 auto; padding:32px 20px; }
-  h1 { font-size:1.7rem; margin:0 0 4px; }
-  p.sub { margin:0 0 24px; color:var(--texto2); }
-  .cartoes { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
-  .cartao { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:8px; }
-  .cartao h2 { font-size:1.1rem; margin:0; }
-  .cartao p { margin:0; color:var(--texto2); flex:1; }
-  button { font:inherit; font-weight:600; border-radius:999px; padding:10px 18px; cursor:pointer; border:2px solid var(--escuro); background:var(--coral); color:var(--escuro); border-color:var(--coral); }
-  button.secundario { background:#fff; border-color:var(--escuro); }
-  button:focus-visible { outline:3px solid var(--escuro); outline-offset:2px; }
-  .painel { background:#fff; border:1px solid var(--borda); border-left:6px solid var(--coral); border-radius:12px; padding:20px; }
-  [hidden] { display:none !important; }
-  footer { max-width:920px; margin:0 auto; padding:0 20px 32px; color:var(--texto2); font-size:.85rem; }
-</style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header>Talentos <span>em Movimento</span></header>
-<main>
-  <section id="entrada">
-    <h1>Como você quer entrar?</h1>
-    <p class="sub">Escolha um perfil para conhecer a central de pessoas e vagas internas.</p>
-    <div class="cartoes">
-      <article class="cartao"><h2>Colaborador</h2><p>Atualize seu perfil, veja vagas compatíveis e candidate-se.</p><button type="button" data-perfil="Colaborador">Entrar como colaborador</button></article>
-      <article class="cartao"><h2>Líder</h2><p>Conheça sua área e veja quem pode ocupar sua vaga.</p><button type="button" data-perfil="Líder">Entrar como líder</button></article>
-      <article class="cartao"><h2>Administrador</h2><p>Cuide do cadastro e acompanhe o matching da empresa.</p><button type="button" data-perfil="Administrador">Entrar como administrador</button></article>
-    </div>
-  </section>
-  <section id="perfil" hidden>
-    <div class="painel" role="status">
-      <h1 id="titulo" tabindex="-1"></h1>
-      <p class="sub">Esta área está em construção. Se você chegou até aqui, o link funciona.</p>
-      <button type="button" class="secundario" id="voltar">Trocar perfil</button>
-    </div>
-  </section>
-</main>
-<footer>Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo. <br>Versão de teste do link.</footer>
-<script>
-  var entrada = document.getElementById('entrada'), perfil = document.getElementById('perfil'), titulo = document.getElementById('titulo');
-  document.querySelectorAll('[data-perfil]').forEach(function (botao) {
-    botao.addEventListener('click', function () {
-      titulo.textContent = 'Você entrou como ' + botao.dataset.perfil.toLowerCase();
-      entrada.hidden = true; perfil.hidden = false; titulo.focus(); window.scrollTo(0, 0);
-    });
-  });
-  document.getElementById('voltar').addEventListener('click', function () {
-    perfil.hidden = true; entrada.hidden = false; window.scrollTo(0, 0);
-  });
-</script>
+<div id="app"><noscript>Ative o JavaScript para usar o protótipo.</noscript></div>
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<div id="janela"></div>
+<script src="js/dados.js"></script>
+<script src="js/matching.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
