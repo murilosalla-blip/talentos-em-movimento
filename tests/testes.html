@@ -131,6 +131,13 @@
     var semStatus = personasT.filter(function (id) { return !['aprovada', 'recusada', 'encerrada', 'congelada'].every(function (s) { return estadoT.candidaturas.some(function (c) { return c.pessoa === id && c.situacao === s; }); }); });
     t('Toda persona tem uma candidatura em cada status finalizado', !semStatus.length, semStatus.join(', '));
     t('Vagas finalizadas não aparecem entre as abertas', D.vagas.every(function (v) { return v.situacao === 'aberta'; }) && D.vagasFinalizadas.every(function (v) { return v.situacao !== 'aberta' && v.resumo && v.desafios; }));
+    var erros = estadoT.candidaturas.filter(function (c) {
+      var v = todas.filter(function (x) { return x.id === c.vaga; })[0], eu = D.pessoas.filter(function (p) { return p.id === c.pessoa; })[0];
+      var h = D.historico(c, v, eu.lider), feitas = h.filter(function (x) { return !x.pendente; });
+      var datas = feitas.map(function (x) { return x.data; });
+      return datas.join() !== datas.slice().sort().join() || datas[0] !== c.data || feitas.some(function (x) { return !x.por || !x.papel; });
+    });
+    t('Histórico do processo: datas em ordem e responsável em cada etapa', !erros.length, erros.length + ' com erro');
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {

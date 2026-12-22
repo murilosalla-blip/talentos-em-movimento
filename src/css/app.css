@@ -114,8 +114,8 @@ input[type=radio], input[type=checkbox] { width:18px; height:18px; flex:none; ma
 .topo-cartao h3 a { text-decoration:none; font-size:1rem; }
 .cab-pagina { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
 .rumo { display:flex; gap:10px; flex-wrap:wrap; align-items:center; color:var(--texto2); margin-bottom:14px; }
-.etapas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
-.etapas li { border-top:5px solid var(--cinza-claro); padding-top:5px; font-size:.74rem; color:var(--texto2); }
+.etapas { list-style:none; margin:0; padding:0; display:flex; gap:4px; }
+.etapas li { flex:1 1 0; min-width:0; line-height:1.25; border-top:5px solid var(--cinza-claro); padding-top:5px; font-size:.68rem; color:var(--texto2); }
 .etapas li.feita { border-top-color:var(--acao); color:var(--texto); }
 .etapas li[aria-current] { font-weight:700; }
 summary { cursor:pointer; font-weight:600; color:var(--acao); padding:4px 0; }
@@ -411,3 +411,17 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .chip-status.encerrada { background:#E7E8EC; color:#44474F; }
 .chip-status.congelada { background:#E2EFFC; color:#0B5394; }
 .chip-status.retirada { background:#F4F4F6; color:#66696F; box-shadow:inset 0 0 0 1px #DADBE0; }
+.processo li { position:relative; padding:0 0 10px 20px; font-size:.78rem; }
+.processo li::before { content:''; position:absolute; left:2px; top:4px; width:9px; height:9px; border-radius:50%; background:var(--acao); }
+.processo li::after { content:''; position:absolute; left:6px; top:15px; bottom:1px; width:1px; background:#DADBE0; }
+.processo li:last-child::after { display:none; }
+.processo li.pendente::before { background:#fff; box-shadow:inset 0 0 0 1px #B4B6BD; }
+.processo li.pendente b { color:#8A8D96; font-weight:500; }
+.processo li.atual::before { box-shadow:0 0 0 3px #CFE3F7; }
+.processo b { display:block; }
+.processo span, .processo small { display:block; color:var(--texto2); font-size:.74rem; }
+.processo b .chip-status { display:inline-block; margin-left:6px; color:inherit; font-size:.68rem; padding:1px 8px; }
+.processo b .chip-status.aprovada { color:#17663A; }
+.processo b .chip-status.recusada { color:#A32424; }
+.processo { list-style:none; margin:0; padding:0; }
+.etapas li:nth-child(4):not(:last-child) { flex-grow:1.6; }

@@ -511,15 +511,18 @@
       { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
       { pessoa: 'marina', vaga: mktSenior, alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
-      { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' }
+      { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' },
+      { pessoa: 'marina', vaga: 'cs-sr', alinhamento: 'sim', situacao: 'alinhamento', data: '2026-11-23', movimento: '2026-12-17' }
     ],
     // uma persona por nível e áreas variadas: id fixo ou [área, degrau, cargo que começa com]
     perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisão'], 'paula', ['mkt', 8], ['tec', 9]],
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
-    etapas: [['Enviada', 'Sua candidatura chegou a quem lidera a vaga.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
-      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Decisão', 'Resultado do processo.']],
-    etapaDe: { enviada: 0, analise: 1, entrevista: 2, aprovada: 3, recusada: 3 },
+    etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
+      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Alinhamento entre líderes', 'O líder da vaga e o seu líder direto combinam a transição.'], ['Decisão', 'Resultado do processo.']],
+    etapaDe: { enviada: 0, analise: 1, entrevista: 2, alinhamento: 3, aprovada: 4, recusada: 4 },
+    // etapas percorridas por quem já saiu do processo
+    percurso: { aprovada: [0, 1, 2, 3, 4], recusada: [0, 1, 2, 4], encerrada: [0, 1], congelada: [0, 1, 2], retirada: [0] },
     // status das vagas finalizadas, como na central de ajuda da Gupy
     situacoes: {
       aprovada: 'Você chegou à etapa final nesse processo', recusada: 'Você não avançou nesse processo',
@@ -540,6 +543,36 @@
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
   };
+
+  // Histórico do processo: datas e quem registrou cada etapa, sempre iguais para a mesma candidatura
+  function historico(c, v, liderDireto) {
+    var chave = (v.id + c.pessoa).split('').reduce(function (s, l) { return (s * 31 + l.charCodeAt(0)) % 9973; }, 7);
+    var rh = pessoas.filter(function (p) { return p.area === 'rh' && p.id !== c.pessoa; });
+    var time = pessoas.filter(function (p) { return p.area === v.area && p.id !== c.pessoa && p.id !== v.lider; });
+    var deRh = [rh[chave % rh.length].id, 'Gente e Gestão'], doLider = [v.lider, 'Líder da vaga'], doTime = [time[chave % time.length].id, 'Time da vaga'], eu = [c.pessoa, 'Você'];
+    var conversa = [doLider, deRh, doTime][chave % 3];
+    var registra = [eu, deRh, conversa, doLider, doLider];
+    var conduz = [deRh, doLider, conversa, doLider, doLider];
+    var ativa = base.percurso[c.situacao] === undefined;
+    var passos = ativa ? [0, 1, 2, 3, 4].filter(function (i) { return i <= base.etapaDe[c.situacao]; }) : base.percurso[c.situacao].slice();
+    // quando o líder da vaga é o próprio líder direto, não há o que alinhar entre líderes
+    var semAlinhamento = v.lider === liderDireto;
+    var valida = function (i) { return !(semAlinhamento && i === 3); };
+    passos = passos.filter(valida);
+    var fora = !ativa && ['encerrada', 'congelada', 'retirada'].indexOf(c.situacao) > -1;
+    var inicio = Date.parse(c.data), fim = Date.parse(c.movimento || c.data), total = passos.length - 1 + (fora ? 1 : 0);
+    var quando = function (n) { return new Date(inicio + Math.round((fim - inicio) / 86400000 * (total ? n / total : 0)) * 86400000).toISOString().slice(0, 10); };
+    var linhas = passos.map(function (i, n) {
+      var atual = ativa && n === passos.length - 1, quem = registra[i];
+      return { etapa: i, data: quando(n), por: quem[0], papel: quem[1], atual: atual, conduz: atual ? conduz[i] : null };
+    });
+    if (fora) {
+      var quemFecha = c.situacao === 'retirada' ? eu : deRh;
+      linhas.push({ fim: c.situacao, data: quando(total), por: quemFecha[0], papel: quemFecha[1] });
+    }
+    if (ativa) [0, 1, 2, 3, 4].filter(function (i) { return i > base.etapaDe[c.situacao] && valida(i); }).forEach(function (i) { linhas.push({ etapa: i, pendente: true }); });
+    return linhas;
+  }
 
   // monta as personas e prepara os dados delas para haver o que simular
   function personas(M) {
@@ -597,7 +630,7 @@
 
 
   global.Dados = {
-    base: base, personas: personas, prepararEstado: prepararEstado, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
+    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento

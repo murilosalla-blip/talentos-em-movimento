@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v14';
+  var CHAVE = 'talentos-v15';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -81,7 +81,7 @@
   function minhaCandidatura(vagaId) {
     return candidaturasMinhas().filter(function (c) { return c.vaga === vagaId && c.situacao !== 'retirada'; })[0];
   }
-  function ativa(c) { return ['enviada', 'analise', 'entrevista'].indexOf(c.situacao) > -1; }
+  function ativa(c) { return ['enviada', 'analise', 'entrevista', 'alinhamento'].indexOf(c.situacao) > -1; }
   function vagasOrdenadas() {
     return D.vagas.filter(function (v) { return v.lider !== EU; })
       .map(function (v) { return { v: v, r: M.avaliar(eu(), v), quer: M.quer(eu(), v), sugerir: M.sugerivel(eu(), v), pontos: M.pontos(eu(), v) }; })
@@ -174,9 +174,26 @@
   function idVaga(v) { return '<span class="id-vaga">ID ' + v.codigo + '</span>'; }
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
+    var semAlinhamento = vaga(c.vaga).lider === eu().lider;
     return '<ol class="etapas" aria-label="Etapas da candidatura">' + ETAPAS.map(function (e, i) {
+      if (semAlinhamento && i === 3) return '';
       return '<li class="' + (i <= atual ? 'feita' : '') + '"' + (i === atual ? ' aria-current="step"' : '') + dica(e[1], true) + '>' + e[0] + '</li>';
     }).join('') + '</ol>';
+  }
+  function diaMes(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
+  function quemE(id, papel) { return papel === 'Você' ? 'você' : esc(nomeDe(id)) + ' (' + papel + ')'; }
+  function historicoProcesso(v, c) {
+    var meuLider = eu().lider;
+    return '<section><h3 class="titulo-grupo">Histórico do processo</h3><ol class="limpa processo">' + D.historico(c, v, meuLider).map(function (h) {
+      if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
+      var nome = ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Entre ' + esc(nomeDe(v.lider)) + ' (líder da vaga) e ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
+      if (h.pendente) return '<li class="pendente"><b>' + nome + '</b></li>';
+      var dias = diasDesde(h.data);
+      var texto = h.atual
+        ? 'Nesta etapa desde ' + diaMes(h.data) + (dias ? ' (' + dias + (dias > 1 ? ' dias' : ' dia') + ')' : ' (hoje)') + ' · responsável: ' + quemE(h.conduz[0], h.conduz[1])
+        : diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel);
+      return '<li class="' + (h.atual ? 'atual' : 'feita') + '"' + (h.atual ? ' aria-current="step"' : '') + '><b>' + nome + (h.etapa === 4 && c.situacao !== 'alinhamento' ? ' ' + chip(c.situacao) : '') + '</b><span>' + texto + '</span>' + par + '</li>';
+    }).join('') + '</ol></section>';
   }
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';
@@ -233,7 +250,7 @@
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.</p>' : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.</p>' : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
@@ -413,6 +430,7 @@
   // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
+    var processo = c || candidaturasMinhas().filter(function (x) { return x.vaga === v.id; })[0];
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
     // formação não tem ação de PDI: o atalho leva ao perfil para informar
@@ -446,6 +464,7 @@
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
         : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
+      (processo ? historicoProcesso(v, processo) : '') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
       grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
