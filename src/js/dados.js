@@ -496,8 +496,8 @@
     situacoes: { aprovada: 'Você chegou à etapa final', recusada: 'Você não avançou nesse processo', retirada: 'Desistência' },
     textosFaixa: {
       agora: 'Aderente: você atende os requisitos principais da vaga.',
-      breve: 'Parcialmente aderente: faltam poucos requisitos. Estimativa de 4 a 6 meses.',
-      desenvolvimento: 'Pouco aderente: há gaps importantes. Estimativa de pelo menos 1 ano.'
+      breve: 'Parcialmente aderente: faltam poucos requisitos.',
+      desenvolvimento: 'Pouco aderente: há gaps importantes.'
     },
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']

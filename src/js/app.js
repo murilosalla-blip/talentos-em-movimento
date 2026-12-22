@@ -9,7 +9,7 @@
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
   var filtroArea = '', busca = '', editando = '', avisoTimer = null, desfazer = null;
-  var modoGestor = false, menuFechado = false, simular = {}, vagaSimulada = '', abertos = {};
+  var modoGestor = false, menuFechado = false, abertos = {};
 
   /* ---------- estado ---------- */
   var PERSONAS = D.personas(M);
@@ -406,23 +406,15 @@
       itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
     app.querySelector('.lista-vagas').scrollTop = posicao;
   }
-  function simulado(v) {
-    var p = eu(), comps = JSON.parse(JSON.stringify(p.competencias)), certs = p.certificacoes.slice();
-    v.exigencias.forEach(function (ex) { if (simular[ex.competencia]) comps[ex.competencia] = { nivel: ex.nivel, origem: 'avaliada' }; });
-    if (simular.formacao && v.formacaoExigida) certs.push(v.formacaoExigida);
-    return M.calcular(comps, certs, v);
-  }
   // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
-    if (vagaSimulada !== v.id) { simular = {}; vagaSimulada = v.id; }
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
-    var marcados = Object.keys(simular).filter(function (k) { return simular[k]; }).length;
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
     var linha = function (ok, id, nome, obrigatoria, detalhe, acao) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
         '<span class="nome">' + nome + '<small>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</small></span><span class="quem">' + detalhe + '</span>' +
-        (ok ? '' : '<span class="acao">' + acao + ' <button type="button" class="texto" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">' + (simular[id] ? 'Simulando ✓' : 'Simular') + '</button></span>') + '</li>';
+        (ok ? '' : '<span class="acao">' + acao + '</span>') + '</li>';
     };    var grupo = function (titulo, tipo) {
       var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
       return itens.length ? '<section><h3 class="titulo-grupo">' + titulo + '</h3><ul class="limpa comps">' + itens.map(function (i) {
@@ -432,17 +424,15 @@
     var formacao = v.formacaoExigida ? '<section><h3 class="titulo-grupo">Formação exigida</h3><ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, r.faltaFormacao ? 'Não informada' : 'Concluída', 'Informe no perfil quando concluir') + '</ul></section>' : '';
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
-    var sim = marcados ? simulado(v) : null;
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (lacunas.length && r.faixa.prazo ? '<span>' + r.faixa.prazo + '</span>' : '') + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
-      (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
       grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
       (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') +
       '<p class="pequeno">Sugestão por regras, só com competências e formação. A decisão é de pessoas.</p></article>';
@@ -757,7 +747,7 @@
       abrirJanela('Reiniciar demonstração', '<p>Tudo o que você alterou será apagado.</p><div class="linha"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; busca = ''; simular = {}; abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; busca = ''; abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -786,7 +776,6 @@
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
     },
-    simular: function (id) { simular[id] = !simular[id]; desenhar(); var b = (vagaAberta ? janela : app).querySelector('[data-acao="simular"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
     plano: function (id) {
       var antes = foto(), p = eu();
       M.avaliar(p, vaga(id)).itens.forEach(function (i) { if (!i.atende && p.pdi.indexOf(D.acoes[i.competencia]) < 0) p.pdi.push(D.acoes[i.competencia]); });
@@ -861,7 +850,7 @@
   });
   document.addEventListener('change', function (ev) {
     if (ev.target.id === 'filtro') { filtroArea = ev.target.value; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); }
-    if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; simular = {}; abertos = {}; filtroArea = ''; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
+    if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; abertos = {}; filtroArea = ''; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
     if (ev.target.id === 'sim-gestor') { modoGestor = ev.target.checked; desenhar(); }
     var pref = ev.target.getAttribute('data-pref');
     if (pref) { eu()[pref] = ev.target.checked; salvar(); avisar('Preferência salva.'); }

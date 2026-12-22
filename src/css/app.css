@@ -140,7 +140,6 @@ button.chip[aria-pressed="true"]::before { content:'✓'; }
 .filtros button { flex:none; }
 .lista-vagas h2.grupo { font-size:.76rem; text-transform:uppercase; color:var(--texto2); margin:14px 0 6px; }
 .direita { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
-.simulacao { background:#EEF6FD; border-radius:4px; padding:9px 12px; font-weight:600; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 .contatos { display:flex; gap:8px; flex-wrap:wrap; }
 .contato, .no { display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--texto); background:#fff; border:1px solid var(--borda); border-radius:4px; padding:8px 12px; min-width:0; }
 .contato:hover, .no:hover { border-color:var(--acao); }
@@ -370,7 +369,6 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .comps .nome small { margin-left:8px; font-size:.7rem; color:#777B85; }
 .comps .quem { font-size:.72rem; color:#777B85; text-align:right; }
 .comps .acao { grid-column:2 / -1; font-size:.74rem; color:var(--texto2); }
-.comps .acao button { font-size:.74rem; padding:0; margin-left:6px; }
 .ficha-vaga > p.pequeno { font-size:.72rem; }
 .ficha-vaga .fonte { font-size:.68rem; }
 .ficha-vaga button.sec { padding:5px 12px; font-size:.78rem; }
