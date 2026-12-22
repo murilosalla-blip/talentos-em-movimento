@@ -234,7 +234,7 @@
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + modelo(v) + ' · ' + idVaga(v) + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + ' · ' + modelo(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r) + tagGestor(c) + '</div>' +
       etapas(c) +
       ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
@@ -244,7 +244,7 @@
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + modelo(x.v) + ' · ' + idVaga(x.v) + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p></div></div>' +
       '<div class="linha">' + farol(x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
@@ -268,7 +268,7 @@
     var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.slice().sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); }).map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
       var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(nomeItem);
-      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p><p>' + chip(c.situacao) + '</p>' +
+      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + '</p><p>' + chip(c.situacao) + '</p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
     var posicoes = [].map.call(app.querySelectorAll('.lista-coluna'), function (e) { return e.scrollTop; });
@@ -365,7 +365,7 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + modelo(x.v) + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r) +
+          '<p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p><div class="linha">' + farol(x.r) +
           (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>';
       }).join('');
     }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
@@ -681,7 +681,7 @@
   function dialogo(o) {
     var v = o.vaga && vaga(o.vaga);
     abrirJanela(o.titulo, '<span class="dlg-icone" aria-hidden="true">' + icone(o.icone) + '</span>' +
-      (v ? '<div class="dlg-vaga"><b>' + esc(v.titulo) + '</b><span>' + D.areas[v.area] + ' · ' + idVaga(v) + '</span></div>' : '') +
+      (v ? '<div class="dlg-vaga"><b>' + esc(v.titulo) + '</b><span>' + idVaga(v) + ' · ' + D.areas[v.area] + '</span></div>' : '') +
       (o.intro ? '<p class="dlg-intro">' + o.intro + '</p>' : '') +
       (o.pontos ? '<ul class="limpa dlg-pontos">' + o.pontos.map(function (p) {
         return '<li><span aria-hidden="true">' + icone(p[0]) + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>';
