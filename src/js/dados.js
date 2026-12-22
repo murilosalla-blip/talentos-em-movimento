@@ -382,13 +382,12 @@
       if (opcoes.length && vagas.length < 40) abrirVaga(area, um(opcoes)[0]);
     });
   });
-  [1, 2, 3, 7, 8, 3, 7, 1, 2, 9].forEach(function (degrau, i) {
-    var area = listaAreas[(i * 3) % listaAreas.length];
-    var opcoes = cargos[area].filter(function (x) { return x[1] === degrau; });
-    if (vagas.length < 50) abrirVaga(area, um(opcoes.length ? opcoes : cargos[area])[0]);
+  // níveis fora do meio da carreira, para que cada persona tenha o que ver
+  [['com', 2], ['com', 1], ['rh', 1], ['fin', 3], ['fin', 2], ['ops', 3], ['mkt', 3], ['com', 7], ['rh', 7], ['ops', 7], ['com', 8], ['mkt', 8], ['mkt', 9], ['tec', 9], ['fin', 7]].forEach(function (par) {
+    var opcoes = cargos[par[0]].filter(function (x) { return x[1] === par[1]; });
+    if (vagas.length < 50 && opcoes.length) abrirVaga(par[0], um(opcoes)[0]);
   });
   while (vagas.length < 50) { var a = um(listaAreas); abrirVaga(a, um(cargos[a].filter(function (x) { return x[1] >= 3 && x[1] <= 6; }))[0]); }
-
   // cenário de risco: uma vaga com formação que ninguém tem ainda
   vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
 

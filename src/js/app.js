@@ -3,17 +3,52 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v9';
+  var CHAVE = 'talentos-v10';
   var EU = 'marina'; // pessoa em uso; o painel de simulação troca
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
   var filtroArea = '', soSalvas = false, busca = '', editando = '', avisoTimer = null, desfazer = null;
-  var menuFechado = false, simular = {}, vagaSimulada = '', abertos = {};
+  var modoGestor = false, menuFechado = false, simular = {}, vagaSimulada = '', abertos = {};
 
   /* ---------- estado ---------- */
+  // personas prontas: níveis e áreas variados; entre os possíveis, quem tem mais vagas sugeridas
+  var PERFIS = [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, /^Especialista/], ['ops', 6, /^(Coordena|Supervis)/], 'paula', ['mkt', 8], ['tec', 9]];
+  var PERSONAS = PERFIS.map(function (x) {
+    if (typeof x === 'string') return x;
+    var sugeridas = function (p) { return D.vagas.filter(function (v) { return M.sugerivel(p, v); }).length; };
+    var candidatos = D.pessoas.filter(function (p) { return p.area === x[0] && M.degrau(p.cargo) === x[1] && (!x[2] || x[2].test(p.cargo)); })
+      .sort(function (a, b) { return sugeridas(b) - sugeridas(a); });
+    return candidatos.length ? candidatos[0].id : null;
+  }).filter(Boolean);
+  // cada persona começa com interesses na própria área, uma candidatura e uma competência autoavaliada
+  function prepararPersonas(estado) {
+    PERSONAS.forEach(function (id) {
+      if (id === 'marina') return;
+      var p = achar(estado.pessoas, id);
+      p.rumo = { areas: [p.area], cargos: [] };
+      // prepara a persona para duas vagas alcançáveis: uma na própria área e outra fora dela
+      var alcancaveis = D.vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && !(v.area === p.area && M.funcao(p.cargo) === v.funcao && v.degrau === M.degrau(p.cargo)); })
+        .sort(function (a, b) { return b.degrau - a.degrau; });
+      [alcancaveis.filter(function (v) { return v.area === p.area; })[0], alcancaveis.filter(function (v) { return v.area !== p.area; })[0]].forEach(function (v) {
+        if (!v) return;
+        v.exigencias.forEach(function (e) {
+          var atual = p.competencias[e.competencia];
+          if (!atual || atual.nivel < e.nivel) p.competencias[e.competencia] = { nivel: e.nivel, origem: 'avaliada' };
+        });
+      });
+      var chave = Object.keys(p.competencias).pop();
+      if (chave) p.competencias[chave] = { nivel: p.competencias[chave].nivel, origem: 'autodeclarada', auto: 3 };
+      var alvo = D.vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
+        .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];
+      if (alvo && !estado.candidaturas.some(function (c) { return c.pessoa === id; })) {
+        estado.candidaturas.push({ pessoa: id, vaga: alvo.id, alinhamento: alvo.lider === p.lider ? 'proprio' : 'sigilo', situacao: 'analise', data: '2026-12-12', movimento: '2026-12-18' });
+      }
+    });
+    return estado;
+  }
   function estadoInicial() {
-    return {
+    return prepararPersonas({
       pessoas: JSON.parse(JSON.stringify(D.pessoas)),
       candidaturas: [
         { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: D.HOJE, movimento: D.HOJE },
@@ -22,7 +57,7 @@
         { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' }
       ],
       salvas: [], convites: []
-    };
+    });
   }
   var E = estadoInicial();
   try {
@@ -172,7 +207,7 @@
         .map(function (p) {
           return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' +
             '<a class="botao" href="#' + p[2] + '">Entrar como ' + p[0].toLowerCase() + '</a></article>';
-        }).join('') + '</div><p class="sub" style="margin-top:16px"><a href="#simular">Simular cenários</a> com outras pessoas e avaliações.</p>', true);
+        }).join('') + '</div>', true);
   }
   function telaEmConstrucao(perfil) {
     moldura('', vazio('Área do ' + perfil + ' em construção', 'Por enquanto, explore a jornada do colaborador.',
@@ -552,6 +587,11 @@
   function linhaCompetencia(k) {
     var p = eu(), c = p.competencias[k];
     var gestor = c && c.origem === 'avaliada';
+    if (modoGestor && c) {
+      var g = gestor ? paraConceito(p, k, c.nivel) : 0;
+      return '<li class="item"><div><h3>' + comp(k) + '</h3><span class="pequeno">' + (c.auto ? 'Autoavaliação: ' + ESCALA[c.auto - 1] : 'Sem autoavaliação') + '</span></div>' +
+        '<span class="linha">' + notas('gestor', k, g, 'avaliação do gestor') + (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
+    }
     // no resultado mostramos só o conceito; a nota aparece no formulário
     var direita = gestor
       ? '<span class="campo-conceito"' + dica('Avaliação do gestor no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[paraConceito(p, k, c.nivel) - 1] + '</span>'
@@ -592,10 +632,12 @@
         campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma'], ['po', D.certificacoes.po]], ''))) : '';
     var linhaMeta = function (m) { return '<li class="item"><div>' + esc(m[0]) + '</div><span class="selo">' + m[1] + '%</span></li>'; };
     moldura('c-perfil',
-      '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
+      '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1" class="nome-persona"><select id="persona" aria-label="Trocar de colaborador"' + dica('Trocar de colaborador: todo o painel passa a mostrar os dados dele.') + '>' +
+      PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') +
+      '</select></h1><p class="pequeno">Demonstração: troque o colaborador acima para simular outro cargo, nível e área.</p><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
       '<p class="pequeno">Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2>' + fonte('Competências') + '</div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o gestor avaliar, vale a avaliação dele. <a href="#simular">Simular avaliação</a></p><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
+      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2>' + fonte('Competências') + '</div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o gestor avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do gestor (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + contadorInteresses() + chipsRumo() + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
@@ -663,30 +705,9 @@
       '<p><b>Meus interesses:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
       '<p><b>Pessoas:</b> toque em um nome para mover o organograma.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
-      '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button><a href="#simular">Simular cenários</a></div>');
+      '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');
   }
 
-  /* ---------- painel de simulação: edita os dados fictícios para testar cenários ---------- */
-  var PERSONAS = ['marina', 'ana', 'lucas', 'pedro'];
-  function telaSimular() {
-    var p = eu();
-    var opcoes = function (lista, atual) {
-      return lista.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(atual) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('');
-    };
-    var cargos = D.cargos[p.area].map(function (c) { return [c[0], c[0]]; });
-    var linhas = Object.keys(D.competencias).filter(function (k) { return p.competencias[k]; }).map(function (k) {
-      var c = p.competencias[k], g = c.origem === 'avaliada' ? paraConceito(p, k, c.nivel) : 0;
-      return '<li class="item"><div><h3>' + comp(k) + '</h3><p class="pequeno">' + (c.auto ? 'Autoavaliação: ' + ESCALA[c.auto - 1] : 'Sem autoavaliação') + '</p></div>' +
-        '<span class="linha">' + notas('gestor', k, g, 'avaliação do gestor') +
-        (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
-    }).join('');
-    moldura('', '<div class="cab-pagina"><h1 tabindex="-1">Simular cenários</h1><a class="botao sec mini" href="#c-inicio">Ver o Início</a></div>' +
-      '<p class="sub">Só para demonstração: muda os dados fictícios e mostra o efeito. Depois, essas edições ficam com o gestor e o RH.</p><br>' +
-      '<div class="pilha estreita"><section class="cartao"><div class="campos">' +
-      '<div><label for="sim-persona">Pessoa</label><select id="sim-persona">' + opcoes(PERSONAS.map(function (id) { return [id, nomeDe(id)]; }), EU) + '</select></div>' +
-      '<div><label for="sim-cargo">Cargo</label><select id="sim-cargo">' + opcoes(cargos, p.cargo) + '</select></div></div></section>' +
-      '<section class="cartao"><div class="cab"><h2>Avaliação do gestor</h2><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div><ul class="limpa">' + linhas + '</ul></section></div>');
-  }
   function avaliarComoGestor(k, valor) {
     var p = eu(), c = p.competencias[k];
     if (valor) p.competencias[k] = { nivel: paraNivel(p, k, Number(valor)), origem: 'avaliada', auto: c.auto };
@@ -712,7 +733,6 @@
     else if (rota === 'c-pessoas') telaPessoas(EU);
     else if ((m = rota.match(/^c-pessoa-(.+)$/))) telaPessoas(m[1]);
     else if (rota === 'c-perfil') telaPerfil();
-    else if (rota === 'simular') telaSimular();
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
@@ -750,7 +770,7 @@
       abrirJanela('Reiniciar demonstração', '<p>Tudo o que você alterou será apagado.</p><div class="linha"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = 'marina'; salvar(); filtroArea = ''; soSalvas = false; busca = ''; simular = {}; abertos = {};
+      E = estadoInicial(); EU = 'marina'; modoGestor = false; salvar(); filtroArea = ''; soSalvas = false; busca = ''; simular = {}; abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -844,8 +864,8 @@
   });
   document.addEventListener('change', function (ev) {
     if (ev.target.id === 'filtro') { filtroArea = ev.target.value; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); }
-    if (ev.target.id === 'sim-persona') { EU = E.eu = ev.target.value; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
-    if (ev.target.id === 'sim-cargo') { eu().cargo = ev.target.value; salvar(); desenhar(); avisar('Cargo atualizado.'); }
+    if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; simular = {}; abertos = {}; filtroArea = ''; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
+    if (ev.target.id === 'sim-gestor') { modoGestor = ev.target.checked; desenhar(); }
     var pref = ev.target.getAttribute('data-pref');
     if (pref) { eu()[pref] = ev.target.checked; salvar(); avisar('Preferência salva.'); }
   });
