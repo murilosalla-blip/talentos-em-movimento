@@ -320,10 +320,13 @@
   /* ---------- interesses de carreira ---------- */
   // Mesmo número da coluna do Início: vagas dos interesses ainda sem candidatura
   function contadorInteresses() {
-    var minhas = vagasOrdenadas().filter(function (x) { return x.quer; });
+    // sem área marcada valem todas; a senioridade marcada continua filtrando
+    var rumo = eu().rumo, semFiltro = !rumo.areas.length && !rumo.niveis.length;
+    var filtro = { areas: rumo.areas.length ? rumo.areas : Object.keys(D.areas), cargos: rumo.cargos, niveis: rumo.niveis };
+    var minhas = vagasOrdenadas().filter(function (x) { return M.quer({ rumo: filtro }, x.v); });
     var livres = minhas.filter(function (x) { return !minhaCandidatura(x.v.id); }).length;
     var enviadas = minhas.length - livres;
-    return '<p class="contador-vagas" role="status"><b>' + livres + '</b><span>' + (livres === 1 ? 'vaga disponível' : 'vagas disponíveis') + ' para os seus interesses' +
+    return '<p class="contador-vagas" role="status"><b>' + livres + '</b><span>' + (livres === 1 ? 'vaga disponível' : 'vagas disponíveis') + (semFiltro ? '' : ' para os seus interesses') +
       (enviadas ? '<small>e mais ' + enviadas + (enviadas > 1 ? ' que já têm' : ' que já tem') + ' sua candidatura</small>' : '') + '</span></p>';
   }
   var opcoesInteresse = {};
@@ -680,7 +683,7 @@
   }
   function janelaRumo() {
     abrirJanela('Meus interesses', contadorInteresses() + chipsRumo() +
-      '<div class="rodape-int"><button type="button" class="texto" data-acao="limpar-int">Limpar</button><span class="pequeno">Não muda a aderência e sua liderança direta não vê.</span><button type="button" data-acao="fechar">Pronto</button></div>', 'interesses');
+      '<div class="rodape-int"><button type="button" class="texto" data-acao="limpar-int">Limpar</button><button type="button" data-acao="fechar">Pronto</button></div>', 'interesses');
   }
 
   function ajuda() {

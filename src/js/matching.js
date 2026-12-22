@@ -114,12 +114,13 @@
   function sugerivel(pessoa, vaga) {
     return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && avaliar(pessoa, vaga).faixa.id === 'agora';
   }
-  // Funil: a área abre as vagas; cargo e senioridade, quando marcados, afunilam
+  // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
   function quer(pessoa, vaga) {
     var r = pessoa.rumo || {};
-    if (!r.areas || r.areas.indexOf(vaga.area) < 0) return false;
+    var temArea = !!(r.areas && r.areas.length);
+    if (temArea ? r.areas.indexOf(vaga.area) < 0 : !(r.niveis && r.niveis.length)) return false;
     if (r.niveis && r.niveis.length && r.niveis.indexOf(vaga.senioridade) < 0) return false;
-    var daArea = r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; });
+    var daArea = temArea ? r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; }) : [];
     return !daArea.length || daArea.some(function (c) { return c.split('|')[1] === vaga.familia; });
   }
   function movimento(pessoa, vaga) {

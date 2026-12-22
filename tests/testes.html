@@ -111,6 +111,10 @@
     alvoN.rumo.niveis = ['Pleno'];
     var plenas = D.vagas.filter(function (v) { return M.quer(alvoN, v); });
     t('Pleno em outra área: mesmo nível aparece', plenas.length > 1 && plenas.every(function (v) { return v.senioridade === 'Pleno'; }) && plenas.some(function (v) { return v.area !== 'com'; }), plenas.length + ' vagas');
+    var soNivel = copia(alvoN); soNivel.rumo = { areas: [], cargos: [], niveis: ['Pleno'] };
+    t('Só a senioridade marcada vale em todas as áreas', D.vagas.filter(function (v) { return M.quer(soNivel, v); }).length === plenas.length, plenas.length + ' vagas');
+    soNivel.rumo.niveis = [];
+    t('Nada marcado não traz vagas por interesse', !D.vagas.some(function (v) { return M.quer(soNivel, v); }));
     alvoN.rumo.niveis = D.senioridades;
     t('Todas as senioridades e áreas mostram todas as vagas', D.vagas.filter(function (v) { return M.quer(alvoN, v); }).length === D.vagas.length, D.vagas.length + ' vagas');
     t('Pelo menos 2 vagas por cargo e senioridade', D.areasVagas.every(function (a) { return D.matriz[a].every(function (c) { return c.niveis.every(function (s) {
