@@ -81,7 +81,7 @@
   function anel(r, vg) {
     var extra = vg.formacaoExigida ? 1 : 0, total = r.total + extra, ok = r.atendidas + (extra && !r.faltaFormacao ? 1 : 0);
     var v = total ? Math.round(ok / total * 100) : 0;
-    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica('Corresponde a ' + ok + ' de ' + total + ' requisitos. Clique para ver.') + ' aria-label="Corresponde a ' + ok + ' de ' + total + ' requisitos. Ver requisitos">' +
+    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica('Você atende ' + ok + ' de ' + total + '. Clique para ver.') + ' aria-label="Você atende ' + ok + ' de ' + total + ' requisitos. Ver requisitos">' +
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + ok + '/' + total + '</b></button>';
   }
   function fonte(modulo) { return '<span class="fonte"' + dica('Informação que vem do módulo ' + modulo + ' da plataforma.', true) + '>Fonte: módulo ' + modulo + '</span>'; }
@@ -200,13 +200,21 @@
     var v = vaga(id), r = M.avaliar(eu(), v);
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var linha = function (ok, nome, detalhe, obrigatoria) {
-      return '<li class="' + (ok ? 'ok' : 'falta') + '"><b aria-label="' + (ok ? 'Atende' : 'Gap') + '">' + (ok ? '✓' : '✕') + '</b><span>' + esc(nome) +
+      return '<li class="' + (ok ? 'ok' : 'falta') + '"><b aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '✕') + '</b><span>' + esc(nome) +
         ' <em>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</em></span><small>' + detalhe + '</small></li>';
     };
-    var itens = r.itens.slice().sort(function (a, b) { return a.atende - b.atende; }).map(function (i) {
-      return linha(i.atende, comp(i.competencia), (i.nivelDeclarado ? 'declarado, a validar' : 'você ' + i.nivel) + ' · esperado ' + i.exigido, i.essencial);
-    }).join('') + (v.formacaoExigida ? linha(!r.faltaFormacao, D.certificacoes[v.formacaoExigida], r.faltaFormacao ? 'não informada' : 'concluída', true) : '');
-    abrirJanela(v.titulo, '<p class="pequeno"><b>Corresponde a ' + atendidos + ' de ' + total + ' requisitos</b></p><ul class="limpa lista-req">' + itens + '</ul>' +
+    // primeiro o que falta, depois o que já atende; obrigatórias antes das desejáveis
+    var todos = r.itens.map(function (i) {
+      return { ok: i.atende, essencial: i.essencial, nome: comp(i.competencia),
+        detalhe: (i.nivelDeclarado ? 'declarado, a validar' : 'você ' + i.nivel) + ' · esperado ' + i.exigido };
+    });
+    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: r.faltaFormacao ? 'não informada' : 'concluída' });
+    var grupo = function (titulo, atende) {
+      var itens = todos.filter(function (x) { return x.ok === atende; }).sort(function (a, b) { return b.essencial - a.essencial; });
+      return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' +
+        itens.map(function (x) { return linha(x.ok, x.nome, x.detalhe, x.essencial); }).join('') + '</ul>' : '';
+    };
+    abrirJanela(v.titulo, '<p><b>Você atende ' + atendidos + ' de ' + total + '</b></p>' + grupo('O que falta', false) + grupo('O que você atende', true) +
       '<div class="linha"><a class="botao mini" href="#c-vaga-' + v.id + '">Ver vaga</a><button type="button" class="sec mini" data-acao="fechar">Fechar</button></div>', 'ancora');
     if (origem && window.matchMedia('(min-width:901px)').matches) {
       var caixa = janela.querySelector('.caixa'), a = origem.getBoundingClientRect(), largura = caixa.offsetWidth, altura = caixa.offsetHeight;
