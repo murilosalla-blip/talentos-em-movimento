@@ -51,7 +51,7 @@
 
 | Informação | Própria pessoa | Líder atual | Líder da vaga | Administrador |
 |---|---|---|---|---|
-| Dados pessoais sensíveis | Sim | Não | Não | No cadastro |
+| Dados protegidos contra discriminação | Sim | Não | Não | No cadastro |
 | Perfil profissional | Sim | Sim | Só candidatos e sugeridos | Sim |
 | Interesse em mudar de área | Sim | Não | Não | Só agregado |
 | Candidatura em sigilo | Sim | Não | Sim | Sim |
@@ -73,7 +73,7 @@ Cada informação traz a ação ao lado.
 **Líder**
 - L1 Minha área: pessoas, competências que há e faltam, cargos críticos, avisos; ações "ver perfil" e "incluir no PDI".
 - L2 Minhas vagas: candidatos e sugeridos separados, motivos, resultados como contexto; convidar, chamar para entrevista, aprovar, encerrar.
-- L3 Perfil (sem dados sensíveis).
+- L3 Perfil (sem dados protegidos).
 
 **Administrador**
 - A1 Painel: preenchimento interno, lacunas, riscos (cargo sem sucessor, vaga sem pronto, perfis incompletos) e engajamento agregado por área; cada item leva à ação.
@@ -102,8 +102,8 @@ Cada informação traz a ação ao lado.
 4. Em sigilo, Paula não vê nada; com "sim", vê.
 5. Chamar para entrevista gera o lembrete para Marina; aprovar avisa Paula.
 6. Convidar um sugerido faz o convite aparecer para a pessoa.
-7. Alterar dados sensíveis não muda faixa nem ordem.
-8. O líder não encontra dado sensível em nenhuma tela.
+7. Alterar dados protegidos não muda faixa nem ordem.
+8. O líder não encontra dado protegido em nenhuma tela.
 9. Validar uma competência ou criar uma vaga recalcula o matching.
 10. O exemplo de referência (pesos 2, 2, 1, 1, 1; exigidos 4, 3, 4, 3, 3; pessoa 4, 2, 5, 3, 1) resulta em 81%, "pronto em breve", 3 de 5.
 11. Sem botão sem efeito, tela quebrada ou rolagem lateral em 360 px.
@@ -122,3 +122,17 @@ Login, integrações, notificações reais, recrutamento externo, IA ao vivo, an
 5. Administrador e painel.
 6. Estados, celular e acessibilidade.
 7. Teste com 2 ou 3 pessoas sem explicação, ajustes e documentos.
+
+## 9. Versão 2: ajustes da revalidação (prevalecem sobre o texto acima)
+
+Base: conferência dos requisitos do estudo de caso.
+
+- **Padrões inspirados no LinkedIn:** lista e detalhe nas vagas; "Atende X de Y" item a item; abas Salvas, Enviadas, Entrevista e Encerradas; selo "Visível só para você". Sem feed, conexões ou mensagens.
+- **Próximos passos de carreira (C1 e C3):** escolher uma vaga-alvo gera um plano com lacunas, ação para cada uma (PDI ou treinamento) e prazo estimado.
+- **Administrador:** criar e editar pessoa; catálogo de competências; configurações (reiniciar demonstração e texto do aviso de privacidade).
+- **OKRs** junto às metas no perfil; selo "Fonte: módulo X" nos cartões.
+- **Como usar:** ajuda curta dentro do produto, acessível em todas as telas.
+- **Erros:** data inválida, nível fora de 1 a 5, item não encontrado.
+- **LGPD e Lei 9.029/1995:** tela de privacidade mostra finalidade, necessidade, quem vê, não discriminação e que a sugestão é revisada por uma pessoa; números agregados só com grupos de 5 ou mais.
+- **Aceite por célula:** cada combinação de jornada (central de pessoas, matching) e perfil tem uma tarefa que termina com retorno visível.- **Diretório Pessoas (A2):** busca por nome, área e competência; qualquer perfil vê o cartão profissional dos colegas (cargo, área, formação, histórico, tempo de empresa, competências), sem dados protegidos, resultados, interesse em mudar ou candidaturas.
+- **IA:** decidido que o protótipo não usa IA ao vivo; o case não a exige no produto.
