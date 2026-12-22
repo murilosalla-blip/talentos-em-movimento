@@ -545,7 +545,13 @@
   };
 
   // Histórico do processo: datas e quem registrou cada etapa, sempre iguais para a mesma candidatura
+  // quem desistiu e voltou mantém o que já tinha acontecido; a nova candidatura recomeça em Enviada
   function historico(c, v, liderDireto) {
+    return (c.anteriores || []).reduce(function (s, a) {
+      return s.concat(umaCandidatura(a, v, liderDireto).filter(function (l) { return !l.pendente; }));
+    }, []).concat(umaCandidatura(c, v, liderDireto));
+  }
+  function umaCandidatura(c, v, liderDireto) {
     var chave = (v.id + c.pessoa).split('').reduce(function (s, l) { return (s * 31 + l.charCodeAt(0)) % 9973; }, 7);
     var rh = pessoas.filter(function (p) { return p.area === 'rh' && p.id !== c.pessoa; });
     var time = pessoas.filter(function (p) { return p.area === v.area && p.id !== c.pessoa && p.id !== v.lider; });
@@ -554,13 +560,16 @@
     var registra = [eu, deRh, conversa, doLider, doLider];
     var conduz = [deRh, doLider, conversa, doLider, doLider];
     var ativa = base.percurso[c.situacao] === undefined;
-    var passos = ativa ? [0, 1, 2, 3, 4].filter(function (i) { return i <= base.etapaDe[c.situacao]; }) : base.percurso[c.situacao].slice();
+    // na desistência, ficam as etapas até onde a pessoa tinha chegado
+    var parou = c.situacao === 'retirada' ? c.situacaoAntes : null;
+    var ate = ativa ? c.situacao : parou;
+    var passos = ate ? [0, 1, 2, 3, 4].filter(function (i) { return i <= base.etapaDe[ate]; }) : base.percurso[c.situacao].slice();
     // quando o líder da vaga é o próprio líder direto, não há o que alinhar entre líderes
     var semAlinhamento = v.lider === liderDireto;
     var valida = function (i) { return !(semAlinhamento && i === 3); };
     passos = passos.filter(valida);
     var fora = !ativa && ['encerrada', 'congelada', 'retirada'].indexOf(c.situacao) > -1;
-    var inicio = Date.parse(c.data), fim = Date.parse(c.movimento || c.data), total = passos.length - 1 + (fora ? 1 : 0);
+    var inicio = Date.parse(c.data), fim = Date.parse((parou ? c.movimentoAntes : c.movimento) || c.data), total = passos.length - 1 + (fora && !parou ? 1 : 0);
     var quando = function (n) { return new Date(inicio + Math.round((fim - inicio) / 86400000 * (total ? n / total : 0)) * 86400000).toISOString().slice(0, 10); };
     var linhas = passos.map(function (i, n) {
       var atual = ativa && n === passos.length - 1, quem = registra[i];
@@ -568,7 +577,7 @@
     });
     if (fora) {
       var quemFecha = c.situacao === 'retirada' ? eu : deRh;
-      linhas.push({ fim: c.situacao, data: quando(total), por: quemFecha[0], papel: quemFecha[1] });
+      linhas.push({ fim: c.situacao, data: parou ? c.movimento : quando(total), por: quemFecha[0], papel: quemFecha[1] });
     }
     // como a liderança direta soube: registro da própria pessoa ou aviso ao entrar na entrevista
     if (v.lider !== liderDireto) {
@@ -578,7 +587,7 @@
         var depois = linhas.filter(function (l) { return l.data <= propria; }).length;
         linhas.splice(depois, 0, { alinhamento: 'colaborador', data: propria, por: eu[0], papel: eu[1] });
       }
-      if (entrevista && !(propria && propria <= entrevista.data)) {
+      if (entrevista && !c.liderInformado && !(propria && propria <= entrevista.data)) {
         linhas.splice(linhas.indexOf(entrevista) + 1, 0, { alinhamento: 'aviso', data: entrevista.data, por: liderDireto, papel: 'Líder direto' });
       }
     }

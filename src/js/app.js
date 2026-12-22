@@ -203,7 +203,7 @@
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';
     var propria = vaga(c.vaga).lider === eu().lider;
-    var avisada = ['entrevista', 'alinhamento', 'aprovada'].indexOf(c.situacao) > -1;
+    var avisada = ['entrevista', 'alinhamento', 'aprovada'].indexOf(c.situacao) > -1 || c.liderInformado;
     return c.alinhamento === 'sim' || avisada
       ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Alinhamento registrado. Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi informada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>' + (c.alinhamento === 'sim' ? 'Alinhamento com sua liderança direta' : 'Liderança direta informada') + '</span>'
       : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será informada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhar com sua liderança direta</button>';
@@ -483,7 +483,7 @@
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
-    var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
+    var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
     return jaCompartilhada
       ? '<p>Você já registrou o alinhamento desta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Você realizou o alinhamento com sua liderança direta sobre esta vaga?</b><br><span class="pequeno">O alinhamento é importante para que sua liderança direta possa orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
@@ -818,8 +818,15 @@
     'abrir-vaga': function (id) { janelaVaga(id); },
     enviar: function (id) {
       var parte = id.split(':'), v = vaga(parte[0]);
+      var antiga = candidaturasMinhas().filter(function (c) { return c.vaga === v.id; })[0];
+      var anteriores = [];
+      if (antiga) {
+        anteriores = (antiga.anteriores || []).concat(JSON.parse(JSON.stringify(antiga)));
+        anteriores.forEach(function (a) { delete a.anteriores; });
+      }
+      var jaSabe = anteriores.some(function (a) { return a.alinhamento === 'sim' || a.liderInformado || D.base.etapaDe[a.situacaoAntes] >= 2; });
       E.candidaturas = E.candidaturas.filter(function (c) { return !(c.pessoa === EU && c.vaga === v.id); });
-      E.candidaturas.unshift({ pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
+      E.candidaturas.unshift({ anteriores: anteriores, liderInformado: jaSabe, pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
       salvar(); fecharJanela();
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
@@ -875,7 +882,8 @@
     'abrir-aviso': function (id) { marcarAviso(id, false); },
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
-      if (c) c.situacao = 'retirada';
+      // regra interna: se a liderança direta ainda não sabia, não será informada
+      if (c) { c.situacaoAntes = c.situacao; c.movimentoAntes = c.movimento || c.data; c.movimento = D.HOJE; c.situacao = 'retirada'; }
       salvar(); desenhar(); avisar('Você desistiu da candidatura.', voltarPara(antes));
     }
   };

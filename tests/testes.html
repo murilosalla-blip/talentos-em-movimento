@@ -138,6 +138,13 @@
       return datas.join() !== datas.slice().sort().join() || datas[0] !== c.data || feitas.some(function (x) { return !x.por || !x.papel; });
     });
     t('Histórico do processo: datas em ordem e responsável em cada etapa', !erros.length, erros.length + ' com erro');
+    var vr = D.vagas.filter(function (v) { return v.id === 'po'; })[0];
+    var saiu = { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'retirada', situacaoAntes: 'entrevista', data: '2026-12-01', movimentoAntes: '2026-12-10', movimento: '2026-12-12' };
+    var voltou = { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'enviada', data: '2026-12-15', movimento: '2026-12-15', liderInformado: true, anteriores: [saiu] };
+    var hr = D.historico(voltou, vr, 'paula'), ativo = hr.filter(function (x) { return x.atual; });
+    t('Retomada guarda o histórico anterior e recomeça em Enviada', hr.some(function (x) { return x.fim === 'retirada'; }) && hr.some(function (x) { return x.alinhamento === 'aviso'; }) && ativo.length === 1 && ativo[0].etapa === 0);
+    var cedo = D.historico({ pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'retirada', situacaoAntes: 'analise', data: '2026-12-01', movimentoAntes: '2026-12-05', movimento: '2026-12-06' }, vr, 'paula');
+    t('Desistência antes da entrevista não informa a liderança direta', !cedo.some(function (x) { return x.alinhamento; }));
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {
