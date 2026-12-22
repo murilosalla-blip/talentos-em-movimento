@@ -216,7 +216,7 @@
   function paraNivel(p, k, conceito) { return Math.max(1, Math.min(5, baseDe(p, k) + conceito - 3)); }
   // Na vaga, a distância até o exigido usa os termos da escala da Mereo: é ela que explica o farol
   function conceito(i) {
-    return i.atende ? 'Dentro do esperado' : i.semAvaliacao ? 'Não informada' : ESCALA[i.exigido - i.nivel === 1 ? 1 : 0];
+    return D.base.resultados[chaveConceito(i)];
   }
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
   function chaveConceito(i) { return i.atende ? 'dentro' : i.semAvaliacao ? 'sem' : i.exigido - i.nivel === 1 ? 'parcial' : 'distante'; }
@@ -236,7 +236,7 @@
       return { ok: i.atende, essencial: i.essencial, nome: comp(i.competencia),
         detalhe: '<b>' + conceito(i) + '</b>' + quemAvaliou(i) };
     });
-    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: '<b>' + (r.faltaFormacao ? 'A desenvolver' : 'Dentro do esperado') + '</b>' });
+    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: '<b>' + D.base.resultados[r.faltaFormacao ? 'sem' : 'dentro'] + '</b>' });
     var grupo = function (titulo, atende) {
       var itens = todos.filter(function (x) { return x.ok === atende; }).sort(function (a, b) { return b.essencial - a.essencial; });
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' +
@@ -451,7 +451,7 @@
     var linha = function (ok, id, nome, obrigatoria, quem, resultado, classe) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
         '<span class="nome">' + nome + '</span><span class="exigencia"' + explica(obrigatoria ? 'obrigatoria' : 'desejavel') + '>' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
-        '<span class="resultado' + (classe || '') + '"' + explica(ok ? 'dentro' : classe ? classe.trim() : 'sem') + '>' + (resultado || (ok ? 'Dentro do esperado' : 'Não informada')) + '</span>' +
+        '<span class="resultado' + (classe || '') + '"' + explica(ok ? 'dentro' : classe ? classe.trim() : 'sem') + '>' + (resultado || D.base.resultados[ok ? 'dentro' : 'sem']) + '</span>' +
         '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '"' + explica(quem === 'Líder' ? 'lider' : quem === 'Você' ? 'voce' : 'ninguem') + '>' + quem + '</span>' +
         (ok ? '' : '<span class="acao">' + botaoPdi(id) + '</span>') + '</li>';
     };
@@ -466,8 +466,8 @@
     };
     var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var chaves = r.itens.map(chaveConceito);
     if (v.formacaoExigida) chaves.push(r.faltaFormacao ? 'sem' : 'dentro');
-    var contagem = [['dentro', 'Dentro do esperado'], ['parcial', ESCALA[1]], ['distante', ESCALA[0]], ['sem', 'Não informada']]
-      .map(function (c) { return { chave: c[0], nome: c[1], n: chaves.filter(function (k) { return k === c[0]; }).length }; })
+    var contagem = Object.keys(D.base.resultados)
+      .map(function (c) { return { chave: c, nome: D.base.resultados[c], n: chaves.filter(function (k) { return k === c; }).length }; })
       .filter(function (c) { return c.n; });
     var placar = '<div class="placar"><div class="barra-placar" aria-hidden="true">' +
       contagem.map(function (c) { return '<i class="' + c.chave + '" style="flex-grow:' + c.n + '"></i>'; }).join('') + '</div><ul class="limpa">' +

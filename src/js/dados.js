@@ -540,13 +540,15 @@
       obrigatoria: 'Requisito principal da vaga. Pesa o dobro no farol.',
       desejavel: 'Conta a favor, com metade do peso de uma obrigatória.',
       dentro: 'Você atende o que a vaga pede.',
-      parcial: 'Você está 1 nível abaixo do que a vaga pede.',
-      distante: 'Você está 2 ou mais níveis abaixo do que a vaga pede.',
+      parcial: 'Falta pouco para o que a vaga pede.',
+      distante: 'Falta bastante para o que a vaga pede.',
       sem: 'Ainda não está no seu perfil.',
       lider: 'Avaliação do seu líder. Vale sobre a autoavaliação.',
       voce: 'Sua autoavaliação. Vale até o líder avaliar.',
       ninguem: 'Ainda sem avaliação.'
     },
+    // como cada competência aparece em relação à vaga (a escala de 1 a 4 fica só no Perfil)
+    resultados: { dentro: 'Atende a vaga', parcial: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada' },
     textosFaixa: {
       agora: 'Aderente: você atende os requisitos principais da vaga.',
       breve: 'Parcialmente aderente: faltam poucos requisitos.',
