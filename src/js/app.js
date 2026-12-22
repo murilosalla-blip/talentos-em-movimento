@@ -268,7 +268,7 @@
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p></div></div>' +
       '<div class="linha">' + farol(x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
-        : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
+        : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
   }
   // O gap que, desenvolvido, melhora a aderência no maior número de vagas
   function gapQueAbre() {
