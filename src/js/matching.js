@@ -8,9 +8,9 @@
   'use strict';
 
   var FAIXAS = {
-    agora: { id: 'agora', nome: 'Pronto agora', prazo: '', ordem: 0 },
-    breve: { id: 'breve', nome: 'Pronto em breve', prazo: 'estimativa de até 6 meses', ordem: 1 },
-    desenvolvimento: { id: 'desenvolvimento', nome: 'Em desenvolvimento', prazo: 'estimativa de 1 ano ou mais', ordem: 2 }
+    agora: { id: 'agora', nome: 'Aderente', prazo: '', ordem: 0 },
+    breve: { id: 'breve', nome: 'Parcialmente aderente', prazo: 'estimativa de até 6 meses', ordem: 1 },
+    desenvolvimento: { id: 'desenvolvimento', nome: 'Pouco aderente', prazo: 'estimativa de 1 ano ou mais', ordem: 2 }
   };
   var PESO_ESSENCIAL = 2, PESO_DESEJAVEL = 1;
   var CORTE_AGORA = 0.9, CORTE_BREVE = 0.7, FOLGA = 1e-9;
@@ -79,5 +79,35 @@
     });
   }
 
-  global.Matching = { FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  /* ---- Rumo de carreira: organiza a lista, nunca entra na nota ---- */
+  function funcao(cargo) {
+    if (/^Coordena/.test(cargo)) return 'Coordenação';
+    if (/^Supervis/.test(cargo)) return 'Supervisão';
+    if (/^Gerente/.test(cargo)) return 'Gerência';
+    if (/^Diretor/.test(cargo)) return 'Direção';
+    return cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
+  }
+  function degrau(cargo) {
+    if (/^Diretor/.test(cargo)) return 7;
+    if (/^Gerente/.test(cargo)) return 6;
+    if (/^(Coordena|Supervis)/.test(cargo)) return 5;
+    if (/^Assistente/.test(cargo)) return 1;
+    if (/Júnior$/.test(cargo)) return 2;
+    return /(Sênior$|^Líder)/.test(cargo) ? 4 : 3;
+  }
+  // Com área e cargo escolhidos, a vaga precisa bater nos dois
+  function quer(pessoa, vaga) {
+    var r = pessoa.rumo || { areas: [], cargos: [] };
+    if (!r.areas.length && !r.cargos.length) return false;
+    return (!r.areas.length || r.areas.indexOf(vaga.area) > -1) && (!r.cargos.length || r.cargos.indexOf(vaga.funcao) > -1);
+  }
+  function movimento(pessoa, vaga) {
+    var t = [pessoa.area === vaga.area ? 'Mesma área' : 'Muda de área'];
+    if (funcao(pessoa.cargo) !== vaga.funcao) t.push('Muda de cargo');
+    var d = vaga.degrau - degrau(pessoa.cargo);
+    t.push(d > 0 ? 'Sobe de nível' : d < 0 ? 'Nível abaixo' : 'Mesmo nível');
+    return t;
+  }
+
+  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

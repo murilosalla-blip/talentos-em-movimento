@@ -27,7 +27,7 @@
   };
 
   var areas = {
-    cs: 'Customer Success', com: 'Comercial', ops: 'Operações', tec: 'Tecnologia', rh: 'Gente e Gestão'
+    cs: 'Customer Success', com: 'Comercial', ops: 'Operações', tec: 'Tecnologia', rh: 'Gente e Gestão', dir: 'Diretoria'
   };
 
   // "com:4 pes:2 dad:5*"  (* = autodeclarada, ainda não validada)
@@ -42,6 +42,7 @@
 
   // Nível do cargo: usado só para decidir quem é sugerido, nunca na nota
   function nivelDoCargo(cargo) {
+    if (/^Diretor/.test(cargo)) return 5;
     if (/^Gerente/.test(cargo)) return 4;
     if (/^(Coordena|Supervis)/.test(cargo)) return 3;
     return /^Assistente/.test(cargo) ? 1 : 2;
@@ -63,14 +64,18 @@
       interesseMudar: !!e.interesseMudar,
       aceitaSugestao: e.aceitaSugestao !== false,
       pdi: e.pdi || [],
+      rumo: e.rumo || { areas: [], cargos: [] },
       sobre: e.sobre || ''
     };
   }
 
   var pessoas = [
+    pessoa('helena', 'Helena Monteiro', 'Diretora-Presidente', 'dir', null, '2016-01-11',
+      ['Feminino', '1976-04-18', 'Casada', 2], 'com:5 pes:5 pla:5 fin:5 neg:4'),
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
       ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3', {
         interesseMudar: true,
+        rumo: { areas: ['cs', 'tec'], cargos: ['Analista de Customer Success', 'Product Owner', 'Analista de Dados'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
         historico: [['Assistente Comercial', '2023-03-06', '2024-08-31'], ['Analista Comercial Pleno', '2024-09-01', null]],
         formacao: [['Graduação em Administração', 'Faculdade Horizonte', 2019], ['MBA em Gestão de Clientes', 'Escola Aurora', 2025]],
@@ -79,7 +84,7 @@
           okrs: [['Melhorar a experiência de entrada de clientes', 82]] },
         pdi: ['Treinamento “Negociação na prática”']
       }),
-    pessoa('paula', 'Paula Ferraz', 'Gerente Comercial', 'com', null, '2018-07-02',
+    pessoa('paula', 'Paula Ferraz', 'Gerente Comercial', 'com', 'helena', '2018-07-02',
       ['Feminino', '1984-11-02', 'Casada', 2], 'com:5 pes:4 dad:3 pla:4 neg:5 cli:4 ven:5 fin:3'),
     pessoa('thiago', 'Thiago Barros', 'Executivo de Contas', 'com', 'paula', '2021-01-18',
       ['Masculino', '1991-02-20', 'Casado', 1], 'com:4 neg:4 ven:5 cli:3 dad:2 pla:3 pes:2', { interesseMudar: true }),
@@ -88,10 +93,11 @@
     pessoa('felipe', 'Felipe Araújo', 'Assistente Comercial', 'com', 'paula', '2025-10-13',
       ['Masculino', '2003-01-09', 'Solteiro', 0], 'com:3 ven:2 cli:3', { formacao: [], historico: [] }),
 
-    pessoa('rafael', 'Rafael Nunes', 'Gerente de Customer Success', 'cs', null, '2019-02-11',
+    pessoa('rafael', 'Rafael Nunes', 'Gerente de Customer Success', 'cs', 'helena', '2019-02-11',
       ['Masculino', '1987-06-25', 'Casado', 2], 'com:5 pes:4 dad:4 pla:4 neg:4 cli:5 prj:4'),
     pessoa('lucas', 'Lucas Teixeira', 'Analista de Customer Success Sênior', 'cs', 'rafael', '2020-05-04',
-      ['Masculino', '1993-12-03', 'Solteiro', 0], 'com:4 pes:3 dad:4 pla:3 neg:3 cli:5 pro:3', { interesseMudar: true }),
+      ['Masculino', '1993-12-03', 'Solteiro', 0], 'com:4 pes:3 dad:4 pla:3 neg:3 cli:5 pro:3', { interesseMudar: true,
+        historico: [['Analista Comercial', '2020-05-04', '2022-06-30'], ['Analista de Customer Success Sênior', '2022-07-01', null]] }),
     pessoa('ana', 'Ana Ribeiro', 'Analista de Customer Success', 'cs', 'rafael', '2022-08-22',
       ['Feminino', '1998-03-17', 'Solteira', 0], 'com:4 pes:2 dad:3 pla:3 neg:2 cli:4 ino:4 prj:4', {
         certificacoes: ['po'] }),
@@ -100,7 +106,7 @@
     pessoa('julia', 'Júlia Mendes', 'Analista de Suporte ao Cliente', 'cs', 'rafael', '2025-03-17',
       ['Feminino', '1972-04-04', 'Viúva', 1], 'com:4 cli:4 pro:2 dad:2*'),
 
-    pessoa('bruno', 'Bruno Carvalho', 'Gerente de Operações', 'ops', null, '2017-04-03',
+    pessoa('bruno', 'Bruno Carvalho', 'Gerente de Operações', 'ops', 'helena', '2017-04-03',
       ['Masculino', '1980-09-19', 'Casado', 1], 'com:4 pes:5 pla:5 pro:5 fin:4'),
     pessoa('carla', 'Carla Duarte', 'Analista de Processos Sênior', 'ops', 'bruno', '2020-11-16',
       ['Feminino', '1990-01-28', 'Casada', 1], 'com:3 pes:2 dad:4 pla:4 pro:5 fin:2 prj:4', { interesseMudar: true }),
@@ -111,7 +117,7 @@
     pessoa('mateus', 'Mateus Rocha', 'Assistente de Operações', 'ops', 'bruno', '2024-07-01',
       ['Masculino', '2001-05-30', 'Solteiro', 0], 'pro:3 pla:2 tec:2'),
 
-    pessoa('diego', 'Diego Moreira', 'Gerente de Tecnologia', 'tec', null, '2019-10-07',
+    pessoa('diego', 'Diego Moreira', 'Gerente de Tecnologia', 'tec', 'helena', '2019-10-07',
       ['Masculino', '1985-03-12', 'Casado', 0], 'com:3 pes:4 dad:4 tec:5 pro:4 prj:5 ino:4'),
     pessoa('larissa', 'Larissa Freitas', 'Analista de Dados', 'tec', 'diego', '2021-06-14',
       ['Feminino', '1994-07-21', 'Casada', 0], 'com:3 dad:5 tec:4 pro:3 ino:3', { interesseMudar: true }),
@@ -119,19 +125,21 @@
       ['Masculino', '1997-02-02', 'Solteiro', 0], 'com:2 dad:3 tec:5 pro:2 ino:4'),
     pessoa('priscila', 'Priscila Gomes', 'Analista de Produto', 'tec', 'diego', '2023-09-18',
       ['Feminino', '1992-09-09', 'Casada', 2], 'com:4 dad:3 tec:3 cli:4 prj:4 ino:4', {
-        certificacoes: ['po'], interesseMudar: true }),
+        certificacoes: ['po'], interesseMudar: true,
+        historico: [['Analista Comercial', '2023-09-18', '2025-02-28'], ['Analista de Produto', '2025-03-01', null]] }),
     pessoa('rodrigo', 'Rodrigo Leal', 'Analista de Infraestrutura', 'tec', 'diego', '2018-12-03',
       ['Masculino', '1969-12-15', 'Divorciado', 2], 'com:3 tec:4 pro:4 pla:3 dad:3'),
 
-    pessoa('camila', 'Camila Prado', 'Analista de Gente e Gestão', 'rh', null, '2020-03-02',
+    pessoa('camila', 'Camila Prado', 'Analista de Gente e Gestão', 'rh', 'helena', '2020-03-02',
       ['Feminino', '1989-10-05', 'Casada', 1], 'com:5 pes:3 dad:3 pla:4 cli:4')
   ];
 
   var certificacoes = { po: 'Certificação em Product Owner' };
 
-  function vaga(id, titulo, nivel, area, lider, descricao, exigencias, formacao) {
+  // funcao e degrau descrevem o movimento de carreira; não entram na nota
+  function vaga(id, titulo, funcao, degrau, nivel, area, lider, descricao, exigencias, formacao) {
     return {
-      id: id, titulo: titulo, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
+      id: id, titulo: titulo, funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
       formacaoExigida: formacao || null,
       exigencias: exigencias.split(' ').map(function (t) {
         var p = t.split(':'); // comp:nivel:E (essencial) ou D (desejável)
@@ -141,21 +149,27 @@
   }
 
   var vagas = [
-    vaga('cs-coord', 'Coordenação de Customer Success', 3, 'cs', 'rafael',
+    vaga('cs-coord', 'Coordenação de Customer Success', 'Coordenação', 5, 3, 'cs', 'rafael',
       'Liderar o time que garante que clientes usem e renovem a solução.',
       'com:4:E pes:3:E dad:4:D pla:3:D neg:3:D'),
-    vaga('dados-sr', 'Análise de Dados Sênior', 2, 'tec', 'diego',
+    vaga('dados-sr', 'Analista de Dados Sênior', 'Analista de Dados', 4, 2, 'tec', 'diego',
       'Transformar dados de produto e clientes em decisões.',
       'dad:4:E tec:4:E com:3:D pro:3:D'),
-    vaga('ops-sup', 'Supervisão de Operações', 3, 'ops', 'bruno',
+    vaga('ops-sup', 'Supervisão de Operações', 'Supervisão', 5, 3, 'ops', 'bruno',
       'Conduzir o time de operações, prazos e custos.',
       'pro:4:E pes:3:E pla:4:E fin:3:D'),
-    vaga('contas', 'Executivo de Contas Estratégicas', 2, 'com', 'paula',
+    vaga('contas', 'Executivo de Contas Estratégicas', 'Executivo de Contas', 4, 2, 'com', 'paula',
       'Cuidar das maiores contas e ampliar o relacionamento.',
       'ven:4:E neg:4:E cli:3:E com:3:D'),
-    vaga('po', 'Product Owner', 2, 'tec', 'diego',
+    vaga('po', 'Product Owner', 'Product Owner', 4, 2, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
-      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po')
+      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po'),
+    vaga('cs-sr', 'Analista de Customer Success Sênior', 'Analista de Customer Success', 4, 2, 'cs', 'rafael',
+      'Cuidar de clientes estratégicos, da entrada à renovação.',
+      'cli:4:E com:4:E dad:3:D prj:3:D'),
+    vaga('intel', 'Analista de Inteligência Comercial', 'Analista de Inteligência Comercial', 4, 2, 'com', 'paula',
+      'Transformar dados da carteira em prioridades para o time comercial.',
+      'dad:4:E cli:3:E ven:3:D pla:3:D')
   ];
 
   var vagasPreenchidas = [

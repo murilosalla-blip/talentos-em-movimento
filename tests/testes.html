@@ -69,6 +69,16 @@
     D.vagas.forEach(function (v) { linhas.push('      sugeridos ' + v.id + ': ' + M.sugeridos(D.pessoas, v, []).map(function (l) { return l.pessoa.id; }).join(', ')); });
     t('R10: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
 
+    var grupo = function (quer, verde) {
+      return D.vagas.filter(function (v) { return M.quer(pessoa('marina'), v) === quer && (M.avaliar(pessoa('marina'), v).faixa.id !== 'desenvolvimento') === verde; }).map(function (v) { return v.id; }).join(',');
+    };
+    t('Rumo: quero e combino', grupo(true, true) === 'po,cs-sr', grupo(true, true));
+    t('Rumo: quero', grupo(true, false) === 'dados-sr', grupo(true, false));
+    t('Rumo: combinam comigo', grupo(false, true) === 'cs-coord,intel', grupo(false, true));
+    t('Movimento: muda de área e cargo, sobe de nível', M.movimento(pessoa('marina'), vaga('po')).join('|') === 'Muda de área|Muda de cargo|Sobe de nível');
+    var semRumo = copia(pessoa('marina')); semRumo.rumo = { areas: [], cargos: [] };
+    t('O rumo não altera a nota', D.vagas.every(function (v) { return M.avaliar(semRumo, v).aderencia === M.avaliar(pessoa('marina'), v).aderencia; }));
+
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {
