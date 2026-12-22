@@ -486,7 +486,7 @@
       placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
-        : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
+        : v.situacao !== 'aberta' ? '' : barrada(v) ? avisoElegibilidade(v) : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       (processo ? historicoProcesso(v, processo) : '') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
@@ -501,8 +501,11 @@
     var fora = criterios(v), textos = D.base.elegibilidade.textos;
     return fora.length ? '<p class="elegibilidade">' + fora.map(function (f) { return textos[f]; }).join(' ') + '</p>' : '';
   }
+  // fora do nível ou do próximo, a candidatura não é aceita; tempo no cargo só avisa
+  function barrada(v) { return criterios(v).indexOf('nivel') > -1; }
   // a pergunta aparece sempre, inclusive quando a vaga é da própria liderança direta
   function perguntaEnvio(v) {
+    if (barrada(v)) return avisoElegibilidade(v);
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
@@ -849,6 +852,7 @@
     'abrir-vaga': function (id) { janelaVaga(id); },
     enviar: function (id) {
       var parte = id.split(':'), v = vaga(parte[0]);
+      if (barrada(v)) return;
       var antiga = candidaturasMinhas().filter(function (c) { return c.vaga === v.id; })[0];
       var anteriores = [];
       if (antiga) {

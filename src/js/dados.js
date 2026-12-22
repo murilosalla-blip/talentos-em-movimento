@@ -552,10 +552,10 @@
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
     // a regra de pontos de cada nível do farol (os mesmos cortes do matching.js)
-    // elegibilidade: não bloqueia o envio nem entra na aderência; quem avalia fica sabendo
+    // elegibilidade (fora da aderência): pouco tempo no cargo só avisa; vaga fora do nível impede a candidatura
     elegibilidade: {
       mesesNoCargo: 6,
-      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Esta vaga não é do seu nível nem do próximo.' }
+      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
     },
     textosFaixa: {
       agora: '90% dos pontos ou mais, com todas as obrigatórias atendidas',
