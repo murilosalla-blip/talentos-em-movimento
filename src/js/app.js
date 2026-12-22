@@ -284,18 +284,9 @@
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
-  var melhorVaga = '';
-  function selosRecomendacao(x) {
-    if (x.v.id !== melhorVaga) return '';
-    var motivos = ['Você atende todos os requisitos obrigatórios'];
-    if (x.quer) motivos.push('está nos seus interesses');
-    if (x.v.degrau > M.degrau(eu().cargo)) motivos.push('é um passo acima do seu nível');
-    if (x.v.area === eu().area) motivos.push('é da sua área');
-    return '<span class="melhor"' + dica(motivos.join(', ') + '.', true) + '>★ Mais combina com você</span>';
-  }
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
-    return '<article class="cartao vaga-cartao">' + selosRecomendacao(x) +
+    return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(x.r.faixa) + '</div><p class="pequeno">' + movimento(x.v) + '</p>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
@@ -349,10 +340,6 @@
     var desistidas = minhas.filter(function (c) { return c.situacao === 'retirada'; }).map(function (c) { return c.vaga; });
     var interesses = livres.filter(GRUPOS_VAGA[0][1]);
     var combinam = livres.filter(GRUPOS_VAGA[1][1]).filter(function (x) { return desistidas.indexOf(x.v.id) < 0; });
-    var melhor = livres.filter(function (x) {
-      return desistidas.indexOf(x.v.id) < 0 && x.r.faixa.id === 'agora' && M.proximo(p, x.v.degrau) && (x.quer || x.sugerir);
-    }).sort(function (a, b) { return b.pontos - a.pontos; })[0];
-    melhorVaga = melhor ? melhor.v.id : '';
     var lista = function (itens, vazioTexto) {
       return itens.length ? itens.map(cartaoVaga).join('') : '<div class="cartao"><p class="sub">' + vazioTexto + '</p></div>';
     };
