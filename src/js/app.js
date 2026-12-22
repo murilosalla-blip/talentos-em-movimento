@@ -62,25 +62,6 @@
   }
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
-  // a conta do farol: cada competência vale o peso vezes o quanto já se atinge do exigido
-  function calculo(v, r) {
-    var peso = function (i) { return i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel; };
-    var ganho = function (i) { return Math.min(i.nivel / i.exigido, 1) * peso(i); };
-    var num = function (n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
-    var possivel = r.itens.reduce(function (s, i) { return s + peso(i); }, 0);
-    var feito = r.itens.reduce(function (s, i) { return s + ganho(i); }, 0);
-    var obrig = r.itens.filter(function (i) { return i.essencial && !i.atende; });
-    var motivo = r.faixa.id === 'agora' ? 'agora'
-      : r.faixa.id === 'desenvolvimento' ? (obrig.some(function (i) { return i.exigido - i.nivel > 1; }) ? 'poucoObrigatoria' : 'poucoTotal')
-        : obrig.length ? 'breveObrigatoria' : r.faltaFormacao ? 'breveFormacao' : 'breveTotal';
-    return '<div class="calculo"><p class="total">Aderência <b>' + Math.floor(r.aderencia * 100 + 1e-6) + '%</b> · ' + num(feito) + ' de ' + possivel + ' pontos</p>' +
-      '<p class="pequeno">' + D.base.decisao[motivo] + '</p>' +
-      '<details data-chave="calculo"' + (abertos.calculo ? ' open' : '') + '><summary>Ver cálculo</summary>' +
-      '<table><thead><tr><th scope="col">Competência</th><th scope="col">Peso</th><th scope="col">Pontos</th></tr></thead><tbody>' +
-      r.itens.map(function (i) { return '<tr><th scope="row">' + comp(i.competencia) + '</th><td>' + peso(i) + '</td><td>' + num(ganho(i)) + ' de ' + peso(i) + '</td></tr>'; }).join('') +
-      '</tbody><tfoot><tr><th scope="row">Total</th><td>' + possivel + '</td><td>' + num(feito) + '</td></tr></tfoot></table>' +
-      '<p class="pequeno">Obrigatória tem peso ' + M.PESOS.obrigatoria + ' e desejável, peso ' + M.PESOS.desejavel + '. Cada uma soma pelo quanto você já atinge do exigido.' + (v.formacaoExigida ? ' A formação exigida não soma pontos.' : '') + '</p></details></div>';
-  }
   function farol(r) {
     return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
@@ -483,18 +464,25 @@
         return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação', conceito(i), classeConceito(i));
       }).join('') + '</ul></section>' : '';
     };
-    var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var chaves = r.itens.map(chaveConceito);
-    if (v.formacaoExigida) chaves.push(r.faltaFormacao ? 'sem' : 'dentro');
-    var contagem = Object.keys(D.base.resultados)
-      .map(function (c) { return { chave: c, nome: D.base.resultados[c], n: chaves.filter(function (k) { return k === c; }).length }; })
+    var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    // a barra: um pedaço por competência, com os pontos que ela soma, e o total no fim
+    var num = function (n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
+    var pedacos = r.itens.map(function (i) {
+      var peso = i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel, ganho = Math.min(i.nivel / i.exigido, 1) * peso;
+      return { chave: chaveConceito(i), nome: comp(i.competencia), ganho: ganho, peso: peso, texto: num(ganho), dica: comp(i.competencia) + ': ' + num(ganho) + ' de ' + peso + (peso > 1 ? ' pontos' : ' ponto') };
+    });
+    var feito = pedacos.reduce(function (s, x) { return s + x.ganho; }, 0), possivel = pedacos.reduce(function (s, x) { return s + x.peso; }, 0);
+    if (v.formacaoExigida) pedacos.push({ chave: r.faltaFormacao ? 'sem' : 'dentro', texto: '–', dica: D.certificacoes[v.formacaoExigida] + ': não soma pontos' });
+    var ordem = Object.keys(D.base.resultados);
+    pedacos.sort(function (a, b) { return ordem.indexOf(a.chave) - ordem.indexOf(b.chave); });
+    var contagem = ordem.map(function (c) { return { chave: c, nome: D.base.resultados[c], n: pedacos.filter(function (x) { return x.chave === c; }).length }; })
       .filter(function (c) { return c.n; });
-    var placar = '<div class="placar"><div class="barra-placar" aria-hidden="true">' +
-      contagem.map(function (c) { return '<i class="' + c.chave + '" style="flex-grow:' + c.n + '"></i>'; }).join('') + '</div><ul class="limpa">' +
-      contagem.map(function (c) { return '<li class="' + c.chave + '"' + explica(c.chave) + '><b>' + c.n + '</b> ' + c.nome + '</li>'; }).join('') + '</ul></div>';
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
+    var conta = num(feito) + ' de ' + possivel + ' pontos = ' + Math.floor(r.aderencia * 100 + 1e-6) + '% de aderência. Obrigatória vale até ' + M.PESOS.obrigatoria + ' e desejável até ' + M.PESOS.desejavel + '.';
+    var placar = '<div class="placar"><div class="barra-placar">' +
+      pedacos.map(function (x) { return '<span class="pedaco ' + x.chave + '"' + dica(x.dica, true) + '>' + x.texto + '</span>'; }).join('') +
+      '<b class="total"' + dica(conta, true) + '>' + num(feito) + ' de ' + possivel + '</b></div><ul class="limpa">' +
+      contagem.map(function (c) { return '<li class="' + c.chave + '"' + explica(c.chave) + '><b>' + c.n + '</b> ' + c.nome + '</li>'; }).join('') + '</ul></div>';    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
-      calculo(v, r) +
       placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
