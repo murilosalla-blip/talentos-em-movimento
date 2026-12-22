@@ -101,7 +101,13 @@
       return D.matriz[v.area].some(function (c) { return c.familia === v.familia && c.niveis.indexOf(v.senioridade) > -1; });
     }));
     var alvoN = copia(pessoa('marina')); alvoN.rumo = { areas: D.areasVagas, cargos: [], niveis: [] };
-    t('Sem senioridade marcada, nenhum interesse', !D.vagas.some(function (v) { return M.quer(alvoN, v); }));
+    var conta = function () { return D.vagas.filter(function (v) { return M.quer(alvoN, v); }).length; };
+    alvoN.rumo.areas = ['cs', 'tec']; var x = conta();
+    alvoN.rumo.cargos = ['cs|Analista de Customer Success', 'tec|Analista de Dados']; var y = conta();
+    alvoN.rumo.niveis = ['Sênior']; var z = conta();
+    t('Funil: área, depois cargo, depois senioridade reduzem as vagas', x > y && y >= z && z > 0, x + ' > ' + y + ' >= ' + z);
+    alvoN.rumo.cargos = []; t('Funil: a senioridade também reduz', conta() < x, conta() + ' de ' + x);
+    alvoN.rumo = { areas: D.areasVagas, cargos: [], niveis: [] };
     alvoN.rumo.niveis = ['Pleno'];
     var plenas = D.vagas.filter(function (v) { return M.quer(alvoN, v); });
     t('Pleno em outra área: mesmo nível aparece', plenas.length > 1 && plenas.every(function (v) { return v.senioridade === 'Pleno'; }) && plenas.some(function (v) { return v.area !== 'com'; }), plenas.length + ' vagas');

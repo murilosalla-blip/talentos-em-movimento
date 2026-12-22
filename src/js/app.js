@@ -311,7 +311,7 @@
       coluna('Minhas candidaturas', 'Vagas em que você está participando.', '<span class="conta">' + andamento.length + '</span>',
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
       coluna('Com base nos seus interesses', 'Vagas nas áreas, cargos e senioridades que você marcou.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
-        lista(interesses, 'Em Editar, escolha área e senioridade para ver vagas aqui.')) +
+        lista(interesses, 'Em Editar, escolha uma área para ver vagas aqui.')) +
       coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você atende todas as competências obrigatórias, fora dos seus interesses.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
@@ -321,8 +321,6 @@
   /* ---------- interesses de carreira ---------- */
   // Mesmo número da coluna do Início: vagas dos interesses ainda sem candidatura
   function contadorInteresses() {
-    var r = eu().rumo;
-    if (r.areas.length && !r.niveis.length) return '<p class="contador-vagas" role="status"><b>0</b><span>Escolha a senioridade para ver as vagas</span></p>';
     var minhas = vagasOrdenadas().filter(function (x) { return x.quer; });
     var livres = minhas.filter(function (x) { return !minhaCandidatura(x.v.id); }).length;
     var enviadas = minhas.length - livres;
