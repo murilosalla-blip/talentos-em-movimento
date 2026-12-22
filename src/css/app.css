@@ -271,6 +271,7 @@ button.item-int i { flex:none; width:18px; height:18px; border:1px solid #8B8F99
 button.item-int[aria-pressed="true"] { font-weight:600; }
 button.item-int[aria-pressed="true"] i { background:var(--acao); border-color:var(--acao); color:#fff; }
 button.item-int.fora { color:#8B8F99; }
+.qtd { color:var(--texto2); font-weight:400; }
 .grupo-int { font-size:.74rem; font-weight:700; text-transform:uppercase; color:var(--texto2); padding:8px 6px 2px; }
 .rodape-int { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 @media (max-width:900px) {

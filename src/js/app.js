@@ -330,10 +330,19 @@
   var opcoesInteresse = {};
   function chipsRumo() {
     var p = eu(), r = p.rumo;
+    var livres = vagasOrdenadas().filter(function (x) { return !minhaCandidatura(x.v.id); });
+    // quantas vagas a opção entrega, respeitando o que já está marcado nas outras colunas
+    var quantas = function (tipo, valor) {
+      var filtro = { areas: r.areas, cargos: r.cargos, niveis: r.niveis };
+      if (tipo === 'areas') filtro.areas = [valor];
+      if (tipo === 'cargos') { filtro.areas = [valor.split('|')[0]]; filtro.cargos = [valor]; }
+      if (tipo === 'niveis') filtro.niveis = [valor];
+      return livres.filter(function (x) { return M.quer({ rumo: filtro }, x.v); }).length;
+    };
     var item = function (tipo, valor, nome, fora) {
-      var marcado = r[tipo].indexOf(valor) > -1;
+      var marcado = r[tipo].indexOf(valor) > -1, n = quantas(tipo, valor);
       return '<button type="button" class="item-int' + (fora && !marcado ? ' fora' : '') + '" data-acao="chip" data-id="' + tipo + ':' + esc(valor) + '" aria-pressed="' + marcado + '"' +
-        (fora ? dica('Não há esse nível nos cargos escolhidos.') : '') + '><i aria-hidden="true">' + (marcado ? '✓' : '') + '</i>' + esc(nome) + '</button>';
+        (fora ? dica('Não há esse nível nos cargos escolhidos.') : '') + '><i aria-hidden="true">' + (marcado ? '✓' : '') + '</i><span>' + esc(nome) + ' <span class="qtd" aria-label="' + n + (n === 1 ? ' vaga' : ' vagas') + '">(' + n + ')</span></span></button>';
     };
     var escolhidas = D.areasVagas.filter(function (a) { return r.areas.indexOf(a) > -1; });
     // níveis que existem na matriz para as áreas e cargos marcados
