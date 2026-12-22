@@ -77,7 +77,6 @@
   }
   function fonte(modulo) { return '<span class="fonte"' + dica('Informação que vem do módulo ' + modulo + ' da plataforma.', true) + '>Fonte: módulo ' + modulo + '</span>'; }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
-  function movimento(v) { return '<span class="movimento"' + dica('Como esta vaga muda sua carreira em relação ao cargo atual.', true) + '>' + M.movimento(eu(), v).join(' · ') + '</span>'; }
 
   function candidaturasMinhas() { return E.candidaturas.filter(function (c) { return c.pessoa === EU; }); }
   function minhaCandidatura(vagaId) {
@@ -240,7 +239,7 @@
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
-      '<div class="linha">' + farol(x.r.faixa) + '</div><p class="pequeno">' + movimento(x.v) + '</p>' +
+      '<div class="linha">' + farol(x.r.faixa) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="mini" data-acao="candidatar" data-id="' + x.v.id + '">Candidatar-se</button><a class="botao sec mini" href="#c-vaga-' + x.v.id + '">Ver vaga</a>') + '</div></article>';
   }
@@ -393,7 +392,7 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + M.movimento(eu(), x.v).slice(1).join(' · ') + '</p><div class="linha">' + farol(x.r.faixa) +
+          '<p class="pequeno">' + D.areas[x.v.area] + '</p><div class="linha">' + farol(x.r.faixa) +
           (c ? '<span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span>' : '') + '</div></a>';
       }).join('');
     }).join('') : vazio(soSalvas ? 'Nenhuma vaga salva' : 'Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
@@ -440,7 +439,7 @@
     };
     return '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a>' +
       '<div class="topo-cartao"><h2>' + esc(v.titulo) + '</h2>' + farol(r.faixa) + '</div>' +
-      '<p class="pequeno">' + D.areas[v.area] + ' · ' + movimento(v) + '</p>' +
+      '<p class="pequeno">' + D.areas[v.area] + '</p>' +
       (convidado ? '<p class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</p>' : '') +
       '<p>' + esc(v.descricao) + '</p>' +
       '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'

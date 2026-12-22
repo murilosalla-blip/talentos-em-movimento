@@ -113,7 +113,6 @@ input[type=radio], input[type=checkbox] { width:18px; height:18px; flex:none; ma
 .farol.desenvolvimento { color:#B3261E; } .farol.desenvolvimento i { border:3px solid #B3261E; }
 .topo-cartao { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap; }
 .topo-cartao h3 a { text-decoration:none; font-size:1rem; }
-.movimento { font-weight:600; }
 .cab-pagina { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
 .rumo { display:flex; gap:10px; flex-wrap:wrap; align-items:center; color:var(--texto2); margin-bottom:14px; }
 .etapas { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
