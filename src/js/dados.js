@@ -32,28 +32,28 @@
   // Como fechar cada lacuna (módulos Treinamentos e PDI)
   var acoes = {
     com: 'Treinamento “Comunicação para influenciar”',
-    pes: 'PDI: conduzir reuniões individuais com mentoria da liderança',
+    pes: 'Conduzir reuniões individuais com mentoria da liderança',
     dad: 'Treinamento “Análise de dados para decisões”',
-    pla: 'PDI: planejar o trimestre de uma frente da área',
+    pla: 'Planejar o trimestre de uma frente da área',
     neg: 'Treinamento “Negociação na prática”',
-    cli: 'PDI: acompanhar atendimentos e entrevistar clientes',
+    cli: 'Acompanhar atendimentos e entrevistar clientes',
     pro: 'Treinamento “Mapeamento e melhoria de processos”',
-    prj: 'PDI: liderar um projeto entre áreas',
+    prj: 'Liderar um projeto entre áreas',
     tec: 'Treinamento “Fundamentos de programação”',
-    ven: 'PDI: acompanhar um ciclo comercial completo',
-    ino: 'PDI: conduzir um experimento de melhoria',
+    ven: 'Acompanhar um ciclo comercial completo',
+    ino: 'Conduzir um experimento de melhoria',
     fin: 'Treinamento “Orçamento e indicadores financeiros”',
-    col: 'PDI: apoiar uma entrega de outro time',
-    res: 'PDI: acompanhar uma meta da área do início ao fim',
+    col: 'Apoiar uma entrega de outro time',
+    res: 'Acompanhar uma meta da área do início ao fim',
     crm: 'Treinamento “CRM na rotina comercial”',
-    ret: 'PDI: conduzir um ciclo de renovação',
-    cam: 'PDI: planejar e medir uma campanha',
+    ret: 'Conduzir um ciclo de renovação',
+    cam: 'Planejar e medir uma campanha',
     mid: 'Treinamento “Marketing digital”',
     log: 'Treinamento “Cadeia de suprimentos”',
-    arq: 'PDI: mapear um processo de ponta a ponta',
+    arq: 'Mapear um processo de ponta a ponta',
     ctb: 'Treinamento “Conceitos contábeis e indicadores”',
-    dpe: 'PDI: facilitar um ciclo de desenvolvimento',
-    rec: 'PDI: acompanhar um processo seletivo'
+    dpe: 'Facilitar um ciclo de desenvolvimento',
+    rec: 'Acompanhar um processo seletivo'
   };
 
   var areas = {
@@ -156,7 +156,7 @@
       },
       interesseMudar: !!e.interesseMudar,
       aceitaSugestao: e.aceitaSugestao !== false,
-      pdi: e.pdi || [],
+      pdi: e.pdi || [], pdiAndamento: e.pdiAndamento || [],
       rumo: e.rumo || { areas: [], cargos: [], niveis: [] },
       sobre: e.sobre || ''
     };
@@ -175,7 +175,7 @@
         resultados: { ciclo: '2026.1', desempenho: 'Acima do esperado',
           metas: [['Retenção da carteira', 108], ['Propostas enviadas no prazo', 94]],
           okrs: [['Melhorar a experiência de entrada de clientes', 82]] },
-        pdi: ['Treinamento “Negociação na prática”']
+        pdi: ['Treinamento “Negociação na prática”'], pdiAndamento: ['Treinamento “Negociação na prática”']
       }),
     pessoa('paula', 'Paula Ferraz', 'Gerente Comercial', 'com', 'helena', '2018-07-02',
       ['Feminino', '1984-11-02', 'Casada', 2], 'com:5 pes:4 dad:3 pla:4 neg:5 cli:4 ven:5 fin:3'),
@@ -549,6 +549,8 @@
     },
     // como cada competência aparece em relação à vaga (a escala de 1 a 4 fica só no Perfil)
     resultados: { dentro: 'Atende a vaga', parcial: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada' },
+    // situação da ação de PDI, com os nomes da Plataforma Mereo
+    statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
     textosFaixa: {
       agora: 'Aderente: você atende os requisitos principais da vaga.',
       breve: 'Parcialmente aderente: faltam poucos requisitos.',

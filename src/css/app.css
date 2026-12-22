@@ -461,3 +461,4 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .distante, .placar li.distante::before { background:#C43333; }
 .barra-placar .sem, .placar li.sem::before { background:#B4B6BD; }
 .comps .exigencia, .comps .resultado, .comps .quem { cursor:help; }
+.status-pdi { display:inline-block; font-size:.72rem; color:var(--ambar); font-weight:600; margin-right:8px; }
