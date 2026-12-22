@@ -859,9 +859,10 @@
     'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
       abrirJanela('Alinhamento com sua liderança direta',
-        '<p>' + (vaga(id).lider === eu().lider ? 'Você vai registrar o alinhamento da sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : (minhaCandidatura(id) || {}).situacao === 'entrevista' ? 'Sua liderança direta já foi informada da entrevista. Registre o alinhamento da candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : 'Ao registrar, sua liderança direta passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.') + '</p>' +
-        '<p>Caso ainda não tenha feito o alinhamento, sugerimos que faça antes.</p>' +
-        '<p class="orientacao"><b>Depois de registrar, não é possível voltar atrás.</b></p>' +
+        (vaga(id).lider === eu().lider
+          ? '<p>Você vai registrar o alinhamento da candidatura à vaga de <b>' + esc(vaga(id).titulo) + '</b>. Depois do registro, não é possível desfazer.</p>'
+          : '<p>Converse com sua liderança direta sobre a vaga de <b>' + esc(vaga(id).titulo) + '</b> antes de registrar. Depois do registro, ela passa a ver a candidatura e não é possível desfazer.</p>' +
+            '<p>Se você avançar para a entrevista sem registrar, ela será informada automaticamente.</p>') +
         '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, registrar</button>' +
         '<button type="button" class="sec" data-acao="fechar">Ainda não alinhei</button></div>');
     },
