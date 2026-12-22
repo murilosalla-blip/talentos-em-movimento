@@ -519,7 +519,7 @@
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
     etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
-      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Alinhamento entre líderes', 'O líder da vaga e o seu líder direto combinam a transição.'], ['Decisão', 'Resultado do processo.']],
+      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Líderes', 'O líder da vaga e o seu líder direto combinam a transição.', 'Alinhamento entre lideranças'], ['Decisão', 'Resultado do processo.']],
     etapaDe: { enviada: 0, analise: 1, entrevista: 2, alinhamento: 3, aprovada: 4, recusada: 4 },
     // etapas percorridas por quem já saiu do processo
     percurso: { aprovada: [0, 1, 2, 3, 4], recusada: [0, 1, 2, 4], encerrada: [0, 1], congelada: [0, 1, 2], retirada: [0] },

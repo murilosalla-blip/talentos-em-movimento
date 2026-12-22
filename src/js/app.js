@@ -186,7 +186,7 @@
     var meuLider = eu().lider;
     return '<section><h3 class="titulo-grupo">Histórico do processo</h3><ol class="limpa processo">' + D.historico(c, v, meuLider).map(function (h) {
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
-      var nome = ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Entre ' + esc(nomeDe(v.lider)) + ' (líder da vaga) e ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
+      var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Entre ' + esc(nomeDe(v.lider)) + ' (líder da vaga) e ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
       if (h.pendente) return '<li class="pendente"><b>' + nome + '</b></li>';
       var dias = diasDesde(h.data);
       var texto = h.atual
