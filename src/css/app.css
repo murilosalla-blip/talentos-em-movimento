@@ -343,3 +343,9 @@ button.item-int.fora { color:#8B8F99; }
   .fundo-janela { align-items:flex-end; padding:0; }
   .caixa { border-radius:8px 8px 0 0; max-height:92%; }
 }
+.ficha { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0; background:var(--cab); border:1px solid var(--borda); border-radius:4px; padding:10px 12px; }
+.ficha dt { font-size:.7rem; text-transform:uppercase; font-weight:700; color:var(--texto2); }
+.ficha dd { margin:0; font-weight:600; font-size:.85rem; }
+.titulo-grupo { border-bottom:2px solid var(--borda); padding-bottom:4px; margin-bottom:4px; }
+em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--texto2); border:1px solid var(--borda); border-radius:3px; padding:0 4px; }
+@media (max-width:900px) { .ficha { grid-template-columns:repeat(2,minmax(0,1fr)); } }

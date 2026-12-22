@@ -179,9 +179,10 @@
   }
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';
+    var propria = vaga(c.vaga).lider === eu().lider;
     return c.alinhamento === 'sim'
       ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança direta acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com sua liderança direta</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança direta não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
   var ESCALA = D.base.escala;
@@ -225,11 +226,10 @@
       caixa.style.top = Math.max(60, Math.min(a.top - 10, window.innerHeight - altura - 8)) + 'px';
     }
   }
-  function gestorDaVaga(v) { return '<p class="pequeno">Gestor da vaga: <b>' + esc(nomeDe(v.lider)) + '</b></p>'; }
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p>' + gestorDaVaga(v) + '</div></div>' +
+      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
       (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista. Para essa fase, caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança direta.</p>' : '') +
@@ -239,7 +239,7 @@
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p>' + gestorDaVaga(x.v) + '</div></div>' +
+      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(x.r.faixa) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
@@ -298,7 +298,7 @@
     var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
       var falta = r.itens.filter(function (i) { return !i.atende; }).map(function (i) { return comp(i.competencia); });
-      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3>' + gestorDaVaga(v) + '<p><span class="selo"' + dica('Processo encerrado para você.', true) + '>' + SITUACOES[c.situacao] + '</span></p>' +
+      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p><span class="selo"' + dica('Processo encerrado para você.', true) + '>' + SITUACOES[c.situacao] + '</span></p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
     var extras = destaques();
@@ -393,7 +393,7 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + '</p>' + gestorDaVaga(x.v) + '<div class="linha">' + farol(x.r.faixa) +
+          '<p class="pequeno">' + D.areas[x.v.area] + '</p><div class="linha">' + farol(x.r.faixa) +
           (c ? '<span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span>' : '') + '</div></a>';
       }).join('');
     }).join('') : vazio(soSalvas ? 'Nenhuma vaga salva' : 'Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
@@ -412,66 +412,64 @@
     if (simular.formacao && v.formacaoExigida) certs.push(v.formacaoExigida);
     return M.calcular(comps, certs, v);
   }
-  // emJanela: a mesma descrição da aba Vagas, sem os botões do topo (o envio fica no rodapé do popup)
+  // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
     if (vagaSimulada !== v.id) { simular = {}; vagaSimulada = v.id; }
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var marcados = Object.keys(simular).filter(function (k) { return simular[k]; }).length;
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
-    var linhaOk = function (nome, detalhe) {
-      return '<div class="requisito"><b class="marca-req" aria-label="Atende">✓</b><div><h3>' + nome + '</h3></div><span class="pequeno">' + detalhe + '</span></div>';
+    var linha = function (ok, id, nome, obrigatoria, detalhe, acao) {
+      return '<div class="requisito' + (ok ? '' : ' falta') + '"><b class="marca-req" aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</b>' +
+        '<div><h3>' + nome + ' <em class="peso">' + (obrigatoria ? 'obrigatória' : 'desejável') + '</em></h3>' + (ok ? '' : '<p class="pequeno">' + acao + '</p>') + '</div>' +
+        '<div class="direita"><span class="pequeno">' + detalhe + '</span>' + (ok ? '' : '<button type="button" class="chip" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">Simular</button>') + '</div></div>';
     };
-    var linhaFalta = function (id, nome, detalhe, acao) {
-      return '<div class="requisito falta"><b class="marca-req" aria-label="Falta">!</b><div><h3>' + nome + '</h3><p class="pequeno">' + acao + '</p></div>' +
-        '<div class="direita"><span class="pequeno">' + detalhe + '</span><button type="button" class="chip" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">Simular</button></div></div>';
+    var grupo = function (titulo, tipo) {
+      var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
+      return itens.length ? '<section><h3 class="titulo-grupo">' + titulo + '</h3>' + itens.map(function (i) {
+        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, quemAvaliou(i), D.acoes[i.competencia]);
+      }).join('') + '</section>' : '';
     };
-    var faltam = lacunas.map(function (i) {
-      var detalhe = quemAvaliou(i);
-      return linhaFalta(i.competencia, comp(i.competencia), detalhe, D.acoes[i.competencia]);
-    }).join('');
-    if (r.faltaFormacao) faltam += linhaFalta('formacao', D.certificacoes[v.formacaoExigida], 'formação exigida', 'Informe no perfil quando concluir');
-    var tem = r.itens.filter(function (i) { return i.atende; }).map(function (i) { return linhaOk(comp(i.competencia), quemAvaliou(i)); }).join('');
-    if (v.formacaoExigida && !r.faltaFormacao) tem += linhaOk(D.certificacoes[v.formacaoExigida], 'concluída');
+    var formacao = v.formacaoExigida ? '<section><h3 class="titulo-grupo">Formação exigida</h3>' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, r.faltaFormacao ? 'Não informada' : 'Concluída', 'Informe no perfil quando concluir') + '</section>' : '';
+    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
     var sim = marcados ? simulado(v) : null;
     var caminho = mesmoCaminho(v);
     var contato = function (q, papel) {
       return '<a class="contato" href="#c-pessoa-' + q.id + '">' + avatar(q) + '<span><b>' + esc(q.nome) + '</b><small>' + papel + '</small></span></a>';
     };
-    return (emJanela ? '<article class="pilha"><div>' + farol(r.faixa) + '</div>' : '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a>' +
-      '<div class="topo-cartao"><h2>' + esc(v.titulo) + '</h2>' + farol(r.faixa) + '</div>') +
-      '<p class="pequeno">' + D.areas[v.area] + '</p>' + gestorDaVaga(v) + '' +
-      (convidado ? '<p class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</p>' : '') +
-      '<p>' + esc(v.descricao) + '</p>' +
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
+    return (emJanela ? '<article class="pilha">' : '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
+      '<div class="linha">' + farol(r.faixa) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
-      '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>') +
-      (faltam ? '<div class="cab"><h3>Gaps para a vaga' + (r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</h3></div>' +
-        (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
-        '<div>' + faltam + '</div>' +
-        (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') : '') +
-      (tem ? '<div class="cab"><h3>Você já atende</h3>' + fonte('Competências') + '</div><div>' + tem + '</div>' : '') +
-      '<h3>Quem procurar</h3><div class="contatos">' + contato(pessoa(v.lider), 'Lidera a vaga') +
+        '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>') +
+      '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
+      '<p class="resumo-req"><b>Você atende ' + atendidos + ' de ' + total + '</b>' + (lacunas.length && r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</p>' +
+      (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
+      grupo('Hard skills', 'hard') + grupo('Soft skills', 'soft') + formacao +
+      (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') +
+      '<h3 class="titulo-grupo">Quem procurar</h3><div class="contatos">' + contato(pessoa(v.lider), 'Gestor da vaga') +
       caminho.map(function (q) { return contato(q, 'Já fez esse caminho'); }).join('') + '</div>' +
       '<p class="pequeno">Sugestão por regras, só com competências e formação. A decisão é de pessoas.</p></article>';
   }
 
   /* ---------- candidatura ---------- */
+  // a pergunta aparece sempre, inclusive quando a vaga é da própria liderança direta
   function perguntaEnvio(v) {
-    var p = eu();
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
     return jaCompartilhada
-      ? '<p>Sua liderança direta já acompanha esta vaga, porque você já registrou o alinhamento.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
-      : v.lider === p.lider ? '<p>Quem lidera esta vaga é sua liderança direta, que receberá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
+      ? '<p>Você já registrou o alinhamento desta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Você já fez o alinhamento com sua liderança direta sobre esta vaga?</b><br><span class="pequeno">O alinhamento pode ajudar no seu próximo passo. Qualquer resposta é bem-vinda e não muda sua aderência.</span></p>' +
-        '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b><span>Sua liderança direta acompanha</span>', 'escolha') +
+        '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b>', 'escolha') +
         botao('sigilo', '<b>Enviar sem alinhamento por enquanto</b><span>Você pode registrar depois</span>', 'escolha') + '</div>' +
         '<p class="pequeno">Se houver aprovação, avisaremos sua liderança direta, para planejarem juntos a transição.</p>';
   }
+
   function abrirCandidatura(vagaId) {
     var v = vaga(vagaId);
     abrirJanela(v.titulo, perguntaEnvio(v) + '<div><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>');
@@ -833,7 +831,7 @@
     'limpar-filtro': function () { filtroArea = ''; soSalvas = false; desenhar(); },
     alinhei: function (id) {
       abrirJanela('Alinhamento com sua liderança direta',
-        '<p>Ao registrar, sua liderança direta passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.</p>' +
+        '<p>' + (vaga(id).lider === eu().lider ? 'Você vai registrar o alinhamento da sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : 'Ao registrar, sua liderança direta passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.') + '</p>' +
         '<p>Caso ainda não tenha feito o alinhamento, sugerimos que faça antes.</p>' +
         '<p class="orientacao"><b>Depois de registrar, não é possível voltar atrás.</b></p>' +
         '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, registrar</button>' +

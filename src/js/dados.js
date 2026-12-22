@@ -14,6 +14,10 @@
     ctb: 'Conhecimento financeiro', dpe: 'Desenvolvimento de pessoas', rec: 'Recrutamento e seleção'
   };
 
+  // Hard e soft skills: classificação da competência (técnica ou comportamental)
+  var comportamentais = ['com', 'pes', 'col', 'res', 'ino', 'arq', 'neg', 'cli', 'dpe'];
+  function tipoDe(k) { return comportamentais.indexOf(k) > -1 ? 'soft' : 'hard'; }
+
   // Como fechar cada lacuna (módulos Treinamentos e PDI)
   var acoes = {
     com: 'Treinamento “Comunicação para influenciar”',
@@ -426,6 +430,12 @@
   // cenário de risco: uma vaga com formação que ninguém tem ainda
   vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
 
+  // descrição padrão de cada vaga, montada com os dados dela
+  vagas.forEach(function (v) {
+    var tecnicasDaVaga = v.exigencias.filter(function (e) { return tipoDe(e.competencia) === 'hard'; }).map(function (e) { return competencias[e.competencia].toLowerCase(); });
+    v.resumo = v.descricao + (tecnicasDaVaga.length ? ' Atuação principal em ' + tecnicasDaVaga.slice(0, 3).join(', ') + '.' : '');
+  });
+
   var vagasPreenchidas = [
     { titulo: 'Analista de Customer Success Sênior', area: 'cs', origem: 'interna', mes: '2026-02' },
     { titulo: 'Desenvolvedor Pleno', area: 'tec', origem: 'externa', mes: '2026-03' },
@@ -505,7 +515,7 @@
       var alvo = vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
         .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];
       if (alvo && !estado.candidaturas.some(function (c) { return c.pessoa === id; })) {
-        estado.candidaturas.push({ pessoa: id, vaga: alvo.id, alinhamento: alvo.lider === p.lider ? 'proprio' : 'sigilo', situacao: 'analise', data: '2026-12-12', movimento: '2026-12-18' });
+        estado.candidaturas.push({ pessoa: id, vaga: alvo.id, alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-12', movimento: '2026-12-18' });
       }
     });
     return estado;
@@ -513,7 +523,7 @@
 
 
   global.Dados = {
-    base: base, personas: personas, prepararEstado: prepararEstado, matriz: matriz, senioridades: senioridades,
+    base: base, personas: personas, prepararEstado: prepararEstado, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento
