@@ -280,10 +280,9 @@
       '<button type="button" class="texto" data-acao="rumo">' + icone('editar') + (partes.length ? 'Editar interesses' : 'Escolher interesses') + '</button></div>';
   }
   function linhaFinalizada(c) {
-    var v = vaga(c.vaga), r = M.avaliar(eu(), v);
-    var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(nomeItem);
+    var v = vaga(c.vaga);
     return '<article class="cand fim"><div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + '</p></div>' + etapas(c) + '<div class="cand-lado">' + chip(c.situacao) +
-      (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</div></article>';
+      '</div></article>';
   }
   function telaInicio() {
     var p = eu();
