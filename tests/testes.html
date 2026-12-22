@@ -72,10 +72,14 @@
     var grupo = function (quer, verde) {
       return D.vagas.filter(function (v) { return M.quer(pessoa('marina'), v) === quer && (M.avaliar(pessoa('marina'), v).faixa.id !== 'desenvolvimento') === verde; }).map(function (v) { return v.id; }).join(',');
     };
-    t('Rumo: quero e combino', grupo(true, true) === 'po,cs-sr', grupo(true, true));
-    t('Rumo: quero', grupo(true, false) === 'dados-sr', grupo(true, false));
-    t('Rumo: combinam comigo', grupo(false, true) === 'cs-coord,intel', grupo(false, true));
+    t('Interesses: com aderência', grupo(true, true) === 'po,cs-sr', grupo(true, true));
+    t('Interesses: sem aderência', grupo(true, false) === 'dados-sr', grupo(true, false));
+    t('Combinam com o perfil, fora dos interesses', grupo(false, true) === 'cs-coord,intel', grupo(false, true));
     t('Movimento: muda de área e cargo, sobe de nível', M.movimento(pessoa('marina'), vaga('po')).join('|') === 'Muda de área|Muda de cargo|Sobe de nível');
+    t('Hierarquia: só cargos da área, do degrau atual até dois acima', ['com', 'cs', 'ops', 'tec'].every(function (a) {
+      return M.possiveis(pessoa('marina'), D.cargos[a]).every(function (c) { return c[1] >= 3 && c[1] <= 5; });
+    }) && !M.possiveis(pessoa('marina'), D.cargos.cs).some(function (c) { return /^Gerente/.test(c[0]); }));
+    t('Toda vaga existe no catálogo da área', D.vagas.every(function (v) { return D.cargos[v.area].some(function (c) { return M.funcao(c[0]) === v.funcao && (v.funcao === 'Product Owner' || c[1] === v.degrau); }); }));
     var semRumo = copia(pessoa('marina')); semRumo.rumo = { areas: [], cargos: [] };
     t('O rumo não altera a nota', D.vagas.every(function (v) { return M.avaliar(semRumo, v).aderencia === M.avaliar(pessoa('marina'), v).aderencia; }));
 

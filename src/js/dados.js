@@ -75,7 +75,7 @@
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
       ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3', {
         interesseMudar: true,
-        rumo: { areas: ['cs', 'tec'], cargos: ['Analista de Customer Success', 'Product Owner', 'Analista de Dados'] },
+        rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success Sênior', 'tec|Product Owner', 'tec|Analista de Dados Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
         historico: [['Assistente Comercial', '2023-03-06', '2024-08-31'], ['Analista Comercial Pleno', '2024-09-01', null]],
         formacao: [['Graduação em Administração', 'Faculdade Horizonte', 2019], ['MBA em Gestão de Clientes', 'Escola Aurora', 2025]],
@@ -134,6 +134,15 @@
       ['Feminino', '1989-10-05', 'Casada', 1], 'com:5 pes:3 dad:3 pla:4 cli:4')
   ];
 
+  // Cargos que existem em cada área, com o degrau na hierarquia
+  // 1 assistente · 3 pleno · 4 sênior e especialista · 5 coordenação e supervisão · 6 gerência
+  var cargos = {
+    com: [['Assistente Comercial', 1], ['Analista Comercial Pleno', 3], ['Analista Comercial Sênior', 4], ['Analista de Inteligência Comercial', 4], ['Executivo de Contas Estratégicas', 4], ['Gerente Comercial', 6]],
+    cs: [['Analista de Suporte ao Cliente', 3], ['Analista de Implantação', 3], ['Analista de Customer Success', 3], ['Analista de Customer Success Sênior', 4], ['Coordenação de Customer Success', 5], ['Gerente de Customer Success', 6]],
+    ops: [['Assistente de Operações', 1], ['Analista de Logística', 3], ['Analista de Processos Sênior', 4], ['Líder de Turno', 4], ['Supervisão de Operações', 5], ['Gerente de Operações', 6]],
+    tec: [['Analista de Infraestrutura', 3], ['Desenvolvedor Pleno', 3], ['Analista de Produto', 3], ['Analista de Dados', 3], ['Analista de Dados Sênior', 4], ['Product Owner', 4], ['Gerente de Tecnologia', 6]]
+  };
+
   var certificacoes = { po: 'Certificação em Product Owner' };
 
   // funcao e degrau descrevem o movimento de carreira; não entram na nota
@@ -158,7 +167,7 @@
     vaga('ops-sup', 'Supervisão de Operações', 'Supervisão', 5, 3, 'ops', 'bruno',
       'Conduzir o time de operações, prazos e custos.',
       'pro:4:E pes:3:E pla:4:E fin:3:D'),
-    vaga('contas', 'Executivo de Contas Estratégicas', 'Executivo de Contas', 4, 2, 'com', 'paula',
+    vaga('contas', 'Executivo de Contas Estratégicas', 'Executivo de Contas Estratégicas', 4, 2, 'com', 'paula',
       'Cuidar das maiores contas e ampliar o relacionamento.',
       'ven:4:E neg:4:E cli:3:E com:3:D'),
     vaga('po', 'Product Owner', 'Product Owner', 4, 2, 'tec', 'diego',
@@ -193,7 +202,7 @@
   var engajamento = { cs: 78, com: 71, ops: 62, tec: 74 };
 
   global.Dados = {
-    HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, certificacoes: certificacoes,
+    HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, cargos: cargos, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento
   };

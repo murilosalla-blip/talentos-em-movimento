@@ -95,12 +95,22 @@
     if (/Júnior$/.test(cargo)) return 2;
     return /(Sênior$|^Líder)/.test(cargo) ? 4 : 3;
   }
-  // Com área e cargo escolhidos, a vaga precisa bater nos dois
+  // Cargos ao alcance: do mesmo degrau até dois acima
+  function possiveis(pessoa, lista) {
+    var meu = degrau(pessoa.cargo);
+    return lista.filter(function (c) { return c[1] >= meu && c[1] <= meu + 2 && c[0] !== pessoa.cargo; });
+  }
+  // Área escolhida sem cargo vale inteira; com cargo, a vaga precisa bater em função e degrau
   function quer(pessoa, vaga) {
     var r = pessoa.rumo || { areas: [], cargos: [] };
-    if (!r.areas.length && !r.cargos.length) return false;
-    return (!r.areas.length || r.areas.indexOf(vaga.area) > -1) && (!r.cargos.length || r.cargos.indexOf(vaga.funcao) > -1);
+    if (r.areas.indexOf(vaga.area) < 0) return false;
+    var daArea = r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; });
+    return !daArea.length || daArea.some(function (c) {
+      var nome = c.split('|')[1];
+      return funcao(nome) === vaga.funcao && (funcao(nome) === 'Product Owner' || degrau(nome) === vaga.degrau);
+    });
   }
+
   function movimento(pessoa, vaga) {
     var t = [pessoa.area === vaga.area ? 'Mesma área' : 'Muda de área'];
     if (funcao(pessoa.cargo) !== vaga.funcao) t.push('Muda de cargo');
@@ -109,5 +119,5 @@
     return t;
   }
 
-  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, possiveis: possiveis, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);
