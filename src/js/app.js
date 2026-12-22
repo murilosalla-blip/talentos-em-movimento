@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v13';
+  var CHAVE = 'talentos-v14';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -36,7 +36,7 @@
   }
   function achar(lista, id) { return lista.filter(function (x) { return x.id === id; })[0]; }
   function pessoa(id) { return achar(E.pessoas, id); }
-  function vaga(id) { return achar(D.vagas, id); }
+  function vaga(id) { return achar(D.vagas, id) || achar(D.vagasFinalizadas, id); }
   function eu() { return pessoa(EU); }
   function nomeDe(id) { var p = pessoa(id); return p ? p.nome : '—'; }
   function primeiro(id) { return nomeDe(id).split(' ')[0]; }
@@ -170,6 +170,8 @@
   /* ---------- início: acompanhamento e oportunidades ---------- */
   var ETAPAS = D.base.etapas, ETAPA_DE = D.base.etapaDe, SITUACOES = D.base.situacoes;
 
+  function chip(situacao) { return '<span class="chip-status ' + situacao + '"' + dica(D.base.dicasSituacao[situacao], true) + '>' + SITUACOES[situacao] + '</span>'; }
+  function idVaga(v) { return '<span class="id-vaga">ID ' + v.codigo + '</span>'; }
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
     return '<ol class="etapas" aria-label="Etapas da candidatura">' + ETAPAS.map(function (e, i) {
@@ -228,7 +230,7 @@
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
       (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.</p>' : '') +
@@ -238,7 +240,7 @@
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p></div></div>' +
       '<div class="linha">' + farol(x.r.faixa) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
@@ -294,10 +296,10 @@
     var lista = function (itens, vazioTexto) {
       return itens.length ? itens.map(cartaoVaga).join('') : '<div class="cartao"><p class="sub">' + vazioTexto + '</p></div>';
     };
-    var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.map(function (c) {
+    var finalizadas = fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.slice().sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); }).map(function (c) {
       var v = vaga(c.vaga), r = M.avaliar(p, v);
       var falta = r.itens.filter(function (i) { return !i.atende; }).map(function (i) { return comp(i.competencia); });
-      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p><span class="selo"' + dica('Processo encerrado para você.', true) + '>' + SITUACOES[c.situacao] + '</span></p>' +
+      return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p><p>' + chip(c.situacao) + '</p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
     var extras = destaques();
@@ -395,8 +397,8 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + '</p><div class="linha">' + farol(x.r.faixa) +
-          (c ? '<span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span>' : '') + '</div></a>';
+          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r.faixa) +
+          (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>';
       }).join('');
     }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
       '<button type="button" data-acao="limpar-filtro">Limpar filtro</button>');
@@ -439,10 +441,10 @@
     var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
-        : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
+      (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
+        : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
@@ -476,7 +478,7 @@
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
     abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
-      (c ? '<p><span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span></p>' : perguntaEnvio(v)) +
+      (c ? '<p>' + (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') + '</p>' : v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
     janela.querySelector('.corpo-vaga').scrollTop = posicao;

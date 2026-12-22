@@ -125,6 +125,12 @@
     t('O interesse não altera a nota', D.vagas.every(function (v) { return M.avaliar(semRumo, v).aderencia === M.avaliar(pessoa('marina'), v).aderencia; }));
 
     t('Toda competência é técnica ou comportamental, e toda vaga tem resumo e desafios', Object.keys(D.competencias).every(function (k) { return D.tipoDe(k) === 'tecnica' || D.tipoDe(k) === 'comportamental'; }) && D.vagas.every(function (v) { return v.resumo && v.desafios.length && v.familia && v.senioridade && pessoa(v.lider); }));
+    var todas = D.vagas.concat(D.vagasFinalizadas), cods = todas.map(function (v) { return v.codigo; });
+    t('Toda vaga tem ID único de até 8 letras e números', cods.length === new Set(cods).size && cods.every(function (c) { return /^[A-Z0-9]{6,8}$/.test(c); }), cods.length + ' vagas');
+    var personasT = D.personas(M), estadoT = D.prepararEstado(M, { pessoas: copia(D.pessoas), candidaturas: copia(D.base.candidaturasExemplo), salvas: [], convites: [] }, personasT);
+    var semStatus = personasT.filter(function (id) { return !['aprovada', 'recusada', 'encerrada', 'congelada'].every(function (s) { return estadoT.candidaturas.some(function (c) { return c.pessoa === id && c.situacao === s; }); }); });
+    t('Toda persona tem uma candidatura em cada status finalizado', !semStatus.length, semStatus.join(', '));
+    t('Vagas finalizadas não aparecem entre as abertas', D.vagas.every(function (v) { return v.situacao === 'aberta'; }) && D.vagasFinalizadas.every(function (v) { return v.situacao !== 'aberta' && v.resumo && v.desafios; }));
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {

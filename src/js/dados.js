@@ -441,6 +441,33 @@
   // cenário de risco: uma vaga com formação que ninguém tem ainda
   vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
 
+  // Vagas que já saíram do ar, para simular cada status de candidatura: uma por área, senioridade e status
+  var vagasFinalizadas = [];
+  listaAreas.forEach(function (area) {
+    var niveis = {};
+    cargos[area].forEach(function (c) { if (!niveis[c[1]]) niveis[c[1]] = c[0]; });
+    Object.keys(niveis).forEach(function (degrau) {
+      ['preenchida', 'encerrada', 'congelada', 'preenchida'].forEach(function (situacao, i) {
+        abrirVaga(area, niveis[degrau]);
+        var v = vagas.pop();
+        v.id = 'f-' + area + '-' + degrau + '-' + i;
+        v.titulo = v.titulo.split(' · ')[0] + ' · ' + equipes[(Number(degrau) + i) % equipes.length];
+        v.situacao = situacao;
+        vagasFinalizadas.push(v);
+      });
+    });
+  });
+
+  // ID de cada vaga: duas letras e quatro números, sorteio fixo e sem repetição
+  var codigos = {}, sorteioId = 71;
+  function proximo(n) { sorteioId = (sorteioId * 48271) % 2147483647; return sorteioId % n; }
+  vagas.concat(vagasFinalizadas).forEach(function (v) {
+    var letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ', c;
+    do { c = letras[proximo(letras.length)] + letras[proximo(letras.length)] + (1000 + proximo(9000)); } while (codigos[c]);
+    codigos[c] = true;
+    v.codigo = c;
+  });
+
   // descrição padrão de cada vaga: posição, foco da área e desafios ligados às competências
   var focos = {
     com: 'crescimento e gestão da carteira', cs: 'retenção, expansão e experiência do cliente', mkt: 'geração de demanda e marca',
@@ -449,7 +476,7 @@
   };
   var posicoes = { 'Estagiário': 'de estágio', 'Assistente': 'de assistente', 'Júnior': 'júnior', 'Pleno': 'plena', 'Sênior': 'sênior',
     'Especialista': 'de especialista', 'Coordenação': 'de coordenação', 'Gerência': 'de gerência', 'Head': 'de head', 'Diretoria': 'de diretoria' };
-  vagas.forEach(function (v) {
+  vagas.concat(vagasFinalizadas).forEach(function (v) {
     v.resumo = 'Posição ' + posicoes[v.senioridade] + ' em ' + areas[v.area] + ', com foco em ' + focos[v.area] + '.';
     var lista = v.exigencias.map(function (e) { return e.competencia; }).filter(function (k) { return desafios[k]; });
     lista.sort(function (a, b) { return (b === 'pes') - (a === 'pes'); });
@@ -493,7 +520,18 @@
     etapas: [['Enviada', 'Sua candidatura chegou a quem lidera a vaga.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
       ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Decisão', 'Resultado do processo.']],
     etapaDe: { enviada: 0, analise: 1, entrevista: 2, aprovada: 3, recusada: 3 },
-    situacoes: { aprovada: 'Você chegou à etapa final', recusada: 'Você não avançou nesse processo', retirada: 'Desistência' },
+    // status das vagas finalizadas, como na central de ajuda da Gupy
+    situacoes: {
+      aprovada: 'Você chegou à etapa final nesse processo', recusada: 'Você não avançou nesse processo',
+      encerrada: 'Vaga encerrada', congelada: 'Vaga congelada', retirada: 'Desistência'
+    },
+    dicasSituacao: {
+      aprovada: 'Você passou por todas as etapas e foi a pessoa escolhida para a vaga.',
+      recusada: 'O processo seguiu sem a sua candidatura.',
+      encerrada: 'O processo desta vaga foi finalizado.',
+      congelada: 'O processo está pausado. Quando a vaga for retomada, você continua de onde parou.',
+      retirada: 'Você desistiu desta candidatura.'
+    },
     textosFaixa: {
       agora: 'Aderente: você atende os requisitos principais da vaga.',
       breve: 'Parcialmente aderente: faltam poucos requisitos.',
@@ -513,8 +551,23 @@
       return candidatos.length ? candidatos[0].id : null;
     }).filter(Boolean);
   }
+  // uma candidatura finalizada de cada status, no próximo nível da pessoa (ou no dela)
+  function finalizar(M, estado, id) {
+    var p = estado.pessoas.filter(function (x) { return x.id === id; })[0], degrau = M.degrau(p.cargo);
+    var daArea = vagasFinalizadas.filter(function (v) { return v.area === p.area && v.lider !== id; });
+    var nivel = [degrau + 1, degrau, degrau - 1].filter(function (n) { return daArea.some(function (v) { return v.degrau === n; }); })[0];
+    var doNivel = daArea.filter(function (v) { return v.degrau === nivel; });
+    var recusou = estado.candidaturas.some(function (c) { return c.pessoa === id && c.situacao === 'recusada'; });
+    [['aprovada', 'preenchida', 0, '2026-06-08', '2026-07-03'], ['encerrada', 'encerrada', 0, '2026-08-12', '2026-09-01'],
+      ['congelada', 'congelada', 0, '2026-10-19', '2026-11-16'], ['recusada', 'preenchida', 1, '2026-09-15', '2026-10-09']].forEach(function (s) {
+      if (s[0] === 'recusada' && recusou) return;
+      var v = doNivel.filter(function (x) { return x.situacao === s[1]; })[s[2]];
+      if (v) estado.candidaturas.push({ pessoa: id, vaga: v.id, alinhamento: 'sigilo', situacao: s[0], data: s[3], movimento: s[4] });
+    });
+  }
   function prepararEstado(M, estado, ids) {
     ids.forEach(function (id) {
+      finalizar(M, estado, id);
       if (id === base.personaInicial) return;
       var p = estado.pessoas.filter(function (x) { return x.id === id; })[0];
       var doNivel = function (v) { return v.lider !== id && M.proximo(p, v.degrau) && !(v.area === p.area && M.funcao(p.cargo) === v.funcao && v.degrau === M.degrau(p.cargo)); };
@@ -546,7 +599,7 @@
   global.Dados = {
     base: base, personas: personas, prepararEstado: prepararEstado, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
-    pessoas: pessoas, vagas: vagas, vagasPreenchidas: vagasPreenchidas,
+    pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento
   };
 })(typeof window !== 'undefined' ? window : this);
