@@ -77,6 +77,12 @@
     t('Interesses respeitam o alcance (pleno até dois acima)', doAlcance.every(function (v) { return v.degrau >= 4 && v.degrau <= 6; }));
     t('Nada abaixo do nível é sugerido à pessoa', !M.alcance(pessoa('marina'), 1) && !M.alcance(pessoa('marina'), 3) && M.alcance(pessoa('marina'), 4) && !M.alcance(pessoa('marina'), 7));
     t('Nomes de vaga não se repetem', new Set(D.vagas.map(function (v) { return v.titulo; })).size === D.vagas.length);
+    var mkt = function (d) { return D.vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === d; })[0]; };
+    t('Mesma área e liderança: aderente no pleno e não no sênior', mkt(4).lider === mkt(5).lider &&
+      M.avaliar(pessoa('marina'), mkt(4)).faixa.id === 'agora' && M.avaliar(pessoa('marina'), mkt(5)).faixa.id !== 'agora',
+      M.avaliar(pessoa('marina'), mkt(4)).faixa.id + ' / ' + M.avaliar(pessoa('marina'), mkt(5)).faixa.id);
+    t('Há vagas com mais de 5 competências', D.vagas.some(function (v) { return v.exigencias.length > 5; }));
+    t('Toda competência tem nome e ação de PDI', Object.keys(D.competencias).every(function (k) { return D.acoes[k]; }));
     var degraus = {}; D.pessoas.forEach(function (p) { degraus[M.degrau(p.cargo)] = true; });
     t('Há pessoas de estagiário a presidente', Object.keys(degraus).length === 11 && D.pessoas.length >= 150, D.pessoas.length + ' pessoas, ' + Object.keys(degraus).length + ' degraus');
     t('Organograma: só a presidência sem líder e toda liderança acima', D.pessoas.filter(function (p) { return !p.lider; }).length === 1 &&

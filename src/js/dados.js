@@ -4,10 +4,14 @@
 
   var HOJE = '2026-12-22';
 
+  // Nomes como a Mereo publica (mereo.com/hub), mais os específicos de área, que são nossos
   var competencias = {
-    com: 'Comunicação', pes: 'Gestão de pessoas', dad: 'Análise de dados', pla: 'Planejamento',
-    neg: 'Negociação', cli: 'Foco no cliente', pro: 'Gestão de processos', prj: 'Gestão de projetos',
-    tec: 'Tecnologia', ven: 'Vendas', ino: 'Inovação', fin: 'Gestão financeira'
+    com: 'Comunicação', pes: 'Liderança', dad: 'Análise de dados', pla: 'Planejamento estratégico',
+    neg: 'Negociação', cli: 'Atendimento ao cliente', pro: 'Gestão de processos', prj: 'Gestão de projetos',
+    tec: 'Programação', ven: 'Vendas', ino: 'Criatividade', fin: 'Gestão financeira',
+    col: 'Colaboração', res: 'Orientação para resultados', crm: 'Gestão de CRM', ret: 'Retenção e renovação',
+    cam: 'Planejamento de campanhas', mid: 'Marketing digital', log: 'Logística e suprimentos', arq: 'Visão sistêmica',
+    ctb: 'Conhecimento financeiro', dpe: 'Desenvolvimento de pessoas', rec: 'Recrutamento e seleção'
   };
 
   // Como fechar cada lacuna (módulos Treinamentos e PDI)
@@ -20,10 +24,21 @@
     cli: 'PDI: acompanhar atendimentos e entrevistar clientes',
     pro: 'Treinamento “Mapeamento e melhoria de processos”',
     prj: 'PDI: liderar um projeto entre áreas',
-    tec: 'Treinamento “Fundamentos de tecnologia para o negócio”',
+    tec: 'Treinamento “Fundamentos de programação”',
     ven: 'PDI: acompanhar um ciclo comercial completo',
     ino: 'PDI: conduzir um experimento de melhoria',
-    fin: 'Treinamento “Orçamento e indicadores financeiros”'
+    fin: 'Treinamento “Orçamento e indicadores financeiros”',
+    col: 'PDI: apoiar uma entrega de outro time',
+    res: 'PDI: acompanhar uma meta da área do início ao fim',
+    crm: 'Treinamento “CRM na rotina comercial”',
+    ret: 'PDI: conduzir um ciclo de renovação',
+    cam: 'PDI: planejar e medir uma campanha',
+    mid: 'Treinamento “Marketing digital”',
+    log: 'Treinamento “Cadeia de suprimentos”',
+    arq: 'PDI: mapear um processo de ponta a ponta',
+    ctb: 'Treinamento “Conceitos contábeis e indicadores”',
+    dpe: 'PDI: facilitar um ciclo de desenvolvimento',
+    rec: 'PDI: acompanhar um processo seletivo'
   };
 
   var areas = {
@@ -114,7 +129,7 @@
     pessoa('helena', 'Helena Monteiro', 'Presidente', 'dir', null, '2016-01-11',
       ['Feminino', '1976-04-18', 'Casada', 2], 'com:5 pes:5 pla:5 fin:5 neg:4'),
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
-      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3', {
+      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3 res:4 col:4 crm:3 cam:3 mid:3 ret:2', {
         interesseMudar: true,
         rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success Sênior', 'tec|Product Owner', 'tec|Analista de Dados Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
@@ -195,22 +210,22 @@
       'com:4:E pes:3:E dad:4:D pla:3:D neg:3:D'),
     vaga('dados-sr', 'Analista de Dados Sênior', 'Analista de Dados', 5, 5, 'tec', 'diego',
       'Transformar dados de produto e clientes em decisões.',
-      'dad:4:E tec:4:E com:3:D pro:3:D'),
+      'dad:4:E tec:4:E com:3:D pro:3:D col:3:D'),
     vaga('ops-sup', 'Supervisão de Operações', 'Supervisão', 6, 6, 'ops', 'bruno',
       'Conduzir o time de operações, prazos e custos.',
-      'pro:4:E pes:3:E pla:4:E fin:3:D'),
+      'pro:4:E pes:3:E pla:4:E fin:3:D res:3:D'),
     vaga('contas', 'Executivo de Contas Estratégicas', 'Executivo de Contas Estratégicas', 5, 5, 'com', 'paula',
       'Cuidar das maiores contas e ampliar o relacionamento.',
-      'ven:4:E neg:4:E cli:3:E com:3:D'),
+      'ven:4:E neg:4:E cli:3:E com:3:D res:3:D'),
     vaga('po', 'Product Owner', 'Product Owner', 5, 5, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
       'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po'),
     vaga('cs-sr', 'Analista de Customer Success Sênior', 'Analista de Customer Success', 5, 5, 'cs', 'rafael',
       'Cuidar de clientes estratégicos, da entrada à renovação.',
-      'cli:4:E com:4:E dad:3:D prj:3:D'),
+      'cli:4:E com:4:E dad:3:D prj:3:D res:3:D'),
     vaga('intel', 'Analista de Inteligência Comercial', 'Analista de Inteligência Comercial', 5, 5, 'com', 'paula',
       'Transformar dados da carteira em prioridades para o time comercial.',
-      'dad:4:E cli:3:E ven:3:D pla:3:D')
+      'dad:4:E cli:3:E ven:3:D pla:3:D res:3:D')
   ];
 
   /* ---------- Empresa ampliada: gerada com sorteio fixo, igual em toda visita ---------- */
@@ -231,22 +246,41 @@
   var usados = {};
   pessoas.forEach(function (p) { usados[p.nome] = true; });
 
-  var perfilArea = {
-    com: ['com', 'neg', 'ven', 'cli', 'dad', 'pla'], cs: ['com', 'cli', 'pro', 'dad', 'neg', 'prj'],
-    mkt: ['com', 'ino', 'dad', 'cli', 'pla', 'prj'], ops: ['pro', 'pla', 'com', 'fin', 'dad', 'prj'],
-    tec: ['tec', 'dad', 'ino', 'prj', 'com', 'pro'], fin: ['fin', 'dad', 'pla', 'pro', 'com', 'neg'],
-    rh: ['com', 'pes', 'pla', 'cli', 'dad', 'prj']
+  /* ---------- Matriz de competências: cada área e nível pede um conjunto próprio ---------- */
+  // técnicas de cada área, da mais básica à mais avançada
+  var tecnicas = {
+    com: ['ven', 'crm', 'neg'], cs: ['cli', 'ret', 'pro'], mkt: ['cam', 'mid', 'dad'], ops: ['pro', 'log', 'fin'],
+    tec: ['tec', 'arq', 'prj'], fin: ['fin', 'ctb', 'dad'], rh: ['dpe', 'rec', 'cli']
   };
-  function sortearCompetencias(area, degrau) {
-    var base = degrau <= 2 ? 2 : degrau <= 4 ? 3 : 4, saida = {};
-    var lista = perfilArea[area] || ['com', 'pla', 'fin', 'pes', 'neg'];
-    lista.forEach(function (k, i) {
-      if (i > 3 && sorte() < 0.3) return;
-      saida[k] = { nivel: Math.max(1, Math.min(5, base + inteiro(-1, 1))), origem: 'avaliada' };
-    });
-    if (degrau >= 6) saida.pes = { nivel: inteiro(3, 5), origem: 'avaliada' };
-    return saida;
+  function exigenciasDe(area, degrau, cargo) {
+    var t = tecnicas[area], lista;
+    var gestao = /^(Coordena|Supervis)/.test(cargo);
+    if (degrau === 1) lista = [[t[0], 1, 'E'], ['com', 2, 'E'], ['col', 2, 'D'], ['res', 2, 'D'], [t[1], 1, 'D']];
+    else if (degrau === 2) lista = [[t[0], 2, 'E'], ['com', 2, 'E'], ['col', 2, 'D'], ['res', 2, 'D'], [t[1], 2, 'D']];
+    else if (degrau === 3) lista = [[t[0], 2, 'E'], [t[1], 2, 'E'], ['com', 3, 'E'], ['col', 2, 'D'], ['res', 3, 'D']];
+    else if (degrau === 4) lista = [[t[0], 3, 'E'], [t[1], 3, 'E'], ['com', 3, 'E'], ['res', 3, 'D'], ['col', 3, 'D']];
+    else if (degrau === 5) lista = [[t[0], 4, 'E'], [t[1], 4, 'E'], [t[2], 3, 'E'], ['com', 4, 'E'], ['res', 3, 'D'], ['pla', 3, 'D']];
+    else if (degrau === 6 && !gestao) lista = [[t[0], 5, 'E'], [t[1], 4, 'E'], [t[2], 4, 'E'], ['com', 4, 'E'], ['res', 4, 'D'], ['pla', 4, 'D'], ['ino', 3, 'D']];
+    else if (degrau === 6) lista = [[t[0], 4, 'E'], [t[1], 3, 'E'], ['pes', 3, 'E'], ['com', 4, 'E'], ['pla', 4, 'D'], ['res', 4, 'D'], ['col', 4, 'D']];
+    else lista = [[t[0], 4, 'E'], ['com', 4, 'E'], ['pes', 4, 'E'], ['pla', 4, 'E'], ['res', 4, 'D'], ['col', 4, 'D'], ['fin', 3, 'D'], ['ino', 3, 'D']];
+    var vistas = {};
+    return lista.filter(function (x) { if (vistas[x[0]]) return false; vistas[x[0]] = true; return true; });
   }
+  // níveis em torno do que o próprio cargo pede; não sobrescreve o que a pessoa já tem
+  function completar(p) {
+    var degrau = degrauDe(p.cargo), area = tecnicas[p.area] ? p.area : null;
+    var lista = area ? exigenciasDe(area, degrau, p.cargo) : [['com', 5], ['pes', 5], ['pla', 5], ['res', 5], ['col', 4], ['fin', 4], ['ino', 4]];
+    lista.forEach(function (x) {
+      if (p.competencias[x[0]]) return;
+      var s = sorte(), delta = s < 0.2 ? -1 : s < 0.75 ? 0 : 1;
+      p.competencias[x[0]] = { nivel: Math.max(1, Math.min(5, x[1] + delta)), origem: 'avaliada' };
+    });
+    if (area && degrau < 6) exigenciasDe(area, degrau + 1, p.cargo).forEach(function (x) {
+      if (!p.competencias[x[0]] && sorte() < 0.5) p.competencias[x[0]] = { nivel: Math.max(1, x[1] - 1), origem: 'avaliada' };
+    });
+  }
+
+
   var numero = 0;
   // cargo, área, líder e um cargo anterior opcional (para os caminhos de carreira)
   function gerar(cargo, area, lider, anterior) {
@@ -267,7 +301,7 @@
       [feminino ? 'Feminino' : 'Masculino', (2026 - idadeBase - inteiro(0, 14)) + '-' + dois(inteiro(1, 12)) + '-' + dois(inteiro(1, 28)),
         um(feminino ? ['Solteira', 'Casada', 'União estável', 'Divorciada'] : ['Solteiro', 'Casado', 'União estável', 'Divorciado']), degrau === 1 ? 0 : inteiro(0, 3)],
       '', { historico: historico, formacao: [[degrau === 1 ? 'Graduação em andamento' : 'Graduação em ' + um(['Administração', 'Engenharia de Produção', 'Economia', 'Sistemas de Informação', 'Psicologia', 'Comunicação Social']), um(['Faculdade Horizonte', 'Escola Aurora', 'Instituto Meridiano']), inteiro(2008, 2025)]] });
-    p.competencias = sortearCompetencias(area, degrau);
+    completar(p);
     pessoas.push(p);
     return p;
   }
@@ -280,6 +314,8 @@
   var vpDaArea = { com: vpReceita, cs: vpReceita, mkt: vpReceita, ops: vpOperacoes, tec: vpOperacoes, fin: vpCorporativo, rh: vpCorporativo };
   var gerentesAtuais = { com: 'paula', cs: 'rafael', ops: 'bruno', tec: 'diego' };
   var liderancas = {};
+
+  pessoas.forEach(function (p) { if (p.id !== 'marina' && !/^p\d+$/.test(p.id)) completar(p); });
 
   Object.keys(vpDaArea).forEach(function (area) {
     var nomeArea = areas[area];
@@ -315,19 +351,11 @@
   var listaAreas = Object.keys(vpDaArea);
   function abrirVaga(area, cargo) {
     var degrau = degrauDe(cargo), n = vagas.length + 1;
-    var modelo = um(pessoas.filter(function (p) {
-      var dp = degrauDe(p.cargo);
-      return p.area === area && p.id !== 'marina' && p.aceitaSugestao && dp <= degrau && dp >= degrau - 2 && Object.keys(p.competencias).length >= 3;
-    }));
-    var disponiveis = Object.keys(modelo.competencias), pedidas = [];
-    var quantas = inteiro(3, 5), exigente = n % 8 === 0;
-    while (pedidas.length < quantas && disponiveis.length) {
-      var k = disponiveis.splice(Math.floor(sorte() * disponiveis.length), 1)[0];
-      var nivel = modelo.competencias[k].nivel + (exigente && !pedidas.length ? 1 : 0);
-      pedidas.push(k + ':' + Math.max(1, Math.min(5, nivel)) + ':' + (pedidas.length < 2 ? 'E' : 'D'));
-    }
+    var pedidas = exigenciasDe(area, degrau, cargo).map(function (x) { return x.join(':'); });
     var chefe = porId(liderancas[area][0]);
     liderancas[area].forEach(function (id) { if (degrauDe(porId(id).cargo) > degrau && sorte() < 0.5) chefe = porId(id); });
+    // pleno e sênior de Marketing sob a mesma liderança, para comparar níveis
+    if (area === 'mkt' && (degrau === 4 || degrau === 5)) chefe = porId(liderancas.mkt[2]);
     while (degrauDe(chefe.cargo) <= degrau) chefe = porId(chefe.lider);
     // duas vagas do mesmo cargo ficam em times diferentes
     var passo = n, titulo;
@@ -335,6 +363,8 @@
     vagas.push(vaga('v' + n, titulo, funcaoDe(cargo), degrau, degrau, area,
       chefe.id, missoes[area], pedidas.join(' ')));
   }
+
+
   // degraus ao alcance de quem é pleno (4 a 6) em todas as áreas, depois os demais
   [4, 5, 6, 5].forEach(function (degrau) {
     listaAreas.forEach(function (area) {

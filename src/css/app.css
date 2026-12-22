@@ -232,6 +232,16 @@ a[data-dica], button[data-dica] { cursor:pointer; }
 .dica[hidden] { display:none; }
 
 
+.req { display:flex; flex-direction:column; gap:5px; }
+.faltas { display:flex; flex-wrap:wrap; gap:4px; }
+.falta-chip { background:var(--ambar-claro); color:var(--ambar); border-radius:99px; padding:1px 8px; font-size:.74rem; font-weight:600; }
+.atende-tudo { color:var(--verde); font-weight:700; }
+.req summary { font-size:.8rem; }
+.lista-req li { display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:6px; align-items:baseline; padding:4px 0; border-top:1px solid var(--borda); font-size:.78rem; }
+.lista-req li.ok b { color:var(--verde); } .lista-req li.falta b { color:var(--ambar); }
+.lista-req em { font-style:normal; font-size:.68rem; color:var(--texto2); border:1px solid var(--borda); border-radius:3px; padding:0 4px; }
+.lista-req small { color:var(--texto2); white-space:nowrap; }
+
 @media (max-width:900px) {
   .conteudo { margin-left:0; }
   .topo { padding-right:4px; }
