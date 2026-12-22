@@ -894,8 +894,7 @@
           ? [['olho', 'Ao enviar o aviso', 'O aviso fica registrado. Não é possível desfazer.']]
           : [['olho', 'Ao enviar o aviso', 'Ela passa a ver sua candidatura. Não é possível desfazer.'],
             ['sino', 'Se você não enviar', 'Ela só será avisada se você avançar para a entrevista.']],
-        corpo: (propria ? '' : '<p class="dlg-dica">Uma conversa com ela também é bem-vinda.</p>') +
-          '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Enviar aviso</button></div>' });
+        corpo: '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Enviar aviso</button></div>' });
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
