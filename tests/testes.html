@@ -65,6 +65,10 @@
     t('R10: quem se candidatou não é sugerido', sug.indexOf('marina') < 0, sug.join(', '));
     t('R10: quem desativou não é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.aceitaSugestao; }); }));
 
+    t('R10: ninguém de nível acima da vaga é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.nivel <= v.nivel; }); }));
+    D.vagas.forEach(function (v) { linhas.push('      sugeridos ' + v.id + ': ' + M.sugeridos(D.pessoas, v, []).map(function (l) { return l.pessoa.id; }).join(', ')); });
+    t('R10: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
+
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {

@@ -69,12 +69,13 @@
       .sort(ordenar);
   }
 
-  // R10: sem candidatura, faixa "agora" ou "em breve" e que aceita ser sugerida
+  // R10: sem candidatura, faixa "agora" ou "em breve", que aceita ser sugerida
+  // e cujo cargo atual não está acima do nível da vaga
   function sugeridos(pessoas, vaga, candidaturas) {
     var jaSeCandidatou = {};
     (candidaturas || []).forEach(function (c) { if (c.vaga === vaga.id) jaSeCandidatou[c.pessoa] = true; });
     return rankear(pessoas, vaga).filter(function (l) {
-      return !jaSeCandidatou[l.pessoa.id] && l.pessoa.aceitaSugestao && l.resultado.faixa.ordem <= 1;
+      return !jaSeCandidatou[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= vaga.nivel && l.resultado.faixa.ordem <= 1;
     });
   }
 

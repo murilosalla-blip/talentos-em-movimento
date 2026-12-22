@@ -40,10 +40,17 @@
     return saida;
   }
 
+  // Nível do cargo: usado só para decidir quem é sugerido, nunca na nota
+  function nivelDoCargo(cargo) {
+    if (/^Gerente/.test(cargo)) return 4;
+    if (/^(Coordena|Supervis)/.test(cargo)) return 3;
+    return /^Assistente/.test(cargo) ? 1 : 2;
+  }
+
   function pessoa(id, nome, cargo, area, lider, admissao, dados, comps, extra) {
     var e = extra || {};
     return {
-      id: id, nome: nome, cargo: cargo, area: area, lider: lider, admissao: admissao,
+      id: id, nome: nome, cargo: cargo, nivel: nivelDoCargo(cargo), area: area, lider: lider, admissao: admissao,
       pessoais: { genero: dados[0], nascimento: dados[1], estadoCivil: dados[2], filhos: dados[3] },
       competencias: niveis(comps),
       certificacoes: e.certificacoes || [],
@@ -122,9 +129,9 @@
 
   var certificacoes = { po: 'Certificação em Product Owner' };
 
-  function vaga(id, titulo, area, lider, descricao, exigencias, formacao) {
+  function vaga(id, titulo, nivel, area, lider, descricao, exigencias, formacao) {
     return {
-      id: id, titulo: titulo, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
+      id: id, titulo: titulo, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
       formacaoExigida: formacao || null,
       exigencias: exigencias.split(' ').map(function (t) {
         var p = t.split(':'); // comp:nivel:E (essencial) ou D (desejável)
@@ -134,19 +141,19 @@
   }
 
   var vagas = [
-    vaga('cs-coord', 'Coordenação de Customer Success', 'cs', 'rafael',
+    vaga('cs-coord', 'Coordenação de Customer Success', 3, 'cs', 'rafael',
       'Liderar o time que garante que clientes usem e renovem a solução.',
       'com:4:E pes:3:E dad:4:D pla:3:D neg:3:D'),
-    vaga('dados-sr', 'Análise de Dados Sênior', 'tec', 'diego',
+    vaga('dados-sr', 'Análise de Dados Sênior', 2, 'tec', 'diego',
       'Transformar dados de produto e clientes em decisões.',
       'dad:4:E tec:4:E com:3:D pro:3:D'),
-    vaga('ops-sup', 'Supervisão de Operações', 'ops', 'bruno',
+    vaga('ops-sup', 'Supervisão de Operações', 3, 'ops', 'bruno',
       'Conduzir o time de operações, prazos e custos.',
       'pro:4:E pes:3:E pla:4:E fin:3:D'),
-    vaga('contas', 'Executivo de Contas Estratégicas', 'com', 'paula',
+    vaga('contas', 'Executivo de Contas Estratégicas', 2, 'com', 'paula',
       'Cuidar das maiores contas e ampliar o relacionamento.',
       'ven:4:E neg:4:E cli:3:E com:3:D'),
-    vaga('po', 'Product Owner', 'tec', 'diego',
+    vaga('po', 'Product Owner', 2, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
       'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po')
   ];

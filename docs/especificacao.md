@@ -35,7 +35,7 @@
 - R9. Ordenação da lista: faixa, depois aderência, depois nome.
 
 ### Sugeridos
-- R10. Aparece como sugerida a pessoa sem candidatura, com faixa "agora" ou "em breve", que não desativou a opção.
+- R10. Aparece como sugerida a pessoa sem candidatura, com faixa "agora" ou "em breve", que não desativou a opção e cujo cargo atual não está acima do nível da vaga. O nível não entra na nota; quem está acima ainda pode se candidatar e aparece no matching completo do administrador.
 - R11. O líder da vaga pode **convidar**; o convite aparece no início do colaborador.
 
 ### Candidatura e sigilo
