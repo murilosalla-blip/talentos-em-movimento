@@ -191,7 +191,7 @@
     if (c.alinhamento === 'proprio') return '';
     return c.alinhamento === 'sim'
       ? '<span class="tag sim"' + dica('Você marcou que conversaram. Seu gestor vê esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhado com o gestor</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Ainda não alinhado: seu gestor não vê. Depois de conversarem, clique para marcar; ele passará a ver.') + '><i aria-hidden="true">✕</i>Alinhado com o gestor</button>';
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Ainda não alinhado: seu gestor não vê. Depois de conversarem, clique para marcar.') + '><i aria-hidden="true">✕</i>Alinhado com o gestor</button>';
   }
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
@@ -378,8 +378,10 @@
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
-    var corpo = v.lider === p.lider
-      ? '<p>A vaga é do seu gestor, que verá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
+    var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
+    var corpo = jaCompartilhada
+      ? '<p>Você já compartilhou esta vaga com seu gestor, e isso não pode ser desfeito.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
+      : v.lider === p.lider      ? '<p>A vaga é do seu gestor, que verá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Você já conversou com seu gestor sobre esta vaga?</b><br><span class="pequeno">A resposta não muda sua aderência.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Sim, enviar</b><span>Seu gestor acompanha</span>', 'escolha') +
         botao('sigilo', '<b>Enviar em sigilo</b><span>Seu gestor não vê</span>', 'escolha') + '</div>' +
@@ -692,9 +694,17 @@
     },
     'limpar-filtro': function () { filtroArea = ''; soSalvas = false; desenhar(); },
     alinhei: function (id) {
-      var c = minhaCandidatura(id), antes = foto();
+      abrirJanela('Compartilhar com seu gestor?',
+        '<p>Ao marcar como alinhado, sua candidatura a <b>' + esc(vaga(id).titulo) + '</b> será compartilhada com seu gestor.</p>' +
+        '<p>Se vocês ainda não conversaram, sugerimos conversar antes.</p>' +
+        '<p class="orientacao"><b>Esta ação não pode ser desfeita.</b></p>' +
+        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, compartilhar</button>' +
+        '<button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
+    },
+    'alinhei-ok': function (id) {
+      var c = minhaCandidatura(id);
       if (c) c.alinhamento = 'sim';
-      salvar(); desenhar(); avisar('Marcado como alinhado. Seu gestor agora vê a candidatura.', voltarPara(antes));
+      salvar(); fecharJanela(); desenhar(); avisar('Candidatura compartilhada com seu gestor.');
     },
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
