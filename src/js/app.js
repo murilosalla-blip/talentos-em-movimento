@@ -420,30 +420,28 @@
     var marcados = Object.keys(simular).filter(function (k) { return simular[k]; }).length;
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
     var linha = function (ok, id, nome, obrigatoria, detalhe, acao) {
-      return '<div class="requisito' + (ok ? '' : ' falta') + '"><b class="marca-req" aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</b>' +
-        '<div><h3>' + nome + ' <em class="peso">' + (obrigatoria ? 'obrigatória' : 'desejável') + '</em></h3>' + (ok ? '' : '<p class="pequeno">' + acao + '</p>') + '</div>' +
-        '<div class="direita"><span class="pequeno">' + detalhe + '</span>' + (ok ? '' : '<button type="button" class="chip" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">Simular</button>') + '</div></div>';
-    };
-    var grupo = function (titulo, tipo) {
+      return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
+        '<span class="nome">' + nome + '<small>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</small></span><span class="quem">' + detalhe + '</span>' +
+        (ok ? '' : '<span class="acao">' + acao + ' <button type="button" class="texto" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">' + (simular[id] ? 'Simulando ✓' : 'Simular') + '</button></span>') + '</li>';
+    };    var grupo = function (titulo, tipo) {
       var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
-      return itens.length ? '<section><h3 class="titulo-grupo">' + titulo + '</h3>' + itens.map(function (i) {
+      return itens.length ? '<section><h3 class="titulo-grupo">' + titulo + '</h3><ul class="limpa comps">' + itens.map(function (i) {
         return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, quemAvaliou(i), D.acoes[i.competencia]);
-      }).join('') + '</section>' : '';
+      }).join('') + '</ul></section>' : '';
     };
-    var formacao = v.formacaoExigida ? '<section><h3 class="titulo-grupo">Formação exigida</h3>' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, r.faltaFormacao ? 'Não informada' : 'Concluída', 'Informe no perfil quando concluir') + '</section>' : '';
+    var formacao = v.formacaoExigida ? '<section><h3 class="titulo-grupo">Formação exigida</h3><ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, r.faltaFormacao ? 'Não informada' : 'Concluída', 'Informe no perfil quando concluir') + '</ul></section>' : '';
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
     var sim = marcados ? simulado(v) : null;
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
-    return (emJanela ? '<article class="pilha">' : '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="linha">' + farol(r.faixa) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+    return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
+      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (lacunas.length && r.faixa.prazo ? '<span>' + r.faixa.prazo + '</span>' : '') + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
-      '<p class="resumo-req"><b>Você atende ' + atendidos + ' de ' + total + '</b>' + (lacunas.length && r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</p>' +
       (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
       grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
       (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') +
@@ -477,8 +475,7 @@
     var posicao = antes ? antes.scrollTop : 0;
     abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
       (c ? '<p><span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span></p>' : perguntaEnvio(v)) +
-      '<div class="linha entre"><button type="button" class="texto" data-acao="fechar">Fechar</button>' +
-      '</div></div>', 'da-vaga');
+      '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
     janela.querySelector('.corpo-vaga').scrollTop = posicao;
   }
