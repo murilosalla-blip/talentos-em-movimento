@@ -551,16 +551,11 @@
     resultados: { dentro: 'Atende a vaga', parcial: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada' },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
-    // frases que explicam o farol; a lista de competências entra depois dos dois-pontos
-    motivos: {
-      obrigatorio: 'Pesam as obrigatórias.', perto: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada',
-      boaParte: 'Falta cobrir boa parte do que a vaga pede.', desejavel: 'Falta só em desejável', formacao: 'Falta a formação exigida.',
-      soConta: 'Só competências e formação contam.'
-    },
+    // o que significa cada nível do farol
     textosFaixa: {
-      agora: 'Aderente: você atende os requisitos principais da vaga.',
-      breve: 'Parcialmente aderente: faltam poucos requisitos.',
-      desenvolvimento: 'Pouco aderente: há gaps importantes.'
+      agora: 'Aderente: você atende as competências obrigatórias e quase tudo o que a vaga pede.',
+      breve: 'Parcialmente aderente: falta pouco para o que a vaga pede.',
+      desenvolvimento: 'Pouco aderente: falta bastante em competência obrigatória ou em boa parte da vaga.'
     },
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']

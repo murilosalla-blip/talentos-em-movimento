@@ -62,33 +62,8 @@
   }
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
-  // por que o farol está nessa cor, com os mesmos termos da vaga
-  function motivoFarol(r) {
-    var m = D.base.motivos;
-    if (r.faixa.id === 'agora') return DICAS.agora;
-    var lista = function (rotulo, itens) {
-      if (!itens.length) return '';
-      var nomes = itens.slice(0, 3).map(function (i) { return comp(i.competencia); }).join(', ');
-      return ' ' + rotulo + ': ' + nomes + (itens.length > 3 ? ' e mais ' + (itens.length - 3) : '') + '.';
-    };
-    var faltam = r.itens.filter(function (i) { return !i.atende && i.essencial; });
-    var com = function (chave) { return faltam.filter(function (i) { return chaveConceito(i) === chave; }); };
-    var formacao = r.faltaFormacao ? ' ' + m.formacao : '';
-    var porque;
-    if (r.faixa.id === 'desenvolvimento') {
-      var longe = faltam.filter(function (i) { return i.exigido - i.nivel > 1; });
-      porque = longe.length
-        ? m.obrigatorio + lista(m.distante, longe.filter(function (i) { return !i.semAvaliacao; })) + lista(m.sem, longe.filter(function (i) { return i.semAvaliacao; }))
-        : m.boaParte;
-    } else if (faltam.length) {
-      porque = m.obrigatorio + lista(m.perto, com('parcial')) + lista(m.sem, com('sem')) + formacao;
-    } else {
-      porque = (lista(m.desejavel, r.itens.filter(function (i) { return !i.atende; })) + formacao).trim();
-    }
-    return r.faixa.nome + '. ' + porque;
-  }
   function farol(r) {
-    return '<span class="farol ' + r.faixa.id + '"' + dica(motivoFarol(r) + ' ' + D.base.motivos.soConta, true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
+    return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
   // formação exigida conta como requisito, igual ao texto do cartão
   function anel(r, vg) {
