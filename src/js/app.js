@@ -3,8 +3,8 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v10';
-  var EU = 'marina'; // pessoa em uso; o painel de simulação troca
+  var CHAVE = 'talentos-v11';
+  var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
@@ -12,52 +12,11 @@
   var modoGestor = false, menuFechado = false, simular = {}, vagaSimulada = '', abertos = {};
 
   /* ---------- estado ---------- */
-  // personas prontas: níveis e áreas variados; entre os possíveis, quem tem mais vagas sugeridas
-  var PERFIS = [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, /^Especialista/], ['ops', 6, /^(Coordena|Supervis)/], 'paula', ['mkt', 8], ['tec', 9]];
-  var PERSONAS = PERFIS.map(function (x) {
-    if (typeof x === 'string') return x;
-    var sugeridas = function (p) { return D.vagas.filter(function (v) { return M.sugerivel(p, v); }).length; };
-    var candidatos = D.pessoas.filter(function (p) { return p.area === x[0] && M.degrau(p.cargo) === x[1] && (!x[2] || x[2].test(p.cargo)); })
-      .sort(function (a, b) { return sugeridas(b) - sugeridas(a); });
-    return candidatos.length ? candidatos[0].id : null;
-  }).filter(Boolean);
-  // cada persona começa com interesses na própria área, uma candidatura e uma competência autoavaliada
-  function prepararPersonas(estado) {
-    PERSONAS.forEach(function (id) {
-      if (id === 'marina') return;
-      var p = achar(estado.pessoas, id);
-      p.rumo = { areas: [p.area], cargos: [] };
-      // prepara a persona para duas vagas alcançáveis: uma na própria área e outra fora dela
-      var alcancaveis = D.vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && !(v.area === p.area && M.funcao(p.cargo) === v.funcao && v.degrau === M.degrau(p.cargo)); })
-        .sort(function (a, b) { return b.degrau - a.degrau; });
-      [alcancaveis.filter(function (v) { return v.area === p.area; })[0], alcancaveis.filter(function (v) { return v.area !== p.area; })[0]].forEach(function (v) {
-        if (!v) return;
-        v.exigencias.forEach(function (e) {
-          var atual = p.competencias[e.competencia];
-          if (!atual || atual.nivel < e.nivel) p.competencias[e.competencia] = { nivel: e.nivel, origem: 'avaliada' };
-        });
-      });
-      var chave = Object.keys(p.competencias).pop();
-      if (chave) p.competencias[chave] = { nivel: p.competencias[chave].nivel, origem: 'autodeclarada', auto: 3 };
-      var alvo = D.vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
-        .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];
-      if (alvo && !estado.candidaturas.some(function (c) { return c.pessoa === id; })) {
-        estado.candidaturas.push({ pessoa: id, vaga: alvo.id, alinhamento: alvo.lider === p.lider ? 'proprio' : 'sigilo', situacao: 'analise', data: '2026-12-12', movimento: '2026-12-18' });
-      }
-    });
-    return estado;
-  }
+  var PERSONAS = D.personas(M);
+  var abaInteresse = 'areas';
+  function copiar(x) { return JSON.parse(JSON.stringify(x)); }
   function estadoInicial() {
-    return prepararPersonas({
-      pessoas: JSON.parse(JSON.stringify(D.pessoas)),
-      candidaturas: [
-        { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: D.HOJE, movimento: D.HOJE },
-        { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
-        { pessoa: 'marina', vaga: D.vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id, alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
-        { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' }
-      ],
-      salvas: [], convites: []
-    });
+    return D.prepararEstado(M, { pessoas: copiar(D.pessoas), candidaturas: copiar(D.base.candidaturasExemplo), salvas: [], convites: [] }, PERSONAS);
   }
   var E = estadoInicial();
   try {
@@ -104,11 +63,7 @@
     clearTimeout(avisoTimer);
     avisoTimer = setTimeout(function () { avisoEl.className = 'aviso'; }, desfazer ? 8000 : 4000);
   }
-  var DICAS = {
-    agora: 'Aderente: você atende os requisitos principais da vaga.',
-    breve: 'Parcialmente aderente: faltam poucos requisitos. Estimativa de 4 a 6 meses.',
-    desenvolvimento: 'Pouco aderente: há gaps importantes. Estimativa de pelo menos 1 ano.'
-  };
+  var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
   function farol(faixa) {
     return '<span class="farol ' + faixa.id + '"' + dica(DICAS[faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + faixa.nome + '</span>';
@@ -190,7 +145,7 @@
         '<a class="icone" href="#c-perfil" aria-label="Meu perfil" data-dica="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></a>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
-        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: Anual 2026<br>01/01/2026 - 31/12/2026</p>' +
+        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
         MENU.map(function (i) { return link(i, atual); }).join('') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Home</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
@@ -215,10 +170,7 @@
   }
 
   /* ---------- início: acompanhamento e oportunidades ---------- */
-  var ETAPAS = [['Enviada', 'Sua candidatura chegou a quem lidera a vaga.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
-    ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Decisão', 'Resultado do processo.']];
-  var ETAPA_DE = { enviada: 0, analise: 1, entrevista: 2, aprovada: 3, recusada: 3 };
-  var SITUACOES = { aprovada: 'Você chegou à etapa final', recusada: 'Você não avançou nesse processo', retirada: 'Desistência' };
+  var ETAPAS = D.base.etapas, ETAPA_DE = D.base.etapaDe, SITUACOES = D.base.situacoes;
 
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
@@ -233,7 +185,7 @@
       : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com a liderança</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
-  var ESCALA = ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'];
+  var ESCALA = D.base.escala;
   function baseDe(p, k) {
     if (D.areasVagas.indexOf(p.area) < 0) return 3;
     var x = D.exigenciasDe(p.area, M.degrau(p.cargo), p.cargo).filter(function (e) { return e[0] === k; })[0];
@@ -358,8 +310,8 @@
       '<div class="colunas">' +
       coluna('Minhas candidaturas', 'Vagas em que você está participando.', '<span class="conta">' + andamento.length + '</span>',
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
-      coluna('Com base nos seus interesses', 'Vagas nas áreas e cargos que você marcou como interesse.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
-        lista(interesses, 'Marque áreas e cargos para ver vagas aqui.')) +
+      coluna('Com base nos seus interesses', 'Vagas nas áreas, cargos e senioridades que você marcou.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
+        lista(interesses, 'Em Editar, escolha área e senioridade para ver vagas aqui.')) +
       coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você atende todas as competências obrigatórias, fora dos seus interesses.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
@@ -369,6 +321,8 @@
   /* ---------- interesses de carreira ---------- */
   // Mesmo número da coluna do Início: vagas dos interesses ainda sem candidatura
   function contadorInteresses() {
+    var r = eu().rumo;
+    if (r.areas.length && !r.niveis.length) return '<p class="contador-vagas" role="status"><b>0</b><span>Escolha a senioridade para ver as vagas</span></p>';
     var minhas = vagasOrdenadas().filter(function (x) { return x.quer; });
     var livres = minhas.filter(function (x) { return !minhaCandidatura(x.v.id); }).length;
     var enviadas = minhas.length - livres;
@@ -376,19 +330,35 @@
       (enviadas ? '<small>e mais ' + enviadas + (enviadas > 1 ? ' que já têm' : ' que já tem') + ' sua candidatura</small>' : '') + '</span></p>';
   }
   function chipsRumo() {
-    var p = eu();
-    var chip = function (tipo, valor, nome) {
-      return '<button type="button" class="chip" data-acao="chip" data-id="' + tipo + ':' + esc(valor) + '" aria-pressed="' + (p.rumo[tipo].indexOf(valor) > -1) + '">' + esc(nome) + '</button>';
+    var p = eu(), r = p.rumo;
+    var item = function (tipo, valor, nome, fora) {
+      var marcado = r[tipo].indexOf(valor) > -1;
+      return '<button type="button" class="item-int' + (fora && !marcado ? ' fora' : '') + '" data-acao="chip" data-id="' + tipo + ':' + esc(valor) + '" aria-pressed="' + marcado + '"' +
+        (fora ? dica('Não há esse nível nos cargos escolhidos.') : '') + '><i aria-hidden="true">' + (marcado ? '✓' : '') + '</i>' + esc(nome) + '</button>';
     };
-    var areas = D.areasVagas;
-    var escolhidas = areas.filter(function (a) { return p.rumo.areas.indexOf(a) > -1; });
-    return '<div><h3>1. Áreas</h3><div class="linha chips">' + areas.map(function (a) { return chip('areas', a, D.areas[a]); }).join('') + '</div></div>' +
-      (escolhidas.length ? '<div><h3>2. Cargos <span class="pequeno"' + dica('Aparecem só os cargos que existem na área, do seu nível até dois acima.', true) + '>do seu nível até dois acima ⓘ</span></h3>' +
-        escolhidas.map(function (a) {
-          return '<p class="pequeno area-titulo">' + D.areas[a] + '</p><div class="linha chips">' + M.possiveis(p, D.cargos[a]).map(function (c) { return chip('cargos', a + '|' + c[0], c[0]); }).join('') + '</div>';
-        }).join('') + '</div>' : '<p class="pequeno">Escolha uma área para ver os cargos.</p>');
+    var escolhidas = D.areasVagas.filter(function (a) { return r.areas.indexOf(a) > -1; });
+    // níveis que existem na matriz para as áreas e cargos marcados
+    var existentes = {};
+    escolhidas.forEach(function (a) {
+      var marcados = r.cargos.filter(function (c) { return c.split('|')[0] === a; });
+      D.matriz[a].forEach(function (c) {
+        if (!marcados.length || marcados.indexOf(a + '|' + c.familia) > -1) c.niveis.forEach(function (n) { existentes[n] = true; });
+      });
+    });
+    var usados = D.senioridades.filter(function (n) { return D.areasVagas.some(function (a) { return D.matriz[a].some(function (c) { return c.niveis.indexOf(n) > -1; }); }); });
+    var colunas = [
+      ['areas', 'Área', D.areasVagas.map(function (a) { return item('areas', a, D.areas[a]); }).join('')],
+      ['cargos', 'Cargo', escolhidas.length ? escolhidas.map(function (a) {
+        return '<p class="grupo-int">' + D.areas[a] + '</p>' + D.matriz[a].map(function (c) { return item('cargos', a + '|' + c.familia, c.familia); }).join('');
+      }).join('') : '<p class="pequeno">Marque uma área.</p>'],
+      ['niveis', 'Senioridade', usados.map(function (n) { return item('niveis', n, n, escolhidas.length && !existentes[n]); }).join('')]
+    ];
+    return '<div class="interesses-grade" data-aba="' + abaInteresse + '"><div class="abas-int">' + colunas.map(function (c) {
+      return '<button type="button" data-acao="aba-int" data-id="' + c[0] + '" aria-pressed="' + (abaInteresse === c[0]) + '">' + c[1] + (r[c[0]].length ? ' (' + r[c[0]].length + ')' : '') + '</button>';
+    }).join('') + '</div>' + colunas.map(function (c) {
+      return '<section class="col-int ' + c[0] + '"><h3>' + c[1] + '</h3><div class="rolagem-int" data-col="' + c[0] + '">' + c[2] + '</div></section>';
+    }).join('') + '</div>';
   }
-
 
   /* ---------- vagas ---------- */
   function telaVagas(id) {
@@ -593,8 +563,8 @@
   }
   function telaPerfil() {
     var p = eu(), s = p.pessoais, res = p.resultados;
-    var generos = ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'].map(function (x) { return [x, x]; });
-    var civis = ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar'].map(function (x) { return [x, x]; });
+    var generos = D.base.generos.map(function (x) { return [x, x]; });
+    var civis = D.base.estadosCivis.map(function (x) { return [x, x]; });
     var minhas = Object.keys(p.competencias);
     var outras = Object.keys(D.competencias).filter(function (k) { return !p.competencias[k]; });
     var dados = editando === 'pessoais'
@@ -616,7 +586,7 @@
       ? formulario(editando, campo('Curso', 'curso', entradaTexto('curso', 'text', curso[0], 'maxlength="80"')) +
         campo('Instituição', 'instituicao', entradaTexto('instituicao', 'text', curso[1], 'maxlength="80"')) +
         campo('Ano de conclusão', 'ano', entradaTexto('ano', 'number', curso[2])) +
-        campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma'], ['po', D.certificacoes.po]], ''))) : '';
+        campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma']].concat(Object.keys(D.certificacoes).map(function (k) { return [k, D.certificacoes[k]]; })), ''))) : '';
     var linhaMeta = function (m) { return '<li class="item"><div>' + esc(m[0]) + '</div><span class="selo">' + m[1] + '%</span></li>'; };
     moldura('c-perfil',
       '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1" class="nome-persona"><select id="persona" aria-label="Trocar de colaborador"' + dica('Trocar de colaborador: todo o painel passa a mostrar os dados dele.') + '>' +
@@ -683,9 +653,10 @@
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
   }
   function janelaRumo() {
-    abrirJanela('Meus interesses', contadorInteresses() + '<p class="pequeno">Organiza as vagas para você. Não muda a aderência e sua liderança não vê.</p>' + chipsRumo() +
-      '<div><button type="button" data-acao="fechar">Pronto</button></div>');
+    abrirJanela('Meus interesses', contadorInteresses() + chipsRumo() +
+      '<div class="rodape-int"><button type="button" class="texto" data-acao="limpar-int">Limpar</button><span class="pequeno">Não muda a aderência e sua liderança não vê.</span><button type="button" data-acao="fechar">Pronto</button></div>', 'interesses');
   }
+
   function ajuda() {
     abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e o que há de novo para você.</p>' +
       '<p><b>Farol:</b> aderente, parcialmente aderente ou pouco aderente, só por competências e formação.</p>' +
@@ -731,10 +702,12 @@
   }
   // Redesenha sem perder o lugar na janela de rumo aberta
   function atualizarRumo(foco) {
-    var rolagem = janela.innerHTML ? janela.querySelector('.caixa').scrollTop : 0;
+    var posicoes = function () { return [].map.call(document.querySelectorAll('.rolagem-int'), function (e) { return e.scrollTop; }); };
+    var antes = posicoes(), aberta = !!janela.innerHTML;
     desenhar();
-    if (janela.innerHTML) { janelaRumo(); janela.querySelector('.caixa').scrollTop = rolagem; }
-    var b = (janela.innerHTML ? janela : app).querySelector('[data-id="' + foco + '"]');
+    if (aberta) janelaRumo();
+    [].forEach.call(document.querySelectorAll('.rolagem-int'), function (e, i) { e.scrollTop = antes[i] || 0; });
+    var b = (aberta ? janela : app).querySelector('[data-id="' + foco + '"]');
     if (b) b.focus({ preventScroll: true });
   }
 
@@ -757,10 +730,12 @@
       abrirJanela('Reiniciar demonstração', '<p>Tudo o que você alterou será apagado.</p><div class="linha"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = 'marina'; modoGestor = false; salvar(); filtroArea = ''; soSalvas = false; busca = ''; simular = {}; abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; soSalvas = false; busca = ''; simular = {}; abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
+    'aba-int': function (id) { abaInteresse = id; atualizarRumo(id); },
+    'limpar-int': function () { var antes = foto(), r = eu().rumo; r.areas = []; r.cargos = []; r.niveis = []; salvar(); atualizarRumo(''); avisar('Interesses limpos.', function () { voltarPara(antes)(); if (janela.innerHTML) janelaRumo(); }); },
     chip: function (id) {
       var corte = id.indexOf(':'), tipo = id.slice(0, corte), valor = id.slice(corte + 1), lista = eu().rumo[tipo], i = lista.indexOf(valor);
       if (i > -1) lista.splice(i, 1); else lista.push(valor);

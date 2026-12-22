@@ -114,23 +114,14 @@
   function sugerivel(pessoa, vaga) {
     return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && avaliar(pessoa, vaga).faixa.id === 'agora';
   }
-  // Cargos que a pessoa pode marcar como interesse: do mesmo degrau até dois acima
-  function alcance(pessoa, d) { var meu = degrau(pessoa.cargo); return d >= meu && d <= meu + 2; }
-  function possiveis(pessoa, lista) {
-    return lista.filter(function (c) { return alcance(pessoa, c[1]) && c[0] !== pessoa.cargo; });
-  }
-  // Área sem cargo marcado vale tudo o que está ao alcance; com cargo, bate função e degrau
+  // Interesse: área marcada e senioridade marcada; o cargo, quando marcado, afunila dentro da área
   function quer(pessoa, vaga) {
-    var r = pessoa.rumo || { areas: [], cargos: [] };
-    if (r.areas.indexOf(vaga.area) < 0) return false;
+    var r = pessoa.rumo || {};
+    if (!r.areas || r.areas.indexOf(vaga.area) < 0) return false;
+    if (!r.niveis || r.niveis.indexOf(vaga.senioridade) < 0) return false;
     var daArea = r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; });
-    if (!daArea.length) return proximo(pessoa, vaga.degrau);
-    return daArea.some(function (c) {
-      var nome = c.split('|')[1];
-      return funcao(nome) === vaga.funcao && degrau(nome) === vaga.degrau;
-    });
+    return !daArea.length || daArea.some(function (c) { return c.split('|')[1] === vaga.familia; });
   }
-
   function movimento(pessoa, vaga) {
     var t = [pessoa.area === vaga.area ? 'Mesma área' : 'Muda de área'];
     if (funcao(pessoa.cargo) !== vaga.funcao) t.push('Muda de cargo');
@@ -139,5 +130,5 @@
     return t;
   }
 
-  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, alcance: alcance, proximo: proximo, sugerivel: sugerivel, pontos: pontos, possiveis: possiveis, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

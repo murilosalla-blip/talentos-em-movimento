@@ -77,6 +77,19 @@
     var senior = /^(Product Owner|Analista de Inteligência Comercial|Executivo de Contas Estratégicas|Líder de Turno)$/.test(cargo);
     return cargo + (senior ? ' Sênior' : ' Pleno');
   }
+  /* ---------- Matriz de cargo e senioridade ---------- */
+  var senioridades = ['Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', 'Especialista', 'Coordenação', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'];
+  function senioridadeDe(cargo) {
+    var d = degrauDe(cargo);
+    if (d === 6) return /^Especialista/.test(cargo) ? 'Especialista' : 'Coordenação';
+    return ['Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', null, 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'][d - 1];
+  }
+  // o cargo sem a palavra de nível: "Gerente Comercial" e "Estagiário Comercial" são da família "Comercial"
+  function familiaDe(cargo) {
+    return cargo.replace(/^(Estagiário|Assistente|Coordenação|Supervisão|Gerente|Head|Diretor|Especialista)( de| em)?\s+/, '')
+      .replace(/ (Júnior|Pleno|Sênior)$/, '').replace(/^Financeira$/, 'Financeiro');
+  }
+
   function funcaoDe(cargo) {
     if (/^Coordena/.test(cargo)) return 'Coordenação';
     if (/^Supervis/.test(cargo)) return 'Supervisão';
@@ -115,7 +128,6 @@
   function pessoa(id, nome, cargo, area, lider, admissao, dados, comps, extra) {
     var e = extra || {};
     cargo = comNivel(cargo);
-    if (e.rumo) e.rumo.cargos = e.rumo.cargos.map(function (c) { var x = c.split('|'); return x[0] + '|' + comNivel(x[1]); });
     return {
       id: id, nome: nome, cargo: cargo, nivel: nivelDoCargo(cargo), area: area, lider: lider, admissao: admissao,
       pessoais: { genero: dados[0], nascimento: dados[1], estadoCivil: dados[2], filhos: dados[3] },
@@ -130,7 +142,7 @@
       interesseMudar: !!e.interesseMudar,
       aceitaSugestao: e.aceitaSugestao !== false,
       pdi: e.pdi || [],
-      rumo: e.rumo || { areas: [], cargos: [] },
+      rumo: e.rumo || { areas: [], cargos: [], niveis: [] },
       sobre: e.sobre || ''
     };
   }
@@ -141,7 +153,7 @@
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
       ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3 res:4 col:4 crm:3* cam:3* mid:3* ret:2*', {
         interesseMudar: true,
-        rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success Sênior', 'tec|Product Owner', 'tec|Analista de Dados Sênior'] },
+        rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success', 'tec|Product Owner', 'tec|Analista de Dados'], niveis: ['Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
         historico: [['Assistente Comercial', '2023-03-06', '2024-08-31'], ['Analista Comercial Pleno', '2024-09-01', null]],
         formacao: [['Graduação em Administração', 'Faculdade Horizonte', 2019], ['MBA em Gestão de Clientes', 'Escola Aurora', 2025]],
@@ -200,11 +212,25 @@
       ['Feminino', '1989-10-05', 'Casada', 1], 'com:5 pes:3 dad:3 pla:4 cli:4')
   ];
 
+  // área → cargo (família) → senioridades em que ele existe
+  var matriz = {};
+  Object.keys(cargos).forEach(function (area) {
+    matriz[area] = [];
+    cargos[area].forEach(function (c) {
+      var familia = familiaDe(c[0]), nivel = senioridadeDe(c[0]);
+      var item = matriz[area].filter(function (x) { return x.familia === familia; })[0];
+      if (!item) matriz[area].push(item = { familia: familia, niveis: [] });
+      if (item.niveis.indexOf(nivel) < 0) item.niveis.push(nivel);
+    });
+  });
+
   var certificacoes = { po: 'Certificação em Product Owner', ctrl: 'Certificação em Controladoria' };
 
   // funcao e degrau descrevem o movimento de carreira; não entram na nota
   function vaga(id, titulo, funcao, degrau, nivel, area, lider, descricao, exigencias, formacao) {
+    var cargo = titulo.indexOf(' · ') > -1 ? titulo.split(' · ')[0] : comNivel(titulo);
     return {
+      familia: familiaDe(cargo), senioridade: senioridadeDe(cargo),
       id: id, titulo: titulo.indexOf(' · ') > -1 ? titulo : comNivel(titulo), funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
       formacaoExigida: formacao || null,
       exigencias: exigencias.split(' ').map(function (t) {
@@ -411,7 +437,74 @@
   // Módulo Pesquisas: somente agregado por área
   var engajamento = { cs: 78, com: 71, ops: 62, tec: 74, mkt: 76, fin: 69, rh: 81 };
 
+  /* ---------- Dados de apoio da demonstração: a tela só lê ---------- */
+  var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
+  var base = {
+    personaInicial: 'marina',
+    periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
+    candidaturasExemplo: [
+      { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
+      { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
+      { pessoa: 'marina', vaga: mktSenior, alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
+      { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' }
+    ],
+    // uma persona por nível e áreas variadas: id fixo ou [área, degrau, cargo que começa com]
+    perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisão'], 'paula', ['mkt', 8], ['tec', 9]],
+    // escala das telas do módulo Competências
+    escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
+    etapas: [['Enviada', 'Sua candidatura chegou a quem lidera a vaga.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
+      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Decisão', 'Resultado do processo.']],
+    etapaDe: { enviada: 0, analise: 1, entrevista: 2, aprovada: 3, recusada: 3 },
+    situacoes: { aprovada: 'Você chegou à etapa final', recusada: 'Você não avançou nesse processo', retirada: 'Desistência' },
+    textosFaixa: {
+      agora: 'Aderente: você atende os requisitos principais da vaga.',
+      breve: 'Parcialmente aderente: faltam poucos requisitos. Estimativa de 4 a 6 meses.',
+      desenvolvimento: 'Pouco aderente: há gaps importantes. Estimativa de pelo menos 1 ano.'
+    },
+    generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
+    estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
+  };
+
+  // monta as personas e prepara os dados delas para haver o que simular
+  function personas(M) {
+    var sugeridas = function (p) { return vagas.filter(function (v) { return M.sugerivel(p, v); }).length; };
+    return base.perfisDemo.map(function (x) {
+      if (typeof x === 'string') return x;
+      var candidatos = pessoas.filter(function (p) { return p.area === x[0] && M.degrau(p.cargo) === x[1] && (!x[2] || p.cargo.indexOf(x[2]) === 0); })
+        .sort(function (a, b) { return sugeridas(b) - sugeridas(a); });
+      return candidatos.length ? candidatos[0].id : null;
+    }).filter(Boolean);
+  }
+  function prepararEstado(M, estado, ids) {
+    ids.forEach(function (id) {
+      if (id === base.personaInicial) return;
+      var p = estado.pessoas.filter(function (x) { return x.id === id; })[0];
+      var doNivel = function (v) { return v.lider !== id && M.proximo(p, v.degrau) && !(v.area === p.area && M.funcao(p.cargo) === v.funcao && v.degrau === M.degrau(p.cargo)); };
+      var alcancaveis = vagas.filter(doNivel).sort(function (a, b) { return b.degrau - a.degrau; });
+      var niveis = [senioridadeDe(p.cargo)];
+      alcancaveis.filter(function (v) { return v.area === p.area; }).forEach(function (v) { if (niveis.indexOf(v.senioridade) < 0) niveis.push(v.senioridade); });
+      p.rumo = { areas: [p.area], cargos: [], niveis: niveis };
+      [alcancaveis.filter(function (v) { return v.area === p.area; })[0], alcancaveis.filter(function (v) { return v.area !== p.area; })[0]].forEach(function (v) {
+        if (!v) return;
+        v.exigencias.forEach(function (e) {
+          var atual = p.competencias[e.competencia];
+          if (!atual || atual.nivel < e.nivel) p.competencias[e.competencia] = { nivel: e.nivel, origem: 'avaliada' };
+        });
+      });
+      var chave = Object.keys(p.competencias).pop();
+      if (chave) p.competencias[chave] = { nivel: p.competencias[chave].nivel, origem: 'autodeclarada', auto: 3 };
+      var alvo = vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
+        .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];
+      if (alvo && !estado.candidaturas.some(function (c) { return c.pessoa === id; })) {
+        estado.candidaturas.push({ pessoa: id, vaga: alvo.id, alinhamento: alvo.lider === p.lider ? 'proprio' : 'sigilo', situacao: 'analise', data: '2026-12-12', movimento: '2026-12-18' });
+      }
+    });
+    return estado;
+  }
+
+
   global.Dados = {
+    base: base, personas: personas, prepararEstado: prepararEstado, matriz: matriz, senioridades: senioridades,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento
