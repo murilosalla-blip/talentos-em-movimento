@@ -876,10 +876,16 @@
     'fechar-aviso': function (id) { marcarAviso(id, true); },
     'abrir-aviso': function (id) { marcarAviso(id, false); },
     retirar: function (id) {
+      abrirJanela('Desistir da candidatura',
+        '<p>Você vai desistir da vaga de <b>' + esc(vaga(id).titulo) + '</b>. Se retomar depois, a candidatura volta para a etapa Enviada.</p>' +
+        '<div class="linha"><button type="button" data-acao="retirar-ok" data-id="' + id + '">Desistir</button>' +
+        '<button type="button" class="sec" data-acao="fechar">Voltar</button></div>');
+    },
+    'retirar-ok': function (id) {
       var c = minhaCandidatura(id);
       // regra interna: se a liderança direta ainda não sabia, não será informada
       if (c) { c.situacaoAntes = c.situacao; c.movimentoAntes = c.movimento || c.data; c.movimento = D.HOJE; c.situacao = 'retirada'; }
-      salvar(); desenhar();
+      salvar(); fecharJanela(); desenhar();
     }
   };
   document.addEventListener('click', function (ev) {
