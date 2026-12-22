@@ -203,7 +203,7 @@
     var avisada = ['entrevista', 'alinhamento', 'aprovada'].indexOf(c.situacao) > -1 || c.liderInformado;
     return c.alinhamento === 'sim' || avisada
       ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi informada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>' + 'Liderança direta informada' + '</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será informada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Informar sua liderança direta</button>';
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Sua liderança direta é quem contrata para esta vaga e já vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será informada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Informar sua liderança direta</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
   var ESCALA = D.base.escala;
@@ -253,7 +253,7 @@
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura.') + '>Desistir</button></p></article>';
   }
@@ -482,10 +482,10 @@
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
     return jaCompartilhada
-      ? '<p>Você já registrou o alinhamento desta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
-      : '<p><b>Você realizou o alinhamento com sua liderança direta sobre esta vaga?</b><br><span class="pequeno">O alinhamento é importante para que sua liderança direta possa orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
-        '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b>', 'escolha') +
-        botao('sigilo', '<b>Enviar sem alinhamento por enquanto</b><span>Você pode registrar depois</span>', 'escolha') + '</div>' +
+      ? '<p>Você já informou sua liderança direta sobre esta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
+      : '<p><b>Deseja informar sua liderança direta sobre esta vaga?</b><br><span class="pequeno">Ela pode orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
+        '<div class="escolhas">' + botao('sim', '<b>Enviar e informar</b>', 'escolha') +
+        botao('sigilo', '<b>Enviar sem informar por enquanto</b><span>Você pode informar depois</span>', 'escolha') + '</div>' +
         '<p class="pequeno">Se você avançar para a entrevista, informaremos sua liderança direta, para planejarem juntos a transição.</p>';
   }
 
@@ -862,11 +862,11 @@
     alinhei: function (id) {
       abrirJanela('Informar sua liderança direta',
         (vaga(id).lider === eu().lider
-          ? '<p>Você vai registrar o alinhamento da candidatura à vaga de <b>' + esc(vaga(id).titulo) + '</b>. Depois do registro, não é possível desfazer.</p>'
-          : '<p>Converse com sua liderança direta sobre a vaga de <b>' + esc(vaga(id).titulo) + '</b> antes de registrar. Depois do registro, ela passa a ver a candidatura e não é possível desfazer.</p>' +
-            '<p>Se você avançar para a entrevista sem registrar, ela será informada automaticamente.</p>') +
-        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, registrar</button>' +
-        '<button type="button" class="sec" data-acao="fechar">Ainda não alinhei</button></div>');
+          ? '<p>Sua liderança direta é quem contrata para a vaga de <b>' + esc(vaga(id).titulo) + '</b> e já vê a candidatura. Ao informar, não é possível desfazer.</p>'
+          : '<p>Se possível, converse com ela antes. Ao informar, ela passa a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b> e não é possível desfazer.</p>' +
+            '<p>Se você avançar para a entrevista sem informar, ela será informada automaticamente.</p>') +
+        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar</button>' +
+        '<button type="button" class="sec" data-acao="fechar">Agora não</button></div>');
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
