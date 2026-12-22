@@ -62,8 +62,33 @@
   }
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
-  function farol(faixa) {
-    return '<span class="farol ' + faixa.id + '"' + dica(DICAS[faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + faixa.nome + '</span>';
+  // por que o farol está nessa cor, com os mesmos termos da vaga
+  function motivoFarol(r) {
+    var m = D.base.motivos;
+    if (r.faixa.id === 'agora') return DICAS.agora;
+    var lista = function (rotulo, itens) {
+      if (!itens.length) return '';
+      var nomes = itens.slice(0, 3).map(function (i) { return comp(i.competencia); }).join(', ');
+      return ' ' + rotulo + ': ' + nomes + (itens.length > 3 ? ' e mais ' + (itens.length - 3) : '') + '.';
+    };
+    var faltam = r.itens.filter(function (i) { return !i.atende && i.essencial; });
+    var com = function (chave) { return faltam.filter(function (i) { return chaveConceito(i) === chave; }); };
+    var formacao = r.faltaFormacao ? ' ' + m.formacao : '';
+    var porque;
+    if (r.faixa.id === 'desenvolvimento') {
+      var longe = faltam.filter(function (i) { return i.exigido - i.nivel > 1; });
+      porque = longe.length
+        ? m.obrigatorio + lista(m.distante, longe.filter(function (i) { return !i.semAvaliacao; })) + lista(m.sem, longe.filter(function (i) { return i.semAvaliacao; }))
+        : m.boaParte;
+    } else if (faltam.length) {
+      porque = m.obrigatorio + lista(m.perto, com('parcial')) + lista(m.sem, com('sem')) + formacao;
+    } else {
+      porque = (lista(m.desejavel, r.itens.filter(function (i) { return !i.atende; })) + formacao).trim();
+    }
+    return r.faixa.nome + '. ' + porque;
+  }
+  function farol(r) {
+    return '<span class="farol ' + r.faixa.id + '"' + dica(motivoFarol(r) + ' ' + D.base.motivos.soConta, true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
   // formação exigida conta como requisito, igual ao texto do cartão
   function anel(r, vg) {
@@ -256,7 +281,7 @@
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
-      '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
+      '<div class="linha">' + farol(r) + tagGestor(c) + '</div>' +
       etapas(c) +
       ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
@@ -266,7 +291,7 @@
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p></div></div>' +
-      '<div class="linha">' + farol(x.r.faixa) + '</div>' +
+      '<div class="linha">' + farol(x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
   }
@@ -422,7 +447,7 @@
       return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
         var c = minhaCandidatura(x.v.id);
         return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r.faixa) +
+          '<p class="pequeno">' + D.areas[x.v.area] + ' · ' + idVaga(x.v) + '</p><div class="linha">' + farol(x.r) +
           (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>';
       }).join('');
     }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
@@ -474,7 +499,7 @@
       contagem.map(function (c) { return '<li class="' + c.chave + '"' + explica(c.chave) + '><b>' + c.n + '</b> ' + c.nome + '</li>'; }).join('') + '</ul></div>';
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + farol(r.faixa) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
