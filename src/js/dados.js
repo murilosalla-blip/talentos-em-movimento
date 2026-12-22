@@ -529,14 +529,14 @@
     perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisão'], 'paula', ['mkt', 8], ['tec', 9]],
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
-    etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Em análise', 'Quem lidera a vaga está avaliando seu perfil.'],
-      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Líderes', 'O líder da vaga e o seu líder direto combinam a transição.', 'Alinhamento entre lideranças'], ['Decisão', 'Resultado do processo.']],
+    etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Avaliação', 'Quem lidera a vaga está avaliando seu perfil.'],
+      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Calibragem', 'O líder da vaga e o seu líder direto deliberam o resultado.'], ['Resultado', 'Resultado do processo.']],
     etapaDe: { enviada: 0, analise: 1, entrevista: 2, alinhamento: 3, aprovada: 4, recusada: 4 },
     // etapas percorridas por quem já saiu do processo
     percurso: { aprovada: [0, 1, 2, 3, 4], recusada: [0, 1, 2, 4], encerrada: [0, 1], congelada: [0, 1, 2], retirada: [0] },
-    // status das vagas finalizadas, como na central de ajuda da Gupy
+    // status: aprovada como na Mereo; encerrada e congelada como na Gupy
     situacoes: {
-      aprovada: 'Você chegou à etapa final nesse processo', recusada: 'Você não avançou nesse processo',
+      aprovada: 'Aprovada', recusada: 'Não aprovada',
       encerrada: 'Vaga encerrada', congelada: 'Vaga congelada', retirada: 'Desistência'
     },
     dicasSituacao: {
