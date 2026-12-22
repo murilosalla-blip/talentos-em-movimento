@@ -9,6 +9,7 @@
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
   var filtroArea = '', abaCand = 'enviadas', buscaPessoas = '', editando = '', avisoTimer = null;
+  var menuFechado = false, visaoPessoas = 'cartoes';
 
   /* ---------- estado ---------- */
   function estadoInicial() {
@@ -70,28 +71,67 @@
       .sort(function (a, b) { return a.r.faixa.ordem - b.r.faixa.ordem || b.r.aderencia - a.r.aderencia; });
   }
   function vazio(titulo, texto, acao) {
-    return '<div class="cartao vazio"><h2>' + titulo + '</h2><p class="sub">' + texto + '</p>' + (acao || '') + '</div>';
+    return '<div class="cartao vazio">' + icone('lista') + '<h2>' + titulo + '</h2><p class="sub">' + texto + '</p>' + (acao || '') + '</div>';
   }
 
   /* ---------- moldura ---------- */
-  var ITENS = [['c-inicio', 'Início'], ['c-vagas', 'Vagas'], ['c-candidaturas', 'Candidaturas'], ['c-pessoas', 'Pessoas'], ['c-perfil', 'Meu perfil']];
-  function links(atual) {
-    return ITENS.map(function (i) {
-      return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + i[1] + '</a>';
-    }).join('');
+  var ICONES = {
+    menu: 'M4 6h16M4 12h16M4 18h16', casa: 'M3 11l9-8 9 8M5 10v10h14V10', vaga: 'M3 8h18v12H3zM9 8V5h6v3',
+    lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', pessoas: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6',
+    pessoa: 'M12 12a5 5 0 100-10 5 5 0 000 10zM4 22c0-5 4-7 8-7s8 2 8 7', sino: 'M18 9a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
+    ajuda: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', trocar: 'M7 7h13l-4-4M17 17H4l4 4',
+    voltar: 'M20 12H5M11 6l-6 6 6 6'
+  };
+  function icone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONES[n] + '"/></svg>'; }
+  function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
+
+  var GRUPOS = [
+    ['Mobilidade interna', [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-candidaturas', 'Candidaturas', 'lista']]],
+    ['Pessoas', [['c-pessoas', 'Central de Pessoas', 'pessoas'], ['c-perfil', 'Meu perfil', 'pessoa']]]
+  ];
+  var CURTOS = { 'c-pessoas': 'Pessoas', 'c-perfil': 'Perfil' };
+  function link(i, atual, curto) {
+    return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + (curto && CURTOS[i[0]] || i[1]) + '</span></a>';
+  }
+  function avisosPendentes() {
+    var lista = E.convites.filter(function (c) { return c.pessoa === EU && vaga(c.vaga) && !minhaCandidatura(c.vaga); })
+      .map(function (c) { return ['c-vaga-' + c.vaga, 'Convite para ' + vaga(c.vaga).titulo]; });
+    E.candidaturas.forEach(function (c) {
+      if (c.pessoa === EU && c.situacao === 'entrevista') lista.push(['c-candidaturas', 'Entrevista: ' + vaga(c.vaga).titulo]);
+    });
+    return lista;
   }
   function moldura(atual, corpo, semMenu) {
-    document.body.className = semMenu ? '' : 'com-abas';
+    document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
+    var grupo = '', nome = '';
+    GRUPOS.forEach(function (g) { g[1].forEach(function (i) { if (i[0] === atual) { grupo = g[0]; nome = i[1]; } }); });
+    var trilha = '';
+    if (!semMenu && grupo) {
+      var rota = location.hash.replace('#', ''), detalhe = rota !== atual && rota !== '';
+      var voltar = detalhe ? atual : 'c-inicio';
+      trilha = '<p class="trilha">' + grupo + ' / ' + nome + '</p>';
+      corpo = corpo.replace(/<h1 tabindex="-1">(.*?)<\/h1>/, function (_, titulo) {
+        return '<div class="titulo">' + (atual === 'c-inicio' ? '' : '<a href="#' + voltar + '" aria-label="Voltar">' + icone('voltar') + '</a>') + '<h1 tabindex="-1">' + titulo + '</h1></div>';
+      });
+    }
+    var n = semMenu ? 0 : avisosPendentes().length;
     app.innerHTML =
-      '<header class="topo"><div class="topo-int"><a class="marca" href="#entrada">Talentos <span>em Movimento</span></a>' +
-      (semMenu ? '' : '<nav class="menu" aria-label="Principal">' + links(atual) + '</nav>') +
-      '<button type="button" data-acao="ajuda">Como usar</button>' +
-      (semMenu ? '' : '<button type="button" data-acao="trocar">Trocar<span class="so-largo"> perfil</span></button>') +
-      '</div></header><main>' + corpo + '</main>' +
-      '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer>' +
-      (semMenu ? '' : '<nav class="abas-baixo" aria-label="Principal">' + links(atual) + '</nav>');
+      '<header class="topo">' + (semMenu ? '' : '<button type="button" data-acao="menu" aria-label="Abrir ou recolher o menu">' + icone('menu') + '</button>') +
+      '<a class="marca" href="#entrada">Talentos em Movimento</a>' +
+      '<button type="button" data-acao="ajuda" aria-label="Como usar">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Como usar</span>' : '') + '</button>' +
+      (semMenu ? '' :
+        '<button type="button" data-acao="avisos" aria-label="Avisos">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
+        '<button type="button" data-acao="trocar" aria-label="Trocar perfil">' + icone('trocar') + '<span class="so-largo">Trocar perfil</span></button>' +
+        '<a class="icone" href="#c-perfil" aria-label="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></a>') +
+      '</header>' +
+      (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
+        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: Anual 2026<br>01/01/2026 - 31/12/2026</p>' +
+        GRUPOS.map(function (g) { return '<h2>' + g[0] + '</h2>' + g[1].map(function (i) { return link(i, atual); }).join(''); }).join('') + '</nav>') +
+      '<div class="conteudo"><main>' + trilha + corpo + '</main>' +
+      '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
+      (semMenu ? '' : '<button type="button" class="ajuda-flutuante" data-acao="ajuda">' + icone('ajuda') + 'Como usar</button>' +
+        '<nav class="abas-baixo" aria-label="Atalhos">' + GRUPOS.map(function (g) { return g[1].map(function (i) { return link(i, atual, true); }).join(''); }).join('') + '</nav>');
   }
-
   /* ---------- entrada ---------- */
   function telaEntrada() {
     moldura('', '<h1 tabindex="-1">Como você quer entrar?</h1><p class="sub">Central de pessoas e vagas internas. Escolha um perfil.</p><br>' +
@@ -270,7 +310,7 @@
       (itens || vazio('Nada por aqui', vazios[abaCand], '<a class="botao" href="#c-vagas">Ver vagas compatíveis</a>')) + '</div>');
   }
 
-  /* ---------- pessoas (diretório) ---------- */
+  /* ---------- Central de Pessoas ---------- */
   function listaPessoas() {
     var q = buscaPessoas.trim().toLowerCase();
     var achadas = E.pessoas.filter(function (p) {
@@ -278,14 +318,22 @@
       return !q || texto.indexOf(q) > -1;
     }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
     if (!achadas.length) return vazio('Ninguém encontrado', 'Tente um nome, área ou competência.', '<button type="button" data-acao="limpar-busca">Limpar busca</button>');
+    var total = '<p class="pequeno">Exibindo ' + achadas.length + ' de ' + E.pessoas.length + ' pessoas</p>';
+    if (visaoPessoas === 'lista') {
+      return '<div class="rolagem"><table class="tabela"><thead><tr><th>Nome</th><th>Área</th></tr></thead><tbody>' + achadas.map(function (p) {
+        return '<tr><td><a href="#c-pessoa-' + p.id + '">' + esc(p.nome) + '</a><br><span class="pequeno">' + esc(p.cargo) + '</span></td><td>' + D.areas[p.area] + '</td></tr>';
+      }).join('') + '</tbody></table></div><br>' + total;
+    }
     return '<div class="cartoes">' + achadas.map(function (p) {
-      return '<section class="cartao"><h3>' + esc(p.nome) + '</h3><p class="pequeno">' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
-        '<div><a class="botao sec mini" href="#c-pessoa-' + p.id + '">Ver perfil</a></div></section>';
-    }).join('') + '</div>';
+      return '<section class="cartao pessoa-cartao"><span class="avatar grande">' + iniciais(p.nome) + '</span><span class="selo agora">ATIVO</span>' +
+        '<h3><a href="#c-pessoa-' + p.id + '">' + esc(p.nome) + '</a></h3><p class="pequeno">' + esc(p.cargo) + '<br>' + D.areas[p.area] + '</p></section>';
+    }).join('') + '</div><br>' + total;
   }
   function telaPessoas() {
-    moldura('c-pessoas', '<h1 tabindex="-1">Pessoas</h1><p class="sub">Conheça quem faz o quê na empresa.</p><br>' +
-      '<label for="busca">Buscar por nome, área ou competência</label><input id="busca" type="search" value="' + esc(buscaPessoas) + '"><br><br>' +
+    var opcao = function (id, nome) { return '<button type="button" data-acao="visao" data-id="' + id + '" aria-pressed="' + (visaoPessoas === id) + '">' + nome + '</button>'; };
+    moldura('c-pessoas', '<h1 tabindex="-1">Central de Pessoas</h1><p class="sub">Conheça quem faz o quê na empresa.</p><br>' +
+      '<label for="busca">Pesquisar por nome, área ou competência</label><input id="busca" type="search" value="' + esc(buscaPessoas) + '"><br><br>' +
+      '<div class="abas">' + opcao('cartoes', 'Cartões') + opcao('lista', 'Lista') + '</div><br>' +
       '<div id="resultado-pessoas">' + listaPessoas() + '</div>');
   }
   function telaPessoa(id) {
@@ -296,14 +344,18 @@
       '<section class="cartao"><h2>Formação</h2>' + listaFormacao(p) + '</section>' +
       '<section class="cartao"><h2>Competências</h2><div class="linha">' + Object.keys(p.competencias).map(function (k) { return '<span class="selo">' + comp(k) + '</span>'; }).join('') + '</div></section></div>');
   }
-  function listaHistorico(p) {
-    return p.historico.length ? '<ul class="limpa">' + p.historico.map(function (h) {
-      return '<li class="item"><div><h3>' + esc(h[0]) + '</h3><p class="pequeno">' + data(h[1]) + ' a ' + data(h[2]) + '</p></div></li>';
+  function acoesItem(tipo, i) {
+    return '<span class="linha"><button type="button" class="texto" data-acao="editar" data-id="' + tipo + ':' + i + '">Editar</button>' +
+      '<button type="button" class="texto" data-acao="remover" data-id="' + tipo + ':' + i + '">Remover</button></span>';
+  }
+  function listaHistorico(p, edita) {
+    return p.historico.length ? '<ul class="limpa">' + p.historico.map(function (h, i) {
+      return '<li class="item"><div><h3>' + esc(h[0]) + '</h3><p class="pequeno">' + data(h[1]) + ' a ' + data(h[2]) + '</p></div>' + (edita ? acoesItem('experiencia', i) : '') + '</li>';
     }).join('') + '</ul>' : '<p class="sub">Nenhuma experiência informada.</p>';
   }
-  function listaFormacao(p) {
+  function listaFormacao(p, edita) {
     var certs = p.certificacoes.map(function (c) { return '<li class="item"><div><h3>' + esc(D.certificacoes[c] || c) + '</h3><p class="pequeno">Certificação</p></div></li>'; }).join('');
-    var cursos = p.formacao.map(function (f) { return '<li class="item"><div><h3>' + esc(f[0]) + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + esc(f[2]) + '</p></div></li>'; }).join('');
+    var cursos = p.formacao.map(function (f, i) { return '<li class="item"><div><h3>' + esc(f[0]) + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + esc(f[2]) + '</p></div>' + (edita ? acoesItem('formacao', i) : '') + '</li>'; }).join('');
     return cursos + certs ? '<ul class="limpa">' + cursos + certs + '</ul>' : '<p class="sub">Nenhuma formação informada.</p>';
   }
 
@@ -334,13 +386,16 @@
     var sobre = editando === 'sobre'
       ? formulario('sobre', campo('Sobre você', 'sobre', '<textarea id="sobre" name="sobre" rows="3" maxlength="400">' + esc(p.sobre) + '</textarea>'))
       : '<p>' + (p.sobre ? esc(p.sobre) : '<span class="sub">Conte o que você gosta de fazer.</span>') + '</p>';
-    var novaExp = editando === 'experiencia'
-      ? formulario('experiencia', campo('Cargo', 'cargo', entradaTexto('cargo', 'text', '', 'maxlength="80"')) +
-        campo('Início', 'inicio', entradaTexto('inicio', 'date', '')) + campo('Fim (vazio se atual)', 'fim', entradaTexto('fim', 'date', ''))) : '';
-    var novaForm = editando === 'formacao'
-      ? formulario('formacao', campo('Curso', 'curso', entradaTexto('curso', 'text', '', 'maxlength="80"')) +
-        campo('Instituição', 'instituicao', entradaTexto('instituicao', 'text', '', 'maxlength="80"')) +
-        campo('Ano de conclusão', 'ano', entradaTexto('ano', 'number', '')) +
+    var parte = editando.split(':'), indice = parte.length > 1 ? Number(parte[1]) : -1;
+    var exp = parte[0] === 'experiencia' && p.historico[indice] || ['', '', ''];
+    var curso = parte[0] === 'formacao' && p.formacao[indice] || ['', '', ''];
+    var novaExp = parte[0] === 'experiencia'
+      ? formulario(editando, campo('Cargo', 'cargo', entradaTexto('cargo', 'text', exp[0], 'maxlength="80"')) +
+        campo('Início', 'inicio', entradaTexto('inicio', 'date', exp[1])) + campo('Fim (vazio se atual)', 'fim', entradaTexto('fim', 'date', exp[2] || ''))) : '';
+    var novaForm = parte[0] === 'formacao'
+      ? formulario(editando, campo('Curso', 'curso', entradaTexto('curso', 'text', curso[0], 'maxlength="80"')) +
+        campo('Instituição', 'instituicao', entradaTexto('instituicao', 'text', curso[1], 'maxlength="80"')) +
+        campo('Ano de conclusão', 'ano', entradaTexto('ano', 'number', curso[2])) +
         campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma'], ['po', D.certificacoes.po]], ''))) : '';
     var novaComp = editando === 'competencia'
       ? formulario('competencia', campo('Competência', 'competencia', escolha('competencia', semRegistro.map(function (k) { return [k, comp(k)]; }), '')) +
@@ -355,8 +410,8 @@
       '<p class="pequeno">Liderança: ' + esc(nomeDe(p.lider)) + ' · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p></section><br>' +
       '<div class="grade"><div class="pilha">' +
       '<section class="cartao"><div class="cab"><h2>Sobre</h2>' + botaoEditar('sobre', 'Editar') + '</div>' + sobre + '</section>' +
-      '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', 'Adicionar') + '</div>' + novaExp + listaHistorico(p) + '</section>' +
-      '<section class="cartao"><div class="cab"><h2>Formação</h2>' + botaoEditar('formacao', 'Adicionar') + '</div>' + novaForm + listaFormacao(p) + '</section>' +
+      '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
+      '<section class="cartao"><div class="cab"><h2>Formação</h2>' + botaoEditar('formacao', '+ Adicionar') + '</div>' + novaForm + listaFormacao(p, true) + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Competências</h2>' + botaoEditar('competencia', 'Declarar') + '</div>' + novaComp + '<ul class="limpa">' + competencias + '</ul>' +
       '<div class="linha">' + fonte('Competências') + '<a href="#c-vagas">Ver em quais vagas elas contam</a></div></section>' +
       '</div><div class="pilha">' +
@@ -377,6 +432,8 @@
   /* ---------- validação e gravação do perfil ---------- */
   function salvarPerfil(tipo, f) {
     var p = eu(), v = function (n) { return (f.elements[n].value || '').trim(); };
+    var parte = tipo.split(':'), indice = parte.length > 1 ? Number(parte[1]) : -1;
+    tipo = parte[0];
     if (tipo === 'pessoais') {
       var nasc = v('nascimento'), filhos = Number(v('filhos'));
       if (!nasc || nasc < '1940-01-01' || mesesEntre(nasc, D.HOJE) < 14 * 12) return 'Informe uma data de nascimento válida.';
@@ -389,12 +446,14 @@
       if (!v('cargo')) return 'Informe o cargo.';
       if (!ini || ini > D.HOJE) return 'Informe uma data de início até hoje.';
       if (fim && (fim < ini || fim > D.HOJE)) return 'A data de fim deve ficar entre o início e hoje.';
-      p.historico.push([v('cargo'), ini, fim || null]);
+      if (indice > -1) p.historico[indice] = [v('cargo'), ini, fim || null];
+      else p.historico.push([v('cargo'), ini, fim || null]);
     } else if (tipo === 'formacao') {
       var ano = Number(v('ano')), cert = v('certificacao');
       if (!v('curso') || !v('instituicao')) return 'Informe o curso e a instituição.';
       if (!ano || ano < 1960 || ano > 2030) return 'Informe o ano de conclusão, de 1960 a 2030.';
-      p.formacao.push([v('curso'), v('instituicao'), ano]);
+      if (indice > -1) p.formacao[indice] = [v('curso'), v('instituicao'), ano];
+      else p.formacao.push([v('curso'), v('instituicao'), ano]);
       if (cert && p.certificacoes.indexOf(cert) < 0) p.certificacoes.push(cert);
     } else if (tipo === 'competencia') {
       var n = Number(v('nivel'));
@@ -459,6 +518,22 @@
   /* ---------- eventos ---------- */
   var ACOES = {
     ajuda: ajuda,
+    menu: function () {
+      if (window.matchMedia('(max-width:900px)').matches) document.body.classList.toggle('menu-aberto');
+      else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
+    },
+    avisos: function () {
+      var lista = avisosPendentes();
+      abrirJanela('Avisos', (lista.length ? '<ul class="limpa">' + lista.map(function (a) { return '<li class="item"><a href="#' + a[0] + '">' + esc(a[1]) + '</a></li>'; }).join('') + '</ul>'
+        : '<p class="sub">Nenhum aviso por enquanto. Convites e entrevistas aparecem aqui.</p>') + '<div><button type="button" data-acao="fechar">Fechar</button></div>');
+    },
+    visao: function (id) { visaoPessoas = id; desenhar(); },
+    remover: function (id) { confirmar('Remover do perfil', 'Este item deixará de aparecer no seu perfil.', 'remover-ok', id, 'Remover'); },
+    'remover-ok': function (id) {
+      var parte = id.split(':');
+      (parte[0] === 'experiencia' ? eu().historico : eu().formacao).splice(Number(parte[1]), 1);
+      editando = ''; salvar(); fecharJanela(); desenhar(); avisar('Item removido do perfil.');
+    },
     fechar: fecharJanela,
     trocar: function () { location.hash = 'entrada'; },
     reiniciar: function () { confirmar('Reiniciar demonstração', 'Tudo o que você alterou será apagado.', 'reiniciar-ok', '', 'Reiniciar'); },

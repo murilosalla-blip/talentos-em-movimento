@@ -9,7 +9,7 @@
 
   var FAIXAS = {
     agora: { id: 'agora', nome: 'Pronto agora', prazo: '', ordem: 0 },
-    breve: { id: 'breve', nome: 'Pronto em breve', prazo: 'estimativa de 4 a 6 meses', ordem: 1 },
+    breve: { id: 'breve', nome: 'Pronto em breve', prazo: 'estimativa de até 6 meses', ordem: 1 },
     desenvolvimento: { id: 'desenvolvimento', nome: 'Em desenvolvimento', prazo: 'estimativa de 1 ano ou mais', ordem: 2 }
   };
   var PESO_ESSENCIAL = 2, PESO_DESEJAVEL = 1;

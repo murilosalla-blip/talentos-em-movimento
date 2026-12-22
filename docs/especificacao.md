@@ -26,7 +26,7 @@
 ### Matching
 - R1. Cobertura = mínimo(nível ÷ exigido, 1). Aderência = média ponderada (essencial 2, desejável 1).
 - R2. **Pronto agora:** 90% ou mais e todas as essenciais atendidas.
-- R3. **Pronto em breve (estimativa de 4 a 6 meses):** 70% ou mais e nenhuma essencial mais de 1 nível abaixo.
+- R3. **Pronto em breve (estimativa de até 6 meses):** 70% ou mais e nenhuma essencial mais de 1 nível abaixo.
 - R4. **Em desenvolvimento (estimativa de 1 ano ou mais):** os demais.
 - R5. Competência sem avaliação conta como zero e aparece como "sem avaliação". Autodeclarada não conta até validação.
 - R6. Formação exigida e ausente limita a "pronto em breve".
@@ -136,3 +136,7 @@ Base: conferência dos requisitos do estudo de caso.
 - **LGPD e Lei 9.029/1995:** tela de privacidade mostra finalidade, necessidade, quem vê, não discriminação e que a sugestão é revisada por uma pessoa; números agregados só com grupos de 5 ou mais.
 - **Aceite por célula:** cada combinação de jornada (central de pessoas, matching) e perfil tem uma tarefa que termina com retorno visível.- **Diretório Pessoas (A2):** busca por nome, área e competência; qualquer perfil vê o cartão profissional dos colegas (cargo, área, formação, histórico, tempo de empresa, competências), sem dados protegidos, resultados, interesse em mudar ou candidaturas.
 - **IA:** decidido que o protótipo não usa IA ao vivo; o case não a exige no produto.
+
+## Visual (prevalece sobre a seção 1)
+
+Casca e componentes inspirados na Plataforma Mereo: barra coral, menu lateral escuro, trilha e voltar, botão principal azul, cartões e abas discretos, fonte Open Sans. Estrutura de perfil e vagas no estilo LinkedIn. Sem o logotipo.
