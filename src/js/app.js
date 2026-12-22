@@ -8,7 +8,7 @@
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
-  var filtroArea = '', busca = '', editando = '', avisoTimer = null, desfazer = null;
+  var filtroArea = '', busca = '', editando = '', avisoTimer = null;
   var modoGestor = false, menuFechado = false, abertos = {};
 
   /* ---------- estado ---------- */
@@ -25,8 +25,6 @@
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } }
-  function foto() { return JSON.stringify(E); }
-  function voltarPara(antes) { return function () { E = JSON.parse(antes); salvar(); desenhar(); avisar('Desfeito.'); }; }
 
   /* ---------- utilidades ---------- */
   function esc(v) {
@@ -56,12 +54,11 @@
     return partes.join(' e ');
   }
   function idade(p) { return Math.floor(mesesEntre(p.pessoais.nascimento, D.HOJE) / 12); }
-  function avisar(texto, aoDesfazer) {
-    desfazer = aoDesfazer || null;
-    avisoEl.innerHTML = '<span>' + esc(texto) + '</span>' + (desfazer ? '<button type="button" data-acao="desfazer">Desfazer</button>' : '');
+  function avisar(texto) {
+    avisoEl.innerHTML = '<span>' + esc(texto) + '</span>';
     avisoEl.className = 'aviso ver';
     clearTimeout(avisoTimer);
-    avisoTimer = setTimeout(function () { avisoEl.className = 'aviso'; }, desfazer ? 8000 : 4000);
+    avisoTimer = setTimeout(function () { avisoEl.className = 'aviso'; }, 4000);
   }
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
@@ -258,7 +255,7 @@
       etapas(c) +
       ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança direta.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
-      '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
+      '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura.') + '>Desistir</button></p></article>';
   }
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
@@ -788,7 +785,6 @@
       abrirJanela('Avisos', (lista.length ? '<ul class="limpa">' + lista.map(function (a) { return '<li class="item"><a href="#' + a[0] + '">' + esc(a[1]) + '</a></li>'; }).join('') + '</ul>'
         : '<p class="sub">Nenhum aviso por enquanto. Convites e entrevistas aparecem aqui.</p>') + '<div><button type="button" data-acao="fechar">Fechar</button></div>');
     },
-    desfazer: function () { var f = desfazer; desfazer = null; avisoEl.className = 'aviso'; if (f) f(); },
     fechar: function () { fecharJanela(); },
     trocar: function () { location.hash = 'entrada'; },
     reiniciar: function () {
@@ -807,7 +803,7 @@
       if (tipo === 'areas' && cheio) r.cargos = [];
       salvar(); atualizarRumo(tipo);
     },
-    'limpar-int': function () { var antes = foto(), r = eu().rumo; r.areas = []; r.cargos = []; r.niveis = []; salvar(); atualizarRumo(''); avisar('Interesses limpos.', function () { voltarPara(antes)(); if (janela.innerHTML) janelaRumo(); }); },
+    'limpar-int': function () { var r = eu().rumo; r.areas = []; r.cargos = []; r.niveis = []; salvar(); atualizarRumo(''); },
     chip: function (id) {
       var corte = id.indexOf(':'), tipo = id.slice(0, corte), valor = id.slice(corte + 1), lista = eu().rumo[tipo], i = lista.indexOf(valor);
       if (i > -1) lista.splice(i, 1); else lista.push(valor);
@@ -841,25 +837,24 @@
       if (p.pdi.indexOf(D.acoes[k]) < 0) p.pdi.push(D.acoes[k]);
       salvar(); desenhar();
     },
-    'tirar-pdi': function (i) { var antes = foto(); eu().pdi.splice(Number(i), 1); salvar(); desenhar(); avisar('Ação removida do PDI.', voltarPara(antes)); },
+    'tirar-pdi': function (i) { eu().pdi.splice(Number(i), 1); salvar(); desenhar(); },
     gap: function (id) {
-      var antes = foto();
       eu().pdi.push(D.acoes[id]);
-      salvar(); desenhar(); avisar('Ação adicionada ao seu PDI.', voltarPara(antes));
+      salvar(); desenhar();
     },
     ir: function (i) { app.querySelectorAll('.coluna')[Number(i)].scrollIntoView({ behavior: 'smooth' }); },
     requisitos: function (id, el) { verRequisitos(id, el); },
     'ver-perfil': verPerfil,
     editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
     remover: function (id) {
-      var parte = id.split(':'), antes = foto();
+      var parte = id.split(':');
       (parte[0] === 'experiencia' ? eu().historico : eu().formacao).splice(Number(parte[1]), 1);
-      editando = ''; salvar(); desenhar(); avisar('Item removido do perfil.', voltarPara(antes));
+      editando = ''; salvar(); desenhar();
     },
     nivel: function (id) {
-      var parte = id.split(':'), antes = foto(), p = eu(), k = parte[0], n = Number(parte[1]);
+      var parte = id.split(':'), p = eu(), k = parte[0], n = Number(parte[1]);
       p.competencias[k] = { nivel: paraNivel(p, k, n), origem: 'autodeclarada', auto: n };
-      salvar(); desenhar(); avisar(comp(k) + ': ' + ESCALA[n - 1] + '.', voltarPara(antes));
+      salvar(); desenhar();
     },
     gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do líder removida.' : 'Avaliação do líder registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
 
@@ -881,10 +876,10 @@
     'fechar-aviso': function (id) { marcarAviso(id, true); },
     'abrir-aviso': function (id) { marcarAviso(id, false); },
     retirar: function (id) {
-      var c = minhaCandidatura(id), antes = foto();
+      var c = minhaCandidatura(id);
       // regra interna: se a liderança direta ainda não sabia, não será informada
       if (c) { c.situacaoAntes = c.situacao; c.movimentoAntes = c.movimento || c.data; c.movimento = D.HOJE; c.situacao = 'retirada'; }
-      salvar(); desenhar(); avisar('Você desistiu da candidatura.', voltarPara(antes));
+      salvar(); desenhar();
     }
   };
   document.addEventListener('click', function (ev) {
