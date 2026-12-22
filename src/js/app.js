@@ -63,7 +63,7 @@
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
   function farol(r) {
-    return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
+    return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id], true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
   // formação exigida conta como requisito, igual ao texto do cartão
   function anel(r, vg) {

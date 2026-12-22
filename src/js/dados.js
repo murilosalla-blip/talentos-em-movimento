@@ -553,9 +553,9 @@
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
     // a regra de pontos de cada nível do farol (os mesmos cortes do matching.js)
     textosFaixa: {
-      agora: 'Aderente: 90% dos pontos ou mais, com todas as obrigatórias atendidas.',
-      breve: 'Parcialmente aderente: 70% dos pontos ou mais, sem obrigatória distante do exigido ou não informada.',
-      desenvolvimento: 'Pouco aderente: menos de 70% dos pontos, ou obrigatória distante do exigido ou não informada.'
+      agora: '90% dos pontos ou mais, com todas as obrigatórias atendidas',
+      breve: '70% dos pontos ou mais, sem obrigatória distante do exigido ou não informada',
+      desenvolvimento: 'Menos de 70% dos pontos, ou obrigatória distante do exigido ou não informada'
     },
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
