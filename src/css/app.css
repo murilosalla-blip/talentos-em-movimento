@@ -207,7 +207,6 @@ button.tag.nao { background:#fff; color:var(--texto); border:1px dashed #8B8F99;
 button.tag.nao:hover { background:#E5F1FB; border-color:var(--acao); }
 .orientacao { background:var(--ambar-claro); color:var(--ambar); border-radius:6px; padding:8px 10px; font-size:.82rem; }
 button.discreto { color:var(--texto2); font-size:.82rem; padding:0; }
-.para-voce { margin:20px 0 10px; }
 p.rumo { display:block; }
 .atalhos { display:none; }
 .coluna { scroll-margin-top:60px; }
@@ -220,8 +219,6 @@ p.rumo { display:block; }
 .contador-vagas small { display:block; font-weight:400; color:var(--texto2); }
 .caixa > .contador-vagas { position:sticky; top:-18px; z-index:1; flex:none; }
 .lista-coluna:focus-visible { outline:3px solid #111; outline-offset:0; }
-.insight { border-radius:4px; border-left:4px solid var(--roxo); gap:8px; }
-.rotulo-insight { font-size:.72rem; font-weight:700; color:var(--roxo); align-self:flex-start; }
 .area-titulo { margin-top:8px; font-weight:700; }
 [data-dica] { cursor:help; }
 a[data-dica], button[data-dica] { cursor:pointer; }

@@ -91,14 +91,6 @@
     ['Outras vagas', function (x) { return !x.quer && !x.sugerir; }]
   ];
 
-  // Colegas que saíram de um cargo como o meu e hoje estão na área da vaga
-  function mesmoCaminho(v) {
-    var meu = M.funcao(eu().cargo);
-    if (v.area === eu().area) return [];
-    return E.pessoas.filter(function (p) {
-      return p.id !== EU && p.area === v.area && p.historico.slice(0, -1).some(function (h) { return M.funcao(h[0]) === meu; });
-    });
-  }
   function vazio(titulo, texto, acao) {
     return '<div class="cartao vazio">' + icone('lista') + '<h2>' + titulo + '</h2><p class="sub">' + texto + '</p>' + (acao || '') + '</div>';
   }
@@ -257,41 +249,6 @@
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
   }
-  // O gap que, desenvolvido, melhora a aderência no maior número de vagas
-  function gapQueAbre() {
-    var p = eu(), vagas = D.vagas.filter(function (v) { return v.lider !== EU && !minhaCandidatura(v.id) && M.proximo(p, v.degrau); });
-    return Object.keys(D.competencias).map(function (k) {
-      var melhora = vagas.filter(function (v) {
-        var ex = v.exigencias.filter(function (e) { return e.competencia === k; })[0];
-        if (!ex) return false;
-        var comps = JSON.parse(JSON.stringify(p.competencias));
-        if (comps[k] && comps[k].nota >= M.NOTA_REFERENCIA) return false;
-        comps[k] = { nota: M.NOTA_REFERENCIA, origem: 'avaliada' };
-        return M.calcular(comps, p.formacao, v).faixa.ordem < M.avaliar(p, v).faixa.ordem;
-      });
-      return { k: k, vagas: melhora };
-    }).filter(function (g) { return g.vagas.length; }).sort(function (a, b) { return b.vagas.length - a.vagas.length; })[0];
-  }
-  function destaques() {
-    var p = eu(), cartoes = [], gap = gapQueAbre();
-    if (gap) {
-      var noPdi = p.pdi.indexOf(D.acoes[gap.k]) > -1;
-      cartoes.push('<article class="cartao insight"><p class="rotulo-insight"' + dica('Calculado pelas suas competências: o gap que melhora a aderência em mais vagas abertas.', true) + '>Gap que mais abre vagas</p>' +
-        '<h3>' + comp(gap.k) + '</h3><p class="pequeno">Melhora sua aderência em ' + gap.vagas.slice(0, 3).map(function (v) { return '<a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a>'; }).join(', ') + (gap.vagas.length > 3 ? ' e mais ' + (gap.vagas.length - 3) : '') + '.</p>' +
-        '<div>' + (noPdi ? '<button type="button" class="sec mini" data-acao="remover-pdi" data-id="' + gap.k + '">Excluir ação</button>' : '<button type="button" class="sec mini" data-acao="gap" data-id="' + gap.k + '">Cadastrar ação de PDI</button>') + '</div></article>');
-    }
-    var vistas = vagasOrdenadas();
-    for (var i = 0; i < vistas.length; i++) {
-      var colega = mesmoCaminho(vistas[i].v)[0];
-      if (colega) {
-        cartoes.push('<article class="cartao insight"><p class="rotulo-insight"' + dica('Colega que saiu de um cargo como o seu. Dado do histórico profissional.', true) + '>Já fez esse caminho</p>' +
-          '<div class="titulo-vaga">' + avatar(colega) + '<div><h3>' + esc(colega.nome) + '</h3><p class="pequeno">De ' + M.funcao(p.cargo) + ' para ' + D.areas[colega.area] + '</p></div></div>' +
-          '<div><a class="botao sec mini" href="#c-pessoa-' + colega.id + '">Conhecer</a></div></article>');
-        break;
-      }
-    }
-    return cartoes.join('');
-  }
   function coluna(titulo, ajudaTitulo, extra, corpo) {
     return '<section class="coluna"><div class="cab-coluna"><h2' + dica(ajudaTitulo, true) + '>' + titulo + '</h2>' + extra + '</div><div class="lista-coluna" role="region" tabindex="0" aria-label="' + titulo + '">' + corpo + '</div></section>';
   }
@@ -314,7 +271,6 @@
       return '<article class="cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p><p>' + chip(c.situacao) + '</p>' +
         (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</article>';
     }).join('') + '</div></details>' : '';
-    var extras = destaques();
     var posicoes = [].map.call(app.querySelectorAll('.lista-coluna'), function (e) { return e.scrollTop; });
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
@@ -327,7 +283,7 @@
         lista(interesses, 'Em Editar, escolha uma área para ver vagas aqui.')) +
       coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que sua nota fica dentro ou acima do esperado, fora do seu interesse.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
-      '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
+      '</div>');
     [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
   }
 
@@ -864,10 +820,6 @@
       salvar(); desenhar();
     },
     'tirar-pdi': function (i) { eu().pdi.splice(Number(i), 1); salvar(); desenhar(); },
-    gap: function (id) {
-      eu().pdi.push(D.acoes[id]);
-      salvar(); desenhar();
-    },
     ir: function (i) { app.querySelectorAll('.coluna')[Number(i)].scrollIntoView({ behavior: 'smooth' }); },
     requisitos: function (id, el) { verRequisitos(id, el); },
     'ver-perfil': verPerfil,
