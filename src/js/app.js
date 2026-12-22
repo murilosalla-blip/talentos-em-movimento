@@ -245,7 +245,7 @@
       etapas(c) + '<div class="cand-lado">' + tagGestor(c) +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura.') + '>Desistir</button></p></div>' +
-      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">' + (c.situacao === 'entrevista' ? 'Você está na etapa da entrevista com o líder, caso ainda não tenha feito, sugerimos que converse com sua liderança direta.' : 'Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.') + '<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">' + (c.situacao === 'entrevista' ? 'Você está na etapa da entrevista com o gestor, caso ainda não tenha feito, sugerimos que converse com sua liderança direta.' : 'Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.') + '<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '</article>';
   }
   function cartaoVaga(x) {
@@ -450,7 +450,7 @@
         '<span class="quem' + (i.atende ? '' : ' ninguem') + '">' + (i.atende ? 'Perfil' : '—') + '</span>' +
         (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
     });
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Líder da vaga', nomeDe(v.lider)]];
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       placar +
@@ -658,7 +658,7 @@
       recolhido('resultados', 'Desempenho, metas e OKRs', '<span class="pequeno">' + esc(res.desempenho) + '</span>',
         '<p class="pequeno">Ciclo ' + esc(res.ciclo) + '. Não entram na aderência.</p><h3>Metas</h3><ul class="limpa">' + res.metas.map(linhaMeta).join('') + '</ul><h3>OKRs</h3><ul class="limpa">' + res.okrs.map(linhaMeta).join('') + '</ul>') +
       recolhido('pessoais', 'Dados pessoais', privado('Só você e o RH'), dados + '<p class="pequeno">Não entram na aderência às vagas.</p>') +
-      '<section class="cartao"><h2>Privacidade</h2><label class="opcao"><input type="checkbox" data-pref="aceitaSugestao"' + (p.aceitaSugestao ? ' checked' : '') + '><span>Posso aparecer como sugestão para líderes com vaga</span></label></section>' +
+      '<section class="cartao"><h2>Privacidade</h2><label class="opcao"><input type="checkbox" data-pref="aceitaSugestao"' + (p.aceitaSugestao ? ' checked' : '') + '><span>Posso aparecer como sugestão para gestores com vaga</span></label></section>' +
       '</div></div>');
   }
 

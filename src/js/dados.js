@@ -554,7 +554,7 @@
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
     etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Avaliação', 'Quem lidera a vaga está avaliando seu perfil.'],
-      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Calibragem', 'O líder da vaga e o seu líder direto deliberam o resultado.'], ['Resultado', 'Resultado do processo.']],
+      ['Entrevista', 'Conversa sobre a vaga e sobre você.'], ['Calibragem', 'O gestor da vaga e o seu líder direto deliberam o resultado.'], ['Resultado', 'Resultado do processo.']],
     etapaDe: { enviada: 0, analise: 1, entrevista: 2, alinhamento: 3, aprovada: 4, recusada: 4 },
     // etapas percorridas por quem já saiu do processo
     percurso: { aprovada: [0, 1, 2, 3, 4], recusada: [0, 1, 2, 4], encerrada: [0, 1], congelada: [0, 1, 2], retirada: [0] },
@@ -610,7 +610,7 @@
     var chave = (v.id + c.pessoa).split('').reduce(function (s, l) { return (s * 31 + l.charCodeAt(0)) % 9973; }, 7);
     var rh = pessoas.filter(function (p) { return p.area === 'rh' && p.id !== c.pessoa; });
     var time = pessoas.filter(function (p) { return p.area === v.area && p.id !== c.pessoa && p.id !== v.lider; });
-    var deRh = [rh[chave % rh.length].id, 'Gente e Gestão'], doLider = [v.lider, 'Líder da vaga'], doTime = [time[chave % time.length].id, 'Time da vaga'], eu = [c.pessoa, 'Você'];
+    var deRh = [rh[chave % rh.length].id, 'Gente e Gestão'], doLider = [v.lider, 'Gestor da vaga'], doTime = [time[chave % time.length].id, 'Time da vaga'], eu = [c.pessoa, 'Você'];
     var conversa = [doLider, deRh, doTime][chave % 3];
     var registra = [eu, deRh, conversa, doLider, doLider];
     var conduz = [deRh, doLider, conversa, doLider, doLider];
