@@ -188,10 +188,10 @@
       if (h.alinhamento) {
         var avisou = h.alinhamento === 'aviso';
         return '<li class="feita"><b>' + (avisou ? 'Liderança direta informada' : 'Alinhamento com sua liderança direta') + '</b><span>' + diaMes(h.data) + ' · ' +
-          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) + ' quando você avançou para a entrevista' : 'registrado por você') + '</span></li>';
+          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) : 'registrado por você') + '</span></li>';
       }
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
-      var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Entre ' + esc(nomeDe(v.lider)) + ' (líder da vaga) e ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
+      var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Com ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
       if (h.pendente) return '<li class="pendente"><b>' + nome + '</b></li>';
       var dias = diasDesde(h.data);
       var texto = h.atual
@@ -467,7 +467,7 @@
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
+      (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
         : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       (processo ? historicoProcesso(v, processo) : '') +
@@ -503,7 +503,7 @@
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
     abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
-      (c ? '<p>' + (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') + '</p>' : v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
+      (c || v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
     janela.querySelector('.corpo-vaga').scrollTop = posicao;
