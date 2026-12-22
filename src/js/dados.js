@@ -67,7 +67,7 @@
       var p = par.split(':');
       saida[p[0]] = { nivel: parseInt(p[1], 10), origem: p[1].indexOf('*') > -1 ? 'autodeclarada' : 'avaliada' };
       // na autoavaliação guardamos o conceito escolhido (3 = atende o esperado)
-      if (p[1].indexOf('*') > -1) saida[p[0]].auto = 3;
+      if (p[1].indexOf('*') > -1) saida[p[0]].auto = Math.max(1, Math.min(4, saida[p[0]].nivel));
     });
     return saida;
   }
@@ -166,7 +166,7 @@
     pessoa('helena', 'Helena Monteiro', 'Presidente', 'dir', null, '2016-01-11',
       ['Feminino', '1976-04-18', 'Casada', 2], 'com:5 pes:5 pla:5 fin:5 neg:4'),
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
-      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3 res:4 col:4 crm:3* cam:3* mid:3* ret:2*', {
+      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5* pla:3 neg:1 cli:4* ven:3 prj:3* ino:3* res:4* col:4* crm:3* cam:3* mid:3* ret:2*', {
         interesseMudar: true,
         rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success', 'tec|Product Owner', 'tec|Analista de Dados'], niveis: ['Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
@@ -529,8 +529,10 @@
           if (!atual || atual.nivel < e.nivel) p.competencias[e.competencia] = { nivel: e.nivel, origem: 'avaliada' };
         });
       });
-      var chave = Object.keys(p.competencias).pop();
-      if (chave) p.competencias[chave] = { nivel: p.competencias[chave].nivel, origem: 'autodeclarada', auto: 3 };
+      // metade fica só com autoavaliação, para haver os dois cenários na candidatura
+      Object.keys(p.competencias).forEach(function (k, i) {
+        if (i % 2 === 1) p.competencias[k] = { nivel: p.competencias[k].nivel, origem: 'autodeclarada', auto: Math.max(1, Math.min(4, p.competencias[k].nivel)) };
+      });
       var alvo = vagas.filter(function (v) { return v.lider !== id && M.proximo(p, v.degrau) && (M.quer(p, v) || M.sugerivel(p, v)); })
         .sort(function (a, b) { return M.pontos(p, b) - M.pontos(p, a); })[0];
       if (alvo && !estado.candidaturas.some(function (c) { return c.pessoa === id; })) {
