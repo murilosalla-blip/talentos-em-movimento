@@ -195,6 +195,17 @@
       ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com a liderança</span>'
       : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com a liderança</button>';
   }
+  // A Mereo permite ocultar a nota numérica e mostrar o conceito; a nota segue só no cálculo
+  function conceito(i) {
+    if (i.nivelDeclarado) return 'Declarada, a validar';
+    if (i.semAvaliacao) return 'Sem avaliação';
+    return i.nivel < i.exigido ? 'Abaixo do esperado' : i.nivel > i.exigido ? 'Acima do esperado' : 'Dentro do esperado';
+  }
+  // Níveis para quem declara uma competência (blog da Mereo, competências técnicas e comportamentais)
+  var NIVEIS = [[2, 'Básico', 'Aplica com apoio e orientação.'], [3, 'Intermediário', 'Aplica com autonomia na maioria das situações.'],
+    [4, 'Avançado', 'Aplica com consistência e orienta outros.'], [5, 'Especialista', 'Referência técnica e estratégica na organização.']];
+  function nomeNivel(n) { return NIVEIS[Math.max(0, n - 2)][1]; }
+
   // Requisitos da vaga, abertos ao lado do número clicado
   function verRequisitos(id, origem) {
     var v = vaga(id), r = M.avaliar(eu(), v);
@@ -206,9 +217,9 @@
     // primeiro o que falta, depois o que já atende; obrigatórias antes das desejáveis
     var todos = r.itens.map(function (i) {
       return { ok: i.atende, essencial: i.essencial, nome: comp(i.competencia),
-        detalhe: (i.nivelDeclarado ? 'declarado, a validar' : 'você ' + i.nivel) + ' · esperado ' + i.exigido };
+        detalhe: conceito(i) };
     });
-    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: r.faltaFormacao ? 'não informada' : 'concluída' });
+    if (v.formacaoExigida) todos.push({ ok: !r.faltaFormacao, essencial: true, nome: D.certificacoes[v.formacaoExigida], detalhe: r.faltaFormacao ? 'Não informada' : 'Concluída' });
     var grupo = function (titulo, atende) {
       var itens = todos.filter(function (x) { return x.ok === atende; }).sort(function (a, b) { return b.essencial - a.essencial; });
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' +
@@ -384,11 +395,11 @@
         '<div class="direita"><span class="pequeno">' + detalhe + '</span><button type="button" class="chip" data-acao="simular" data-id="' + id + '" aria-pressed="' + !!simular[id] + '">Simular</button></div></div>';
     };
     var faltam = lacunas.map(function (i) {
-      var detalhe = i.nivelDeclarado ? 'declarado ' + i.nivelDeclarado + ', a validar' : (i.semAvaliacao ? 'sem avaliação' : 'você ' + i.nivel) + ' · esperado ' + i.exigido;
+      var detalhe = conceito(i);
       return linhaFalta(i.competencia, comp(i.competencia), detalhe, D.acoes[i.competencia]);
     }).join('');
     if (r.faltaFormacao) faltam += linhaFalta('formacao', D.certificacoes[v.formacaoExigida], 'formação exigida', 'Informe no perfil quando concluir');
-    var tem = r.itens.filter(function (i) { return i.atende; }).map(function (i) { return linhaOk(comp(i.competencia), 'nível ' + i.nivel); }).join('');
+    var tem = r.itens.filter(function (i) { return i.atende; }).map(function (i) { return linhaOk(comp(i.competencia), conceito(i)); }).join('');
     if (v.formacaoExigida && !r.faltaFormacao) tem += linhaOk(D.certificacoes[v.formacaoExigida], 'concluída');
     var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
     var sim = marcados ? simulado(v) : null;
@@ -514,18 +525,21 @@
   }
   function botaoEditar(tipo, rotulo) { return editando === tipo ? '' : '<button type="button" class="sec mini" data-acao="editar" data-id="' + tipo + '">' + rotulo + '</button>'; }
   function linhaCompetencia(k) {
-    var c = eu().competencias[k];
+    var p = eu(), c = p.competencias[k];
     var avaliada = c && c.origem !== 'autodeclarada';
-    var pontos = '';
-    for (var n = 1; n <= 5; n++) {
-      var cheio = c && n <= c.nivel ? ' cheio' : '';
-      pontos += avaliada ? '<i class="ponto' + cheio + '"></i>'
-        : '<button type="button" class="ponto' + cheio + '" data-acao="nivel" data-id="' + k + ':' + n + '" aria-label="' + comp(k) + ': declarar nível ' + n + '"></button>';
+    var direita;
+    if (avaliada) {
+      // conceito em relação ao que o cargo atual espera
+      var pedido = D.exigenciasDe(p.area, M.degrau(p.cargo), p.cargo).filter(function (x) { return x[0] === k; })[0];
+      direita = pedido ? '<span class="selo"' + dica('Em relação ao esperado para o seu cargo atual.', true) + '>' + conceito({ nivel: c.nivel, exigido: pedido[1] }) + '</span>'
+        : '<span class="pequeno">Avaliada</span>';
+    } else {
+      direita = '<span class="linha">' + NIVEIS.map(function (n) {
+        return '<button type="button" class="chip" data-acao="nivel" data-id="' + k + ':' + n[0] + '" aria-pressed="' + (!!c && nomeNivel(c.nivel) === n[1]) + '"' + dica(n[2]) + '>' + n[1] + '</button>';
+      }).join('') + '</span>';
     }
-    return '<li class="item"><div><h3>' + comp(k) + '</h3><p class="pequeno">' + (avaliada ? 'Avaliada' : c ? 'Declarada, aguardando o RH' : 'Toque no nível para declarar') + '</p></div>' +
-      '<span class="pontos"' + (avaliada ? ' role="img" aria-label="Nível ' + c.nivel + ' de 5"' : '') + '>' + pontos + '</span></li>';
-  }
-  function recolhido(chave, titulo, extra, corpo) {
+    return '<li class="item"><div><h3>' + comp(k) + '</h3><p class="pequeno">' + (avaliada ? 'Avaliada' : c ? 'Declarada, aguardando o RH' : 'Escolha um nível para declarar') + '</p></div>' + direita + '</li>';
+  }  function recolhido(chave, titulo, extra, corpo) {
     return '<details class="cartao" data-chave="' + chave + '"' + (abertos[chave] || editando === chave ? ' open' : '') + '><summary><h2>' + titulo + '</h2>' + extra + '</summary><div class="pilha">' + corpo + '</div></details>';
   }
   function telaPerfil() {
@@ -734,7 +748,7 @@
     nivel: function (id) {
       var parte = id.split(':'), antes = foto();
       eu().competencias[parte[0]] = { nivel: Number(parte[1]), origem: 'autodeclarada' };
-      salvar(); desenhar(); avisar(comp(parte[0]) + ' declarada no nível ' + parte[1] + '.', voltarPara(antes));
+      salvar(); desenhar(); avisar(comp(parte[0]) + ' declarada como ' + nomeNivel(Number(parte[1])) + '.', voltarPara(antes));
     },
     'limpar-filtro': function () { filtroArea = ''; soSalvas = false; desenhar(); },
     alinhei: function (id) {
