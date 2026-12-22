@@ -75,7 +75,7 @@
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + nota(r.nota) + '</b></button>';
   }
   // a nota aparece só nas vagas que aceitam candidatura
-  function alcanceDe(v) { return M.alcance(eu(), v.degrau); }
+  function alcanceDe(v) { return M.alcance(eu(), v); }
   function selo(v, r) { return alcanceDe(v) === 'candidatura' ? farol(r) : ''; }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança direta e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
 

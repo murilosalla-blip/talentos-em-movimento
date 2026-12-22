@@ -44,7 +44,8 @@
     var antigo = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Analista Comercial Pleno', '2026-06-22', null]] };
     t('Elegibilidade: menos de 6 meses no cargo atual é avisado', M.foraDoCriterio(novato, vg(5), D.HOJE, 6).join() === 'tempo' && !M.foraDoCriterio(antigo, vg(5), D.HOJE, 6).length);
     t('Elegibilidade: do mesmo nível até dois acima', M.foraDoCriterio(antigo, vg(3), D.HOJE, 6).join() === 'nivel' && M.foraDoCriterio(antigo, vg(7), D.HOJE, 6).join() === 'nivel' && [4, 5, 6].every(function (d) { return !M.foraDoCriterio(antigo, vg(d), D.HOJE, 6).length; }));
-    t('Alcance da vaga: abaixo, candidatura ou acima', M.alcance(antigo, 3) === 'abaixo' && M.alcance(antigo, 6) === 'candidatura' && M.alcance(antigo, 7) === 'acima');
+    t('Alcance da vaga: abaixo, candidatura ou acima', M.alcance(antigo, vg(3)) === 'abaixo' && M.alcance(antigo, vg(6)) === 'candidatura' && M.alcance(antigo, vg(7)) === 'acima');
+    t('Coordenação e supervisão pedem nível sênior', M.alcance(antigo, { degrau: 6, funcao: 'Coordenação' }) === 'acima' && M.alcance(antigo, { degrau: 6, funcao: 'Supervisão' }) === 'acima' && M.alcance({ cargo: 'Analista Comercial Sênior' }, { degrau: 6, funcao: 'Coordenação' }) === 'candidatura' && D.vagas.some(function (v) { return v.funcao === 'Coordenação'; }));
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
     t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);

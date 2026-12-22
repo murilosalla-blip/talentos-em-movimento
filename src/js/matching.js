@@ -106,7 +106,12 @@
   // O que a plataforma sugere sozinha: o nível atual ou o próximo da hierarquia
   function proximo(pessoa, d) { var meu = degrau(pessoa.cargo); return d >= meu && d <= meu + 1; }
   // Onde a vaga aceita candidatura: do nível atual até dois acima. Fora disso, acima ou abaixo
-  function alcance(pessoa, d) { var meu = degrau(pessoa.cargo); return d < meu ? 'abaixo' : d > meu + 2 ? 'acima' : 'candidatura'; }
+  // Coordenação e supervisão são a trilha de gestão: pedem pelo menos o nível sênior
+  function alcance(pessoa, vaga) {
+    var meu = degrau(pessoa.cargo), d = vaga.degrau;
+    if (d < meu) return 'abaixo';
+    return d > meu + 2 || (meu < 5 && /^(Coordenação|Supervisão)$/.test(vaga.funcao)) ? 'acima' : 'candidatura';
+  }
   // A própria posição da pessoa em outro time não é próximo passo
   function mesmaPosicao(pessoa, vaga) { return pessoa.area === vaga.area && funcao(pessoa.cargo) === vaga.funcao && degrau(pessoa.cargo) === vaga.degrau; }
   // Ordem das recomendações: interesse, depois subir de nível, depois a mesma área, depois a aderência
@@ -126,7 +131,7 @@
     limite.setUTCMonth(limite.getUTCMonth() - meses);
     var fora = [];
     if (inicio > limite.toISOString().slice(0, 10)) fora.push('tempo');
-    if (alcance(pessoa, vaga.degrau) !== 'candidatura') fora.push('nivel');
+    if (alcance(pessoa, vaga) !== 'candidatura') fora.push('nivel');
     return fora;
   }
   // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
