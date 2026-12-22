@@ -85,8 +85,8 @@
   }
   var GRUPOS_VAGA = [
     ['Quero e combino', function (x) { return x.quer && x.r.faixa.ordem < 2; }],
-    ['Quero', function (x) { return x.quer && x.r.faixa.ordem === 2; }],
-    ['Combinam comigo', function (x) { return !x.quer && x.r.faixa.ordem < 2; }],
+    ['Com base nos seus interesses', function (x) { return x.quer && x.r.faixa.ordem === 2; }],
+    ['Combinam com seu perfil', function (x) { return !x.quer && x.r.faixa.ordem < 2; }],
     ['Outras vagas', function (x) { return !x.quer && x.r.faixa.ordem === 2; }]
   ];
   // Colegas que saíram de um cargo como o meu e hoje estão na área da vaga
@@ -149,7 +149,7 @@
   function telaEntrada() {
     moldura('', '<h1 tabindex="-1">Como você quer entrar?</h1><p class="sub">Pessoas e vagas internas. Escolha um perfil.</p><br>' +
       '<div class="cartoes">' +
-      [['Colaborador', 'Seu rumo, suas candidaturas e quem é quem.', 'c-inicio'],
+      [['Colaborador', 'Seus interesses, suas candidaturas e quem é quem.', 'c-inicio'],
        ['Líder', 'Sua área e quem pode ocupar sua vaga.', 'l-inicio'],
        ['Administrador', 'Cadastro e matching da empresa.', 'a-inicio']]
         .map(function (p) {
@@ -165,7 +165,7 @@
   /* ---------- início: acompanhamento ---------- */
   var ETAPAS = ['Enviada', 'Em análise', 'Entrevista', 'Decisão'];
   var ETAPA_DE = { enviada: 0, analise: 1, entrevista: 2, aprovada: 3, recusada: 3 };
-  var SITUACOES = { aprovada: 'Aprovada', recusada: 'Não seguiu', retirada: 'Retirada' };
+  var SITUACOES = { aprovada: 'Você chegou à etapa final', recusada: 'Você não avançou nesse processo', retirada: 'Desistência' };
 
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
@@ -183,7 +183,7 @@
       '<p class="pequeno">' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + ' · retorno em até 7 dias · ' + esc(quemVe) + '</p>' +
       '<div class="linha">' +
       (sigilo ? '<button type="button" class="mini" data-acao="alinhei" data-id="' + v.id + '">Já conversei com ' + esc(primeiro(eu().lider)) + '</button>' : '') +
-      '<button type="button" class="texto" data-acao="retirar" data-id="' + v.id + '">Retirar</button></div></article>';
+      '<button type="button" class="texto" data-acao="retirar" data-id="' + v.id + '">Desistir</button></div></article>';
   }
   function itensParaVoce() {
     var lista = vagasOrdenadas(), itens = [];
@@ -194,7 +194,7 @@
       }
     });
     var nova = livres.filter(function (x) { return x.quer && x.r.faixa.id === 'agora'; })[0];
-    if (nova) itens.push(['vaga', 'No seu rumo e aderente', nova.v.titulo, 'c-vaga-' + nova.v.id, '<button type="button" class="mini" data-acao="candidatar" data-id="' + nova.v.id + '">Candidatar</button>']);
+    if (nova) itens.push(['vaga', 'Do seu interesse e aderente', nova.v.titulo, 'c-vaga-' + nova.v.id, '<button type="button" class="mini" data-acao="candidatar" data-id="' + nova.v.id + '">Candidatar</button>']);
     var quase = lista.filter(function (x) { return x.quer && x.r.faixa.id === 'breve'; })[0];
     if (quase) {
       var falta = quase.r.itens.filter(function (i) { return !i.atende; }).map(function (i) { return comp(i.competencia); });
@@ -226,11 +226,11 @@
     var paraVoce = itensParaVoce();
     moldura('c-inicio',
       '<h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1>' +
-      '<p class="rumo"><span><b>Meu rumo:</b> ' + esc(textoRumo(p)) + '</span><button type="button" class="texto" data-acao="rumo">Mudar</button></p>' +
+      '<p class="rumo"><span><b>Meus interesses:</b> ' + esc(textoRumo(p)) + '</span><button type="button" class="texto" data-acao="rumo">Mudar</button></p>' +
       '<div class="grade"><div class="pilha"><h2>Minhas candidaturas</h2>' +
       (andamento.length ? andamento.map(cartaoCandidatura).join('')
-        : vazio('Nenhuma candidatura em andamento', 'Veja as vagas do seu rumo.', '<a class="botao" href="#c-vagas">Ver vagas</a>')) +
-      (fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Encerradas (' + fim.length + ')</summary><div class="pilha">' + fim.map(function (c) {
+        : vazio('Nenhuma candidatura em andamento', 'Veja as vagas do seu interesse.', '<a class="botao" href="#c-vagas">Ver vagas</a>')) +
+      (fim.length ? '<details data-chave="fim"' + (abertos.fim ? ' open' : '') + '><summary>Finalizadas (' + fim.length + ')</summary><div class="pilha">' + fim.map(function (c) {
         var v = vaga(c.vaga), r = M.avaliar(p, v);
         var falta = r.itens.filter(function (i) { return !i.atende; }).map(function (i) { return comp(i.competencia); });
         return '<article class="cartao"><div class="topo-cartao"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><span class="selo">' + SITUACOES[c.situacao] + '</span></div>' +
@@ -239,7 +239,7 @@
       '</div><aside class="pilha"><h2>Para você</h2>' +
       (paraVoce.length ? '<div class="cartao feed">' + paraVoce.map(function (i) {
         return '<div class="evento">' + icone(i[0]) + '<a href="#' + i[3] + '"><b>' + esc(i[1]) + '</b><span>' + esc(i[2]) + '</span></a>' + i[4] + '</div>';
-      }).join('') + '</div>' : vazio('Nada novo', 'Defina seu rumo para receber sugestões.', '<button type="button" data-acao="rumo">Definir rumo</button>')) +
+      }).join('') + '</div>' : vazio('Nada novo', 'Defina seus interesses para receber sugestões.', '<button type="button" data-acao="rumo">Definir interesses</button>')) +
       '</aside></div>');
   }
 
@@ -277,7 +277,7 @@
     }).join('') : vazio(soSalvas ? 'Nenhuma vaga salva' : 'Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
       '<button type="button" data-acao="limpar-filtro">Limpar filtro</button>');
     var detalhe = atual ? detalheVaga(vaga(atual)) : '';
-    moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1><button type="button" class="sec mini" data-acao="rumo">Meu rumo</button></div>' +
+    moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1><button type="button" class="sec mini" data-acao="rumo">Meus interesses</button></div>' +
       '<div class="vagas' + (aberta ? ' aberta' : '') + '"><div class="lista-vagas"><div class="filtros"><select id="filtro" aria-label="Área">' + opcoes + '</select>' +
       '<button type="button" class="chip" data-acao="salvas" aria-pressed="' + soSalvas + '">Salvas (' + E.salvas.length + ')</button></div>' +
       itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
@@ -322,7 +322,7 @@
       '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
       '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>' +
-      (faltam ? '<div class="cab"><h3>Para ficar aderente' + (r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</h3></div>' +
+      (faltam ? '<div class="cab"><h3>Gaps para a vaga' + (r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</h3></div>' +
         (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
         '<div>' + faltam + '</div>' +
         (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') : '') +
@@ -376,7 +376,7 @@
       trilha.unshift('<a href="#c-pessoa-' + acima.id + '">' + esc(acima.nome) + '</a>');
     }
     moldura('c-pessoas',
-      '<div class="cab-pagina"><h1 tabindex="-1">Pessoas</h1>' + (id !== EU ? '<a class="botao sec mini" href="#c-pessoas">Voltar para mim</a>' : '') + '</div>' +
+      '<div class="cab-pagina"><h1 tabindex="-1">Central de Pessoas</h1>' + (id !== EU ? '<a class="botao sec mini" href="#c-pessoas">Voltar para mim</a>' : '') + '</div>' +
       '<input id="busca" type="search" placeholder="Buscar por nome, área, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(busca) + '">' +
       '<div id="resultado-pessoas" class="resultados">' + resultadosBusca() + '</div>' +
       '<div class="organograma">' +
@@ -474,7 +474,7 @@
       '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
       '<p class="pequeno">Liderança: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Meu rumo</h2>' + privado() + '</div>' + chipsRumo() + '</section>' +
+      '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + chipsRumo() + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Competências</h2>' + fonte('Competências') + '</div><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
@@ -533,13 +533,13 @@
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
   }
   function janelaRumo() {
-    abrirJanela('Meu rumo', '<p class="pequeno">Organiza as vagas para você. Não muda a aderência e sua liderança não vê.</p>' + chipsRumo() +
+    abrirJanela('Meus interesses', '<p class="pequeno">Organiza as vagas para você. Não muda a aderência e sua liderança não vê.</p>' + chipsRumo() +
       '<div><button type="button" data-acao="fechar">Pronto</button></div>');
   }
   function ajuda() {
     abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e o que há de novo para você.</p>' +
       '<p><b>Farol:</b> aderente, parcialmente aderente ou pouco aderente, só por competências e formação.</p>' +
-      '<p><b>Meu rumo:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
+      '<p><b>Meus interesses:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
       '<p><b>Pessoas:</b> toque em um nome para mover o organograma.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
       '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');
@@ -651,7 +651,7 @@
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
       if (c) c.situacao = 'retirada';
-      salvar(); desenhar(); avisar('Candidatura retirada.', voltarPara(antes));
+      salvar(); desenhar(); avisar('Você desistiu da candidatura.', voltarPara(antes));
     }
   };
   document.addEventListener('click', function (ev) {

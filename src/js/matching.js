@@ -9,8 +9,8 @@
 
   var FAIXAS = {
     agora: { id: 'agora', nome: 'Aderente', prazo: '', ordem: 0 },
-    breve: { id: 'breve', nome: 'Parcialmente aderente', prazo: 'estimativa de até 6 meses', ordem: 1 },
-    desenvolvimento: { id: 'desenvolvimento', nome: 'Pouco aderente', prazo: 'estimativa de 1 ano ou mais', ordem: 2 }
+    breve: { id: 'breve', nome: 'Parcialmente aderente', prazo: 'estimativa de 4 a 6 meses', ordem: 1 },
+    desenvolvimento: { id: 'desenvolvimento', nome: 'Pouco aderente', prazo: 'estimativa de pelo menos 1 ano', ordem: 2 }
   };
   var PESO_ESSENCIAL = 2, PESO_DESEJAVEL = 1;
   var CORTE_AGORA = 0.9, CORTE_BREVE = 0.7, FOLGA = 1e-9;
