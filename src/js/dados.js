@@ -555,7 +555,7 @@
     // elegibilidade: não bloqueia o envio nem entra na aderência; quem avalia fica sabendo
     elegibilidade: {
       mesesNoCargo: 6,
-      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Esta vaga não é do seu nível nem do próximo.', fim: 'Quem avalia verá essa informação.' }
+      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Esta vaga não é do seu nível nem do próximo.' }
     },
     textosFaixa: {
       agora: '90% dos pontos ou mais, com todas as obrigatórias atendidas',
