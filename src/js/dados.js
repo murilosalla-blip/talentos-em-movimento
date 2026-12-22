@@ -51,6 +51,8 @@
     texto.split(' ').filter(Boolean).forEach(function (par) {
       var p = par.split(':');
       saida[p[0]] = { nivel: parseInt(p[1], 10), origem: p[1].indexOf('*') > -1 ? 'autodeclarada' : 'avaliada' };
+      // na autoavaliação guardamos o conceito escolhido (3 = atende o esperado)
+      if (p[1].indexOf('*') > -1) saida[p[0]].auto = 3;
     });
     return saida;
   }
@@ -137,7 +139,7 @@
     pessoa('helena', 'Helena Monteiro', 'Presidente', 'dir', null, '2016-01-11',
       ['Feminino', '1976-04-18', 'Casada', 2], 'com:5 pes:5 pla:5 fin:5 neg:4'),
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
-      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3 res:4 col:4 crm:3 cam:3 mid:3 ret:2', {
+      ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5 pla:3 neg:1 cli:4 ven:3 prj:3 ino:3 res:4 col:4 crm:3* cam:3* mid:3* ret:2*', {
         interesseMudar: true,
         rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success Sênior', 'tec|Product Owner', 'tec|Analista de Dados Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',

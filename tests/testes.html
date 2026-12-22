@@ -48,7 +48,10 @@
     t('Há perfil incompleto', D.pessoas.some(function (p) { return !p.formacao.length; }));
 
     var julia = M.calcular(pessoa('julia').competencias, [], { exigencias: [{ competencia: 'dad', nivel: 2, essencial: true }] });
-    t('R5: autodeclarada não conta até validar', julia.atendidas === 0 && julia.itens[0].nivelDeclarado === 2);
+    t('R5: sem avaliação do gestor, vale a autoavaliação', julia.atendidas === 1 && julia.itens[0].validado === false);
+    var chefe = copia(pessoa('julia')); chefe.competencias.dad = { nivel: 1, origem: 'avaliada', auto: 3 };
+    var depois = M.calcular(chefe.competencias, [], { exigencias: [{ competencia: 'dad', nivel: 2, essencial: true }] });
+    t('R5: depois que o gestor avalia, vale a do gestor', depois.atendidas === 0 && depois.itens[0].validado === true);
 
     var semPo = copia(pessoa('priscila')); semPo.certificacoes = [];
     var com = M.avaliar(pessoa('priscila'), vaga('po')), sem = M.avaliar(semPo, vaga('po'));

@@ -20,15 +20,15 @@
     var itens = vaga.exigencias.map(function (ex) {
       var registro = competencias[ex.competencia];
       var declarado = !!registro && registro.origem === 'autodeclarada';
-      var nivel = registro && !declarado ? registro.nivel : 0; // R5
+      var nivel = registro ? registro.nivel : 0; // R5: gestor; sem ele, autoavaliação
       var peso = ex.essencial ? PESO_ESSENCIAL : PESO_DESEJAVEL;
       var cobertura = Math.min(nivel / ex.nivel, 1); // R1
       soma += cobertura * peso;
       pesos += peso;
       return {
         competencia: ex.competencia, exigido: ex.nivel, nivel: nivel, essencial: ex.essencial,
-        atende: nivel >= ex.nivel, semAvaliacao: !registro || declarado,
-        nivelDeclarado: declarado ? registro.nivel : null
+        atende: nivel >= ex.nivel, semAvaliacao: !registro,
+        validado: !!registro && !declarado
       };
     });
 
