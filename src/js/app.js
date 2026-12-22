@@ -327,6 +327,7 @@
     return '<p class="contador-vagas" role="status"><b>' + livres + '</b><span>' + (livres === 1 ? 'vaga disponível' : 'vagas disponíveis') + ' para os seus interesses' +
       (enviadas ? '<small>e mais ' + enviadas + (enviadas > 1 ? ' que já têm' : ' que já tem') + ' sua candidatura</small>' : '') + '</span></p>';
   }
+  var opcoesInteresse = {};
   function chipsRumo() {
     var p = eu(), r = p.rumo;
     var item = function (tipo, valor, nome, fora) {
@@ -344,6 +345,17 @@
       });
     });
     var usados = D.senioridades.filter(function (n) { return D.areasVagas.some(function (a) { return D.matriz[a].some(function (c) { return c.niveis.indexOf(n) > -1; }); }); });
+    opcoesInteresse = {
+      areas: D.areasVagas,
+      cargos: escolhidas.reduce(function (lista, a) { return lista.concat(D.matriz[a].map(function (c) { return a + '|' + c.familia; })); }, []),
+      niveis: usados
+    };
+    var tudo = function (tipo) {
+      var lista = opcoesInteresse[tipo];
+      if (!lista.length) return '';
+      var cheio = lista.every(function (v) { return r[tipo].indexOf(v) > -1; });
+      return '<button type="button" class="texto" data-acao="tudo" data-id="' + tipo + '">' + (cheio ? 'Desmarcar tudo' : 'Selecionar tudo') + '</button>';
+    };
     var colunas = [
       ['areas', 'Área', D.areasVagas.map(function (a) { return item('areas', a, D.areas[a]); }).join('')],
       ['cargos', 'Cargo', escolhidas.length ? escolhidas.map(function (a) {
@@ -354,7 +366,7 @@
     return '<div class="interesses-grade" data-aba="' + abaInteresse + '"><div class="abas-int">' + colunas.map(function (c) {
       return '<button type="button" data-acao="aba-int" data-id="' + c[0] + '" aria-pressed="' + (abaInteresse === c[0]) + '">' + c[1] + (r[c[0]].length ? ' (' + r[c[0]].length + ')' : '') + '</button>';
     }).join('') + '</div>' + colunas.map(function (c) {
-      return '<section class="col-int ' + c[0] + '"><h3>' + c[1] + '</h3><div class="rolagem-int" data-col="' + c[0] + '">' + c[2] + '</div></section>';
+      return '<section class="col-int ' + c[0] + '"><div class="topo-col"><h3>' + c[1] + '</h3>' + tudo(c[0]) + '</div><div class="rolagem-int" data-col="' + c[0] + '">' + c[2] + '</div></section>';
     }).join('') + '</div>';
   }
 
@@ -733,6 +745,13 @@
     },
     rumo: janelaRumo,
     'aba-int': function (id) { abaInteresse = id; atualizarRumo(id); },
+    tudo: function (tipo) {
+      var r = eu().rumo, lista = opcoesInteresse[tipo];
+      var cheio = lista.every(function (v) { return r[tipo].indexOf(v) > -1; });
+      r[tipo] = cheio ? r[tipo].filter(function (v) { return lista.indexOf(v) < 0; }) : lista.slice();
+      if (tipo === 'areas' && cheio) r.cargos = [];
+      salvar(); atualizarRumo(tipo);
+    },
     'limpar-int': function () { var antes = foto(), r = eu().rumo; r.areas = []; r.cargos = []; r.niveis = []; salvar(); atualizarRumo(''); avisar('Interesses limpos.', function () { voltarPara(antes)(); if (janela.innerHTML) janelaRumo(); }); },
     chip: function (id) {
       var corte = id.indexOf(':'), tipo = id.slice(0, corte), valor = id.slice(corte + 1), lista = eu().rumo[tipo], i = lista.indexOf(valor);

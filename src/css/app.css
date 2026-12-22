@@ -262,7 +262,8 @@ button.anel:hover { background:#E5F1FB; }
 .cartao .interesses-grade { height:420px; }
 .abas-int { display:none; }
 .col-int { display:flex; flex-direction:column; min-height:0; border:1px solid var(--borda); border-radius:4px; }
-.col-int h3 { padding:8px 10px; background:var(--cab); border-bottom:1px solid var(--borda); }
+.topo-col { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 10px; background:var(--cab); border-bottom:1px solid var(--borda); }
+.topo-col button { font-size:.8rem; padding:0; }
 .rolagem-int { flex:1; min-height:0; overflow-y:auto; padding:4px; scrollbar-width:thin; scrollbar-color:#A6A9B2 transparent; }
 button.item-int { display:flex; width:100%; justify-content:flex-start; align-items:center; gap:8px; text-align:left; background:#fff; color:var(--texto); border:0; border-radius:3px; padding:6px; font-weight:400; }
 button.item-int:hover { background:var(--cinza-claro); }
@@ -279,6 +280,7 @@ button.item-int.fora { color:#8B8F99; }
   .abas-int button[aria-pressed="true"] { color:var(--acao); border-bottom-color:var(--acao); }
   .col-int { display:none; }
   .col-int h3 { display:none; }
+  .topo-col { justify-content:flex-end; }
   .interesses-grade[data-aba="areas"] .col-int.areas, .interesses-grade[data-aba="cargos"] .col-int.cargos, .interesses-grade[data-aba="niveis"] .col-int.niveis { display:flex; }
   .fundo-janela.interesses .caixa { height:90vh; }
   .rodape-int .pequeno { display:none; }
