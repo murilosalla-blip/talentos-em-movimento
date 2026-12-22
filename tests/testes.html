@@ -42,7 +42,7 @@
     var faixas = {};
     M.rankear(D.pessoas, vaga('cs-coord')).forEach(function (l) { faixas[l.resultado.faixa.id] = true; });
     t('As três faixas existem na vaga da jornada', faixas.agora && faixas.breve && faixas.desenvolvimento);
-    t('Há vaga sem ninguém pronto agora', D.vagas.some(function (v) { return !M.rankear(D.pessoas, v).some(function (l) { return l.resultado.faixa.id === 'agora'; }); }));
+    t('O farol vem só da porcentagem: 90% ou mais, 70% ou mais, abaixo disso', D.vagas.every(function (v) { return D.pessoas.every(function (p) { var a = M.avaliar(p, v), x = a.aderencia + 1e-9; return a.faixa.id === (x >= 0.9 ? 'agora' : x >= 0.7 ? 'breve' : 'desenvolvimento'); }); }));
     t('Toda vaga tem pelo menos uma pessoa pronta ou em breve', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).length > 0; }));
     t('Há cargo crítico sem sucessor', D.cargosCriticos.some(function (c) { return !c.sucessores.length; }));
     t('Há perfil incompleto', D.pessoas.some(function (p) { return !p.formacao.length; }));
@@ -55,7 +55,7 @@
 
     var semPo = copia(pessoa('priscila')); semPo.certificacoes = [];
     var com = M.avaliar(pessoa('priscila'), vaga('po')), sem = M.avaliar(semPo, vaga('po'));
-    t('R6: sem a formação exigida não fica pronto agora', sem.faltaFormacao && sem.faixa.id !== 'agora', 'com: ' + com.faixa.id + ', sem: ' + sem.faixa.id);
+    t('Formação exigida aparece como falta, mas não muda o farol', sem.faltaFormacao && sem.faixa.id === com.faixa.id, 'com: ' + com.faixa.id + ', sem: ' + sem.faixa.id);
 
     var ordenado = D.vagas.every(function (v) {
       var r = M.rankear(D.pessoas, v);
@@ -73,14 +73,14 @@
     t('R10: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
     var sugeridas = D.vagas.filter(function (v) { return M.sugerivel(pessoa('marina'), v); });
     t('Combinam: nunca acima do próximo nível nem coordenação para pleno', sugeridas.length > 0 && sugeridas.every(function (v) { return v.degrau >= 4 && v.degrau <= 5 && !/^(Coordena|Supervis|Gerente|Head|Diretor)/.test(v.titulo); }), sugeridas.length + ' sugeridas');
-    t('Combinam: todas as obrigatórias atendidas', sugeridas.every(function (v) { return M.avaliar(pessoa('marina'), v).itens.every(function (i) { return !i.essencial || i.atende; }); }));
+    t('Combinam: só vagas aderentes', sugeridas.every(function (v) { return M.avaliar(pessoa('marina'), v).faixa.id === 'agora'; }));
     t('Toda liderança exige Liderança como obrigatória', D.vagas.filter(function (v) { return /^(Coordena|Supervis|Gerente|Head|Diretor)/.test(v.titulo); }).every(function (v) { return v.exigencias.some(function (e) { return e.competencia === 'pes' && e.essencial; }); }));
     var senior = copia(pessoa('marina')); senior.cargo = 'Analista Comercial Sênior'; senior.competencias.pes = { nivel: 2, origem: 'avaliada' };
     t('Sênior sem Liderança não recebe sugestão de coordenação', D.vagas.every(function (v) { return !(M.sugerivel(senior, v) && /^(Coordena|Supervis)/.test(v.titulo)); }));
     t('Nomes de vaga não se repetem', new Set(D.vagas.map(function (v) { return v.titulo; })).size === D.vagas.length);
     var mkt = function (d) { return D.vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === d; })[0]; };
-    t('Mesma área e liderança: aderente no pleno e não no sênior', mkt(4).lider === mkt(5).lider &&
-      M.avaliar(pessoa('marina'), mkt(4)).faixa.id === 'agora' && M.avaliar(pessoa('marina'), mkt(5)).faixa.id !== 'agora',
+    t('Mesma área e liderança: aderência no pleno maior ou igual à do sênior', mkt(4).lider === mkt(5).lider &&
+      M.avaliar(pessoa('marina'), mkt(4)).aderencia >= M.avaliar(pessoa('marina'), mkt(5)).aderencia,
       M.avaliar(pessoa('marina'), mkt(4)).faixa.id + ' / ' + M.avaliar(pessoa('marina'), mkt(5)).faixa.id);
     t('Há vagas com mais de 5 competências', D.vagas.some(function (v) { return v.exigencias.length > 5; }));
     t('Toda competência tem nome e ação de PDI', Object.keys(D.competencias).every(function (k) { return D.acoes[k]; }));

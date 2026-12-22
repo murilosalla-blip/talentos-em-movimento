@@ -558,10 +558,11 @@
       textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
     },
     textosFaixa: {
-      agora: '90% dos pontos ou mais, com todas as obrigatórias atendidas',
-      breve: '70% dos pontos ou mais, sem obrigatória distante do exigido ou não informada',
-      desenvolvimento: 'Menos de 70% dos pontos, ou obrigatória distante do exigido ou não informada'
+      agora: '90% dos pontos ou mais',
+      breve: 'De 70% a 89% dos pontos',
+      desenvolvimento: 'Menos de 70% dos pontos'
     },
+
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
   };

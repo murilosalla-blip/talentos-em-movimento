@@ -33,17 +33,10 @@
     });
 
     var aderencia = pesos ? soma / pesos : 0;
-    var essenciais = itens.filter(function (i) { return i.essencial; });
     var faltaFormacao = !!vaga.formacaoExigida && certificacoes.indexOf(vaga.formacaoExigida) < 0;
 
-    var faixa = FAIXAS.desenvolvimento; // R4
-    if (aderencia >= CORTE_AGORA - FOLGA && essenciais.every(function (i) { return i.atende; })) {
-      faixa = FAIXAS.agora; // R2
-    } else if (aderencia >= CORTE_BREVE - FOLGA &&
-               essenciais.every(function (i) { return i.exigido - i.nivel <= 1; })) {
-      faixa = FAIXAS.breve; // R3
-    }
-    if (faltaFormacao && faixa === FAIXAS.agora) faixa = FAIXAS.breve; // R6
+    // o farol vem só da porcentagem; obrigatória distante e formação aparecem na vaga para quem avalia decidir
+    var faixa = aderencia >= CORTE_AGORA - FOLGA ? FAIXAS.agora : aderencia >= CORTE_BREVE - FOLGA ? FAIXAS.breve : FAIXAS.desenvolvimento;
 
     return {
       aderencia: aderencia, faixa: faixa, itens: itens, faltaFormacao: faltaFormacao,
@@ -109,8 +102,7 @@
   function pontos(pessoa, vaga) {
     return (quer(pessoa, vaga) ? 8 : 0) + (vaga.degrau > degrau(pessoa.cargo) ? 4 : 0) + (pessoa.area === vaga.area ? 2 : 0) + avaliar(pessoa, vaga).aderencia;
   }
-  // Sugestão criteriosa: próximo nível e aderente, ou seja, todas as obrigatórias atendidas
-  // (coordenação e acima exigem Liderança como obrigatória)
+  // Sugestão criteriosa: próximo nível e aderente (90% dos pontos ou mais)
   function sugerivel(pessoa, vaga) {
     return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && avaliar(pessoa, vaga).faixa.id === 'agora';
   }

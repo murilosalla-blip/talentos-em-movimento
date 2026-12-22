@@ -338,7 +338,7 @@
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
       coluna('Com base no seu interesse', 'Vagas nas áreas, cargos e senioridades que você marcou.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
         lista(interesses, 'Em Editar, escolha uma área para ver vagas aqui.')) +
-      coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você atende todas as competências obrigatórias, fora do seu interesse.', '<span class="conta">' + combinam.length + '</span>',
+      coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você é aderente, fora do seu interesse.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
     [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
@@ -750,7 +750,7 @@
 
   function ajuda() {
     abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e o que há de novo para você.</p>' +
-      '<p><b>Farol:</b> aderente, parcialmente aderente ou pouco aderente, só por competências e formação.</p>' +
+      '<p><b>Farol:</b> aderente, parcialmente aderente ou pouco aderente, pela porcentagem de pontos nas competências.</p>' +
       '<p><b>Interesse e disponibilidade de mudança:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
       '<p><b>Pessoas:</b> toque em um nome para mover o organograma.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
