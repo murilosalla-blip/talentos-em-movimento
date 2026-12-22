@@ -468,7 +468,7 @@
     var num = function (n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
     var pedacos = r.itens.map(function (i) {
       var peso = i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel, ganho = Math.min(i.nivel / i.exigido, 1) * peso;
-      return { chave: chaveConceito(i), nome: comp(i.competencia), ganho: ganho, peso: peso, texto: num(ganho), dica: comp(i.competencia) + ': ' + num(ganho) + ' de ' + peso + (peso > 1 ? ' pontos' : ' ponto') };
+      return { chave: chaveConceito(i), nome: comp(i.competencia), ganho: ganho, peso: peso, texto: num(ganho), dica: comp(i.competencia) + ' · ' + (i.essencial ? 'Obrigatória' : 'Desejável') + ' · peso ' + peso + ' · ' + num(ganho) + ' de ' + peso + (peso > 1 ? ' pontos' : ' ponto') };
     });
     var feito = pedacos.reduce(function (s, x) { return s + x.ganho; }, 0), possivel = pedacos.reduce(function (s, x) { return s + x.peso; }, 0);
     if (v.formacaoExigida) pedacos.push({ chave: r.faltaFormacao ? 'sem' : 'dentro', texto: '–', dica: D.certificacoes[v.formacaoExigida] + ': não soma pontos' });
