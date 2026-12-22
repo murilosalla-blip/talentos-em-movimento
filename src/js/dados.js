@@ -551,11 +551,11 @@
     resultados: { dentro: 'Atende a vaga', parcial: 'Perto do exigido', distante: 'Distante do exigido', sem: 'Não informada' },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
-    // o que significa cada nível do farol
+    // a regra de pontos de cada nível do farol (os mesmos cortes do matching.js)
     textosFaixa: {
-      agora: 'Aderente: você atende as competências obrigatórias e quase tudo o que a vaga pede.',
-      breve: 'Parcialmente aderente: falta pouco para o que a vaga pede.',
-      desenvolvimento: 'Pouco aderente: falta bastante em competência obrigatória ou em boa parte da vaga.'
+      agora: 'Aderente: 90% dos pontos ou mais, com todas as obrigatórias atendidas.',
+      breve: 'Parcialmente aderente: 70% dos pontos ou mais, sem obrigatória distante do exigido ou não informada.',
+      desenvolvimento: 'Pouco aderente: menos de 70% dos pontos, ou obrigatória distante do exigido ou não informada.'
     },
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
     estadosCivis: ['Solteira', 'Casada', 'União estável', 'Divorciada', 'Viúva', 'Prefiro não informar']
