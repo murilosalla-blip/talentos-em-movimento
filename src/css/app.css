@@ -232,11 +232,10 @@ a[data-dica], button[data-dica] { cursor:pointer; }
 .dica[hidden] { display:none; }
 
 
-.req { display:flex; flex-direction:column; gap:5px; }
-.faltas { display:flex; flex-wrap:wrap; gap:4px; }
-.falta-chip { background:var(--ambar-claro); color:var(--ambar); border-radius:99px; padding:1px 8px; font-size:.74rem; font-weight:600; }
-.atende-tudo { color:var(--verde); font-weight:700; }
-.req summary { font-size:.8rem; }
+button.anel { padding:0; border:0; background:transparent; color:var(--texto); border-radius:50%; cursor:pointer; }
+button.anel:hover { background:#E5F1FB; }
+.anel b { position:relative; }
+@media (min-width:901px) { .fundo-janela.ancora { background:rgba(15,15,22,.15); } .ancora .caixa { max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,.25); } }
 .lista-req li { display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:6px; align-items:baseline; padding:4px 0; border-top:1px solid var(--borda); font-size:.78rem; }
 .lista-req li.ok b { color:var(--verde); } .lista-req li.falta b { color:var(--ambar); }
 .lista-req em { font-style:normal; font-size:.68rem; color:var(--texto2); border:1px solid var(--borda); border-radius:3px; padding:0 4px; }

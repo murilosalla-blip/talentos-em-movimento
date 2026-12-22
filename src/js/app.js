@@ -81,8 +81,8 @@
   function anel(r, vg) {
     var extra = vg.formacaoExigida ? 1 : 0, total = r.total + extra, ok = r.atendidas + (extra && !r.faltaFormacao ? 1 : 0);
     var v = total ? Math.round(ok / total * 100) : 0;
-    return '<span class="anel ' + r.faixa.id + '"' + dica('Corresponde a ' + ok + ' de ' + total + ' requisitos desta vaga.', true) + ' role="img" aria-label="Corresponde a ' + ok + ' de ' + total + '">' +
-      '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + ok + '/' + total + '</b></span>';
+    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica('Corresponde a ' + ok + ' de ' + total + ' requisitos. Clique para ver.') + ' aria-label="Corresponde a ' + ok + ' de ' + total + ' requisitos. Ver requisitos">' +
+      '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + ok + '/' + total + '</b></button>';
   }
   function fonte(modulo) { return '<span class="fonte"' + dica('Informação que vem do módulo ' + modulo + ' da plataforma.', true) + '>Fonte: módulo ' + modulo + '</span>'; }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
@@ -195,34 +195,32 @@
       ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com a liderança</span>'
       : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com a liderança</button>';
   }
-  // O que a pessoa atende e quais são os gaps, visível no próprio cartão
-  function requisitos(v, r) {
-    var faltas = r.itens.filter(function (i) { return !i.atende; });
+  // Requisitos da vaga, abertos ao lado do número clicado
+  function verRequisitos(id, origem) {
+    var v = vaga(id), r = M.avaliar(eu(), v);
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
-    var nivel = function (i) { return (i.nivelDeclarado ? 'declarado, a validar' : 'você ' + i.nivel) + ' · esperado ' + i.exigido; };
-    var nomes = faltas.map(function (i) { return [comp(i.competencia), nivel(i)]; });
-    if (r.faltaFormacao) nomes.push([D.certificacoes[v.formacaoExigida], 'formação obrigatória']);
-    var chips = nomes.slice(0, 3).map(function (x) {
-      return '<li class="falta-chip"' + dica(x[0] + ': ' + x[1] + '.', true) + '>✕ ' + esc(x[0]) + '</li>';
-    }).join('') + (nomes.length > 3 ? '<li class="falta-chip mais">+' + (nomes.length - 3) + '</li>' : '');
     var linha = function (ok, nome, detalhe, obrigatoria) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><b aria-label="' + (ok ? 'Atende' : 'Gap') + '">' + (ok ? '✓' : '✕') + '</b><span>' + esc(nome) +
         ' <em>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</em></span><small>' + detalhe + '</small></li>';
     };
-    var todos = r.itens.slice().sort(function (a, b) { return a.atende - b.atende; }).map(function (i) {
-      return linha(i.atende, comp(i.competencia), nivel(i), i.essencial);
+    var itens = r.itens.slice().sort(function (a, b) { return a.atende - b.atende; }).map(function (i) {
+      return linha(i.atende, comp(i.competencia), (i.nivelDeclarado ? 'declarado, a validar' : 'você ' + i.nivel) + ' · esperado ' + i.exigido, i.essencial);
     }).join('') + (v.formacaoExigida ? linha(!r.faltaFormacao, D.certificacoes[v.formacaoExigida], r.faltaFormacao ? 'não informada' : 'concluída', true) : '');
-    var chave = 'req-' + v.id;
-    return '<div class="req"><p class="pequeno"><b>Corresponde a ' + atendidos + ' de ' + total + ' requisitos</b></p>' +
-      (nomes.length ? '<ul class="limpa faltas" aria-label="Gaps">' + chips + '</ul>' : '<p class="pequeno atende-tudo">✓ Você atende todos</p>') +
-      '<details data-chave="' + chave + '"' + (abertos[chave] ? ' open' : '') + '><summary>Ver requisitos</summary><ul class="limpa lista-req">' + todos + '</ul></details></div>';
+    abrirJanela(v.titulo, '<p class="pequeno"><b>Corresponde a ' + atendidos + ' de ' + total + ' requisitos</b></p><ul class="limpa lista-req">' + itens + '</ul>' +
+      '<div class="linha"><a class="botao mini" href="#c-vaga-' + v.id + '">Ver vaga</a><button type="button" class="sec mini" data-acao="fechar">Fechar</button></div>', 'ancora');
+    if (origem && window.matchMedia('(min-width:901px)').matches) {
+      var caixa = janela.querySelector('.caixa'), a = origem.getBoundingClientRect(), largura = caixa.offsetWidth, altura = caixa.offsetHeight;
+      var x = a.right + 10 + largura <= window.innerWidth - 8 ? a.right + 10 : Math.max(8, a.left - largura - 10);
+      caixa.style.position = 'fixed';
+      caixa.style.left = x + 'px';
+      caixa.style.top = Math.max(60, Math.min(a.top - 10, window.innerHeight - altura - 8)) + 'px';
+    }
   }
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
     return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
-      requisitos(v, r) +
       etapas(c) +
       (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista. Para essa fase, caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança.</p>' : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
@@ -232,7 +230,7 @@
     var c = minhaCandidatura(x.v.id);
     return '<article class="cartao vaga-cartao">' +
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
-      '<div class="linha">' + farol(x.r.faixa) + '</div><p class="pequeno">' + movimento(x.v) + '</p>' + requisitos(x.v, x.r) +
+      '<div class="linha">' + farol(x.r.faixa) + '</div><p class="pequeno">' + movimento(x.v) + '</p>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="mini" data-acao="candidatar" data-id="' + x.v.id + '">Candidatar-se</button><a class="botao sec mini" href="#c-vaga-' + x.v.id + '">Ver vaga</a>') + '</div></article>';
   }
@@ -717,6 +715,7 @@
       salvar(); desenhar(); avisar('Ação adicionada ao seu PDI.', voltarPara(antes));
     },
     ir: function (i) { app.querySelectorAll('.coluna')[Number(i)].scrollIntoView({ behavior: 'smooth' }); },
+    requisitos: function (id, el) { verRequisitos(id, el); },
     'ver-perfil': verPerfil,
     editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
     remover: function (id) {
@@ -751,7 +750,7 @@
   };
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-acao]');
-    if (b && ACOES[b.getAttribute('data-acao')]) ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id'));
+    if (b && ACOES[b.getAttribute('data-acao')]) ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id'), b);
     else if (ev.target.classList.contains('fundo-janela')) fecharJanela();
   });
   document.addEventListener('keydown', function (ev) {
