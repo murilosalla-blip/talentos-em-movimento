@@ -726,6 +726,7 @@
     var v = o.vaga && vaga(o.vaga);
     abrirJanela(o.titulo, '<span class="dlg-icone" aria-hidden="true">' + icone(o.icone) + '</span>' +
       (v ? '<div class="dlg-vaga"><b>' + esc(v.titulo) + '</b><span>' + D.areas[v.area] + ' · ' + idVaga(v) + '</span></div>' : '') +
+      (o.intro ? '<p class="dlg-intro">' + o.intro + '</p>' : '') +
       (o.pontos ? '<ul class="limpa dlg-pontos">' + o.pontos.map(function (p) {
         return '<li><span aria-hidden="true">' + icone(p[0]) + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>';
       }).join('') + '</ul>' : '') + o.corpo, 'dialogo ' + (o.tom || ''));
@@ -887,11 +888,13 @@
     alinhei: function (id) {
       var propria = vaga(id).lider === eu().lider;
       dialogo({ titulo: 'Informar sua liderança direta', icone: 'enviar', vaga: id,
+        intro: propria ? 'Ela é quem contrata para esta vaga e já vê sua candidatura.' : 'Ela pode apoiar seu crescimento e seu plano de carreira.',
         pontos: propria
-          ? [['olho', 'Hoje', 'É quem contrata para esta vaga e já vê a candidatura.'], ['enviar', 'Ao informar', 'Não é possível desfazer.']]
-          : [['conversa', 'Antes', 'Se possível, converse com ela.'], ['olho', 'Ao informar', 'Ela passa a ver sua candidatura. Não é possível desfazer.'],
-            ['sino', 'Na entrevista', 'Se você não informar antes, ela será informada automaticamente.']],
-        corpo: '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar</button></div>' });
+          ? [['olho', 'Se você informar agora', 'Fica registrado. Não é possível desfazer.']]
+          : [['olho', 'Se você informar agora', 'Ela já passa a ver sua candidatura. Não é possível desfazer.'],
+            ['sino', 'Se você não informar', 'Ela só será informada se você avançar para a entrevista.']],
+        corpo: (propria ? '' : '<p class="dlg-dica">Antes de informar, converse com ela.</p>') +
+          '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar agora</button></div>' });
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);

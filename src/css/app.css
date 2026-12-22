@@ -485,3 +485,5 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .pedaco.sem, .placar li.sem::before { background:#B4B6BD; }
 .barra-placar .pedaco.sem { color:var(--texto); }
 .comps .acao a, .comps .acao button { font-size:.74rem; font-weight:700; padding:0; }
+.dlg-intro { text-align:center; font-size:.86rem; color:var(--texto2); }
+.dlg-dica { text-align:center; font-size:.82rem; font-weight:700; background:#E5F1FB; color:var(--acao-escura); border-radius:8px; padding:9px 12px; }
