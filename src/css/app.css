@@ -450,3 +450,14 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .comps li.falta .resultado.distante { color:#A32424; }
 .comps li.falta .resultado.sem { color:var(--texto2); }
 @media (max-width:900px) { .comps .quem { flex:0 0 100%; padding-left:24px; } .comps .quem::before { content:'Avaliado por '; } }
+.barra-placar { display:flex; gap:2px; height:6px; border-radius:4px; overflow:hidden; }
+.barra-placar i { flex-basis:0; }
+.placar ul { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px; font-size:.74rem; color:var(--texto2); }
+.placar li { display:flex; align-items:center; gap:5px; cursor:help; }
+.placar li b { color:var(--texto); }
+.placar li::before { content:''; width:8px; height:8px; border-radius:50%; }
+.barra-placar .dentro, .placar li.dentro::before { background:#1E8E4E; }
+.barra-placar .parcial, .placar li.parcial::before { background:#D99000; }
+.barra-placar .distante, .placar li.distante::before { background:#C43333; }
+.barra-placar .sem, .placar li.sem::before { background:#B4B6BD; }
+.comps .exigencia, .comps .resultado, .comps .quem { cursor:help; }

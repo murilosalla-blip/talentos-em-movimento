@@ -535,6 +535,18 @@
       congelada: 'O processo está pausado. Quando a vaga for retomada, você continua de onde parou.',
       retirada: 'Você desistiu desta candidatura.'
     },
+    // explicações mostradas ao passar o mouse nas competências da vaga
+    explicacoes: {
+      obrigatoria: 'Requisito principal da vaga. Pesa o dobro no farol.',
+      desejavel: 'Conta a favor, com metade do peso de uma obrigatória.',
+      dentro: 'Você atende o que a vaga pede.',
+      parcial: 'Você está 1 nível abaixo do que a vaga pede.',
+      distante: 'Você está 2 ou mais níveis abaixo do que a vaga pede.',
+      sem: 'Ainda não está no seu perfil.',
+      lider: 'Avaliação do seu líder. Vale sobre a autoavaliação.',
+      voce: 'Sua autoavaliação. Vale até o líder avaliar.',
+      ninguem: 'Ainda sem avaliação.'
+    },
     textosFaixa: {
       agora: 'Aderente: você atende os requisitos principais da vaga.',
       breve: 'Parcialmente aderente: faltam poucos requisitos.',

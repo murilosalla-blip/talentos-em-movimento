@@ -218,6 +218,8 @@
   function conceito(i) {
     return i.atende ? 'Dentro do esperado' : i.semAvaliacao ? 'Não informada' : ESCALA[i.exigido - i.nivel === 1 ? 1 : 0];
   }
+  function explica(chave) { return dica(D.base.explicacoes[chave], true); }
+  function chaveConceito(i) { return i.atende ? 'dentro' : i.semAvaliacao ? 'sem' : i.exigido - i.nivel === 1 ? 'parcial' : 'distante'; }
   function classeConceito(i) { return i.atende ? '' : i.semAvaliacao ? ' sem' : i.exigido - i.nivel === 1 ? ' parcial' : ' distante'; }
   function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
@@ -448,9 +450,9 @@
     };
     var linha = function (ok, id, nome, obrigatoria, quem, resultado, classe) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + nome + '</span><span class="exigencia">' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
-        '<span class="resultado' + (classe || '') + '">' + (resultado || (ok ? 'Dentro do esperado' : 'A desenvolver')) + '</span>' +
-        '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '">' + quem + '</span>' +
+        '<span class="nome">' + nome + '</span><span class="exigencia"' + explica(obrigatoria ? 'obrigatoria' : 'desejavel') + '>' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
+        '<span class="resultado' + (classe || '') + '"' + explica(ok ? 'dentro' : classe ? classe.trim() : 'sem') + '>' + (resultado || (ok ? 'Dentro do esperado' : 'Não informada')) + '</span>' +
+        '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '"' + explica(quem === 'Líder' ? 'lider' : quem === 'Você' ? 'voce' : 'ninguem') + '>' + quem + '</span>' +
         (ok ? '' : '<span class="acao">' + botaoPdi(id) + '</span>') + '</li>';
     };
     var cabecalho = function (titulo) {
@@ -462,10 +464,18 @@
         return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Você', conceito(i), classeConceito(i));
       }).join('') + '</ul></section>' : '';
     };
-    var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
+    var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var chaves = r.itens.map(chaveConceito);
+    if (v.formacaoExigida) chaves.push(r.faltaFormacao ? 'sem' : 'dentro');
+    var contagem = [['dentro', 'Dentro do esperado'], ['parcial', ESCALA[1]], ['distante', ESCALA[0]], ['sem', 'Não informada']]
+      .map(function (c) { return { chave: c[0], nome: c[1], n: chaves.filter(function (k) { return k === c[0]; }).length }; })
+      .filter(function (c) { return c.n; });
+    var placar = '<div class="placar"><div class="barra-placar" aria-hidden="true">' +
+      contagem.map(function (c) { return '<i class="' + c.chave + '" style="flex-grow:' + c.n + '"></i>'; }).join('') + '</div><ul class="limpa">' +
+      contagem.map(function (c) { return '<li class="' + c.chave + '"' + explica(c.chave) + '><b>' + c.n + '</b> ' + c.nome + '</li>'; }).join('') + '</ul></div>';
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + farol(r.faixa) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
         : v.situacao !== 'aberta' ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
