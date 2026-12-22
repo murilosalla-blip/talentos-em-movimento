@@ -241,7 +241,7 @@
       '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + D.areas[x.v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(x.r.faixa) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
-        : '<button type="button" class="mini" data-acao="candidatar" data-id="' + x.v.id + '">Candidatar-se</button><a class="botao sec mini" href="#c-vaga-' + x.v.id + '">Ver vaga</a>') + '</div></article>';
+        : '<button type="button" class="mini" data-acao="abrir-vaga" data-id="' + x.v.id + '">Candidatar-se</button>') + '</div></article>';
   }
   // O gap que, desenvolvido, melhora a aderência no maior número de vagas
   function gapQueAbre() {
@@ -411,7 +411,8 @@
     if (simular.formacao && v.formacaoExigida) certs.push(v.formacaoExigida);
     return M.calcular(comps, certs, v);
   }
-  function detalheVaga(v) {
+  // emJanela: a mesma descrição da aba Vagas, sem os botões do topo (o envio fica no rodapé do popup)
+  function detalheVaga(v, emJanela) {
     if (vagaSimulada !== v.id) { simular = {}; vagaSimulada = v.id; }
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
@@ -437,14 +438,14 @@
     var contato = function (q, papel) {
       return '<a class="contato" href="#c-pessoa-' + q.id + '">' + avatar(q) + '<span><b>' + esc(q.nome) + '</b><small>' + papel + '</small></span></a>';
     };
-    return '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a>' +
-      '<div class="topo-cartao"><h2>' + esc(v.titulo) + '</h2>' + farol(r.faixa) + '</div>' +
+    return (emJanela ? '<article class="pilha"><div>' + farol(r.faixa) + '</div>' : '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a>' +
+      '<div class="topo-cartao"><h2>' + esc(v.titulo) + '</h2>' + farol(r.faixa) + '</div>') +
       '<p class="pequeno">' + D.areas[v.area] + '</p>' +
       (convidado ? '<p class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</p>' : '') +
       '<p>' + esc(v.descricao) + '</p>' +
-      '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
+      (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
-      '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>' +
+      '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>') +
       (faltam ? '<div class="cab"><h3>Gaps para a vaga' + (r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</h3></div>' +
         (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
         '<div>' + faltam + '</div>' +
@@ -456,23 +457,37 @@
   }
 
   /* ---------- candidatura ---------- */
-  function abrirCandidatura(vagaId) {
-    var v = vaga(vagaId), p = eu();
+  function perguntaEnvio(v) {
+    var p = eu();
     var botao = function (valor, texto, classe) {
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
-    var corpo = jaCompartilhada
+    return jaCompartilhada
       ? '<p>Sua liderança já acompanha esta vaga, porque você já registrou o alinhamento.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
-      : v.lider === p.lider      ? '<p>Quem lidera esta vaga é sua liderança direta, que receberá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
+      : v.lider === p.lider ? '<p>Quem lidera esta vaga é sua liderança direta, que receberá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Você já fez o alinhamento com sua liderança sobre esta vaga?</b><br><span class="pequeno">O alinhamento pode ajudar no seu próximo passo. Qualquer resposta é bem-vinda e não muda sua aderência.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b><span>Sua liderança acompanha</span>', 'escolha') +
         botao('sigilo', '<b>Enviar sem alinhamento por enquanto</b><span>Você pode registrar depois</span>', 'escolha') + '</div>' +
         '<p class="pequeno">Se houver aprovação, avisaremos sua liderança, para planejarem juntos a transição.</p>';
-    abrirJanela(v.titulo, corpo + '<div><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>');
   }
-
-
+  function abrirCandidatura(vagaId) {
+    var v = vaga(vagaId);
+    abrirJanela(v.titulo, perguntaEnvio(v) + '<div><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>');
+  }
+  // popup da vaga no Início: descrição com rolagem e envio no rodapé
+  var vagaAberta = null;
+  function janelaVaga(id) {
+    var v = vaga(id), c = minhaCandidatura(id), salva = E.salvas.indexOf(id) > -1;
+    var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
+    var posicao = antes ? antes.scrollTop : 0;
+    abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
+      (c ? '<p><span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span></p>' : perguntaEnvio(v)) +
+      '<div class="linha entre"><button type="button" class="texto" data-acao="fechar">Fechar</button>' +
+      '<button type="button" class="sec mini" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div></div>', 'da-vaga');
+    vagaAberta = id;
+    janela.querySelector('.corpo-vaga').scrollTop = posicao;
+  }
   /* ---------- pessoas: organograma ---------- */
   function equipe(id) {
     return E.pessoas.filter(function (p) { return p.lider === id; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
@@ -662,12 +677,14 @@
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
     if (!janela.innerHTML) focoAnterior = document.activeElement;
+    vagaAberta = null;
     janela.innerHTML = '<div class="fundo-janela ' + (classe || '') + '"><div class="caixa" role="dialog" aria-modal="true" aria-labelledby="t-janela" tabindex="-1"><h2 id="t-janela">' + esc(titulo) + '</h2>' + corpo + '</div></div>';
     janela.querySelector('.caixa').focus();
   }
   function fecharJanela() {
     if (!janela.innerHTML) return;
     janela.innerHTML = '';
+    vagaAberta = null;
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
   }
   function janelaRumo() {
@@ -712,6 +729,7 @@
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
+    if (vagaAberta && janela.innerHTML) janelaVaga(vagaAberta);
     if (mudou) {
       window.scrollTo(0, 0);
       var h = app.querySelector('h1');
@@ -768,6 +786,7 @@
       salvar(); atualizarRumo(id);
     },
     candidatar: function (id) { abrirCandidatura(id); },
+    'abrir-vaga': function (id) { janelaVaga(id); },
     enviar: function (id) {
       var parte = id.split(':'), v = vaga(parte[0]);
       E.candidaturas = E.candidaturas.filter(function (c) { return !(c.pessoa === EU && c.vaga === v.id); });
@@ -782,7 +801,7 @@
       salvar(); desenhar(); avisar(i > -1 ? 'Vaga removida das salvas.' : 'Vaga salva.');
     },
     salvas: function () { soSalvas = !soSalvas; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); },
-    simular: function (id) { simular[id] = !simular[id]; desenhar(); var b = app.querySelector('[data-acao="simular"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
+    simular: function (id) { simular[id] = !simular[id]; desenhar(); var b = (vagaAberta ? janela : app).querySelector('[data-acao="simular"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
     plano: function (id) {
       var antes = foto(), p = eu();
       M.avaliar(p, vaga(id)).itens.forEach(function (i) { if (!i.atende && p.pdi.indexOf(D.acoes[i.competencia]) < 0) p.pdi.push(D.acoes[i.competencia]); });
@@ -831,6 +850,12 @@
     }
   };
   document.addEventListener('click', function (ev) {
+    var atalho = ev.target.closest('a[href^="#c-vaga-"]');
+    if (atalho && (location.hash === '#c-inicio' || location.hash === '')) {
+      ev.preventDefault();
+      janelaVaga(atalho.getAttribute('href').replace('#c-vaga-', ''));
+      return;
+    }
     var b = ev.target.closest('[data-acao]');
     if (b && ACOES[b.getAttribute('data-acao')]) ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id'), b);
     else if (ev.target.classList.contains('fundo-janela')) fecharJanela();

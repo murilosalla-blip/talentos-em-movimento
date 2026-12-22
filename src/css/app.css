@@ -273,7 +273,18 @@ button.item-int.fora { color:#8B8F99; }
 .qtd { color:var(--texto2); font-weight:400; }
 .grupo-int { font-size:.74rem; font-weight:700; text-transform:uppercase; color:var(--texto2); padding:8px 6px 2px; }
 .rodape-int { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.fundo-janela.da-vaga .caixa { max-width:680px; height:min(720px, calc(100vh - 32px)); overflow:hidden; }
+.da-vaga .caixa > * { flex:none; }
+.da-vaga .caixa > .corpo-vaga { flex:1 1 auto; min-height:0; overflow-y:auto; padding-right:6px; scrollbar-width:thin; }
+.rodape-vaga { display:flex; flex-direction:column; gap:8px; border-top:1px solid var(--borda); padding-top:10px; }
+.rodape-vaga .escolha { padding:8px 12px; }
+.linha.entre { justify-content:space-between; }
 @media (max-width:900px) {
+  .fundo-janela.da-vaga .caixa { height:94vh; max-height:94vh; }
+  .rodape-vaga .escolhas { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rodape-vaga .escolha { padding:6px 8px; font-size:.8rem; }
+  .rodape-vaga .escolha span { font-size:.72rem; }
+  .rodape-vaga .pequeno { font-size:.72rem; }
   .interesses-grade { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
   .abas-int { display:flex; gap:2px; border-bottom:1px solid var(--borda); }
   .abas-int button { flex:1; background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--texto2); padding:8px 2px; font-size:.82rem; }
