@@ -283,6 +283,14 @@
   }
 
   /* ---------- interesses de carreira ---------- */
+  // Mesmo número da coluna do Início: vagas dos interesses ainda sem candidatura
+  function contadorInteresses() {
+    var minhas = vagasOrdenadas().filter(function (x) { return x.quer; });
+    var livres = minhas.filter(function (x) { return !minhaCandidatura(x.v.id); }).length;
+    var enviadas = minhas.length - livres;
+    return '<p class="contador-vagas" role="status"><b>' + livres + '</b><span>' + (livres === 1 ? 'vaga disponível' : 'vagas disponíveis') + ' para os seus interesses' +
+      (enviadas ? '<small>e mais ' + enviadas + (enviadas > 1 ? ' que já têm' : ' que já tem') + ' sua candidatura</small>' : '') + '</span></p>';
+  }
   function chipsRumo() {
     var p = eu();
     var chip = function (tipo, valor, nome) {
@@ -518,7 +526,7 @@
       '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
       '<p class="pequeno">Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + chipsRumo() + '</section>' +
+      '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + contadorInteresses() + chipsRumo() + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Competências</h2>' + fonte('Competências') + '</div><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
@@ -577,7 +585,7 @@
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
   }
   function janelaRumo() {
-    abrirJanela('Meus interesses', '<p class="pequeno">Organiza as vagas para você. Não muda a aderência e sua liderança não vê.</p>' + chipsRumo() +
+    abrirJanela('Meus interesses', contadorInteresses() + '<p class="pequeno">Organiza as vagas para você. Não muda a aderência e sua liderança não vê.</p>' + chipsRumo() +
       '<div><button type="button" data-acao="fechar">Pronto</button></div>');
   }
   function ajuda() {
@@ -618,8 +626,9 @@
   }
   // Redesenha sem perder o lugar na janela de rumo aberta
   function atualizarRumo(foco) {
+    var rolagem = janela.innerHTML ? janela.querySelector('.caixa').scrollTop : 0;
     desenhar();
-    if (janela.innerHTML) janelaRumo();
+    if (janela.innerHTML) { janelaRumo(); janela.querySelector('.caixa').scrollTop = rolagem; }
     var b = (janela.innerHTML ? janela : app).querySelector('[data-id="' + foco + '"]');
     if (b) b.focus({ preventScroll: true });
   }
