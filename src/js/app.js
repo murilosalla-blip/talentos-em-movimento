@@ -216,7 +216,7 @@
   function paraNivel(p, k, conceito) { return Math.max(1, Math.min(5, baseDe(p, k) + conceito - 3)); }
   // Na vaga, a distância até o exigido usa os termos da escala da Mereo: é ela que explica o farol
   function conceito(i) {
-    return i.atende ? 'Dentro do esperado' : i.semAvaliacao ? 'Não informada' : i.exigido - i.nivel === 1 ? 'Atende parcialmente' : 'Distante do esperado';
+    return i.atende ? 'Dentro do esperado' : i.semAvaliacao ? 'Não informada' : ESCALA[i.exigido - i.nivel === 1 ? 1 : 0];
   }
   function classeConceito(i) { return i.atende ? '' : i.semAvaliacao ? ' sem' : i.exigido - i.nivel === 1 ? ' parcial' : ' distante'; }
   function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
