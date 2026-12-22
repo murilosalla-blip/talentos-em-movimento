@@ -189,7 +189,7 @@
       if (h.alinhamento) {
         var avisou = h.alinhamento === 'aviso';
         return '<li class="feita"><b>' + 'Liderança direta informada' + '</b><span>' + diaMes(h.data) + ' · ' +
-          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) : 'registrado por você') + '</span></li>';
+          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) : 'aviso enviado por você') + '</span></li>';
       }
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
       var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Com ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
@@ -887,19 +887,20 @@
     'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
       var propria = vaga(id).lider === eu().lider;
+      var quem = esc(nomeDe(eu().lider)) + ', sua liderança direta';
       dialogo({ titulo: 'Informar sua liderança direta', icone: 'enviar', vaga: id,
-        intro: propria ? 'Ela é quem contrata para esta vaga e já vê sua candidatura.' : 'Ela pode apoiar seu crescimento e seu plano de carreira.',
+        intro: propria ? quem + ', é quem contrata para esta vaga e já vê sua candidatura.' : 'Enviaremos um aviso a ' + quem + '. Ela pode apoiar seu crescimento e seu plano de carreira.',
         pontos: propria
-          ? [['olho', 'Se você informar agora', 'Fica registrado. Não é possível desfazer.']]
-          : [['olho', 'Se você informar agora', 'Ela já passa a ver sua candidatura. Não é possível desfazer.'],
-            ['sino', 'Se você não informar', 'Ela só será informada se você avançar para a entrevista.']],
-        corpo: (propria ? '' : '<p class="dlg-dica">Antes de informar, converse com ela.</p>') +
-          '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar agora</button></div>' });
+          ? [['olho', 'Ao enviar o aviso', 'O aviso fica registrado. Não é possível desfazer.']]
+          : [['olho', 'Ao enviar o aviso', 'Ela passa a ver sua candidatura. Não é possível desfazer.'],
+            ['sino', 'Se você não enviar', 'Ela só será avisada se você avançar para a entrevista.']],
+        corpo: (propria ? '' : '<p class="dlg-dica">Uma conversa com ela também é bem-vinda.</p>') +
+          '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Enviar aviso</button></div>' });
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
       if (c) { c.alinhamento = 'sim'; c.dataAlinhamento = D.HOJE; }
-      salvar(); fecharJanela(); desenhar(); avisar('Liderança direta informada. Ela agora acompanha sua candidatura.');
+      salvar(); fecharJanela(); desenhar(); avisar('Aviso enviado a ' + nomeDe(eu().lider) + '. Ela agora acompanha sua candidatura.');
     },
     'fechar-aviso': function (id) { marcarAviso(id, true); },
     'abrir-aviso': function (id) { marcarAviso(id, false); },
