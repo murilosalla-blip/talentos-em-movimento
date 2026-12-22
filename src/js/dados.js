@@ -14,10 +14,21 @@
     ctb: 'Conhecimento financeiro', dpe: 'Desenvolvimento de pessoas', rec: 'Recrutamento e seleção'
   };
 
-  // Hard e soft skills: classificação da competência (técnica ou comportamental)
+  // Competências técnicas e comportamentais, como a Mereo nomeia
   var comportamentais = ['com', 'pes', 'col', 'res', 'ino', 'arq', 'neg', 'cli', 'dpe'];
-  function tipoDe(k) { return comportamentais.indexOf(k) > -1 ? 'soft' : 'hard'; }
-
+  function tipoDe(k) { return comportamentais.indexOf(k) > -1 ? 'comportamental' : 'tecnica'; }
+  // o desafio do dia a dia ligado a cada competência, para descrever a vaga
+  var desafios = {
+    dad: 'Transformar dados em análises que orientem decisões', pro: 'Mapear e melhorar processos da área',
+    prj: 'Planejar e conduzir projetos entre áreas', tec: 'Desenvolver e manter soluções de software',
+    ven: 'Conduzir o ciclo comercial até o fechamento', fin: 'Acompanhar orçamento e indicadores financeiros',
+    pla: 'Desdobrar o planejamento da área em prioridades', crm: 'Manter a carteira e o funil atualizados no CRM',
+    ret: 'Atuar na retenção e na renovação de clientes', cam: 'Planejar e medir campanhas',
+    mid: 'Produzir e distribuir conteúdo nos canais digitais', log: 'Garantir abastecimento e prazos de entrega',
+    ctb: 'Apurar e analisar informações contábeis', rec: 'Conduzir processos de recrutamento e seleção',
+    pes: 'Liderar e desenvolver o time', neg: 'Negociar condições com clientes e parceiros',
+    cli: 'Acompanhar clientes e responder às suas demandas', dpe: 'Estruturar ciclos de desenvolvimento das pessoas'
+  };
   // Como fechar cada lacuna (módulos Treinamentos e PDI)
   var acoes = {
     com: 'Treinamento “Comunicação para influenciar”',
@@ -430,12 +441,20 @@
   // cenário de risco: uma vaga com formação que ninguém tem ainda
   vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
 
-  // descrição padrão de cada vaga, montada com os dados dela
+  // descrição padrão de cada vaga: posição, foco da área e desafios ligados às competências
+  var focos = {
+    com: 'crescimento e gestão da carteira', cs: 'retenção, expansão e experiência do cliente', mkt: 'geração de demanda e marca',
+    ops: 'eficiência, prazos e custos da operação', tec: 'evolução dos produtos e da arquitetura', fin: 'planejamento e controle financeiro',
+    rh: 'atração, desenvolvimento e engajamento de pessoas'
+  };
+  var posicoes = { 'Estagiário': 'de estágio', 'Assistente': 'de assistente', 'Júnior': 'júnior', 'Pleno': 'plena', 'Sênior': 'sênior',
+    'Especialista': 'de especialista', 'Coordenação': 'de coordenação', 'Gerência': 'de gerência', 'Head': 'de head', 'Diretoria': 'de diretoria' };
   vagas.forEach(function (v) {
-    var tecnicasDaVaga = v.exigencias.filter(function (e) { return tipoDe(e.competencia) === 'hard'; }).map(function (e) { return competencias[e.competencia].toLowerCase(); });
-    v.resumo = v.descricao + (tecnicasDaVaga.length ? ' Atuação principal em ' + tecnicasDaVaga.slice(0, 3).join(', ') + '.' : '');
+    v.resumo = 'Posição ' + posicoes[v.senioridade] + ' em ' + areas[v.area] + ', com foco em ' + focos[v.area] + '.';
+    var lista = v.exigencias.map(function (e) { return e.competencia; }).filter(function (k) { return desafios[k]; });
+    lista.sort(function (a, b) { return (b === 'pes') - (a === 'pes'); });
+    v.desafios = lista.slice(0, 3).map(function (k) { return desafios[k]; });
   });
-
   var vagasPreenchidas = [
     { titulo: 'Analista de Customer Success Sênior', area: 'cs', origem: 'interna', mes: '2026-02' },
     { titulo: 'Desenvolvedor Pleno', area: 'tec', origem: 'externa', mes: '2026-03' },

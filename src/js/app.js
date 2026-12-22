@@ -8,7 +8,7 @@
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
-  var filtroArea = '', soSalvas = false, busca = '', editando = '', avisoTimer = null, desfazer = null;
+  var filtroArea = '', busca = '', editando = '', avisoTimer = null, desfazer = null;
   var modoGestor = false, menuFechado = false, simular = {}, vagaSimulada = '', abertos = {};
 
   /* ---------- estado ---------- */
@@ -182,7 +182,7 @@
     var propria = vaga(c.vaga).lider === eu().lider;
     return c.alinhamento === 'sim'
       ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança direta acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com sua liderança direta</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : c.situacao === 'entrevista' ? 'Sua liderança direta já foi avisada da entrevista. Depois do alinhamento, é só registrar aqui.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será avisada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
   var ESCALA = D.base.escala;
@@ -232,7 +232,7 @@
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista. Para essa fase, caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança direta.</p>' : '') +
+      (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.</p>' : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
@@ -382,7 +382,7 @@
   /* ---------- vagas ---------- */
   function telaVagas(id) {
     var todas = vagasOrdenadas();
-    var lista = todas.filter(function (x) { return (!filtroArea || x.v.area === filtroArea) && (!soSalvas || E.salvas.indexOf(x.v.id) > -1); });
+    var lista = todas.filter(function (x) { return (!filtroArea || x.v.area === filtroArea); });
     var grupos = GRUPOS_VAGA.map(function (g) { return [g[0], lista.filter(g[1])]; }).filter(function (g) { return g[1].length; });
     var aberta = id && vaga(id);
     var atual = aberta ? id : (grupos[0] && grupos[0][1][0].v.id);
@@ -396,13 +396,13 @@
           '<p class="pequeno">' + D.areas[x.v.area] + '</p><div class="linha">' + farol(x.r.faixa) +
           (c ? '<span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span>' : '') + '</div></a>';
       }).join('');
-    }).join('') : vazio(soSalvas ? 'Nenhuma vaga salva' : 'Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
+    }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
       '<button type="button" data-acao="limpar-filtro">Limpar filtro</button>');
     var detalhe = atual ? detalheVaga(vaga(atual)) : '';
     var listaAntes = app.querySelector('.lista-vagas'), posicao = listaAntes ? listaAntes.scrollTop : 0;
     moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1><button type="button" class="sec mini" data-acao="rumo">Meus interesses</button></div>' +
       '<div class="vagas' + (aberta ? ' aberta' : '') + '"><div class="lista-vagas"><div class="filtros"><select id="filtro" aria-label="Área">' + opcoes + '</select>' +
-      '<button type="button" class="chip" data-acao="salvas" aria-pressed="' + soSalvas + '">Salvas (' + E.salvas.length + ')</button></div>' +
+      '</div>' +
       itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
     app.querySelector('.lista-vagas').scrollTop = posicao;
   }
@@ -415,7 +415,7 @@
   // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
     if (vagaSimulada !== v.id) { simular = {}; vagaSimulada = v.id; }
-    var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
+    var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var marcados = Object.keys(simular).filter(function (k) { return simular[k]; }).length;
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
@@ -434,24 +434,19 @@
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
     var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
     var sim = marcados ? simulado(v) : null;
-    var caminho = mesmoCaminho(v);
-    var contato = function (q, papel) {
-      return '<a class="contato" href="#c-pessoa-' + q.id + '">' + avatar(q) + '<span><b>' + esc(q.nome) + '</b><small>' + papel + '</small></span></a>';
-    };
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="pilha">' : '<article class="cartao"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="linha">' + farol(r.faixa) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? '<a class="botao sec" href="#c-inicio">' + (SITUACOES[c.situacao] ? SITUACOES[c.situacao] : 'Acompanhar candidatura') + '</a>'
         : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
-        '<button type="button" class="sec" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div>') +
+        '</div>') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
+      (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
       '<p class="resumo-req"><b>Você atende ' + atendidos + ' de ' + total + '</b>' + (lacunas.length && r.faixa.prazo ? ' <span class="pequeno">' + r.faixa.prazo + '</span>' : '') + '</p>' +
       (sim ? '<p class="simulacao" role="status">Se você desenvolver o que marcou: ' + farol(sim.faixa) + '</p>' : '') +
-      grupo('Hard skills', 'hard') + grupo('Soft skills', 'soft') + formacao +
+      grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
       (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') +
-      '<h3 class="titulo-grupo">Quem procurar</h3><div class="contatos">' + contato(pessoa(v.lider), 'Gestor da vaga') +
-      caminho.map(function (q) { return contato(q, 'Já fez esse caminho'); }).join('') + '</div>' +
       '<p class="pequeno">Sugestão por regras, só com competências e formação. A decisão é de pessoas.</p></article>';
   }
 
@@ -464,10 +459,10 @@
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
     return jaCompartilhada
       ? '<p>Você já registrou o alinhamento desta vaga.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
-      : '<p><b>Você já fez o alinhamento com sua liderança direta sobre esta vaga?</b><br><span class="pequeno">O alinhamento pode ajudar no seu próximo passo. Qualquer resposta é bem-vinda e não muda sua aderência.</span></p>' +
+      : '<p><b>Você realizou o alinhamento com sua liderança direta sobre esta vaga?</b><br><span class="pequeno">O alinhamento é importante para que sua liderança direta possa orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b>', 'escolha') +
         botao('sigilo', '<b>Enviar sem alinhamento por enquanto</b><span>Você pode registrar depois</span>', 'escolha') + '</div>' +
-        '<p class="pequeno">Se houver aprovação, avisaremos sua liderança direta, para planejarem juntos a transição.</p>';
+        '<p class="pequeno">Se você avançar para a entrevista, avisaremos sua liderança direta, para planejarem juntos a transição.</p>';
   }
 
   function abrirCandidatura(vagaId) {
@@ -477,13 +472,13 @@
   // popup da vaga no Início: descrição com rolagem e envio no rodapé
   var vagaAberta = null;
   function janelaVaga(id) {
-    var v = vaga(id), c = minhaCandidatura(id), salva = E.salvas.indexOf(id) > -1;
+    var v = vaga(id), c = minhaCandidatura(id);
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
     abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
       (c ? '<p><span class="selo">' + (SITUACOES[c.situacao] || 'Candidatura enviada') + '</span></p>' : perguntaEnvio(v)) +
       '<div class="linha entre"><button type="button" class="texto" data-acao="fechar">Fechar</button>' +
-      '<button type="button" class="sec mini" data-acao="salvar" data-id="' + v.id + '" aria-pressed="' + salva + '">' + icone('salvar') + (salva ? 'Salva' : 'Salvar') + '</button></div></div>', 'da-vaga');
+      '</div></div>', 'da-vaga');
     vagaAberta = id;
     janela.querySelector('.corpo-vaga').scrollTop = posicao;
   }
@@ -765,7 +760,7 @@
       abrirJanela('Reiniciar demonstração', '<p>Tudo o que você alterou será apagado.</p><div class="linha"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; soSalvas = false; busca = ''; simular = {}; abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; busca = ''; simular = {}; abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -794,12 +789,6 @@
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
     },
-    salvar: function (id) {
-      var i = E.salvas.indexOf(id);
-      if (i > -1) E.salvas.splice(i, 1); else E.salvas.push(id);
-      salvar(); desenhar(); avisar(i > -1 ? 'Vaga removida das salvas.' : 'Vaga salva.');
-    },
-    salvas: function () { soSalvas = !soSalvas; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); },
     simular: function (id) { simular[id] = !simular[id]; desenhar(); var b = (vagaAberta ? janela : app).querySelector('[data-acao="simular"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
     plano: function (id) {
       var antes = foto(), p = eu();
@@ -828,10 +817,10 @@
     },
     gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do gestor removida.' : 'Avaliação do gestor registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
 
-    'limpar-filtro': function () { filtroArea = ''; soSalvas = false; desenhar(); },
+    'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
       abrirJanela('Alinhamento com sua liderança direta',
-        '<p>' + (vaga(id).lider === eu().lider ? 'Você vai registrar o alinhamento da sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : 'Ao registrar, sua liderança direta passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.') + '</p>' +
+        '<p>' + (vaga(id).lider === eu().lider ? 'Você vai registrar o alinhamento da sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : (minhaCandidatura(id) || {}).situacao === 'entrevista' ? 'Sua liderança direta já foi avisada da entrevista. Registre o alinhamento da candidatura a <b>' + esc(vaga(id).titulo) + '</b>.' : 'Ao registrar, sua liderança direta passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.') + '</p>' +
         '<p>Caso ainda não tenha feito o alinhamento, sugerimos que faça antes.</p>' +
         '<p class="orientacao"><b>Depois de registrar, não é possível voltar atrás.</b></p>' +
         '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, registrar</button>' +

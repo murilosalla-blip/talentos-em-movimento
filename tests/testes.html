@@ -120,7 +120,7 @@
     var semRumo = copia(pessoa('marina')); semRumo.rumo = { areas: [], cargos: [], niveis: [] };
     t('O interesse não altera a nota', D.vagas.every(function (v) { return M.avaliar(semRumo, v).aderencia === M.avaliar(pessoa('marina'), v).aderencia; }));
 
-    t('Toda competência é hard ou soft, e toda vaga tem resumo', Object.keys(D.competencias).every(function (k) { return D.tipoDe(k) === 'hard' || D.tipoDe(k) === 'soft'; }) && D.vagas.every(function (v) { return v.resumo && v.familia && v.senioridade && pessoa(v.lider); }));
+    t('Toda competência é técnica ou comportamental, e toda vaga tem resumo e desafios', Object.keys(D.competencias).every(function (k) { return D.tipoDe(k) === 'tecnica' || D.tipoDe(k) === 'comportamental'; }) && D.vagas.every(function (v) { return v.resumo && v.desafios.length && v.familia && v.senioridade && pessoa(v.lider); }));
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {
