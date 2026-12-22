@@ -91,6 +91,10 @@
       M.avaliar(pessoa('marina'), mkt(4)).faixa.id + ' / ' + M.avaliar(pessoa('marina'), mkt(5)).faixa.id);
     t('Há vagas com mais de 5 competências', D.vagas.some(function (v) { return v.exigencias.length > 5; }));
     t('Toda competência tem nome e ação de PDI', Object.keys(D.competencias).every(function (k) { return D.acoes[k]; }));
+    var nivel = /(Estagiári|Assistente|Júnior|Pleno|Sênior|Especialista|Coordena|Supervis|Gerente|Head|Diretor|Vice|Presidente)/;
+    t('Toda vaga e todo cargo têm o nível no nome', D.vagas.every(function (v) { return nivel.test(v.titulo); }) && D.pessoas.every(function (p) { return nivel.test(p.cargo); }) &&
+      D.areasVagas.every(function (a) { return D.cargos[a].every(function (c) { return nivel.test(c[0]); }); }));
+    t('A própria posição não é recomendada', D.vagas.every(function (v) { var p = pessoa('marina'); return !(M.sugerivel(p, v) && v.area === p.area && v.funcao === M.funcao(p.cargo) && v.degrau === M.degrau(p.cargo)); }));
     var degraus = {}; D.pessoas.forEach(function (p) { degraus[M.degrau(p.cargo)] = true; });
     t('Há pessoas de estagiário a presidente', Object.keys(degraus).length === 11 && D.pessoas.length >= 150, D.pessoas.length + ' pessoas, ' + Object.keys(degraus).length + ' degraus');
     t('Organograma: só a presidência sem líder e toda liderança acima', D.pessoas.filter(function (p) { return !p.lider; }).length === 1 &&

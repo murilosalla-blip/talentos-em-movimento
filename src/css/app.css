@@ -236,6 +236,7 @@ button.anel { padding:0; border:0; background:transparent; color:var(--texto); b
 button.anel:hover { background:#E5F1FB; }
 .anel b { position:relative; }
 @media (min-width:901px) { .fundo-janela.ancora { background:rgba(15,15,22,.15); } .ancora .caixa { max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,.25); } }
+.melhor { align-self:flex-start; background:#F1ECFD; color:#4518B4; border-radius:99px; padding:2px 10px; font-size:.72rem; font-weight:700; }
 .lista-req li { display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:6px; align-items:baseline; padding:4px 0; border-top:1px solid var(--borda); font-size:.78rem; }
 .lista-req li.ok b { color:var(--verde); } .lista-req li.falta b { color:var(--ambar); }
 .lista-req em { font-style:normal; font-size:.68rem; color:var(--texto2); border:1px solid var(--borda); border-radius:3px; padding:0 4px; }

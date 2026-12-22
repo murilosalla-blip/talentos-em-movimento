@@ -69,6 +69,12 @@
     if (/^Assistente/.test(cargo)) return 2;
     return /Júnior$/.test(cargo) ? 3 : 4;
   }
+  // Todo cargo e toda vaga trazem o nível no nome
+  function comNivel(cargo) {
+    if (/(Estagiári|Assistente|Júnior|Pleno|Sênior|Especialista|Coordena|Supervis|Gerente|Head|Diretor|Vice|Presidente)/.test(cargo)) return cargo;
+    var senior = /^(Product Owner|Analista de Inteligência Comercial|Executivo de Contas Estratégicas|Líder de Turno)$/.test(cargo);
+    return cargo + (senior ? ' Sênior' : ' Pleno');
+  }
   function funcaoDe(cargo) {
     if (/^Coordena/.test(cargo)) return 'Coordenação';
     if (/^Supervis/.test(cargo)) return 'Supervisão';
@@ -79,7 +85,7 @@
   function niveisDaArea(nomes, nome, artigo) {
     return ['Estagiário ' + nomes.estagio, 'Assistente ' + nomes.assistente].concat(nomes.lista, [
       'Especialista em ' + nomes.especialista, 'Coordenação ' + artigo, 'Gerente ' + artigo, 'Head de ' + nome, 'Diretor de ' + nome
-    ]).map(function (c) { return [c, degrauDe(c)]; });
+    ]).map(comNivel).map(function (c) { return [c, degrauDe(c)]; });
   }
   var cargos = {
     com: niveisDaArea({ estagio: 'Comercial', assistente: 'Comercial', especialista: 'Vendas',
@@ -106,13 +112,15 @@
 
   function pessoa(id, nome, cargo, area, lider, admissao, dados, comps, extra) {
     var e = extra || {};
+    cargo = comNivel(cargo);
+    if (e.rumo) e.rumo.cargos = e.rumo.cargos.map(function (c) { var x = c.split('|'); return x[0] + '|' + comNivel(x[1]); });
     return {
       id: id, nome: nome, cargo: cargo, nivel: nivelDoCargo(cargo), area: area, lider: lider, admissao: admissao,
       pessoais: { genero: dados[0], nascimento: dados[1], estadoCivil: dados[2], filhos: dados[3] },
       competencias: niveis(comps),
       certificacoes: e.certificacoes || [],
       formacao: e.formacao || [['Graduação em Administração', 'Faculdade Horizonte', 2018]],
-      historico: e.historico || [[cargo, admissao, null]],
+      historico: (e.historico || [[cargo, admissao, null]]).map(function (h) { return [comNivel(h[0]), h[1], h[2]]; }),
       resultados: e.resultados || {
         ciclo: '2026.1', desempenho: 'Dentro do esperado',
         metas: [['Meta principal da função', 96]], okrs: [['Objetivo da área', 70]]
@@ -195,7 +203,7 @@
   // funcao e degrau descrevem o movimento de carreira; não entram na nota
   function vaga(id, titulo, funcao, degrau, nivel, area, lider, descricao, exigencias, formacao) {
     return {
-      id: id, titulo: titulo, funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
+      id: id, titulo: titulo.indexOf(' · ') > -1 ? titulo : comNivel(titulo), funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
       formacaoExigida: formacao || null,
       exigencias: exigencias.split(' ').map(function (t) {
         var p = t.split(':'); // comp:nivel:E (essencial) ou D (desejável)
