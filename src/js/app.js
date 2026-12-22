@@ -167,10 +167,17 @@
   function idVaga(v) { return '<span class="id-vaga">ID ' + v.codigo + '</span>'; }
   function etapas(c) {
     var atual = ETAPA_DE[c.situacao];
+    // finalizada: marca só o que o processo percorreu, mais o Resultado
+    var percorridas = null;
+    if (!ativa(c)) {
+      percorridas = { 4: true };
+      D.historico(Object.assign({}, c, { anteriores: [] }), vaga(c.vaga), eu().lider).forEach(function (h) { if (h.etapa !== undefined && !h.pendente) percorridas[h.etapa] = true; });
+      atual = -1;
+    }
     var semAlinhamento = vaga(c.vaga).lider === eu().lider;
     return '<ol class="etapas" aria-label="Etapas da candidatura">' + ETAPAS.map(function (e, i) {
       if (semAlinhamento && i === 3) return '';
-      return '<li class="' + (i <= atual ? 'feita' : '') + '"' + (i === atual ? ' aria-current="step"' : '') + dica(e[1], true) + '>' + e[0] + '</li>';
+      return '<li class="' + ((percorridas ? percorridas[i] : i <= atual) ? 'feita' : '') + '"' + (i === atual ? ' aria-current="step"' : '') + dica(e[1], true) + '>' + e[0] + '</li>';
     }).join('') + '</ol>';
   }
   function diaMes(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
@@ -275,8 +282,8 @@
   function linhaFinalizada(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v);
     var falta = r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; }).map(nomeItem);
-    return '<article class="cand fim"><div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + '</p></div><div>' + chip(c.situacao) + '</div>' +
-      '<p class="pequeno">' + (c.situacao === 'recusada' && falta.length ? 'Gaps: ' + falta.join(', ') + '.' : '') + '</p></article>';
+    return '<article class="cand fim"><div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + '</p></div>' + etapas(c) + '<div class="cand-lado">' + chip(c.situacao) +
+      (c.situacao === 'recusada' && falta.length ? '<p class="pequeno">Gaps: ' + falta.join(', ') + '.</p>' : '') + '</div></article>';
   }
   function telaInicio() {
     var p = eu();
