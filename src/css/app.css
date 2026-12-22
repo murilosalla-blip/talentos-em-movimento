@@ -447,3 +447,6 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .dlg-botoes button.perigo { background:#B82D2D; border-color:#B82D2D; color:#fff; }
 .dlg-botoes button.perigo:hover { background:#932222; }
 @media (max-width:900px) { .dialogo .caixa { max-width:none; border-radius:16px 16px 0 0; padding:22px 18px 18px; } }
+.comps li.falta .resultado.distante { color:#A32424; }
+.comps li.falta .resultado.sem { color:var(--texto2); }
+@media (max-width:900px) { .comps .quem { flex:0 0 100%; padding-left:24px; } .comps .quem::before { content:'Avaliado por '; } }

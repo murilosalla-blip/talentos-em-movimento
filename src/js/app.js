@@ -214,8 +214,11 @@
   }
   function paraConceito(p, k, nivel) { return Math.max(1, Math.min(4, nivel - baseDe(p, k) + 3)); }
   function paraNivel(p, k, conceito) { return Math.max(1, Math.min(5, baseDe(p, k) + conceito - 3)); }
-  // Na vaga, a leitura é simples: está dentro do esperado ou é algo a desenvolver
-  function conceito(i) { return i.atende ? 'Dentro do esperado' : 'A desenvolver'; }
+  // Na vaga, a distância até o exigido usa os termos da escala da Mereo: é ela que explica o farol
+  function conceito(i) {
+    return i.atende ? 'Dentro do esperado' : i.semAvaliacao ? 'Não informada' : i.exigido - i.nivel === 1 ? 'Atende parcialmente' : 'Distante do esperado';
+  }
+  function classeConceito(i) { return i.atende ? '' : i.semAvaliacao ? ' sem' : i.exigido - i.nivel === 1 ? ' parcial' : ' distante'; }
   function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
   // Requisitos da vaga, abertos ao lado do número clicado
@@ -443,10 +446,10 @@
         ? '<button type="button" class="texto" data-acao="remover-pdi" data-id="' + id + '">Remover do PDI</button>'
         : '<button type="button" class="texto" data-acao="pdi" data-id="' + id + '">Adicionar ao PDI</button>';
     };
-    var linha = function (ok, id, nome, obrigatoria, quem) {
+    var linha = function (ok, id, nome, obrigatoria, quem, resultado, classe) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
         '<span class="nome">' + nome + '</span><span class="exigencia">' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
-        '<span class="resultado">' + (ok ? 'Dentro do esperado' : 'A desenvolver') + '</span>' +
+        '<span class="resultado' + (classe || '') + '">' + (resultado || (ok ? 'Dentro do esperado' : 'A desenvolver')) + '</span>' +
         '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '">' + quem + '</span>' +
         (ok ? '' : '<span class="acao">' + botaoPdi(id) + '</span>') + '</li>';
     };
@@ -456,7 +459,7 @@
     var grupo = function (titulo, tipo) {
       var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
       return itens.length ? '<section>' + cabecalho(titulo) + '<ul class="limpa comps">' + itens.map(function (i) {
-        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Você');
+        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Você', conceito(i), classeConceito(i));
       }).join('') + '</ul></section>' : '';
     };
     var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
