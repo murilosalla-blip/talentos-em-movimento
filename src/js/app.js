@@ -187,7 +187,7 @@
     return '<section><h3 class="titulo-grupo">Histórico do processo</h3><ol class="limpa processo">' + D.historico(c, v, meuLider).map(function (h) {
       if (h.alinhamento) {
         var avisou = h.alinhamento === 'aviso';
-        return '<li class="feita"><b>' + (avisou ? 'Liderança direta avisada' : 'Alinhamento com sua liderança direta') + '</b><span>' + diaMes(h.data) + ' · ' +
+        return '<li class="feita"><b>' + (avisou ? 'Liderança direta informada' : 'Alinhamento com sua liderança direta') + '</b><span>' + diaMes(h.data) + ' · ' +
           (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) + ' quando você avançou para a entrevista' : 'registrado por você') + '</span></li>';
       }
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
@@ -205,8 +205,8 @@
     var propria = vaga(c.vaga).lider === eu().lider;
     var avisada = ['entrevista', 'alinhamento', 'aprovada'].indexOf(c.situacao) > -1;
     return c.alinhamento === 'sim' || avisada
-      ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Alinhamento registrado. Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi avisada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>Alinhamento com sua liderança direta</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será avisada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
+      ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Alinhamento registrado. Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi avisada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>' + (c.alinhamento === 'sim' ? 'Alinhamento com sua liderança direta' : 'Liderança direta informada') + '</span>'
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será avisada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhar com sua liderança direta</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
   var ESCALA = D.base.escala;
@@ -256,7 +256,7 @@
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.</p>' : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' && !c.avisoFechado ? '<p class="orientacao">Você avançou para a entrevista e sua liderança direta foi avisada. Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>' : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
@@ -862,6 +862,7 @@
       if (c) { c.alinhamento = 'sim'; c.dataAlinhamento = D.HOJE; }
       salvar(); fecharJanela(); desenhar(); avisar('Alinhamento registrado. Sua liderança direta agora acompanha sua candidatura.');
     },
+    'fechar-aviso': function (id) { var c = minhaCandidatura(id); if (c) c.avisoFechado = true; salvar(); desenhar(); },
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
       if (c) c.situacao = 'retirada';

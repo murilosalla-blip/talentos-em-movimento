@@ -424,3 +424,5 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .processo b .chip-status.aprovada { color:#17663A; }
 .processo b .chip-status.recusada { color:#A32424; }
 .processo { list-style:none; margin:0; padding:0; }
+.orientacao { position:relative; padding-right:30px; }
+.fechar-aviso { position:absolute; top:2px; right:2px; width:28px; height:28px; padding:0; border:0; background:none; color:var(--texto2); font-size:1.15rem; line-height:1; cursor:pointer; }
