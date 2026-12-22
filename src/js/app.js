@@ -190,8 +190,8 @@
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';
     return c.alinhamento === 'sim'
-      ? '<span class="tag sim"' + dica('Sua liderança já acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com a liderança</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança não vê esta candidatura. Quando conversarem, é só marcar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com a liderança</button>';
+      ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com a liderança</span>'
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica('Por enquanto, sua liderança não vê esta candidatura. Depois do alinhamento, é só registrar aqui.') + '><i aria-hidden="true">✕</i>Alinhamento com a liderança</button>';
   }
   function cartaoCandidatura(c) {
     var v = vaga(c.vaga), r = M.avaliar(eu(), v), dias = diasDesde(c.movimento || c.data);
@@ -199,7 +199,7 @@
       '<div class="titulo-vaga">' + anel(r) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista. Se puder, converse antes com sua liderança. É só uma sugestão, a decisão é sua.</p>' : '') +
+      (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' ? '<p class="orientacao">Você avançou para a entrevista. Para essa fase, caso ainda não tenha feito, sugerimos que realize o alinhamento com sua liderança.</p>' : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
@@ -380,11 +380,11 @@
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && c.alinhamento === 'sim'; });
     var corpo = jaCompartilhada
-      ? '<p>Sua liderança já acompanha esta vaga, porque você compartilhou antes.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
+      ? '<p>Sua liderança já acompanha esta vaga, porque você já registrou o alinhamento.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : v.lider === p.lider      ? '<p>Quem lidera esta vaga é sua liderança direta, que receberá a candidatura.</p><div class="linha">' + botao('proprio', 'Enviar candidatura', '') + '</div>'
-      : '<p><b>Você já conversou com sua liderança sobre esta vaga?</b><br><span class="pequeno">Uma conversa pode ajudar no seu próximo passo. Qualquer resposta é bem-vinda e não muda sua aderência.</span></p>' +
-        '<div class="escolhas">' + botao('sim', '<b>Já conversei, enviar</b><span>Sua liderança acompanha</span>', 'escolha') +
-        botao('sigilo', '<b>Enviar sem compartilhar por enquanto</b><span>Você pode compartilhar depois</span>', 'escolha') + '</div>' +
+      : '<p><b>Você já fez o alinhamento com sua liderança sobre esta vaga?</b><br><span class="pequeno">O alinhamento pode ajudar no seu próximo passo. Qualquer resposta é bem-vinda e não muda sua aderência.</span></p>' +
+        '<div class="escolhas">' + botao('sim', '<b>Já alinhei, enviar</b><span>Sua liderança acompanha</span>', 'escolha') +
+        botao('sigilo', '<b>Enviar sem alinhamento por enquanto</b><span>Você pode registrar depois</span>', 'escolha') + '</div>' +
         '<p class="pequeno">Se houver aprovação, avisaremos sua liderança, para planejarem juntos a transição.</p>';
     abrirJanela(v.titulo, corpo + '<div><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>');
   }
@@ -694,17 +694,17 @@
     },
     'limpar-filtro': function () { filtroArea = ''; soSalvas = false; desenhar(); },
     alinhei: function (id) {
-      abrirJanela('Compartilhar com sua liderança?',
-        '<p>Sua liderança passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.</p>' +
-        '<p>Se a conversa ainda não aconteceu, sugerimos falar antes.</p>' +
-        '<p class="orientacao"><b>Depois de compartilhar, não é possível voltar atrás.</b></p>' +
-        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já conversei, compartilhar</button>' +
-        '<button type="button" class="sec" data-acao="fechar">Ainda não compartilhar</button></div>');
+      abrirJanela('Alinhamento com a liderança',
+        '<p>Ao registrar, sua liderança passará a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b>.</p>' +
+        '<p>Caso ainda não tenha feito o alinhamento, sugerimos que faça antes.</p>' +
+        '<p class="orientacao"><b>Depois de registrar, não é possível voltar atrás.</b></p>' +
+        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Já alinhei, registrar</button>' +
+        '<button type="button" class="sec" data-acao="fechar">Ainda não alinhei</button></div>');
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
       if (c) c.alinhamento = 'sim';
-      salvar(); fecharJanela(); desenhar(); avisar('Pronto. Sua liderança agora acompanha sua candidatura.');
+      salvar(); fecharJanela(); desenhar(); avisar('Alinhamento registrado. Sua liderança agora acompanha sua candidatura.');
     },
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
