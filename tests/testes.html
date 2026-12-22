@@ -25,12 +25,20 @@
   try {
     var regua = { exigencias: [{ competencia: 'com' }, { competencia: 'dad' }, { competencia: 'pes' }, { competencia: 'neg' }] };
     var ex = M.calcular({ com: { nota: 4, origem: 'avaliada' }, dad: { nota: 3, origem: 'avaliada' }, pes: { nota: 2, origem: 'autodeclarada' } }, [], regua);
-    t('Nota é a média ponderada de 1 a 4, e N/A fica fora', ex.nota === 3 && ex.faixa.id === 'breve' && ex.atendidas === 2 && ex.total === 4, ex.nota + ', ' + ex.faixa.nome);
+    t('Nota é a média ponderada, e a competência não informada conta zero', ex.nota === 2.25 && ex.faixa.id === 'desenvolvimento' && ex.atendidas === 2 && ex.total === 4, ex.nota + ', ' + ex.faixa.nome);
     var f = function (n) { return M.calcular({ com: { nota: n, origem: 'avaliada' } }, [], { exigencias: [{ competencia: 'com' }] }).faixa.nome; };
     t('Faixas: abaixo, dentro e acima do esperado', f(1) === 'Abaixo do esperado' && f(2) === 'Abaixo do esperado' && f(3) === 'Dentro do esperado' && f(4) === 'Acima do esperado');
     var pesado = M.calcular({ com: { nota: 4, origem: 'avaliada' }, dad: { nota: 1, origem: 'avaliada' } }, [], { exigencias: [{ competencia: 'com', peso: 3 }, { competencia: 'dad', peso: 1 }] });
     t('O peso de cada competência entra na média', pesado.nota === 3.25, String(pesado.nota));
-    t('Sem nenhuma competência avaliada: Sem nota', M.calcular({}, [], regua).faixa.id === 'sem');
+    var nada = M.calcular({}, [], regua);
+    t('Sem nenhuma competência informada: nota 0, abaixo do esperado', nada.nota === 0 && nada.faixa.id === 'desenvolvimento');
+    var comF = D.vagas.filter(function (v) { return v.formacaoExigida; }), semCert = copia(pessoa('priscila')); semCert.certificacoes = [];
+    t('Formação exigida aparece na vaga e não muda a nota', comF.length === 2 && M.avaliar(semCert, vaga('po')).nota === M.avaliar(pessoa('priscila'), vaga('po')).nota, comF.length + ' vagas');
+    var vg = function (degrau) { return { degrau: degrau }; };
+    var novato = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Assistente Comercial', '2020-01-01', '2026-08-31'], ['Analista Comercial Pleno', '2026-09-01', null]] };
+    var antigo = { cargo: 'Analista Comercial Pleno', admissao: '2020-01-01', historico: [['Analista Comercial Pleno', '2026-06-22', null]] };
+    t('Elegibilidade: menos de 6 meses no cargo atual é avisado', M.foraDoCriterio(novato, vg(5), D.HOJE, 6).join() === 'tempo' && !M.foraDoCriterio(antigo, vg(5), D.HOJE, 6).length);
+    t('Elegibilidade: só mesmo nível ou um acima', M.foraDoCriterio(antigo, vg(6), D.HOJE, 6).join() === 'nivel' && M.foraDoCriterio(antigo, vg(3), D.HOJE, 6).join() === 'nivel' && !M.foraDoCriterio(antigo, vg(4), D.HOJE, 6).length);
 
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });

@@ -247,6 +247,7 @@
     return {
       familia: familiaDe(cargo), senioridade: senioridadeDe(cargo),
       id: id, titulo: titulo.indexOf(' · ') > -1 ? titulo : comNivel(titulo), funcao: funcao, degrau: degrau, nivel: nivel, area: area, lider: lider, descricao: descricao, situacao: 'aberta',
+      formacaoExigida: formacao || null, // informativa: não entra na nota
       // cada competência com o seu peso; a demonstração distribui igualmente
       exigencias: exigencias.split(' ').map(function (t) {
         return { competencia: t.split(':')[0], peso: 1 };
@@ -269,7 +270,7 @@
       'ven:4:E neg:4:E cli:3:E com:3:D res:3:D'),
     vaga('po', 'Product Owner', 'Product Owner', 5, 5, 'tec', 'diego',
       'Priorizar o produto junto de clientes, negócio e engenharia.',
-      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D'),
+      'prj:4:E cli:4:E com:3:E ino:4:D dad:3:D', 'po'),
     vaga('cs-sr', 'Analista de Customer Success Sênior', 'Analista de Customer Success', 5, 5, 'cs', 'rafael',
       'Cuidar de clientes estratégicos, da entrada à renovação.',
       'cli:4:E com:4:E dad:3:D prj:3:D res:3:D'),
@@ -437,6 +438,9 @@
     });
   });
 
+  // cenário de risco: uma vaga com formação que ninguém tem ainda
+  vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
+
   // Vagas que já saíram do ar, para simular cada status de candidatura: uma por área, senioridade e status
   var vagasFinalizadas = [];
   listaAreas.forEach(function (area) {
@@ -547,8 +551,13 @@
       peso: 'Quanto esta competência vale na nota da vaga.',
       lider: 'Nota do seu líder. Vale sobre a autoavaliação.',
       voce: 'Sua autoavaliação. Vale até o líder avaliar.',
-      ninguem: 'Sem nota: não entra na média.',
-      sem: 'N/A: não entra na média.'
+      ninguem: 'Sem avaliação.',
+      sem: 'Não está no seu perfil: conta 0 na média.'
+    },
+    // elegibilidade (fora da nota): pouco tempo no cargo só avisa; vaga fora do nível impede a candidatura
+    elegibilidade: {
+      mesesNoCargo: 6,
+      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
     },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
@@ -556,7 +565,7 @@
     textosFaixa: {
       agora: 'Nota de 3,50 a 4,00',
       breve: 'Nota de 2,50 a 3,49',
-      desenvolvimento: 'Nota de 1,00 a 2,49',
+      desenvolvimento: 'Nota de 0,00 a 2,49',
       sem: 'Nenhuma competência desta vaga tem nota'
     },
     generos: ['Feminino', 'Masculino', 'Não binário', 'Prefiro não informar'],
