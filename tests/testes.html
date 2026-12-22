@@ -45,6 +45,9 @@
     t('Elegibilidade: menos de 6 meses no cargo atual é avisado', M.foraDoCriterio(novato, vg(5), D.HOJE, 6).join() === 'tempo' && !M.foraDoCriterio(antigo, vg(5), D.HOJE, 6).length);
     t('Elegibilidade: só mesmo nível ou um acima', M.foraDoCriterio(antigo, vg(6), D.HOJE, 6).join() === 'nivel' && M.foraDoCriterio(antigo, vg(3), D.HOJE, 6).join() === 'nivel' && !M.foraDoCriterio(antigo, vg(4), D.HOJE, 6).length);
 
+    t('Leitura da vaga: competências, prontidão ou nível abaixo', M.leitura(antigo, 4) === 'competencias' && M.leitura(antigo, 5) === 'competencias' && M.leitura(antigo, 6) === 'prontidao' && M.leitura(antigo, 3) === 'abaixo');
+    var ind = D.prepararEstado(M, { pessoas: JSON.parse(JSON.stringify(D.pessoas)), candidaturas: [], salvas: [], convites: [] }, ['marina']).prontidao;
+    t('Prontidão: indicações só em vagas dois níveis ou mais acima, com faixa da base', ind.length === 3 && ind.every(function (i) { var v = D.vagas.filter(function (x) { return x.id === i.vaga; })[0]; return M.leitura(D.pessoas.filter(function (p) { return p.id === 'marina'; })[0], v.degrau) === 'prontidao' && D.base.prontidao.faixas.indexOf(i.faixa) > -1; }) && ind.some(function (i) { return i.faixa === D.base.prontidao.liberaCandidatura; }), ind.length);
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
     t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);

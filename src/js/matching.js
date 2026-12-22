@@ -105,6 +105,8 @@
   }
   // O que a plataforma sugere sozinha: o nível atual ou o próximo da hierarquia
   function proximo(pessoa, d) { var meu = degrau(pessoa.cargo); return d >= meu && d <= meu + 1; }
+  // Que leitura a vaga pede: competências (mesmo nível ou um acima), prontidão (muito acima) ou nível abaixo
+  function leitura(pessoa, d) { return proximo(pessoa, d) ? 'competencias' : d > degrau(pessoa.cargo) ? 'prontidao' : 'abaixo'; }
   // A própria posição da pessoa em outro time não é próximo passo
   function mesmaPosicao(pessoa, vaga) { return pessoa.area === vaga.area && funcao(pessoa.cargo) === vaga.funcao && degrau(pessoa.cargo) === vaga.degrau; }
   // Ordem das recomendações: interesse, depois subir de nível, depois a mesma área, depois a aderência
@@ -144,5 +146,5 @@
     return t;
   }
 
-  global.Matching = { foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { leitura: leitura, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);
