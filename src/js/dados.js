@@ -512,7 +512,7 @@
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
       { pessoa: 'marina', vaga: mktSenior, alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
       { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' },
-      { pessoa: 'marina', vaga: 'cs-sr', alinhamento: 'sim', situacao: 'alinhamento', data: '2026-11-23', movimento: '2026-12-17' }
+      { pessoa: 'marina', vaga: 'cs-sr', alinhamento: 'sim', situacao: 'alinhamento', dataAlinhamento: '2026-11-23', data: '2026-11-23', movimento: '2026-12-17' }
     ],
     // uma persona por nível e áreas variadas: id fixo ou [área, degrau, cargo que começa com]
     perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisão'], 'paula', ['mkt', 8], ['tec', 9]],
@@ -569,6 +569,18 @@
     if (fora) {
       var quemFecha = c.situacao === 'retirada' ? eu : deRh;
       linhas.push({ fim: c.situacao, data: quando(total), por: quemFecha[0], papel: quemFecha[1] });
+    }
+    // como a liderança direta soube: registro da própria pessoa ou aviso ao entrar na entrevista
+    if (v.lider !== liderDireto) {
+      var entrevista = linhas.filter(function (l) { return l.etapa === 2; })[0];
+      var propria = c.alinhamento === 'sim' ? c.dataAlinhamento || c.data : null;
+      if (propria) {
+        var depois = linhas.filter(function (l) { return l.data <= propria; }).length;
+        linhas.splice(depois, 0, { alinhamento: 'colaborador', data: propria, por: eu[0], papel: eu[1] });
+      }
+      if (entrevista && !(propria && propria <= entrevista.data)) {
+        linhas.splice(linhas.indexOf(entrevista) + 1, 0, { alinhamento: 'aviso', data: entrevista.data, por: liderDireto, papel: 'Líder direto' });
+      }
     }
     if (ativa) [0, 1, 2, 3, 4].filter(function (i) { return i > base.etapaDe[c.situacao] && valida(i); }).forEach(function (i) { linhas.push({ etapa: i, pendente: true }); });
     return linhas;

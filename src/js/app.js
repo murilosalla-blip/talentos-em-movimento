@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v15';
+  var CHAVE = 'talentos-v16';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -185,6 +185,11 @@
   function historicoProcesso(v, c) {
     var meuLider = eu().lider;
     return '<section><h3 class="titulo-grupo">Histórico do processo</h3><ol class="limpa processo">' + D.historico(c, v, meuLider).map(function (h) {
+      if (h.alinhamento) {
+        var avisou = h.alinhamento === 'aviso';
+        return '<li class="feita"><b>' + (avisou ? 'Liderança direta avisada' : 'Alinhamento com sua liderança direta') + '</b><span>' + diaMes(h.data) + ' · ' +
+          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) + ' quando você avançou para a entrevista' : 'registrado por você') + '</span></li>';
+      }
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
       var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Entre ' + esc(nomeDe(v.lider)) + ' (líder da vaga) e ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
       if (h.pendente) return '<li class="pendente"><b>' + nome + '</b></li>';
@@ -198,9 +203,10 @@
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';
     var propria = vaga(c.vaga).lider === eu().lider;
-    return c.alinhamento === 'sim'
-      ? '<span class="tag sim"' + dica('Alinhamento registrado. Sua liderança direta acompanha esta candidatura.', true) + '><i aria-hidden="true">✓</i>Alinhamento com sua liderança direta</span>'
-      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : c.situacao === 'entrevista' ? 'Sua liderança direta já foi avisada da entrevista. Depois do alinhamento, é só registrar aqui.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será avisada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
+    var avisada = ['entrevista', 'alinhamento', 'aprovada'].indexOf(c.situacao) > -1;
+    return c.alinhamento === 'sim' || avisada
+      ? '<span class="tag sim"' + dica(c.alinhamento === 'sim' ? 'Alinhamento registrado. Sua liderança direta acompanha esta candidatura.' : 'Sua liderança direta foi avisada quando você avançou para a entrevista.', true) + '><i aria-hidden="true">✓</i>Alinhamento com sua liderança direta</span>'
+      : '<button type="button" class="tag nao" data-acao="alinhei" data-id="' + c.vaga + '"' + dica(propria ? 'Alinhamento ainda não registrado. Sua liderança direta é quem contrata para esta vaga e vê a candidatura.' : 'Por enquanto, sua liderança direta não vê esta candidatura. Ela será avisada se você avançar para a entrevista.') + '><i aria-hidden="true">✕</i>Alinhamento com sua liderança direta</button>';
   }
   // Escala da Plataforma Mereo, em relação ao que o cargo atual da pessoa espera
   var ESCALA = D.base.escala;
@@ -805,7 +811,7 @@
     enviar: function (id) {
       var parte = id.split(':'), v = vaga(parte[0]);
       E.candidaturas = E.candidaturas.filter(function (c) { return !(c.pessoa === EU && c.vaga === v.id); });
-      E.candidaturas.unshift({ pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE });
+      E.candidaturas.unshift({ pessoa: EU, vaga: v.id, alinhamento: parte[1], situacao: 'enviada', data: D.HOJE, movimento: D.HOJE, dataAlinhamento: parte[1] === 'sim' ? D.HOJE : null });
       salvar(); fecharJanela();
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
@@ -853,7 +859,7 @@
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
-      if (c) c.alinhamento = 'sim';
+      if (c) { c.alinhamento = 'sim'; c.dataAlinhamento = D.HOJE; }
       salvar(); fecharJanela(); desenhar(); avisar('Alinhamento registrado. Sua liderança direta agora acompanha sua candidatura.');
     },
     retirar: function (id) {
