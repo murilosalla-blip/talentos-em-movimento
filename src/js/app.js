@@ -194,7 +194,7 @@
   function paraNivel(p, k, conceito) { return Math.max(1, Math.min(5, baseDe(p, k) + conceito - 3)); }
   // Na vaga, a leitura é simples: está dentro do esperado ou é algo a desenvolver
   function conceito(i) { return i.atende ? 'Dentro do esperado' : 'A desenvolver'; }
-  function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo gestor' : 'Autoavaliação'; }
+  function quemAvaliou(i) { return i.semAvaliacao ? 'Não informada' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
   // Requisitos da vaga, abertos ao lado do número clicado
   function verRequisitos(id, origem) {
@@ -304,7 +304,7 @@
     var posicoes = [].map.call(app.querySelectorAll('.lista-coluna'), function (e) { return e.scrollTop; });
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
-      '<p class="rumo">' + esc(p.cargo) + ' · Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a></p>' +
+      '<p class="rumo">' + esc(p.cargo) + ' · Líder direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a></p>' +
       '<div class="atalhos">' + [['Candidaturas', andamento.length], ['Interesses', interesses.length], ['Combinam', combinam.length]].map(function (a, i) { return '<button type="button" class="chip" data-acao="ir" data-id="' + i + '">' + a[0] + ' (' + a[1] + ')</button>'; }).join('') + '</div>' +
       '<div class="colunas">' +
       coluna('Minhas candidaturas', 'Vagas em que você está participando.', '<span class="conta">' + andamento.length + '</span>',
@@ -419,22 +419,22 @@
     };
     var linha = function (ok, id, nome, obrigatoria, quem) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + nome + '<small>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</small></span>' +
+        '<span class="nome">' + nome + '</span><span class="exigencia">' + (obrigatoria ? 'Obrigatória' : 'Desejável') + '</span>' +
         '<span class="resultado">' + (ok ? 'Dentro do esperado' : 'A desenvolver') + '</span>' +
         '<span class="quem' + (quem === '—' ? ' ninguem' : '') + '">' + quem + '</span>' +
         (ok ? '' : '<span class="acao">' + botaoPdi(id) + '</span>') + '</li>';
     };
     var cabecalho = function (titulo) {
-      return '<div class="cab-comps"><h3 class="titulo-grupo">' + titulo + '</h3><span aria-hidden="true">Resultado</span><span aria-hidden="true">Avaliado por</span></div>';
+      return '<div class="cab-comps"><h3 class="titulo-grupo">' + titulo + '</h3><span aria-hidden="true">Exigência</span><span aria-hidden="true">Resultado</span><span aria-hidden="true">Avaliado por</span></div>';
     };
     var grupo = function (titulo, tipo) {
       var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
       return itens.length ? '<section>' + cabecalho(titulo) + '<ul class="limpa comps">' + itens.map(function (i) {
-        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Gestor' : 'Você');
+        return linha(i.atende, i.competencia, comp(i.competencia), i.essencial, i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Você');
       }).join('') + '</ul></section>' : '';
     };
     var formacao = v.formacaoExigida ? '<section>' + cabecalho('Formação exigida') + '<ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, '—') + '</ul></section>' : '';    var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
@@ -444,7 +444,7 @@
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
       grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
-      '<p class="pequeno">Sugestão por regras, só com competências e formação. A decisão é de pessoas.</p></article>';
+      '</article>';
   }
 
   /* ---------- candidatura ---------- */
@@ -570,14 +570,14 @@
     if (modoGestor && c) {
       var g = gestor ? paraConceito(p, k, c.nivel) : 0;
       return '<li class="item"><div><h3>' + comp(k) + '</h3><span class="pequeno">' + (c.auto ? 'Autoavaliação: ' + ESCALA[c.auto - 1] : 'Sem autoavaliação') + '</span></div>' +
-        '<span class="linha">' + notas('gestor', k, g, 'avaliação do gestor') + (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
+        '<span class="linha">' + notas('gestor', k, g, 'avaliação do líder') + (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
     }
     // no resultado mostramos só o conceito; a nota aparece no formulário
     var direita = gestor
-      ? '<span class="campo-conceito"' + dica('Avaliação do gestor no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[paraConceito(p, k, c.nivel) - 1] + '</span>'
+      ? '<span class="campo-conceito"' + dica('Avaliação do líder no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[paraConceito(p, k, c.nivel) - 1] + '</span>'
       : notas('nivel', k, c && c.auto, 'autoavaliação');
-    var origem = gestor ? '<span class="origem validada"' + dica('O gestor confirmou esta competência.', true) + '>✓ Avaliada pelo gestor</span>'
-      : c ? '<span class="origem"' + dica('Vale o que você informou até o gestor avaliar.', true) + '>Autoavaliação</span>'
+    var origem = gestor ? '<span class="origem validada"' + dica('Seu líder confirmou esta competência.', true) + '>✓ Avaliada pelo líder</span>'
+      : c ? '<span class="origem"' + dica('Vale o que você informou até o líder avaliar.', true) + '>Autoavaliação</span>'
         : '<span class="pequeno">Não informada</span>';
     return '<li class="item"><div><h3>' + comp(k) + '</h3>' + origem + '</div>' + direita + '</li>';
   }
@@ -616,9 +616,9 @@
       '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1" class="nome-persona"><select id="persona" aria-label="Trocar de colaborador"' + dica('Trocar de colaborador: todo o painel passa a mostrar os dados dele.') + '>' +
       PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') +
       '</select></h1><p class="pequeno">Demonstração: troque o colaborador acima para simular outro cargo, nível e área.</p><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
-      '<p class="pequeno">Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
+      '<p class="pequeno">Líder direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2></div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o gestor avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do gestor (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
+      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2></div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o líder avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do líder (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + contadorInteresses() + chipsRumo() + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
@@ -816,7 +816,7 @@
       p.competencias[k] = { nivel: paraNivel(p, k, n), origem: 'autodeclarada', auto: n };
       salvar(); desenhar(); avisar(comp(k) + ': ' + ESCALA[n - 1] + '.', voltarPara(antes));
     },
-    gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do gestor removida.' : 'Avaliação do gestor registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
+    gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do líder removida.' : 'Avaliação do líder registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
 
     'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
