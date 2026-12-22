@@ -216,6 +216,8 @@ p.rumo { display:block; }
 .coluna { scroll-margin-top:60px; }
 .lista-coluna { display:flex; flex-direction:column; gap:10px; max-height:max(380px, calc(100vh - 230px)); overflow-y:auto; padding:2px 6px 8px 2px; scrollbar-width:thin; scrollbar-color:#A6A9B2 transparent; border-bottom:1px solid var(--borda); }
 .lista-coluna > * { flex:none; }
+.lista-vagas, .detalhe { max-height:max(420px, calc(100vh - 150px)); overflow-y:auto; scrollbar-width:thin; }
+.avatar.area-mkt { background:#FCE4F1; color:#8A1C5C; } .avatar.area-fin { background:#E3F0EF; color:#0B5752; }
 .contador-vagas { display:flex; align-items:center; gap:12px; background:#E5F1FB; border-radius:8px; padding:10px 14px; font-weight:600; }
 .contador-vagas b { font-size:1.8rem; line-height:1; color:var(--acao-escura); }
 .contador-vagas small { display:block; font-weight:400; color:var(--texto2); }
@@ -238,6 +240,7 @@ a[data-dica], button[data-dica] { cursor:pointer; }
   .atalhos button { padding:4px 8px; font-size:.76rem; }
   p.rumo { font-size:.8rem; }
   .lista-coluna { max-height:68vh; }
+  .lista-vagas, .detalhe { max-height:none; overflow:visible; }
   .gaveta { display:none; width:260px; z-index:15; }
   .menu-aberto .gaveta { display:block; }
   .menu-aberto .cortina { display:block; position:fixed; inset:52px 0 0; background:rgba(0,0,0,.5); z-index:14; border:0; border-radius:0; }

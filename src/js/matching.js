@@ -87,27 +87,34 @@
     if (/^Diretor/.test(cargo)) return 'Direção';
     return cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
   }
+  // 1 estagiário · 2 assistente · 3 júnior · 4 pleno · 5 sênior · 6 especialista ou coordenação (duas trilhas)
+  // 7 gerência · 8 head · 9 diretoria · 10 vice-presidência · 11 presidência
   function degrau(cargo) {
-    if (/^Diretor/.test(cargo)) return 7;
-    if (/^Gerente/.test(cargo)) return 6;
-    if (/^(Coordena|Supervis)/.test(cargo)) return 5;
-    if (/^Assistente/.test(cargo)) return 1;
-    if (/Júnior$/.test(cargo)) return 2;
-    return /(Sênior$|^Líder)/.test(cargo) ? 4 : 3;
+    if (/^Presidente/.test(cargo)) return 11;
+    if (/^Vice/.test(cargo)) return 10;
+    if (/^Diretor/.test(cargo)) return 9;
+    if (/^Head/.test(cargo)) return 8;
+    if (/^Gerente/.test(cargo)) return 7;
+    if (/^(Coordena|Supervis|Especialista)/.test(cargo)) return 6;
+    if (/(Sênior$|^Líder)/.test(cargo) || /^(Product Owner|Analista de Inteligência Comercial|Executivo de Contas Estratégicas)$/.test(cargo)) return 5;
+    if (/^Estagi/.test(cargo)) return 1;
+    if (/^Assistente/.test(cargo)) return 2;
+    return /Júnior$/.test(cargo) ? 3 : 4;
   }
   // Cargos ao alcance: do mesmo degrau até dois acima
+  function alcance(pessoa, d) { var meu = degrau(pessoa.cargo); return d >= meu && d <= meu + 2; }
   function possiveis(pessoa, lista) {
-    var meu = degrau(pessoa.cargo);
-    return lista.filter(function (c) { return c[1] >= meu && c[1] <= meu + 2 && c[0] !== pessoa.cargo; });
+    return lista.filter(function (c) { return alcance(pessoa, c[1]) && c[0] !== pessoa.cargo; });
   }
-  // Área escolhida sem cargo vale inteira; com cargo, a vaga precisa bater em função e degrau
+  // Área sem cargo marcado vale tudo o que está ao alcance; com cargo, bate função e degrau
   function quer(pessoa, vaga) {
     var r = pessoa.rumo || { areas: [], cargos: [] };
     if (r.areas.indexOf(vaga.area) < 0) return false;
     var daArea = r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; });
-    return !daArea.length || daArea.some(function (c) {
+    if (!daArea.length) return alcance(pessoa, vaga.degrau);
+    return daArea.some(function (c) {
       var nome = c.split('|')[1];
-      return funcao(nome) === vaga.funcao && (funcao(nome) === 'Product Owner' || degrau(nome) === vaga.degrau);
+      return funcao(nome) === vaga.funcao && degrau(nome) === vaga.degrau;
     });
   }
 
@@ -119,5 +126,5 @@
     return t;
   }
 
-  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, possiveis: possiveis, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { funcao: funcao, degrau: degrau, quer: quer, alcance: alcance, possiveis: possiveis, movimento: movimento, FAIXAS: FAIXAS, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

@@ -69,19 +69,27 @@
     D.vagas.forEach(function (v) { linhas.push('      sugeridos ' + v.id + ': ' + M.sugeridos(D.pessoas, v, []).map(function (l) { return l.pessoa.id; }).join(', ')); });
     t('R10: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
 
-    var grupo = function (quer, verde) {
-      return D.vagas.filter(function (v) { return M.quer(pessoa('marina'), v) === quer && (M.avaliar(pessoa('marina'), v).faixa.id !== 'desenvolvimento') === verde; }).map(function (v) { return v.id; }).join(',');
-    };
-    t('Interesses: com aderência', grupo(true, true) === 'po,cs-sr', grupo(true, true));
-    t('Interesses: sem aderência', grupo(true, false) === 'dados-sr', grupo(true, false));
-    t('Combinam com o perfil, fora dos interesses', grupo(false, true) === 'cs-coord,intel', grupo(false, true));
+    var alvo = copia(pessoa('marina'));
+    alvo.rumo = { areas: D.areasVagas, cargos: [] };
+    var doAlcance = D.vagas.filter(function (v) { return M.quer(alvo, v); });
+    t('Há 50 vagas e 7 áreas', D.vagas.length === 50 && D.areasVagas.length === 7, D.vagas.length + ' vagas');
+    t('Todas as áreas marcadas mostram muitas vagas', doAlcance.length >= 25, doAlcance.length + ' no alcance');
+    t('Interesses respeitam o alcance (pleno até dois acima)', doAlcance.every(function (v) { return v.degrau >= 4 && v.degrau <= 6; }));
+    t('Nada abaixo do nível é sugerido à pessoa', !M.alcance(pessoa('marina'), 1) && !M.alcance(pessoa('marina'), 3) && M.alcance(pessoa('marina'), 4) && !M.alcance(pessoa('marina'), 7));
+    t('Nomes de vaga não se repetem', new Set(D.vagas.map(function (v) { return v.titulo; })).size === D.vagas.length);
+    var degraus = {}; D.pessoas.forEach(function (p) { degraus[M.degrau(p.cargo)] = true; });
+    t('Há pessoas de estagiário a presidente', Object.keys(degraus).length === 11 && D.pessoas.length >= 150, D.pessoas.length + ' pessoas, ' + Object.keys(degraus).length + ' degraus');
+    t('Organograma: só a presidência sem líder e toda liderança acima', D.pessoas.filter(function (p) { return !p.lider; }).length === 1 &&
+      D.pessoas.every(function (p) { return !p.lider || M.degrau(pessoa(p.lider).cargo) > M.degrau(p.cargo); }));
+    t('Toda vaga tem líder acima do cargo ofertado', D.vagas.every(function (v) { return pessoa(v.lider) && M.degrau(pessoa(v.lider).cargo) > v.degrau; }));
+    t('Hierarquia: só cargos da área, do degrau atual até dois acima', D.areasVagas.every(function (a) {
+      return M.possiveis(pessoa('marina'), D.cargos[a]).every(function (c) { return c[1] >= 4 && c[1] <= 6; });
+    }));
+    t('Toda vaga existe no catálogo da área', D.vagas.every(function (v) { return D.cargos[v.area].some(function (c) { return M.funcao(c[0]) === v.funcao && c[1] === v.degrau; }); }));
     t('Movimento: muda de área e cargo, sobe de nível', M.movimento(pessoa('marina'), vaga('po')).join('|') === 'Muda de área|Muda de cargo|Sobe de nível');
-    t('Hierarquia: só cargos da área, do degrau atual até dois acima', ['com', 'cs', 'ops', 'tec'].every(function (a) {
-      return M.possiveis(pessoa('marina'), D.cargos[a]).every(function (c) { return c[1] >= 3 && c[1] <= 5; });
-    }) && !M.possiveis(pessoa('marina'), D.cargos.cs).some(function (c) { return /^Gerente/.test(c[0]); }));
-    t('Toda vaga existe no catálogo da área', D.vagas.every(function (v) { return D.cargos[v.area].some(function (c) { return M.funcao(c[0]) === v.funcao && (v.funcao === 'Product Owner' || c[1] === v.degrau); }); }));
     var semRumo = copia(pessoa('marina')); semRumo.rumo = { areas: [], cargos: [] };
     t('O rumo não altera a nota', D.vagas.every(function (v) { return M.avaliar(semRumo, v).aderencia === M.avaliar(pessoa('marina'), v).aderencia; }));
+
 
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));

@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v4';
+  var CHAVE = 'talentos-v5';
   var EU = 'marina';
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -93,13 +93,13 @@
   function ativa(c) { return ['enviada', 'analise', 'entrevista'].indexOf(c.situacao) > -1; }
   function vagasOrdenadas() {
     return D.vagas.filter(function (v) { return v.lider !== EU; })
-      .map(function (v) { return { v: v, r: M.avaliar(eu(), v), quer: M.quer(eu(), v) }; })
+      .map(function (v) { return { v: v, r: M.avaliar(eu(), v), quer: M.quer(eu(), v), perto: M.alcance(eu(), v.degrau) }; })
       .sort(function (a, b) { return a.r.faixa.ordem - b.r.faixa.ordem || b.r.aderencia - a.r.aderencia; });
   }
   var GRUPOS_VAGA = [
     ['Com base nos seus interesses', function (x) { return x.quer; }],
-    ['Combinam com seu perfil', function (x) { return !x.quer && x.r.faixa.ordem < 2; }],
-    ['Outras vagas', function (x) { return !x.quer && x.r.faixa.ordem === 2; }]
+    ['Combinam com seu perfil', function (x) { return !x.quer && x.perto && x.r.faixa.ordem < 2; }],
+    ['Outras vagas', function (x) { return !x.quer && !(x.perto && x.r.faixa.ordem < 2); }]
   ];
 
   // Colegas que saíram de um cargo como o meu e hoje estão na área da vaga
@@ -213,7 +213,7 @@
   }
   // O gap que, desenvolvido, melhora a aderência no maior número de vagas
   function gapQueAbre() {
-    var p = eu(), vagas = D.vagas.filter(function (v) { return v.lider !== EU && !minhaCandidatura(v.id); });
+    var p = eu(), vagas = D.vagas.filter(function (v) { return v.lider !== EU && !minhaCandidatura(v.id) && M.alcance(p, v.degrau); });
     return Object.keys(D.competencias).map(function (k) {
       var melhora = vagas.filter(function (v) {
         var ex = v.exigencias.filter(function (e) { return e.competencia === k; })[0];
@@ -231,7 +231,7 @@
     if (gap) {
       var noPdi = p.pdi.indexOf(D.acoes[gap.k]) > -1;
       cartoes.push('<article class="cartao insight"><p class="rotulo-insight"' + dica('Calculado pelas suas competências: o gap que melhora a aderência em mais vagas abertas.', true) + '>Gap que mais abre vagas</p>' +
-        '<h3>' + comp(gap.k) + '</h3><p class="pequeno">Melhora sua aderência em ' + gap.vagas.map(function (v) { return '<a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a>'; }).join(', ') + '.</p>' +
+        '<h3>' + comp(gap.k) + '</h3><p class="pequeno">Melhora sua aderência em ' + gap.vagas.slice(0, 3).map(function (v) { return '<a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a>'; }).join(', ') + (gap.vagas.length > 3 ? ' e mais ' + (gap.vagas.length - 3) : '') + '.</p>' +
         '<div>' + (noPdi ? '<span class="selo agora">No seu PDI</span>' : '<button type="button" class="sec mini" data-acao="gap" data-id="' + gap.k + '">Adicionar ao PDI</button>') + '</div></article>');
     }
     var vistas = vagasOrdenadas();
@@ -276,7 +276,7 @@
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
       coluna('Com base nos seus interesses', 'Vagas nas áreas e cargos que você marcou como interesse.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
         lista(interesses, 'Marque áreas e cargos para ver vagas aqui.')) +
-      coluna('Combinam com seu perfil', 'Vagas aderentes às suas competências, fora dos interesses marcados.', '<span class="conta">' + combinam.length + '</span>',
+      coluna('Combinam com seu perfil', 'Vagas do seu nível até dois acima, aderentes às suas competências e fora dos interesses marcados.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
     [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
@@ -296,7 +296,7 @@
     var chip = function (tipo, valor, nome) {
       return '<button type="button" class="chip" data-acao="chip" data-id="' + tipo + ':' + esc(valor) + '" aria-pressed="' + (p.rumo[tipo].indexOf(valor) > -1) + '">' + esc(nome) + '</button>';
     };
-    var areas = ['com', 'cs', 'ops', 'tec'];
+    var areas = D.areasVagas;
     var escolhidas = areas.filter(function (a) { return p.rumo.areas.indexOf(a) > -1; });
     return '<div><h3>1. Áreas</h3><div class="linha chips">' + areas.map(function (a) { return chip('areas', a, D.areas[a]); }).join('') + '</div></div>' +
       (escolhidas.length ? '<div><h3>2. Cargos <span class="pequeno"' + dica('Aparecem só os cargos que existem na área, do seu nível até dois acima.', true) + '>do seu nível até dois acima ⓘ</span></h3>' +
@@ -313,7 +313,7 @@
     var grupos = GRUPOS_VAGA.map(function (g) { return [g[0], lista.filter(g[1])]; }).filter(function (g) { return g[1].length; });
     var aberta = id && vaga(id);
     var atual = aberta ? id : (grupos[0] && grupos[0][1][0].v.id);
-    var opcoes = '<option value="">Todas as áreas</option>' + ['com', 'cs', 'ops', 'tec'].map(function (a) {
+    var opcoes = '<option value="">Todas as áreas</option>' + D.areasVagas.map(function (a) {
       return '<option value="' + a + '"' + (filtroArea === a ? ' selected' : '') + '>' + D.areas[a] + '</option>';
     }).join('');
     var itens = grupos.length ? grupos.map(function (g) {
@@ -326,10 +326,12 @@
     }).join('') : vazio(soSalvas ? 'Nenhuma vaga salva' : 'Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
       '<button type="button" data-acao="limpar-filtro">Limpar filtro</button>');
     var detalhe = atual ? detalheVaga(vaga(atual)) : '';
+    var listaAntes = app.querySelector('.lista-vagas'), posicao = listaAntes ? listaAntes.scrollTop : 0;
     moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1><button type="button" class="sec mini" data-acao="rumo">Meus interesses</button></div>' +
       '<div class="vagas' + (aberta ? ' aberta' : '') + '"><div class="lista-vagas"><div class="filtros"><select id="filtro" aria-label="Área">' + opcoes + '</select>' +
       '<button type="button" class="chip" data-acao="salvas" aria-pressed="' + soSalvas + '">Salvas (' + E.salvas.length + ')</button></div>' +
       itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
+    app.querySelector('.lista-vagas').scrollTop = posicao;
   }
   function simulado(v) {
     var p = eu(), comps = JSON.parse(JSON.stringify(p.competencias)), certs = p.certificacoes.slice();
@@ -413,7 +415,7 @@
     var achadas = E.pessoas.filter(function (p) {
       return [p.nome, p.cargo, D.areas[p.area]].concat(Object.keys(p.competencias).map(comp)).join(' ').toLowerCase().indexOf(q) > -1;
     }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
-    return achadas.length ? '<p class="pequeno">' + achadas.length + (achadas.length > 1 ? ' pessoas' : ' pessoa') + '</p>' + achadas.map(no).join('').replace(/view-transition-name:p-[a-z]+/g, '')
+    return achadas.length ? '<p class="pequeno">' + achadas.length + (achadas.length > 1 ? ' pessoas' : ' pessoa') + (achadas.length > 30 ? ', mostrando 30. Digite mais para refinar.' : '') + '</p>' + achadas.slice(0, 30).map(no).join('').replace(/view-transition-name:p-[a-z0-9]+/g, '')
       : '<p class="sub">Ninguém encontrado. Tente um nome, área, cargo ou competência.</p>';
   }
   function telaPessoas(id) {
