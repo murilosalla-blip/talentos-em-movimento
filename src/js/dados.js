@@ -414,6 +414,15 @@
     if (vagas.length < 50 && opcoes.length) abrirVaga(par[0], um(opcoes)[0]);
   });
   while (vagas.length < 50) { var a = um(listaAreas); abrirVaga(a, um(cargos[a].filter(function (x) { return x[1] >= 3 && x[1] <= 6; }))[0]); }
+  // pelo menos duas vagas para cada cargo em cada senioridade que existe na área
+  listaAreas.forEach(function (area) {
+    cargos[area].forEach(function (c) {
+      var familia = familiaDe(c[0]), nivel = senioridadeDe(c[0]);
+      var abertas = function () { return vagas.filter(function (v) { return v.area === area && v.familia === familia && v.senioridade === nivel; }).length; };
+      while (abertas() < 2) abrirVaga(area, c[0]);
+    });
+  });
+
   // cenário de risco: uma vaga com formação que ninguém tem ainda
   vagas.filter(function (v) { return v.area === 'fin' && v.degrau === 6; })[0].formacaoExigida = 'ctrl';
 

@@ -112,7 +112,9 @@
     var plenas = D.vagas.filter(function (v) { return M.quer(alvoN, v); });
     t('Pleno em outra área: mesmo nível aparece', plenas.length > 1 && plenas.every(function (v) { return v.senioridade === 'Pleno'; }) && plenas.some(function (v) { return v.area !== 'com'; }), plenas.length + ' vagas');
     alvoN.rumo.niveis = D.senioridades;
-    t('Todas as senioridades e áreas mostram as 50 vagas', D.vagas.filter(function (v) { return M.quer(alvoN, v); }).length === 50);
+    t('Todas as senioridades e áreas mostram todas as vagas', D.vagas.filter(function (v) { return M.quer(alvoN, v); }).length === D.vagas.length, D.vagas.length + ' vagas');
+    t('Pelo menos 2 vagas por cargo e senioridade', D.areasVagas.every(function (a) { return D.matriz[a].every(function (c) { return c.niveis.every(function (s) {
+      return D.vagas.filter(function (v) { return v.area === a && v.familia === c.familia && v.senioridade === s; }).length >= 2; }); }); }));
     alvoN.rumo.cargos = ['cs|Customer Success'];
     t('Cargo marcado afunila dentro da área', D.vagas.filter(function (v) { return v.area === 'cs' && M.quer(alvoN, v); }).every(function (v) { return v.familia === 'Customer Success'; }));
     var semRumo = copia(pessoa('marina')); semRumo.rumo = { areas: [], cargos: [], niveis: [] };
