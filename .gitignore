@@ -1,0 +1,12 @@
+# segredos e temporarios
+.env
+.env.*
+*.key
+*.pem
+*.log
+*.tmp
+node_modules/
+# materiais que nunca devem subir
+*.pdf
+*.docx
+*.eml
