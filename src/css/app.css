@@ -484,3 +484,4 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .pedaco.n1, .placar li.n1::before { background:#C43333; }
 .barra-placar .pedaco.sem, .placar li.sem::before { background:#B4B6BD; }
 .barra-placar .pedaco.sem { color:var(--texto); }
+.comps .acao a, .comps .acao button { font-size:.74rem; font-weight:700; padding:0; }

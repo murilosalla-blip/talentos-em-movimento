@@ -278,7 +278,7 @@
       var noPdi = p.pdi.indexOf(D.acoes[gap.k]) > -1;
       cartoes.push('<article class="cartao insight"><p class="rotulo-insight"' + dica('Calculado pelas suas competências: o gap que melhora a aderência em mais vagas abertas.', true) + '>Gap que mais abre vagas</p>' +
         '<h3>' + comp(gap.k) + '</h3><p class="pequeno">Melhora sua aderência em ' + gap.vagas.slice(0, 3).map(function (v) { return '<a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a>'; }).join(', ') + (gap.vagas.length > 3 ? ' e mais ' + (gap.vagas.length - 3) : '') + '.</p>' +
-        '<div>' + (noPdi ? '<span class="selo">' + statusAcao(p, D.acoes[gap.k]) + '</span>' : '<button type="button" class="sec mini" data-acao="gap" data-id="' + gap.k + '">Cadastrar ação de PDI</button>') + '</div></article>');
+        '<div>' + (noPdi ? '<button type="button" class="sec mini" data-acao="remover-pdi" data-id="' + gap.k + '">Excluir ação</button>' : '<button type="button" class="sec mini" data-acao="gap" data-id="' + gap.k + '">Cadastrar ação de PDI</button>') + '</div></article>');
     }
     var vistas = vagasOrdenadas();
     for (var i = 0; i < vistas.length; i++) {
@@ -428,9 +428,8 @@
     var processo = c || candidaturasMinhas().filter(function (x) { return x.vaga === v.id; })[0];
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var botaoPdi = function (i) {
-      if (i.semAvaliacao) return '<a href="#c-perfil">Informar no perfil</a>';
       return p.pdi.indexOf(D.acoes[i.competencia]) > -1
-        ? '<span class="status-pdi">' + statusAcao(p, D.acoes[i.competencia]) + '</span> <button type="button" class="texto" data-acao="remover-pdi" data-id="' + i.competencia + '">Excluir ação</button>'
+        ? '<button type="button" class="texto" data-acao="remover-pdi" data-id="' + i.competencia + '">Excluir ação</button>'
         : '<button type="button" class="texto" data-acao="pdi" data-id="' + i.competencia + '">Cadastrar ação de PDI</button>';
     };
     var linha = function (i) {
