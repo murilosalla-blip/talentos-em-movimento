@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Testes do matching</title></head>
+<body>
+<h1>Testes do matching</h1>
+<pre id="saida">não executado</pre>
+<script src="../src/js/dados.js"></script>
+<script src="../src/js/matching.js"></script>
+<script>
+(function () {
+  var D = window.Dados, M = window.Matching, linhas = [], falhas = 0;
+  function t(nome, condicao, detalhe) {
+    if (!condicao) falhas++;
+    linhas.push((condicao ? 'OK    ' : 'FALHA ') + nome + (detalhe ? ' [' + detalhe + ']' : ''));
+  }
+  var pessoa = function (id) { return D.pessoas.filter(function (p) { return p.id === id; })[0]; };
+  var vaga = function (id) { return D.vagas.filter(function (v) { return v.id === id; })[0]; };
+  var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var resumo = function () {
+    return JSON.stringify(D.vagas.map(function (v) {
+      return M.rankear(D.pessoas, v).map(function (l) { return [l.pessoa.id, l.resultado.faixa.id, l.resultado.aderencia]; });
+    }));
+  };
+
+  try {
+    var ex = M.avaliar(pessoa('marina'), vaga('cs-coord'));
+    t('Aceite 10: exemplo de referência', Math.round(ex.aderencia * 100) === 81 && ex.faixa.id === 'breve' && ex.atendidas === 3 && ex.total === 5,
+      Math.round(ex.aderencia * 100) + '%, ' + ex.faixa.id + ', ' + ex.atendidas + ' de ' + ex.total);
+
+    var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
+    D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
+    t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);
+    D.pessoas.forEach(function (p, i) { p.pessoais = originais[i]; });
+
+    D.vagas.forEach(function (v) {
+      var r = M.rankear(D.pessoas, v), n = { agora: 0, breve: 0, desenvolvimento: 0 };
+      r.forEach(function (l) { n[l.resultado.faixa.id]++; });
+      linhas.push('      ' + v.id + ': agora ' + n.agora + ' | em breve ' + n.breve + ' | desenvolvimento ' + n.desenvolvimento +
+        ' | topo: ' + r.slice(0, 3).map(function (l) { return l.pessoa.id + ' ' + Math.round(l.resultado.aderencia * 100) + '% ' + l.resultado.faixa.id; }).join(', '));
+    });
+
+    var faixas = {};
+    M.rankear(D.pessoas, vaga('cs-coord')).forEach(function (l) { faixas[l.resultado.faixa.id] = true; });
+    t('As três faixas existem na vaga da jornada', faixas.agora && faixas.breve && faixas.desenvolvimento);
+    t('Há vaga sem ninguém pronto agora', D.vagas.some(function (v) { return !M.rankear(D.pessoas, v).some(function (l) { return l.resultado.faixa.id === 'agora'; }); }));
+    t('Toda vaga tem pelo menos uma pessoa pronta ou em breve', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).length > 0; }));
+    t('Há cargo crítico sem sucessor', D.cargosCriticos.some(function (c) { return !c.sucessores.length; }));
+    t('Há perfil incompleto', D.pessoas.some(function (p) { return !p.formacao.length; }));
+
+    var julia = M.calcular(pessoa('julia').competencias, [], { exigencias: [{ competencia: 'dad', nivel: 2, essencial: true }] });
+    t('R5: autodeclarada não conta até validar', julia.atendidas === 0 && julia.itens[0].nivelDeclarado === 2);
+
+    var semPo = copia(pessoa('priscila')); semPo.certificacoes = [];
+    var com = M.avaliar(pessoa('priscila'), vaga('po')), sem = M.avaliar(semPo, vaga('po'));
+    t('R6: sem a formação exigida não fica pronto agora', sem.faltaFormacao && sem.faixa.id !== 'agora', 'com: ' + com.faixa.id + ', sem: ' + sem.faixa.id);
+
+    var ordenado = D.vagas.every(function (v) {
+      var r = M.rankear(D.pessoas, v);
+      return r.every(function (l, i) { return !i || r[i - 1].resultado.faixa.ordem <= l.resultado.faixa.ordem; });
+    });
+    t('R9: ordenação por faixa', ordenado);
+    t('Líder da vaga não aparece na própria vaga', D.vagas.every(function (v) { return !M.rankear(D.pessoas, v).some(function (l) { return l.pessoa.id === v.lider; }); }));
+
+    var sug = M.sugeridos(D.pessoas, vaga('cs-coord'), [{ pessoa: 'marina', vaga: 'cs-coord' }]).map(function (l) { return l.pessoa.id; });
+    t('R10: quem se candidatou não é sugerido', sug.indexOf('marina') < 0, sug.join(', '));
+    t('R10: quem desativou não é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.aceitaSugestao; }); }));
+
+    var ids = D.pessoas.map(function (p) { return p.id; });
+    t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
+    t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {
+      return Object.keys(p.competencias).every(function (k) { var n = p.competencias[k].nivel; return D.competencias[k] && n >= 1 && n <= 5; });
+    }) && D.vagas.every(function (v) { return v.exigencias.every(function (e) { return D.competencias[e.competencia] && D.acoes[e.competencia] && e.nivel >= 1 && e.nivel <= 5; }); }));
+    t('A4 e A5: todos têm os dados pedidos pelo case', D.pessoas.every(function (p) {
+      var s = p.pessoais; return s.genero && s.nascimento && s.estadoCivil && s.filhos !== undefined && p.cargo && p.admissao && p.formacao && p.historico;
+    }));
+    t('E4: áreas agregadas com 5 pessoas ou mais', Object.keys(D.engajamento).every(function (a) { return D.pessoas.filter(function (p) { return p.area === a; }).length >= 5; }));
+  } catch (erro) {
+    falhas++; linhas.push('FALHA erro de execução: ' + erro.message);
+  }
+
+  document.getElementById('saida').textContent = linhas.join('\n') + '\n\nFALHAS: ' + falhas;
+})();
+</script>
+</body>
+</html>

@@ -20,7 +20,10 @@ Transformar os dados em **prontidão para uma vaga** (pronto agora, em breve ou 
 
 ## Situação
 
-Especificação escrita; construção ainda não iniciada.
+Dados fictícios e cálculo do matching prontos e testados; telas em construção.
+
+- `src/`: protótipo, dados (`js/dados.js`) e regras (`js/matching.js`)
+- `tests/testes.html`: abra no navegador para rodar os testes
 
 - [Especificação](docs/especificacao.md)
 - [Decisões de produto](docs/decisoes.md)
