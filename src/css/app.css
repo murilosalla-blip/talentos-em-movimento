@@ -462,3 +462,13 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .sem, .placar li.sem::before { background:#B4B6BD; }
 .comps .exigencia, .comps .resultado, .comps .quem { cursor:help; }
 .status-pdi { display:inline-block; font-size:.72rem; color:var(--ambar); font-weight:600; margin-right:8px; }
+.calculo { display:flex; flex-direction:column; gap:4px; }
+.calculo .total { font-size:.9rem; }
+.calculo .total b { font-size:1.05rem; }
+.calculo summary { font-size:.76rem; font-weight:700; color:var(--acao); cursor:pointer; width:max-content; }
+.calculo table { width:100%; border-collapse:collapse; margin:8px 0 6px; font-size:.76rem; }
+.calculo th, .calculo td { padding:5px 0; border-bottom:1px solid #EDEEF1; text-align:right; white-space:nowrap; }
+.calculo th:first-child { text-align:left; white-space:normal; font-weight:400; }
+.calculo thead th { font-weight:700; color:var(--texto2); }
+.calculo th + th, .calculo td { padding-left:14px; width:1%; }
+.calculo tfoot th, .calculo tfoot td { font-weight:700; border-bottom:0; }

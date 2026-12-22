@@ -62,6 +62,25 @@
   }
   var DICAS = D.base.textosFaixa;
   function dica(texto, foco) { return ' data-dica="' + esc(texto) + '"' + (foco ? ' tabindex="0"' : ''); }
+  // a conta do farol: cada competência vale o peso vezes o quanto já se atinge do exigido
+  function calculo(v, r) {
+    var peso = function (i) { return i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel; };
+    var ganho = function (i) { return Math.min(i.nivel / i.exigido, 1) * peso(i); };
+    var num = function (n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); };
+    var possivel = r.itens.reduce(function (s, i) { return s + peso(i); }, 0);
+    var feito = r.itens.reduce(function (s, i) { return s + ganho(i); }, 0);
+    var obrig = r.itens.filter(function (i) { return i.essencial && !i.atende; });
+    var motivo = r.faixa.id === 'agora' ? 'agora'
+      : r.faixa.id === 'desenvolvimento' ? (obrig.some(function (i) { return i.exigido - i.nivel > 1; }) ? 'poucoObrigatoria' : 'poucoTotal')
+        : obrig.length ? 'breveObrigatoria' : r.faltaFormacao ? 'breveFormacao' : 'breveTotal';
+    return '<div class="calculo"><p class="total">Aderência <b>' + Math.floor(r.aderencia * 100 + 1e-6) + '%</b> · ' + num(feito) + ' de ' + possivel + ' pontos</p>' +
+      '<p class="pequeno">' + D.base.decisao[motivo] + '</p>' +
+      '<details data-chave="calculo"' + (abertos.calculo ? ' open' : '') + '><summary>Ver cálculo</summary>' +
+      '<table><thead><tr><th scope="col">Competência</th><th scope="col">Peso</th><th scope="col">Pontos</th></tr></thead><tbody>' +
+      r.itens.map(function (i) { return '<tr><th scope="row">' + comp(i.competencia) + '</th><td>' + peso(i) + '</td><td>' + num(ganho(i)) + ' de ' + peso(i) + '</td></tr>'; }).join('') +
+      '</tbody><tfoot><tr><th scope="row">Total</th><td>' + possivel + '</td><td>' + num(feito) + '</td></tr></tfoot></table>' +
+      '<p class="pequeno">Obrigatória tem peso ' + M.PESOS.obrigatoria + ' e desejável, peso ' + M.PESOS.desejavel + '. Cada uma soma pelo quanto você já atinge do exigido.' + (v.formacaoExigida ? ' A formação exigida não soma pontos.' : '') + '</p></details></div>';
+  }
   function farol(r) {
     return '<span class="farol ' + r.faixa.id + '"' + dica(DICAS[r.faixa.id] + ' Só competências e formação contam.', true) + '><i aria-hidden="true"></i>' + r.faixa.nome + '</span>';
   }
@@ -475,6 +494,7 @@
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Líder da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      calculo(v, r) +
       placar +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')

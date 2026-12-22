@@ -145,6 +145,12 @@
     t('Retomada guarda o histórico anterior e recomeça em Enviada', hr.some(function (x) { return x.fim === 'retirada'; }) && hr.some(function (x) { return x.alinhamento === 'aviso'; }) && ativo.length === 1 && ativo[0].etapa === 0);
     var cedo = D.historico({ pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'retirada', situacaoAntes: 'analise', data: '2026-12-01', movimentoAntes: '2026-12-05', movimento: '2026-12-06' }, vr, 'paula');
     t('Desistência antes da entrevista não informa a liderança direta', !cedo.some(function (x) { return x.alinhamento; }));
+    var fora = D.vagas.filter(function (v) {
+      var a = M.avaliar(pessoa('marina'), v), tot = 0, ok = 0;
+      a.itens.forEach(function (i) { var w = i.essencial ? M.PESOS.obrigatoria : M.PESOS.desejavel; tot += w; ok += Math.min(i.nivel / i.exigido, 1) * w; });
+      return Math.abs(ok / tot - a.aderencia) > 1e-9;
+    });
+    t('A conta mostrada na vaga bate com a aderência', !fora.length, fora.length + ' diferentes');
     var ids = D.pessoas.map(function (p) { return p.id; });
     t('Integridade: ids únicos e líderes existentes', ids.length === new Set(ids).size && D.pessoas.every(function (p) { return !p.lider || ids.indexOf(p.lider) > -1; }));
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {

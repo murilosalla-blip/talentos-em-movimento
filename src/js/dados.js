@@ -552,6 +552,15 @@
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
     // o que significa cada nível do farol
+    // a regra que decidiu o farol, mostrada junto do total de pontos
+    decisao: {
+      agora: 'Aderente: obrigatórias atendidas e aderência de 90% ou mais.',
+      breveObrigatoria: 'Parcialmente aderente porque falta pouco em obrigatória.',
+      breveFormacao: 'Parcialmente aderente porque falta a formação exigida.',
+      breveTotal: 'Parcialmente aderente porque a aderência está abaixo de 90%.',
+      poucoObrigatoria: 'Pouco aderente porque há obrigatória distante do exigido ou não informada.',
+      poucoTotal: 'Pouco aderente porque a aderência está abaixo de 70%.'
+    },
     textosFaixa: {
       agora: 'Aderente: você atende as competências obrigatórias e quase tudo o que a vaga pede.',
       breve: 'Parcialmente aderente: falta pouco para o que a vaga pede.',
