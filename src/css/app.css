@@ -186,9 +186,6 @@ button.escolha:hover { background:#E5F1FB; }
 .ola { display:flex; align-items:center; gap:8px; }
 .editar { display:inline-flex; padding:7px; border-radius:50%; color:var(--acao); background:#fff; border:1px solid var(--borda); }
 .editar:hover { background:#E5F1FB; }
-.colunas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start; }
-.coluna { display:flex; flex-direction:column; gap:10px; min-width:0; }
-.cab-coluna { display:flex; align-items:center; gap:8px; min-height:30px; }
 .conta { background:#fff; border:1px solid var(--borda); border-radius:99px; min-width:24px; text-align:center; font-size:.76rem; font-weight:700; padding:0 6px; }
 .vaga-cartao { padding:14px; gap:9px; border-radius:4px; }
 .vaga-cartao:hover { border-color:var(--acao); }
@@ -208,17 +205,12 @@ button.tag.nao:hover { background:#E5F1FB; border-color:var(--acao); }
 .orientacao { background:var(--ambar-claro); color:var(--ambar); border-radius:6px; padding:8px 10px; font-size:.82rem; }
 button.discreto { color:var(--texto2); font-size:.82rem; padding:0; }
 p.rumo { display:block; }
-.atalhos { display:none; }
-.coluna { scroll-margin-top:60px; }
-.lista-coluna { display:flex; flex-direction:column; gap:10px; max-height:max(380px, calc(100vh - 230px)); overflow-y:auto; padding:2px 6px 8px 2px; scrollbar-width:thin; scrollbar-color:#A6A9B2 transparent; border-bottom:1px solid var(--borda); }
-.lista-coluna > * { flex:none; }
 .lista-vagas, .detalhe { max-height:max(420px, calc(100vh - 150px)); overflow-y:auto; scrollbar-width:thin; }
 .avatar.area-mkt { background:#FCE4F1; color:#8A1C5C; } .avatar.area-fin { background:#E3F0EF; color:#0B5752; }
 .contador-vagas { display:flex; align-items:center; gap:12px; background:#E5F1FB; border-radius:8px; padding:10px 14px; font-weight:600; }
 .contador-vagas b { font-size:1.8rem; line-height:1; color:var(--acao-escura); }
 .contador-vagas small { display:block; font-weight:400; color:var(--texto2); }
 .caixa > .contador-vagas { position:sticky; top:-18px; z-index:1; flex:none; }
-.lista-coluna:focus-visible { outline:3px solid #111; outline-offset:0; }
 .area-titulo { margin-top:8px; font-weight:700; }
 [data-dica] { cursor:help; }
 a[data-dica], button[data-dica] { cursor:pointer; }
@@ -293,11 +285,7 @@ button.item-int.fora { color:#8B8F99; }
 
   .conteudo { margin-left:0; }
   .topo { padding-right:4px; }
-  .colunas { grid-template-columns:minmax(0,1fr); gap:22px; }
-  .atalhos { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
-  .atalhos button { padding:4px 8px; font-size:.76rem; }
   p.rumo { font-size:.8rem; }
-  .lista-coluna { max-height:68vh; }
   .lista-vagas, .detalhe { max-height:none; overflow:visible; }
   .campo-conceito { flex-basis:100%; margin:2px 0 0; }
   .nome-persona select { font-size:1rem; width:100%; }
@@ -483,3 +471,68 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .barra-placar .pedaco.sem { color:var(--texto); }
 .comps .acao a, .comps .acao button { font-size:.74rem; font-weight:700; padding:0; }
 .dlg-intro { text-align:center; font-size:.86rem; color:var(--texto2); }
+
+/* ---------- início: duas faixas (candidaturas e vagas) ---------- */
+.painel { container-type:inline-size; background:#fff; border-radius:12px; box-shadow:0 1px 2px #1417200f, 0 4px 16px #1417200a; margin-bottom:20px; }
+.cab-painel { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:14px 20px; border-bottom:1px solid var(--borda); }
+.painel h2 { font-size:1.05rem; margin:0; }
+.painel h3 { font-size:.92rem; margin:0; line-height:1.3; }
+.painel p { margin:0; }
+.seg { display:flex; gap:2px; background:var(--fundo); border-radius:8px; padding:3px; }
+.seg button { display:flex; align-items:center; justify-content:center; gap:6px; background:none; border:0; border-radius:6px; padding:6px 12px; font-size:.8rem; font-weight:700; color:var(--texto2); }
+.seg button:hover { background:#fff; }
+.seg button[aria-pressed="true"] { background:#fff; color:var(--texto); box-shadow:0 1px 3px #0000001f; }
+.seg em { font-style:normal; background:#E3E4E9; border-radius:9px; padding:0 7px; font-size:.7rem; }
+.seg [aria-pressed="true"] em { background:#E5F1FB; color:var(--acao); }
+.seg .curto { display:none; }
+.cand { display:grid; grid-template-columns:52px minmax(200px,1fr) minmax(330px,1.4fr) 230px; gap:6px 20px; align-items:center; padding:16px 20px; border-bottom:1px solid var(--borda); }
+.cand:last-child { border-bottom:0; }
+.cand.fim { grid-template-columns:minmax(200px,1fr) 180px minmax(150px,.6fr); }
+.cand-lado { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
+.cand > .orientacao, .cand > .ver-aviso { grid-column:2 / -1; justify-self:start; }
+.cand > .orientacao { justify-self:stretch; display:flex; justify-content:space-between; gap:10px; margin-top:6px; }
+.cand > .orientacao .fechar-aviso { position:static; }
+.painel .farol { margin-top:6px; border-radius:20px; padding:1px 10px; font-size:.72rem; background:#F0F0F2; }
+.painel .farol i { display:none; }
+.painel .farol.agora { background:#E2F5E9; } .painel .farol.breve { background:#E5F1FB; } .painel .farol.desenvolvimento { background:#FDE8E6; }
+.painel .anel, .painel .anel svg { width:50px; height:50px; }
+.painel .etapas { gap:0; counter-reset:etapa; }
+.painel .etapas li { position:relative; border:0; text-align:center; padding:24px 0 0; }
+.painel .etapas li::before { content:''; position:absolute; top:8px; left:-50%; width:100%; height:2px; background:#E6E7EB; }
+.painel .etapas li:first-child::before { display:none; }
+.painel .etapas li::after { content:''; position:absolute; top:1px; left:50%; transform:translateX(-50%); width:16px; height:16px; border-radius:50%; border:2px solid #CFD1D8; background:#fff; color:#fff; font-size:10px; line-height:12px; text-align:center; }
+.painel .etapas li.feita::before { background:var(--acao); }
+.painel .etapas li.feita::after { content:'✓'; background:var(--acao); border-color:var(--acao); }
+.painel .etapas li[aria-current]::after { content:''; background:#fff; border:5px solid var(--acao); box-shadow:0 0 0 4px #006fd022; }
+.painel .mais { display:block; width:100%; justify-content:center; padding:12px; font-weight:700; border-top:1px solid var(--borda); }
+.sem-itens { padding:18px 20px; color:var(--texto2); }
+.criterio { display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; padding:14px 20px 0; font-size:.8rem; color:var(--texto2); }
+.criterio .escolha { background:var(--fundo); border-radius:6px; padding:2px 9px; color:var(--texto); font-weight:600; }
+.criterio button.texto { display:inline-flex; align-items:center; gap:5px; font-weight:700; }
+.criterio button svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; }
+.grade-vagas { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; padding:14px 20px 16px; }
+.painel .vaga-cartao { display:flex; flex-direction:column; gap:10px; border:1px solid var(--borda); border-radius:10px; padding:14px; margin:0; transition:box-shadow .15s, transform .15s; }
+.painel .vaga-cartao:hover { box-shadow:0 6px 18px #1417201a; transform:translateY(-2px); }
+.painel .vaga-cartao .farol { margin:0; }
+.painel .vaga-cartao > .linha:last-child { margin-top:auto; }
+.painel .vaga-cartao > .linha:last-child > * { width:100%; justify-content:center; text-align:center; }
+.pe-painel { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--borda); padding:12px 20px; font-size:.82rem; color:var(--texto2); }
+.pe-painel button.texto { font-weight:700; }
+.voltar-inicio { font-size:.82rem; color:var(--texto2); margin:0 0 6px; }
+@container (max-width:900px) {
+  .cand { grid-template-columns:52px minmax(0,1fr); }
+  .cand > .etapas, .cand > .cand-lado { grid-column:1 / -1; margin-top:8px; }
+  .cand > .orientacao, .cand > .ver-aviso { grid-column:1 / -1; }
+  .cand-lado { align-items:flex-start; text-align:left; }
+  .cand.fim { grid-template-columns:minmax(0,1fr); }
+  .grade-vagas { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@container (max-width:520px) {
+  .cab-painel, .cand, .sem-itens { padding-left:14px; padding-right:14px; }
+  .cab-painel .seg { width:100%; }
+  .seg button { flex:1; padding:6px 4px; }
+  .seg .longo { display:none; }
+  .seg .curto { display:inline; }
+  .grade-vagas { grid-template-columns:minmax(0,1fr); padding:12px 14px; }
+  .criterio, .pe-painel { padding-left:14px; padding-right:14px; }
+}
