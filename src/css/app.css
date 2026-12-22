@@ -63,7 +63,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .selo.agora { background:var(--verde-claro); color:var(--verde); }
 .selo.breve { background:var(--ambar-claro); color:var(--ambar); }
 .selo.privado { background:#F1ECFD; color:#4518B4; font-weight:600; white-space:normal; align-self:flex-start; }
-.fonte { font-size:.74rem; color:var(--texto2); border:1px dashed #BFC2C9; border-radius:3px; padding:1px 8px; white-space:nowrap; }
 .requisito { display:flex; gap:10px; border-top:1px solid var(--borda); padding:11px 0; }
 .requisito b.marca-req { width:24px; height:24px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; background:var(--verde-claro); color:var(--verde); }
 .requisito.falta b.marca-req { background:var(--ambar-claro); color:var(--ambar); }
@@ -370,8 +369,7 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .comps .quem { font-size:.72rem; color:#777B85; text-align:right; }
 .comps .acao { grid-column:2 / -1; font-size:.74rem; color:var(--texto2); }
 .ficha-vaga > p.pequeno { font-size:.72rem; }
-.ficha-vaga .fonte { font-size:.68rem; }
-.ficha-vaga button.sec { padding:5px 12px; font-size:.78rem; }
+.ficha-vaga .ficha-vaga button.sec { padding:5px 12px; font-size:.78rem; }
 .da-vaga .caixa { position:relative; gap:14px; padding:22px 24px 16px; }
 .da-vaga .caixa > h2 { font-size:1.15rem; line-height:1.3; padding-right:32px; }
 .da-vaga .corpo-vaga { padding-right:10px; }
@@ -388,3 +386,7 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
   .da-vaga .rodape-vaga .pequeno { font-size:.68rem; line-height:1.4; }
   .comps .quem { max-width:92px; line-height:1.3; }
 }
+.comps .quem b { display:block; color:var(--ambar); font-size:.74rem; }
+.comps .acao a, .comps .acao button { font-size:.74rem; padding:0; }
+.comps .no-pdi { color:var(--verde); font-weight:700; margin-right:8px; }
+.destaque-pdi { background:#E5F1FB; box-shadow:0 0 0 2px var(--acao); border-radius:4px; padding-left:8px; padding-right:8px; scroll-margin:80px; }

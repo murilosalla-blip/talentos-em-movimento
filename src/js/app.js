@@ -75,7 +75,6 @@
     return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica('Você atende ' + ok + ' de ' + total + '. Clique para ver.') + ' aria-label="Você atende ' + ok + ' de ' + total + ' requisitos. Ver requisitos">' +
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + ok + '/' + total + '</b></button>';
   }
-  function fonte(modulo) { return '<span class="fonte"' + dica('Informação que vem do módulo ' + modulo + ' da plataforma.', true) + '>Fonte: módulo ' + modulo + '</span>'; }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança direta e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
 
   function candidaturasMinhas() { return E.candidaturas.filter(function (c) { return c.pessoa === EU; }); }
@@ -411,10 +410,17 @@
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var lacunas = r.itens.filter(function (i) { return !i.atende; });
+    // formação não tem ação de PDI: o atalho leva ao perfil para informar
+    var botaoPdi = function (id, acao) {
+      if (id === 'formacao') return '<a href="#c-perfil">Informar no perfil</a>';
+      return p.pdi.indexOf(D.acoes[id]) > -1
+        ? '<span class="no-pdi">✓ No seu PDI</span> <button type="button" class="texto" data-acao="ver-pdi" data-id="' + id + '">Ver no PDI</button>'
+        : '<button type="button" class="texto" data-acao="pdi" data-id="' + id + '">Adicionar ao PDI</button>';
+    };
     var linha = function (ok, id, nome, obrigatoria, detalhe, acao) {
       return '<li class="' + (ok ? 'ok' : 'falta') + '"><i aria-label="' + (ok ? 'Atende' : 'Falta') + '">' + (ok ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + nome + '<small>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</small></span><span class="quem">' + detalhe + '</span>' +
-        (ok ? '' : '<span class="acao">' + acao + '</span>') + '</li>';
+        '<span class="nome">' + nome + '<small>' + (obrigatoria ? 'obrigatória' : 'desejável') + '</small></span><span class="quem">' + (ok ? '' : '<b>A desenvolver</b>') + detalhe + '</span>' +
+        (ok ? '' : '<span class="acao">' + botaoPdi(id, acao) + '</span>') + '</li>';
     };    var grupo = function (titulo, tipo) {
       var itens = r.itens.filter(function (i) { return D.tipoDe(i.competencia) === tipo; }).sort(function (a, b) { return a.atende - b.atende || b.essencial - a.essencial; });
       return itens.length ? '<section><h3 class="titulo-grupo">' + titulo + '</h3><ul class="limpa comps">' + itens.map(function (i) {
@@ -423,7 +429,6 @@
     };
     var formacao = v.formacaoExigida ? '<section><h3 class="titulo-grupo">Formação exigida</h3><ul class="limpa comps">' + linha(!r.faltaFormacao, 'formacao', D.certificacoes[v.formacaoExigida], true, r.faltaFormacao ? 'Não informada' : 'Concluída', 'Informe no perfil quando concluir') + '</ul></section>' : '';
     var total = r.total + (v.formacaoExigida ? 1 : 0), atendidos = r.atendidas + (v.formacaoExigida && !r.faltaFormacao ? 1 : 0);
-    var noPlano = lacunas.every(function (i) { return p.pdi.indexOf(D.acoes[i.competencia]) > -1; });
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Gestor da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
       '<div class="status-vaga">' + farol(r.faixa) + '<span>Você atende <b>' + atendidos + ' de ' + total + '</b></span>' + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
@@ -434,7 +439,6 @@
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
       grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
-      (lacunas.length ? '<div class="linha">' + (noPlano ? '<span class="selo agora">Plano no seu PDI</span>' : '<button type="button" class="sec" data-acao="plano" data-id="' + v.id + '">Adicionar plano ao PDI</button>') + fonte('PDI') + '</div>' : '') +
       '<p class="pequeno">Sugestão por regras, só com competências e formação. A decisão é de pessoas.</p></article>';
   }
 
@@ -575,6 +579,8 @@
   function recolhido(chave, titulo, extra, corpo) {
     return '<details class="cartao" data-chave="' + chave + '"' + (abertos[chave] || editando === chave ? ' open' : '') + '><summary><h2>' + titulo + '</h2>' + extra + '</summary><div class="pilha">' + corpo + '</div></details>';
   }
+  var destaquePdi = '';
+  function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
   function telaPerfil() {
     var p = eu(), s = p.pessoais, res = p.resultados;
     var generos = D.base.generos.map(function (x) { return [x, x]; });
@@ -608,17 +614,17 @@
       '</select></h1><p class="pequeno">Demonstração: troque o colaborador acima para simular outro cargo, nível e área.</p><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
       '<p class="pequeno">Gestor direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2>' + fonte('Competências') + '</div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o gestor avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do gestor (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
+      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2></div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o gestor avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do gestor (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Meus interesses</h2>' + privado() + '</div>' + contadorInteresses() + chipsRumo() + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
       '<section class="cartao"><div class="cab"><h2>Formação</h2>' + botaoEditar('formacao', '+ Adicionar') + '</div>' + novaForm + listaFormacao(p, true) + '</section>' +
       '</div><div class="pilha">' +
       '<section class="cartao"><h2>Meu PDI</h2>' + (p.pdi.length ? '<ul class="limpa">' + p.pdi.map(function (a, i) {
-        return '<li class="item"><div>' + esc(a) + '</div><button type="button" class="texto" data-acao="tirar-pdi" data-id="' + i + '">Remover</button></li>';
+        return '<li class="item" id="pdi-' + competenciaDe(a) + '" tabindex="-1"><div><h3>' + comp(competenciaDe(a)) + '</h3><p class="pequeno">' + esc(a) + '</p></div><button type="button" class="texto" data-acao="tirar-pdi" data-id="' + i + '">Remover</button></li>';
       }).join('') + '</ul>' : '<p class="sub">Seu PDI está vazio.</p><a href="#c-vagas">Escolher o que desenvolver</a>') + '</section>' +
       recolhido('resultados', 'Desempenho, metas e OKRs', '<span class="pequeno">' + esc(res.desempenho) + '</span>',
-        '<p class="pequeno">Ciclo ' + esc(res.ciclo) + '. Não entram na aderência.</p><h3>Metas</h3><ul class="limpa">' + res.metas.map(linhaMeta).join('') + '</ul><h3>OKRs</h3><ul class="limpa">' + res.okrs.map(linhaMeta).join('') + '</ul><div>' + fonte('Metas e OKR') + '</div>') +
+        '<p class="pequeno">Ciclo ' + esc(res.ciclo) + '. Não entram na aderência.</p><h3>Metas</h3><ul class="limpa">' + res.metas.map(linhaMeta).join('') + '</ul><h3>OKRs</h3><ul class="limpa">' + res.okrs.map(linhaMeta).join('') + '</ul>') +
       recolhido('pessoais', 'Dados pessoais', privado('Só você e o RH'), dados + '<p class="pequeno">Não entram na aderência às vagas.</p>') +
       '<section class="cartao"><h2>Privacidade</h2><label class="opcao"><input type="checkbox" data-pref="aceitaSugestao"' + (p.aceitaSugestao ? ' checked' : '') + '><span>Posso aparecer como sugestão para líderes com vaga</span></label></section>' +
       '</div></div>');
@@ -711,11 +717,13 @@
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
     if (vagaAberta && janela.innerHTML) janelaVaga(vagaAberta);
+    var alvoPdi = destaquePdi && rota === 'c-perfil' && app.querySelector('#pdi-' + destaquePdi);
     if (mudou) {
       window.scrollTo(0, 0);
       var h = app.querySelector('h1');
       if (h) h.focus({ preventScroll: true });
     }
+    if (alvoPdi) { destaquePdi = ''; alvoPdi.classList.add('destaque-pdi'); alvoPdi.scrollIntoView({ block: 'center' }); alvoPdi.focus({ preventScroll: true }); }
   }
   // Redesenha sem perder o lugar na janela de rumo aberta
   function atualizarRumo(foco) {
@@ -776,11 +784,12 @@
       if (location.hash === '#c-inicio') desenhar(); else location.hash = 'c-inicio';
       avisar('Candidatura enviada para ' + nomeDe(v.lider) + '.');
     },
-    plano: function (id) {
+    pdi: function (k) {
       var antes = foto(), p = eu();
-      M.avaliar(p, vaga(id)).itens.forEach(function (i) { if (!i.atende && p.pdi.indexOf(D.acoes[i.competencia]) < 0) p.pdi.push(D.acoes[i.competencia]); });
-      salvar(); desenhar(); avisar('Plano adicionado ao seu PDI.', voltarPara(antes));
+      if (p.pdi.indexOf(D.acoes[k]) < 0) p.pdi.push(D.acoes[k]);
+      salvar(); desenhar(); avisar(comp(k) + ' adicionada ao seu PDI.', voltarPara(antes));
     },
+    'ver-pdi': function (k) { destaquePdi = k; fecharJanela(); if (location.hash === '#c-perfil') desenhar(); else location.hash = 'c-perfil'; },
     'tirar-pdi': function (i) { var antes = foto(); eu().pdi.splice(Number(i), 1); salvar(); desenhar(); avisar('Ação removida do PDI.', voltarPara(antes)); },
     gap: function (id) {
       var antes = foto();
