@@ -489,9 +489,9 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 .cand:last-child { border-bottom:0; }
 .cand.fim { grid-template-columns:minmax(230px,1fr) minmax(330px,1.4fr) 230px; }
 .cand-lado { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
-.cand > .orientacao, .cand > .ver-aviso { grid-column:2 / -1; justify-self:start; }
-.cand > .orientacao { justify-self:stretch; display:flex; justify-content:space-between; gap:10px; margin-top:6px; }
-.cand > .orientacao .fechar-aviso { position:static; }
+.cand > .orientacao, .cand > .ver-aviso { grid-column:1 / -1; justify-self:center; }
+.cand > .orientacao { display:inline-flex; align-items:center; justify-content:center; gap:10px; max-width:100%; margin-top:8px; border-radius:16px; padding:5px 14px; text-align:center; }
+.cand > .orientacao .fechar-aviso { position:static; float:none; flex:none; margin:0; padding:0; line-height:1; }
 .painel .farol { margin-top:6px; border-radius:20px; padding:1px 10px; font-size:.72rem; background:#F0F0F2; }
 .painel .farol i { display:none; }
 .painel .farol.agora { background:#E2F5E9; } .painel .farol.breve { background:#E5F1FB; } .painel .farol.desenvolvimento { background:#FDE8E6; }
