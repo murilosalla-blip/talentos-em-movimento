@@ -108,7 +108,7 @@
     lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', pessoas: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6',
     pessoa: 'M12 12a5 5 0 100-10 5 5 0 000 10zM4 22c0-5 4-7 8-7s8 2 8 7', sino: 'M18 9a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
     ajuda: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', trocar: 'M7 7h13l-4-4M17 17H4l4 4',
-    voltar: 'M20 12H5M11 6l-6 6 6 6', editar: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', salvar: 'M6 3h12v18l-6-4-6 4z'
+    voltar: 'M20 12H5M11 6l-6 6 6 6', enviar: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14l5-5', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z', conversa: 'M4 5h16v11H9l-5 4z', sair: 'M10 4H5v16h5M14 8l4 4-4 4M9 12h9', retomar: 'M4 12a8 8 0 108-8H7M10 1L7 4l3 3', editar: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', salvar: 'M6 3h12v18l-6-4-6 4z'
   };
   function icone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONES[n] + '"/></svg>'; }
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
@@ -491,7 +491,7 @@
 
   function abrirCandidatura(vagaId) {
     var v = vaga(vagaId);
-    abrirJanela(v.titulo, perguntaEnvio(v) + '<div><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>');
+    dialogo({ titulo: 'Candidatar-se', icone: 'enviar', vaga: v.id, corpo: perguntaEnvio(v) + '<div class="dlg-botoes"><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>' });
   }
   // popup da vaga no Início: descrição com rolagem e envio no rodapé
   var vagaAberta = null;
@@ -705,6 +705,14 @@
     vagaAberta = null;
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
   }
+  function dialogo(o) {
+    var v = o.vaga && vaga(o.vaga);
+    abrirJanela(o.titulo, '<span class="dlg-icone" aria-hidden="true">' + icone(o.icone) + '</span>' +
+      (v ? '<div class="dlg-vaga"><b>' + esc(v.titulo) + '</b><span>' + D.areas[v.area] + ' · ' + idVaga(v) + '</span></div>' : '') +
+      (o.pontos ? '<ul class="limpa dlg-pontos">' + o.pontos.map(function (p) {
+        return '<li><span aria-hidden="true">' + icone(p[0]) + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>';
+      }).join('') + '</ul>' : '') + o.corpo, 'dialogo ' + (o.tom || ''));
+  }
   function janelaRumo() {
     abrirJanela('Meus interesses', contadorInteresses() + chipsRumo() +
       '<div class="rodape-int"><button type="button" class="texto" data-acao="limpar-int">Limpar</button><button type="button" data-acao="fechar">Pronto</button></div>', 'interesses');
@@ -788,7 +796,7 @@
     fechar: function () { fecharJanela(); },
     trocar: function () { location.hash = 'entrada'; },
     reiniciar: function () {
-      abrirJanela('Reiniciar demonstração', '<p>Tudo o que você alterou será apagado.</p><div class="linha"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>');
+      dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
       E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; busca = ''; abertos = {};
@@ -860,13 +868,13 @@
 
     'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
-      abrirJanela('Informar sua liderança direta',
-        (vaga(id).lider === eu().lider
-          ? '<p>Sua liderança direta é quem contrata para a vaga de <b>' + esc(vaga(id).titulo) + '</b> e já vê a candidatura. Ao informar, não é possível desfazer.</p>'
-          : '<p>Se possível, converse com ela antes. Ao informar, ela passa a ver sua candidatura a <b>' + esc(vaga(id).titulo) + '</b> e não é possível desfazer.</p>' +
-            '<p>Se você avançar para a entrevista sem informar, ela será informada automaticamente.</p>') +
-        '<div class="linha"><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar</button>' +
-        '<button type="button" class="sec" data-acao="fechar">Agora não</button></div>');
+      var propria = vaga(id).lider === eu().lider;
+      dialogo({ titulo: 'Informar sua liderança direta', icone: 'enviar', vaga: id,
+        pontos: propria
+          ? [['olho', 'Hoje', 'É quem contrata para esta vaga e já vê a candidatura.'], ['enviar', 'Ao informar', 'Não é possível desfazer.']]
+          : [['conversa', 'Antes', 'Se possível, converse com ela.'], ['olho', 'Ao informar', 'Ela passa a ver sua candidatura. Não é possível desfazer.'],
+            ['sino', 'Na entrevista', 'Se você não informar antes, ela será informada automaticamente.']],
+        corpo: '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Informar</button></div>' });
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
@@ -876,10 +884,9 @@
     'fechar-aviso': function (id) { marcarAviso(id, true); },
     'abrir-aviso': function (id) { marcarAviso(id, false); },
     retirar: function (id) {
-      abrirJanela('Desistir da candidatura',
-        '<p>Você vai desistir da vaga de <b>' + esc(vaga(id).titulo) + '</b>. Se retomar depois, a candidatura volta para a etapa Enviada.</p>' +
-        '<div class="linha"><button type="button" data-acao="retirar-ok" data-id="' + id + '">Desistir</button>' +
-        '<button type="button" class="sec" data-acao="fechar">Voltar</button></div>');
+      dialogo({ titulo: 'Desistir da candidatura', icone: 'sair', tom: 'saida', vaga: id,
+        pontos: [['retomar', 'Se retomar depois', 'A candidatura volta para a etapa Enviada.']],
+        corpo: '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button" class="perigo" data-acao="retirar-ok" data-id="' + id + '">Desistir</button></div>' });
     },
     'retirar-ok': function (id) {
       var c = minhaCandidatura(id);
