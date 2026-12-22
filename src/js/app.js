@@ -68,22 +68,15 @@
   // nota final no formato da Mereo
   function nota(n) { return n === null ? '–' : n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }); }
   function anel(r, vg) {
-    if (leituraDe(vg) !== 'competencias') return '';
+    if (alcanceDe(vg) !== 'candidatura') return '';
     var v = r.nota === null ? 0 : Math.round(r.nota / 4 * 100);
     var frase = r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' de 4';
     return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica(frase + '. Clique para ver.') + ' aria-label="' + frase + '. Ver competências">' +
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + nota(r.nota) + '</b></button>';
   }
-  // cada vaga fala a língua de um módulo: competências, sucessão (prontidão) ou só o nível
-  function leituraDe(v) { return M.leitura(eu(), v.degrau); }
-  function prontidaoDe(v) { return (E.prontidao || []).filter(function (i) { return i.pessoa === EU && i.vaga === v.id; })[0] || null; }
-  function selo(v, r) {
-    var tipo = leituraDe(v), textos = D.base.prontidao.textos;
-    if (tipo === 'competencias') return farol(r) + (v.degrau > M.degrau(eu().cargo) ? '<small class="cargo-atual">' + textos.cargoAtual + '</small>' : '');
-    if (tipo === 'abaixo') return '<span class="nivel-vaga">' + textos.abaixo + '</span>';
-    var i = prontidaoDe(v);
-    return '<span class="nivel-vaga' + (i ? ' indicada' : '') + '">' + (i ? textos.indicada + i.faixa : textos.sem) + '</span>';
-  }
+  // a nota aparece só nas vagas que aceitam candidatura
+  function alcanceDe(v) { return M.alcance(eu(), v.degrau); }
+  function selo(v, r) { return alcanceDe(v) === 'candidatura' ? farol(r) : ''; }
   function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança direta e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
 
   function candidaturasMinhas() { return E.candidaturas.filter(function (c) { return c.pessoa === EU; }); }
@@ -91,11 +84,11 @@
     return candidaturasMinhas().filter(function (c) { return c.vaga === vagaId && c.situacao !== 'retirada'; })[0];
   }
   function ativa(c) { return ['enviada', 'analise', 'entrevista', 'alinhamento'].indexOf(c.situacao) > -1; }
-  // primeiro as que aceitam candidatura (pela faixa), depois prontidão, depois as de nível abaixo
+  // primeiro as que aceitam candidatura (pela faixa), depois as muito acima, depois as de nível abaixo
   function ordemLeitura(x) {
-    var tipo = leituraDe(x.v);
-    if (tipo === 'competencias') return x.r.faixa.ordem;
-    return tipo === 'abaixo' ? 6 : barrada(x.v) ? 5 : 4;
+    var tipo = alcanceDe(x.v);
+    if (tipo === 'candidatura') return x.r.faixa.ordem;
+    return tipo === 'abaixo' ? 5 : 4;
   }
   function vagasOrdenadas() {
     return D.vagas.filter(function (v) { return v.lider !== EU; })
@@ -424,15 +417,11 @@
       itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
     app.querySelector('.lista-vagas').scrollTop = posicao;
   }
-  function indicadaPor(v) {
-    var i = leituraDe(v) === 'prontidao' && prontidaoDe(v);
-    return i ? '<span class="pequeno">indicada por ' + esc(nomeDe(v.lider)) + ' (gestor da vaga) em ' + diaMes(i.data) + '</span>' : '';
-  }
   // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
     // sem comparação de notas quando a vaga não é do mesmo nível nem do próximo
-    var tipoLeitura = leituraDe(v), compara = tipoLeitura === 'competencias';
+    var tipoAlcance = alcanceDe(v), compara = tipoAlcance === 'candidatura';
     var processo = c || candidaturasMinhas().filter(function (x) { return x.vaga === v.id; })[0];
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var botaoPdi = function (i) {
@@ -442,7 +431,7 @@
     };
     var linha = function (i) {
       if (!compara) return '<li class="simples"><span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
-        (tipoLeitura === 'prontidao' ? '<span class="acao">' + botaoPdi(i) + '</span>' : '') + '</li>';
+        (tipoAlcance === 'acima' ? '<span class="acao">' + botaoPdi(i) + '</span>' : '') + '</li>';
       var quem = i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação';
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</i>' +
         '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
@@ -479,7 +468,7 @@
     });
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeDe(v.lider)]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + selo(v, r) + indicadaPor(v) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + selo(v, r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
       (compara ? placar : '') +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
@@ -495,14 +484,11 @@
   /* ---------- candidatura ---------- */
   function criterios(v) { return M.foraDoCriterio(eu(), v, D.HOJE, D.base.elegibilidade.mesesNoCargo); }
   function avisoElegibilidade(v) {
-    var fora = criterios(v).filter(function (f) { return f !== 'nivel' || barrada(v); }), textos = D.base.elegibilidade.textos;
+    var fora = criterios(v), textos = D.base.elegibilidade.textos;
     return fora.length ? '<p class="elegibilidade">' + fora.map(function (f) { return textos[f]; }).join(' ') + '</p>' : '';
   }
-  // abaixo do nível não aceita; muito acima só com a indicação mais curta do gestor; tempo no cargo só avisa
-  function barrada(v) {
-    var tipo = leituraDe(v), i = prontidaoDe(v);
-    return tipo === 'abaixo' || (tipo === 'prontidao' && (!i || i.faixa !== D.base.prontidao.liberaCandidatura));
-  }
+  // aceita do nível atual até dois acima; tempo no cargo só avisa
+  function barrada(v) { return alcanceDe(v) !== 'candidatura'; }
   // a pergunta aparece sempre, inclusive quando a vaga é da própria liderança direta
   function perguntaEnvio(v) {
     if (barrada(v)) return avisoElegibilidade(v);

@@ -105,8 +105,8 @@
   }
   // O que a plataforma sugere sozinha: o nível atual ou o próximo da hierarquia
   function proximo(pessoa, d) { var meu = degrau(pessoa.cargo); return d >= meu && d <= meu + 1; }
-  // Que leitura a vaga pede: competências (mesmo nível ou um acima), prontidão (muito acima) ou nível abaixo
-  function leitura(pessoa, d) { return proximo(pessoa, d) ? 'competencias' : d > degrau(pessoa.cargo) ? 'prontidao' : 'abaixo'; }
+  // Onde a vaga aceita candidatura: do nível atual até dois acima. Fora disso, acima ou abaixo
+  function alcance(pessoa, d) { var meu = degrau(pessoa.cargo); return d < meu ? 'abaixo' : d > meu + 2 ? 'acima' : 'candidatura'; }
   // A própria posição da pessoa em outro time não é próximo passo
   function mesmaPosicao(pessoa, vaga) { return pessoa.area === vaga.area && funcao(pessoa.cargo) === vaga.funcao && degrau(pessoa.cargo) === vaga.degrau; }
   // Ordem das recomendações: interesse, depois subir de nível, depois a mesma área, depois a aderência
@@ -118,7 +118,7 @@
     var faixa = avaliar(pessoa, vaga).faixa.id;
     return proximo(pessoa, vaga.degrau) && !mesmaPosicao(pessoa, vaga) && (faixa === 'agora' || faixa === 'breve');
   }
-  // Elegibilidade (fora da nota): tempo no cargo atual e vaga do mesmo nível ou um acima
+  // Elegibilidade (fora da nota): tempo no cargo atual e vaga do mesmo nível até dois acima
   function foraDoCriterio(pessoa, vaga, hoje, meses) {
     var atual = (pessoa.historico || []).filter(function (h) { return !h[2]; }).slice(-1)[0];
     var inicio = atual ? atual[1] : pessoa.admissao;
@@ -126,7 +126,7 @@
     limite.setUTCMonth(limite.getUTCMonth() - meses);
     var fora = [];
     if (inicio > limite.toISOString().slice(0, 10)) fora.push('tempo');
-    if (!proximo(pessoa, vaga.degrau)) fora.push('nivel');
+    if (alcance(pessoa, vaga.degrau) !== 'candidatura') fora.push('nivel');
     return fora;
   }
   // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
@@ -146,5 +146,5 @@
     return t;
   }
 
-  global.Matching = { leitura: leitura, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

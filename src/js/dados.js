@@ -583,12 +583,6 @@
       mesesNoCargo: 6,
       textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
     },
-    // prontidão: faixas do módulo Sucessão (até quatro); quem indica é o gestor da vaga
-    prontidao: {
-      faixas: ['Imediato', 'Curto prazo', 'Médio prazo', 'Longo prazo'],
-      liberaCandidatura: 'Imediato',
-      textos: { indicada: 'Prontidão: ', sem: 'Sem indicação de prontidão', abaixo: 'Nível abaixo do seu cargo', cargoAtual: 'Competências avaliadas no seu cargo atual' }
-    },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
     // faixa de classificação: intervalos da nota final
@@ -680,16 +674,7 @@
       if (v) estado.candidaturas.push({ pessoa: id, vaga: v.id, alinhamento: 'sigilo', situacao: s[0], data: s[3], movimento: s[4] });
     });
   }
-  // indicações fictícias de prontidão para a persona inicial, feitas pelo gestor de cada vaga
-  function indicarProntidao(M, estado) {
-    var p = estado.pessoas.filter(function (x) { return x.id === base.personaInicial; })[0], meu = M.degrau(p.cargo);
-    estado.prontidao = [['Imediato', 2, p.area], ['Médio prazo', 3, p.area], ['Curto prazo', 2, 'mkt']].map(function (x) {
-      var v = vagas.filter(function (v) { return v.area === x[2] && v.degrau === meu + x[1] && v.lider !== p.id; })[0];
-      return v ? { pessoa: p.id, vaga: v.id, faixa: x[0], data: '2026-11-30' } : null;
-    }).filter(Boolean);
-  }
   function prepararEstado(M, estado, ids) {
-    indicarProntidao(M, estado);
     ids.forEach(function (id) {
       finalizar(M, estado, id);
       if (id === base.personaInicial) return;

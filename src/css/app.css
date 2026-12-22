@@ -538,14 +538,7 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
   .criterio, .pe-painel { padding-left:14px; padding-right:14px; }
 }
 
-/* ---------- leitura da vaga: competências, prontidão ou nível ---------- */
-.nivel-vaga { display:inline-block; margin-top:6px; border-radius:20px; padding:1px 10px; font-size:.72rem; font-weight:700; background:#F0F0F2; color:var(--texto2); }
-.nivel-vaga.indicada { background:#EFEAFD; color:#4A1FB8; }
-.cargo-atual { display:block; width:100%; margin-top:4px; font-size:.7rem; color:var(--texto2); }
-.painel .vaga-cartao .selos { flex-direction:column; align-items:flex-start; gap:0; }
-.painel .vaga-cartao .nivel-vaga { margin:0; }
-.status-vaga .nivel-vaga, .lista-vagas .nivel-vaga { margin:0; }
-.status-vaga .cargo-atual { width:auto; margin:0; }
+/* ---------- leitura da vaga por nível ---------- */
 .comps li.simples { grid-template-columns:minmax(0,1fr) 80px auto; }
 .comps li.simples .acao { grid-column:auto; }
 .cab-comps.simples { grid-template-columns:minmax(0,1fr) 80px auto; }
