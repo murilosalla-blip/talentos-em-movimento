@@ -315,7 +315,7 @@
     var vagas = todas.length
       ? '<div class="grade-vagas">' + todas.slice(0, 4).map(cartaoVaga).join('') + '</div><div class="pe-painel"><span>Mostrando ' + Math.min(4, todas.length) + ' de ' + todas.length + '</span>' +
         '<button type="button" class="texto" data-acao="ver-todas" data-id="' + g + '">' + (todas.length > 1 ? 'Ver todas as ' + todas.length + ' vagas' : 'Ver a vaga') + ' →</button></div>'
-      : '<p class="sem-itens">' + (g === 0 ? 'Escolha uma área para ver vagas aqui.' : 'Nenhuma outra vaga aderente agora.') + '</p>';
+      : '<p class="sem-itens">' + (g !== 0 ? 'Nenhuma outra vaga aderente agora.' : p.rumo.areas.length || p.rumo.niveis.length ? 'Nenhuma vaga para esses interesses agora.' : 'Escolha uma área para ver vagas aqui.') + '</p>';
 
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
