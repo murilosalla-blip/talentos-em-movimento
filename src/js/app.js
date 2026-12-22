@@ -256,7 +256,7 @@
       '<div class="titulo-vaga">' + anel(r, v) + '<div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + D.areas[v.area] + ' · ' + idVaga(v) + '</p></div></div>' +
       '<div class="linha">' + farol(r.faixa) + tagGestor(c) + '</div>' +
       etapas(c) +
-      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' && !c.avisoFechado ? '<p class="orientacao">Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>' : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">Caso ainda não tenha feito, sugerimos que realize o alinhamento com ela.<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura. Você pode desfazer em seguida.') + '>Desistir</button></p></article>';
   }
@@ -769,6 +769,14 @@
   }
 
   /* ---------- eventos ---------- */
+  // fecha ou reabre a mensagem da entrevista, mantendo o foco no controle que ficou no lugar
+  function marcarAviso(id, fechado) {
+    var c = minhaCandidatura(id);
+    if (c) c.avisoFechado = fechado;
+    salvar(); desenhar();
+    var b = app.querySelector('[data-acao="' + (fechado ? 'abrir' : 'fechar') + '-aviso"][data-id="' + id + '"]');
+    if (b) b.focus({ preventScroll: true });
+  }
   var ACOES = {
     ajuda: ajuda,
     menu: function () {
@@ -862,7 +870,8 @@
       if (c) { c.alinhamento = 'sim'; c.dataAlinhamento = D.HOJE; }
       salvar(); fecharJanela(); desenhar(); avisar('Alinhamento registrado. Sua liderança direta agora acompanha sua candidatura.');
     },
-    'fechar-aviso': function (id) { var c = minhaCandidatura(id); if (c) c.avisoFechado = true; salvar(); desenhar(); },
+    'fechar-aviso': function (id) { marcarAviso(id, true); },
+    'abrir-aviso': function (id) { marcarAviso(id, false); },
     retirar: function (id) {
       var c = minhaCandidatura(id), antes = foto();
       if (c) c.situacao = 'retirada';
