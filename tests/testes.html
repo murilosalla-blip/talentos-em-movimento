@@ -73,8 +73,16 @@
     alvo.rumo = { areas: D.areasVagas, cargos: [] };
     var doAlcance = D.vagas.filter(function (v) { return M.quer(alvo, v); });
     t('Há 50 vagas e 7 áreas', D.vagas.length === 50 && D.areasVagas.length === 7, D.vagas.length + ' vagas');
-    t('Todas as áreas marcadas mostram muitas vagas', doAlcance.length >= 25, doAlcance.length + ' no alcance');
-    t('Interesses respeitam o alcance (pleno até dois acima)', doAlcance.every(function (v) { return v.degrau >= 4 && v.degrau <= 6; }));
+    var comCargos = copia(alvo); comCargos.rumo.cargos = []; D.areasVagas.forEach(function (a) { M.possiveis(pessoa('marina'), D.cargos[a]).forEach(function (c) { comCargos.rumo.cargos.push(a + '|' + c[0]); }); });
+    var marcadas = D.vagas.filter(function (v) { return M.quer(comCargos, v); }).length;
+    t('Todos os cargos marcados mostram muitas vagas', marcadas >= 25, marcadas + ' vagas');
+    var sugeridas = D.vagas.filter(function (v) { return M.sugerivel(pessoa('marina'), v); });
+    t('Combinam: nunca acima do próximo nível nem coordenação para pleno', sugeridas.length > 0 && sugeridas.every(function (v) { return v.degrau >= 4 && v.degrau <= 5 && !/^(Coordena|Supervis|Gerente|Head|Diretor)/.test(v.titulo); }), sugeridas.length + ' sugeridas');
+    t('Combinam: todas as obrigatórias atendidas', sugeridas.every(function (v) { return M.avaliar(pessoa('marina'), v).itens.every(function (i) { return !i.essencial || i.atende; }); }));
+    t('Toda liderança exige Liderança como obrigatória', D.vagas.filter(function (v) { return /^(Coordena|Supervis|Gerente|Head|Diretor)/.test(v.titulo); }).every(function (v) { return v.exigencias.some(function (e) { return e.competencia === 'pes' && e.essencial; }); }));
+    var senior = copia(pessoa('marina')); senior.cargo = 'Analista Comercial Sênior'; senior.competencias.pes = { nivel: 2, origem: 'avaliada' };
+    t('Sênior sem Liderança não recebe sugestão de coordenação', D.vagas.every(function (v) { return !(M.sugerivel(senior, v) && /^(Coordena|Supervis)/.test(v.titulo)); }));
+    t('Área sem cargo marcado: só o nível atual e o próximo', doAlcance.every(function (v) { return v.degrau >= 4 && v.degrau <= 5; }));
     t('Nada abaixo do nível é sugerido à pessoa', !M.alcance(pessoa('marina'), 1) && !M.alcance(pessoa('marina'), 3) && M.alcance(pessoa('marina'), 4) && !M.alcance(pessoa('marina'), 7));
     t('Nomes de vaga não se repetem', new Set(D.vagas.map(function (v) { return v.titulo; })).size === D.vagas.length);
     var mkt = function (d) { return D.vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === d; })[0]; };

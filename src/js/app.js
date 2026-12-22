@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v6';
+  var CHAVE = 'talentos-v7';
   var EU = 'marina';
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -18,7 +18,7 @@
       candidaturas: [
         { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: D.HOJE, movimento: D.HOJE },
         { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
-        { pessoa: 'marina', vaga: 'cs-coord', alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
+        { pessoa: 'marina', vaga: D.vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id, alinhamento: 'sigilo', situacao: 'entrevista', data: '2026-12-04', movimento: '2026-12-21' },
         { pessoa: 'marina', vaga: 'contas', alinhamento: 'proprio', situacao: 'recusada', data: '2026-10-05', movimento: '2026-10-28' }
       ],
       salvas: [], convites: []
@@ -95,13 +95,13 @@
   function ativa(c) { return ['enviada', 'analise', 'entrevista'].indexOf(c.situacao) > -1; }
   function vagasOrdenadas() {
     return D.vagas.filter(function (v) { return v.lider !== EU; })
-      .map(function (v) { return { v: v, r: M.avaliar(eu(), v), quer: M.quer(eu(), v), perto: M.alcance(eu(), v.degrau) }; })
+      .map(function (v) { return { v: v, r: M.avaliar(eu(), v), quer: M.quer(eu(), v), sugerir: M.sugerivel(eu(), v) }; })
       .sort(function (a, b) { return a.r.faixa.ordem - b.r.faixa.ordem || b.r.aderencia - a.r.aderencia; });
   }
   var GRUPOS_VAGA = [
     ['Com base nos seus interesses', function (x) { return x.quer; }],
-    ['Combinam com seu perfil', function (x) { return !x.quer && x.perto && x.r.faixa.ordem < 2; }],
-    ['Outras vagas', function (x) { return !x.quer && !(x.perto && x.r.faixa.ordem < 2); }]
+    ['Combinam com seu perfil', function (x) { return !x.quer && x.sugerir; }],
+    ['Outras vagas', function (x) { return !x.quer && !x.sugerir; }]
   ];
 
   // Colegas que saíram de um cargo como o meu e hoje estão na área da vaga
@@ -255,7 +255,7 @@
   }
   // O gap que, desenvolvido, melhora a aderência no maior número de vagas
   function gapQueAbre() {
-    var p = eu(), vagas = D.vagas.filter(function (v) { return v.lider !== EU && !minhaCandidatura(v.id) && M.alcance(p, v.degrau); });
+    var p = eu(), vagas = D.vagas.filter(function (v) { return v.lider !== EU && !minhaCandidatura(v.id) && M.proximo(p, v.degrau); });
     return Object.keys(D.competencias).map(function (k) {
       var melhora = vagas.filter(function (v) {
         var ex = v.exigencias.filter(function (e) { return e.competencia === k; })[0];
@@ -318,7 +318,7 @@
         (andamento.length ? andamento.map(cartaoCandidatura).join('') : '<div class="cartao"><p class="sub">Nenhuma candidatura em andamento.</p></div>') + finalizadas) +
       coluna('Com base nos seus interesses', 'Vagas nas áreas e cargos que você marcou como interesse.', '<span class="conta">' + interesses.length + '</span><button type="button" class="chip" data-acao="rumo"' + dica('Escolher áreas e cargos de interesse.') + '>Editar</button>',
         lista(interesses, 'Marque áreas e cargos para ver vagas aqui.')) +
-      coluna('Combinam com seu perfil', 'Vagas do seu nível até dois acima, aderentes às suas competências e fora dos interesses marcados.', '<span class="conta">' + combinam.length + '</span>',
+      coluna('Combinam com seu perfil', 'Só vagas do seu nível ou do próximo em que você atende todas as competências obrigatórias, fora dos seus interesses.', '<span class="conta">' + combinam.length + '</span>',
         lista(combinam, 'Nenhuma outra vaga aderente agora.')) +
       '</div>' + (extras ? '<h2 class="para-voce">Para você</h2><div class="cartoes">' + extras + '</div>' : ''));
     [].forEach.call(app.querySelectorAll('.lista-coluna'), function (e, i) { e.scrollTop = posicoes[i] || 0; });
