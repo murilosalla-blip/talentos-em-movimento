@@ -834,7 +834,90 @@
     return { meses: meses, historico: marcos };
   }
 
+  // Desenvolvimento: autoavaliações, PDI, metas, OKRs e ciclos fictícios
+  var PRAZO_AVALIACAO = '2027-01-31';
+  // faixas de farol do atingimento
+  function faixaFarol(v) { return v >= 100 ? 'verde' : v >= 80 ? 'azul' : v >= 50 ? 'amarelo' : 'vermelho'; }
+  function realizadoDe(m) {
+    var l = (m.lanc || []).slice().sort(function (a, b) { return a.mes < b.mes ? -1 : 1; });
+    if (!l.length) return null;
+    var soma = l.reduce(function (s, x) { return s + x.valor; }, 0);
+    return m.agreg === 'soma' ? soma : m.agreg === 'media' ? Math.round(soma / l.length * 100) / 100 : l[l.length - 1].valor;
+  }
+  function atingimentoDe(m) {
+    var r = realizadoDe(m);
+    if (r === null || !m.previsto) return null;
+    return Math.round((m.sentido === 'menor' ? (r ? m.previsto / r : 1) : r / m.previsto) * 100);
+  }
+  function mediaPonderada(metas) {
+    var l = metas.filter(function (m) { return (m.status === 'validada' || m.status === 'avaliada') && atingimentoDe(m) !== null; });
+    var peso = l.reduce(function (s, m) { return s + m.peso; }, 0);
+    return peso ? Math.round(l.reduce(function (s, m) { return s + atingimentoDe(m) * m.peso; }, 0) / peso) : null;
+  }
+  // o resultado do ciclo nasce dos números: competências (1 a 4) e metas (%)
+  function resultadoDe(comp, metas) {
+    if (comp < 2.5 || metas < 80) return 'Abaixo do esperado';
+    return comp >= 3.5 && metas >= 100 ? 'Acima do esperado' : 'Dentro do esperado';
+  }
+  function feedbackDe(metas, melhor, pior, comp) {
+    var t = metas >= 100 ? 'Você superou as metas (' + metas + '%).' : metas >= 80 ? 'Metas perto do combinado (' + metas + '%).' : metas >= 50 ? 'Metas abaixo do combinado (' + metas + '%).' : 'Metas muito abaixo do combinado (' + metas + '%).';
+    t += ' Competências em ' + comp.toFixed(1).replace('.', ',') + ' de 4' + (comp < 2.5 ? ', abaixo do esperado.' : comp >= 3.5 ? ', acima do esperado.' : ', dentro do esperado.');
+    if (melhor && melhor[1] >= 3) t += ' Destaque em ' + competencias[melhor[0]] + '.';
+    if (pior && pior[1] < 3) t += ' Prioridade para o próximo ciclo: ' + competencias[pior[0]] + '.';
+    return t;
+  }
+  var OKR_EMPRESA = [
+    { id: 'o1', objetivo: 'Melhorar a experiência de entrada de clientes', krs: [['Clientes ativados em até 30 dias', 90, 'pct'], ['Nota de satisfação na entrada', 9, 'numero']] },
+    { id: 'o2', objetivo: 'Crescer a receita recorrente', krs: [['Renovações fechadas', 120, 'numero'], ['Receita de expansão', 300000, 'reais']] },
+    { id: 'o3', objetivo: 'Responder o cliente mais rápido', krs: [['Chamados resolvidos no primeiro contato', 75, 'pct'], ['Chamados atendidos no prazo', 95, 'pct']] },
+    { id: 'o4', objetivo: 'Desenvolver o time por dentro', krs: [['Ações de PDI concluídas', 80, 'pct'], ['Horas de treinamento por pessoa', 24, 'horas']] },
+    { id: 'o5', objetivo: 'Tornar a operação mais eficiente', krs: [['Processos revisados', 12, 'numero'], ['Retrabalho evitado', 30, 'pct']] }
+  ];
+  function lancamentos(valores) { return valores.map(function (v, j) { return { mes: '2026-' + ('0' + (j + 1)).slice(-2), valor: v, obs: '' }; }); }
+  // rampa até o valor final, mês a mês
+  function rampa(fim, meses) { var l = []; for (var j = 1; j <= meses; j++) l.push(Math.round(fim * (0.9 + 0.1 * j / meses))); l[meses - 1] = fim; return l; }
+  pessoas.forEach(function (p, i) {
+    Object.keys(p.competencias).forEach(function (k, n) {
+      var c = p.competencias[k];
+      if (c.origem === 'avaliada' && !c.auto && n % 4 !== 3) c.auto = Math.max(1, Math.min(4, c.nota + (n % 3 === 1 ? 1 : 0)));
+    });
+    var base_ = p.resultados.metas, peso = Math.floor(100 / base_.length);
+    p.metas = base_.map(function (m, j) {
+      return { objetivo: m[0], indicador: m[0], peso: j ? peso : 100 - peso * (base_.length - 1), previsto: 100, unidade: 'pct', sentido: 'maior', agreg: 'ultimo', status: 'validada', lanc: lancamentos(rampa(m[1], 11)) };
+    });
+    p.okrs = [{ id: OKR_EMPRESA[i % 5].id, status: 'validada', krs: OKR_EMPRESA[i % 5].krs.map(function (k, j) { var alvo = Math.round(k[1] * (j ? 0.62 : 0.88)); return { nome: k[0], previsto: k[1], unidade: k[2], agreg: 'ultimo', sentido: 'maior', lanc: lancamentos(rampa(alvo, 4)) }; }) }];
+    p.pdiInfo = {};
+    p.pdi.forEach(function (t) {
+      var andamento = (p.pdiAndamento || []).indexOf(t) > -1;
+      p.pdiInfo[t] = { inicio: '2026-10-05', fim: '2027-01-29', progresso: andamento ? 40 : 0, status: andamento ? 'andamento' : 'aprovacao', hist: andamento ? [{ data: '2026-11-20', pct: 40, obs: '' }] : [] };
+    });
+    if (p.id === base.personaInicial) {
+      var feita = acoes.pla, espera = acoes.pes;
+      if (feita && p.pdi.indexOf(feita) < 0) { p.pdi.push(feita); p.pdiInfo[feita] = { inicio: '2026-03-02', fim: '2026-08-28', progresso: 100, status: 'concluida', evidencias: 'Certificado anexado ao processo', hist: [{ data: '2026-05-15', pct: 50, obs: '' }, { data: '2026-08-21', pct: 100, obs: 'Plano apresentado ao time' }] }; }
+      if (espera && p.pdi.indexOf(espera) < 0) { p.pdi.push(espera); p.pdiInfo[espera] = { inicio: '2027-01-11', fim: '2027-04-30', progresso: 0, status: 'aprovacao', como: 'Conduzir a reunião semanal do time', hist: [] }; }
+      p.metas[0].previsto = 90; p.metas[0].peso = 30; p.metas[0].lanc = lancamentos([88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 97.2]);
+      p.metas[1].peso = 25;
+      p.metas.push({ objetivo: 'Receita de renovação da carteira', indicador: 'Valor renovado no ano', peso: 25, previsto: 480000, unidade: 'reais', sentido: 'maior', agreg: 'soma', status: 'validada', lanc: lancamentos([28000, 31000, 30000, 35000, 33000, 36000, 34000, 37000, 36000, 38000, 36400]) });
+      p.metas.push({ objetivo: 'Reduzir o tempo de resposta ao cliente', indicador: 'Horas até a primeira resposta', peso: 20, previsto: 8, unidade: 'horas', sentido: 'menor', agreg: 'media', status: 'aprovacao', lanc: [] });
+    }
+    // ciclos anteriores já liberados
+    var comps = Object.keys(p.competencias).sort();
+    p.ciclos = [2025, 2024].filter(function (ano) { return p.admissao < ano + '-07-01'; }).map(function (ano, idx) {
+      var notas = {};
+      // só o que o líder avaliou, com evolução de um ciclo para o outro
+      var avaliadas = comps.filter(function (k) { return p.competencias[k].origem === 'avaliada'; });
+      avaliadas.forEach(function (k, n) { notas[k] = Math.max(1, p.competencias[k].nota - (idx ? (n % 3 !== 2 ? 1 : 0) : (n % 3 === 1 ? 1 : 0))); });
+      var ordem = avaliadas.slice().sort(function (a, b) { return notas[b] - notas[a]; });
+      var metas = [['Meta principal da função', [[108, 92, 71, 99, 62][i % 5], [88, 74, 55, 86, 47][i % 5]][idx]], ['Qualidade das entregas', [[96, 86, 77, 103, 70][i % 5], [90, 68, 61, 92, 52][i % 5]][idx]]];
+      var media = Math.round((metas[0][1] + metas[1][1]) / 2), comp_ = avaliadas.length ? avaliadas.reduce(function (s, k) { return s + notas[k]; }, 0) / avaliadas.length : 0;
+      return { ciclo: String(ano), notas: notas, metas: metas, comp: Math.round(comp_ * 100) / 100, atingimento: media, okr: [[84, 92, 66, 101][i % 4], [70, 78, 51, 88][i % 4]][idx],
+        pdi: ordem.slice(-2).filter(function (k) { return acoes[k]; }).map(function (k) { return acoes[k]; }),
+        resultado: resultadoDe(comp_, media), feedback: feedbackDe(media, [ordem[0], notas[ordem[0]]], [ordem[ordem.length - 1], notas[ordem[ordem.length - 1]]], comp_) };
+    });
+  });
+
   global.Dados = {
+    PRAZO: PRAZO_AVALIACAO, farol: faixaFarol, realizado: realizadoDe, atingimento: atingimentoDe, mediaMetas: mediaPonderada, resultado: resultadoDe, okrEmpresa: OKR_EMPRESA,
     holerite: holerite,
     base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,

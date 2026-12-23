@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v25';
+  var CHAVE = 'talentos-v26';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -838,7 +838,7 @@
   function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
   var PF = { perfil: 'visao', dev: 'comp', filtro: 'todas' };
   var PF_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  var PF_DEV = [['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Desempenho e metas']];
+  var PF_DEV = [['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho']];
   var PF_NIVEL_IDIOMA = ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo'];
   var PF_GRAUS = ['Ensino médio', 'Técnico', 'Graduação', 'Pós-graduação / MBA', 'Mestrado', 'Doutorado'];
   function pfMes(d) { return d ? PF_MESES[Number(d.slice(5, 7)) - 1] + '/' + d.slice(0, 4) : 'atual'; }
@@ -984,45 +984,305 @@
     var tem = eu().pdi.indexOf(D.acoes[k]) > -1;
     return '<button type="button" class="' + (tem ? 'texto' : 'sec mini') + '" data-acao="' + (tem ? 'remover-pdi' : 'pdi') + '" data-id="' + k + '">' + (tem ? 'Excluir ação' : 'Cadastrar ação de PDI') + '</button>';
   }
-  function pfCompetencias() {
-    var p = eu(), minhas = Object.keys(p.competencias);
-    var conta = { todas: minhas.length, desenvolver: minhas.filter(function (k) { return p.competencias[k].nota < 3; }).length, atende: minhas.filter(function (k) { return p.competencias[k].nota === 3; }).length, supera: minhas.filter(function (k) { return p.competencias[k].nota === 4; }).length };
-    var passa = function (k) { var n = p.competencias[k].nota; return PF.filtro === 'todas' || (PF.filtro === 'desenvolver' && n < 3) || (PF.filtro === 'atende' && n === 3) || (PF.filtro === 'supera' && n === 4); };
-    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['desenvolver', 'A desenvolver'], ['atende', 'Atende o esperado'], ['supera', 'Supera o esperado']].map(function (f) { return '<button type="button" data-acao="pf-filtro" data-id="' + f[0] + '" aria-pressed="' + (PF.filtro === f[0]) + '">' + f[1] + ' <em>' + conta[f[0]] + '</em></button>'; }).join('') + '</div>';
-    var barra = minhas.length ? '<div class="pf-mapa">' + [1, 2, 3, 4].map(function (n) { var q = minhas.filter(function (k) { return p.competencias[k].nota === n; }).length; return q ? '<i class="n' + n + '" style="flex:' + q + '"' + dica(q + ' · ' + ESCALA[n - 1]) + '>' + q + '</i>' : ''; }).join('') + '</div>' : '';
-    var cartao = function (k) {
-      var c = p.competencias[k], lider = c.origem === 'avaliada' && !modoGestor, usada = Object.keys(p.usadas).filter(function (i) { return p.usadas[i].indexOf(k) > -1; }).map(function (i) { return p.historico[i] && p.historico[i][0]; }).filter(Boolean)[0];
-      var seg = '<div class="pf-nota" role="group" aria-label="' + comp(k) + '">' + [1, 2, 3, 4].map(function (n) {
-        var cls = (n <= c.nota ? 'cheio n' + c.nota : '') + (n === 3 ? ' esperado' : '');
-        return lider ? '<span class="' + cls + '"></span>' : '<button type="button" class="' + cls + '" data-acao="' + (modoGestor ? 'gestor' : 'nivel') + '" data-id="' + k + ':' + n + '" aria-pressed="' + (c.nota === n) + '" aria-label="' + ESCALA[n - 1] + '"' + dica(n + ' · ' + ESCALA[n - 1]) + '></button>';
-      }).join('') + '</div>';
-      return '<article class="pf-comp' + (c.nota < 3 ? ' gap' : '') + '"><div class="pf-comp-topo"><h3>' + comp(k) + '</h3><span class="pf-quemav ' + (c.origem === 'avaliada' ? 'lider' : '') + '">' + (c.origem === 'avaliada' ? '✓ Avaliada pelo líder' : 'Autoavaliação') + '</span></div>' + seg + '<p class="pf-conceito">' + ESCALA[c.nota - 1] + '</p>' +
-        (usada ? '<p class="pequeno">Usada em ' + esc(usada) + '</p>' : '') + (c.nota < 3 ? pfBotaoPdi(k) : '') + '</article>';
-    };
-    var grupo = function (titulo, tipo) { var l = minhas.filter(function (k) { return D.tipoDe(k) === tipo && passa(k); }).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }); return l.length ? '<h2 class="pf-titulo">' + titulo + '</h2><div class="pf-grade">' + l.map(cartao).join('') + '</div>' : ''; };
-    var g = grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica');
-    return pfBloco('mapa', 'Seu mapa de competências', '<button type="button" class="sec mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>', barra + '<p class="pequeno">A linha marca o esperado para o seu cargo. Avaliadas pelo líder não mudam por aqui; nas demais, toque na barra para se avaliar.</p>') +
-      filtros + (g || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>') +
-      '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> simular a avaliação do líder</span></label>';
+  var DV = { filtro: 'todas', pdi: 'todas', meta: 'metas', ciclo: '2026', edit: -1 };
+  var DV_PDI = { rascunho: 'Rascunho', aprovacao: 'Aguardando líder', andamento: 'Em andamento', atrasada: 'Atrasada', concluida: 'Concluída', recusada: 'Recusada', cancelada: 'Cancelada' };
+  var DV_META = { rascunho: 'Rascunho', aprovacao: 'Aguardando líder', validada: 'Validada', recusada: 'Recusada', avaliada: 'Avaliada' };
+  var DV_UN = [['pct', 'Percentual (%)'], ['reais', 'Reais (R$)'], ['numero', 'Número'], ['horas', 'Horas'], ['dias', 'Dias']];
+  var DV_MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function dvChip(classe, texto) { return '<span class="dv-chip ' + classe + '">' + texto + '</span>'; }
+  function dvDemo() { return '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> agir como líder</span></label>'; }
+  function dvPrazo() { return '<span class="dv-prazo">Prazo da avaliação: <b>' + data(D.PRAZO) + '</b></span>'; }
+  function dvNum(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
+  function dvValor(v, u) {
+    if (v === null || v === undefined) return '—';
+    return u === 'reais' ? 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : dvNum(v) + (u === 'pct' ? '%' : u === 'horas' ? ' h' : u === 'dias' ? ' dias' : '');
   }
+  function dvMes(m) { return DV_MES[Number(m.slice(5)) - 1] + '/' + m.slice(0, 4); }
+  /* régua de atingimento: 0 a 120%, com as quatro faixas e a marca de onde está */
+  function dvRegua(v, legenda) {
+    var pos = v === null ? 0 : Math.min(v, 120) / 1.2;
+    return '<div class="dv-regua' + (v === null ? ' vazia' : '') + '"><div class="dv-faixas"><i class="vermelho"></i><i class="amarelo"></i><i class="azul"></i><i class="verde"></i>' + (v === null ? '' : '<span class="dv-marca ' + D.farol(v) + '" style="left:' + pos + '%"></span>') + '</div>' +
+      (legenda ? '<div class="dv-escala-rotulos"><span style="left:0">0</span><span style="left:41.7%">50</span><span style="left:66.7%">80</span><span style="left:83.3%">100%</span></div>' : '') + '</div>';
+  }
+  function dvPct(v) { return v === null ? '<b class="dv-pct">—</b>' : '<b class="dv-pct ' + D.farol(v) + '">' + v + '%</b>'; }
+  function dvConceito(n) { return n ? '<span class="dv-conceito n' + n + '"><em>' + n + '</em>' + ESCALA[n - 1] + '</span>' : '<span class="dv-vazio">Ainda não avaliou</span>'; }
+  function dvEscolha(acao, k, marcada, quem) {
+    return '<div class="dv-nota" role="group" aria-label="' + comp(k) + ', ' + quem + '">' + [1, 2, 3, 4].map(function (n) {
+      return '<button type="button" data-acao="' + acao + '" data-id="' + k + ':' + n + '" aria-pressed="' + (marcada === n) + '" aria-label="' + n + ', ' + ESCALA[n - 1] + '"' + dica(n + ' · ' + ESCALA[n - 1]) + '>' + n + '</button>';
+    }).join('') + '</div>' + (marcada ? '<small>' + marcada + ' · ' + ESCALA[marcada - 1] + '</small>' : '<small class="dv-vazio">Escolha uma nota</small>');
+  }
+  /* competências: cada um edita só a própria coluna */
+  function pfCompetencias() {
+    var p = eu(), todas = Object.keys(p.competencias).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
+    var testes = {
+      todas: function () { return true; },
+      avaliada: function (k) { return p.competencias[k].origem === 'avaliada'; },
+      aguarda: function (k) { return p.competencias[k].origem !== 'avaliada'; },
+      falta: function (k) { return !p.competencias[k].auto; },
+      desenvolver: function (k) { return p.competencias[k].nota < 3; }
+    };
+    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['avaliada', 'Avaliadas pelo líder'], ['aguarda', 'Aguardando o líder'], ['falta', 'Falta autoavaliação'], ['desenvolver', 'Abaixo do esperado']].map(function (f) {
+      return '<button type="button" data-acao="dv-filtro" data-id="' + f[0] + '" aria-pressed="' + (DV.filtro === f[0]) + '">' + f[1] + ' <em>' + todas.filter(testes[f[0]]).length + '</em></button>';
+    }).join('') + '</div>';
+    var linha = function (k) {
+      var c = p.competencias[k], avaliada = c.origem === 'avaliada';
+      var propria = modoGestor ? (c.auto ? dvConceito(c.auto) : '<span class="dv-vazio">Não informou</span>') : dvEscolha('dv-auto', k, c.auto, 'autoavaliação');
+      var lider = modoGestor ? dvEscolha('gestor', k, avaliada ? c.nota : 0, 'avaliação do líder') : dvConceito(avaliada ? c.nota : 0);
+      var acao = !modoGestor && c.nota < 3 ? '<span class="dv-acao">' + (p.pdi.indexOf(D.acoes[k]) > -1 ? '<button type="button" class="texto" data-acao="pf-aba" data-id="dev:pdi">Ver no PDI</button>' : pfBotaoPdi(k)) + '</span>' : '';
+      return '<tr><th scope="row">' + comp(k) + acao + '</th><td data-r="' + (modoGestor ? 'Autoavaliação do colaborador' : 'Sua autoavaliação') + '">' + propria + '</td><td data-r="Avaliação do líder">' + lider + '</td><td data-r="Situação">' +
+        dvChip(avaliada ? 'avaliada' : c.auto ? 'aguarda' : 'falta', avaliada ? 'Avaliada' : c.auto ? 'Aguardando líder' : 'Falta autoavaliação') + '</td></tr>';
+    };
+    var grupo = function (titulo, tipo) {
+      var l = todas.filter(function (k) { return D.tipoDe(k) === tipo && testes[DV.filtro](k); });
+      return l.length ? pfBloco('dv-' + tipo, titulo, '', '<table class="dv-tabela"><thead><tr><th>Competência</th><th>' + (modoGestor ? 'Autoavaliação do colaborador' : 'Sua autoavaliação') + '</th><th>Avaliação do líder</th><th>Situação</th></tr></thead><tbody>' + l.map(linha).join('') + '</tbody></table>') : '';
+    };
+    return '<div class="dv-topo">' + dvPrazo() + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>') + '</div>' + filtros +
+      '<p class="pequeno dv-escala">' + ESCALA.map(function (e, n) { return '<b>' + (n + 1) + '</b> ' + e; }).join(' · ') + '. O esperado para o cargo é 3.</p>' +
+      (grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica') || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>') + dvDemo();
+  }
+  /* PDI */
+  function dvInfo(p, t) {
+    p.pdiInfo = p.pdiInfo || {};
+    if (!p.pdiInfo[t]) p.pdiInfo[t] = { inicio: D.HOJE, fim: '2027-03-31', progresso: 0, status: 'aprovacao', hist: [] };
+    return p.pdiInfo[t];
+  }
+  function dvStatusPdi(a) { return a.status === 'andamento' && a.fim < D.HOJE ? 'atrasada' : a.status; }
   function pfPdi() {
-    var p = eu();
-    var colunas = ['pendente', 'andamento'].map(function (st) {
-      var l = p.pdi.map(function (a, i) { return { a: a, i: i }; }).filter(function (x) { return statusAcao(p, x.a) === D.base.statusPdi[st]; });
-      return '<section class="pf-coluna"><h2>' + D.base.statusPdi[st] + ' <em>' + l.length + '</em></h2>' + (l.length ? l.map(function (x) {
-        var k = competenciaDe(x.a), c = p.competencias[k];
-        return '<article class="pf-acao ' + st + '"><h3>' + comp(k) + '</h3><p>' + esc(x.a) + '</p><p class="pequeno">Hoje: ' + (c ? ESCALA[c.nota - 1] : 'Não informada') + '</p><button type="button" class="texto" data-acao="tirar-pdi" data-id="' + x.i + '">Excluir ação</button></article>';
-      }).join('') : '<p class="pf-vazio">Nenhuma ação aqui.</p>') + '</section>';
+    var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return x.a.fim < y.a.fim ? -1 : 1; });
+    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
+      return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return f[0] === 'todas' || dvStatusPdi(x.a) === f[0]; }).length + '</em></button>';
+    }).join('') + '</div>';
+    var cartao = function (x) {
+      var a = x.a, s = dvStatusPdi(a), k = a.competencia || competenciaDe(x.t), botoes = '';
+      if (modoGestor) botoes = s === 'aprovacao' ? '<button type="button" class="mini" data-acao="dv-pdi-ok" data-id="' + x.i + '">Aprovar</button><button type="button" class="sec mini" data-acao="dv-pdi-nao" data-id="' + x.i + '">Recusar</button>' : '';
+      else if (s === 'andamento' || s === 'atrasada' || s === 'concluida') botoes = '<button type="button" class="sec mini" data-acao="dv-andamento" data-id="' + x.i + '">Atualizar andamento</button>';
+      else if (s === 'rascunho' || s === 'recusada') botoes = '<button type="button" class="mini" data-acao="dv-pdi-enviar" data-id="' + x.i + '">Enviar ao líder</button>';
+      return '<article class="painel dv-item ' + s + '"><div class="dv-item-topo">' + dvChip(s, DV_PDI[s]) + '<small>Prazo ' + data(a.fim) + '</small></div>' +
+        '<div class="dv-titulo"><h3>' + esc(x.t) + '</h3><p class="pequeno">' + (k ? comp(k) : 'Sem competência vinculada') + '</p></div>' +
+        '<div class="dv-andamento"><div class="dv-barra"><i class="' + (a.progresso === 100 ? 'ok' : '') + '" style="width:' + a.progresso + '%"></i></div><b>' + a.progresso + '%</b></div>' +
+        '<div class="dv-rodape">' + botoes + '<button type="button" class="texto" data-acao="dv-pdi-ver" data-id="' + x.i + '">Detalhes</button></div></article>';
+    };
+    var visiveis = lista.filter(function (x) { return DV.pdi === 'todas' || dvStatusPdi(x.a) === DV.pdi; });
+    var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
+    return '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
+      (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
+      (sugerir.length && !modoGestor ? pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '') + dvDemo();
+  }
+  function dvDetalhePdi(i) {
+    var p = eu(), t = p.pdi[i], a = dvInfo(p, t), s = dvStatusPdi(a), k = a.competencia || competenciaDe(t);
+    var linhas = [['Competência', k ? comp(k) : 'Sem vínculo'], ['Período', data(a.inicio) + ' a ' + data(a.fim)], ['Descrição', a.descricao], ['Como', a.como], ['Evidências', a.evidencias], ['Justificativa', a.justificativa]].filter(function (l) { return l[1]; });
+    var hist = (a.hist || []).slice().reverse().map(function (h) { return '<li><b>' + h.pct + '%</b><span>' + data(h.data) + (h.obs ? ' · ' + esc(h.obs) : '') + '</span></li>'; }).join('');
+    var botoes = modoGestor ? '' : (s !== 'concluida' && s !== 'cancelada' ? '<button type="button" class="sec mini" data-acao="dv-pdi" data-id="' + i + '">Editar</button>' : '') +
+      (s === 'andamento' || s === 'atrasada' ? '<button type="button" class="texto" data-acao="dv-pdi-cancelar" data-id="' + i + '">Cancelar ação</button>' : '') +
+      (s === 'rascunho' || s === 'aprovacao' || s === 'recusada' ? '<button type="button" class="texto" data-acao="dv-pdi-excluir" data-id="' + i + '">Excluir</button>' : '');
+    abrirJanela(t, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><div>' + dvChip(s, DV_PDI[s]) + '</div><dl class="dv-dl">' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<h3>Histórico de andamento</h3>' + (hist ? '<ul class="dv-hist">' + hist + '</ul>' : '<p class="pequeno">Nenhuma atualização ainda.</p>') + '<div class="linha">' + botoes + '</div>', 'pf-janela');
+  }
+  /* metas e OKRs */
+  function dvCartaoMeta(m, i) {
+    var at = D.atingimento(m), r = D.realizado(m), botoes = '';
+    if (modoGestor) botoes = m.status === 'aprovacao' ? '<button type="button" class="mini" data-acao="dv-meta-ok" data-id="' + i + '">Validar</button><button type="button" class="sec mini" data-acao="dv-meta-nao" data-id="' + i + '">Recusar</button>' : m.status === 'validada' && at !== null ? '<button type="button" class="mini" data-acao="dv-avaliar" data-id="' + i + '">Avaliar</button>' : '';
+    else if (m.status === 'validada' || m.status === 'avaliada') botoes = '<button type="button" class="sec mini" data-acao="dv-lanc" data-id="m:' + i + '">Lançamentos (' + m.lanc.length + ')</button>';
+    else if (m.status === 'rascunho' || m.status === 'recusada') botoes = '<button type="button" class="mini" data-acao="dv-meta-enviar" data-id="' + i + '">Enviar ao líder</button>';
+    return '<article class="painel dv-item"><div class="dv-item-topo">' + dvChip(m.status, DV_META[m.status]) + '<small>Peso ' + m.peso + '%</small></div>' +
+      '<div class="dv-titulo"><h3>' + esc(m.objetivo) + '</h3><p class="pequeno">' + esc(m.indicador) + (m.sentido === 'menor' ? ' · quanto menor, melhor' : '') + '</p></div>' +
+      '<div class="dv-valor">' + dvPct(at) + '<span>' + (r === null ? 'Sem lançamento · previsto ' + dvValor(m.previsto, m.unidade) : dvValor(r, m.unidade) + ' de ' + dvValor(m.previsto, m.unidade)) + '</span></div>' + dvRegua(at, true) +
+      (m.nota ? '<p class="pequeno"><b>Líder:</b> ' + m.nota + ' · ' + ESCALA[m.nota - 1] + (m.comentario ? '. ' + esc(m.comentario) : '') + '</p>' : '') +
+      '<div class="dv-rodape">' + botoes + '<button type="button" class="texto" data-acao="dv-meta-ver" data-id="' + i + '">Detalhes</button></div></article>';
+  }
+  function dvOkrAting(o) { var l = o.krs.map(D.atingimento).map(function (v) { return v === null ? 0 : Math.min(v, 120); }); return Math.round(l.reduce(function (s, v) { return s + v; }, 0) / l.length); }
+  function dvCartaoOkr(o, i) {
+    var ref = D.okrEmpresa.filter(function (x) { return x.id === o.id; })[0], ativo = o.status === 'validada', at = ativo ? dvOkrAting(o) : null;
+    var krs = o.krs.map(function (k, j) {
+      var a = D.atingimento(k);
+      return '<li><div class="dv-kr-topo"><span>' + esc(k.nome) + '</span>' + dvPct(a) + '</div>' + dvRegua(a) + '<div class="dv-kr-base"><small>' + (D.realizado(k) === null ? 'Sem lançamento' : dvValor(D.realizado(k), k.unidade)) + ' de ' + dvValor(k.previsto, k.unidade) + '</small>' +
+        (ativo && !modoGestor ? '<button type="button" class="texto" data-acao="dv-lanc" data-id="o:' + i + ':' + j + '">Lançamentos (' + k.lanc.length + ')</button>' : '') + '</div></li>';
     }).join('');
-    var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && p.pdi.indexOf(D.acoes[k]) < 0 && D.acoes[k]; });
-    return '<div class="pf-kanban">' + colunas + '</div>' + (sugerir.length ? pfBloco('sugestoes', 'Competências abaixo do esperado sem ação', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '');
+    var botoes = modoGestor ? (o.status === 'aprovacao' ? '<button type="button" class="mini" data-acao="dv-okr-ok" data-id="' + i + '">Validar</button><button type="button" class="sec mini" data-acao="dv-okr-nao" data-id="' + i + '">Recusar</button>' : '') : (o.status !== 'validada' ? '<button type="button" class="texto" data-acao="dv-okr-excluir" data-id="' + i + '">Excluir</button>' : '');
+    return '<article class="painel dv-item"><div class="dv-item-topo">' + dvChip(o.status, DV_META[o.status]) + '<small>OKR da empresa</small></div><div class="dv-titulo"><h3>' + esc(ref.objetivo) + '</h3></div>' +
+      '<div class="dv-valor">' + dvPct(at) + '<span>média dos resultados-chave</span></div>' + dvRegua(at, true) + '<ul class="dv-krs">' + krs + '</ul>' + (botoes ? '<div class="dv-rodape">' + botoes + '</div>' : '') + '</article>';
   }
   function pfMetas() {
-    var res = eu().resultados;
-    var anelMeta = function (m) { var v = Math.min(100, m[1]); return '<li class="painel pf-meta"><span class="anel pf-anel ' + (m[1] >= 100 ? 'batida' : '') + '"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + m[1] + '%</b></span><div><h3>' + esc(m[0]) + '</h3><p class="pequeno">' + (m[1] >= 100 ? 'Meta batida' : 'Faltam ' + (100 - m[1]) + ' pontos') + '</p></div></li>'; };
-    return '<section class="painel pf-ciclo"><div><p class="pequeno">Desempenho no ciclo ' + esc(res.ciclo) + '</p><b>' + esc(res.desempenho) + '</b></div><p class="pequeno">Não entra na nota das vagas.</p></section>' +
-      '<h2 class="pf-titulo">Metas</h2><ul class="pf-metas">' + res.metas.map(anelMeta).join('') + '</ul><h2 class="pf-titulo">OKRs</h2><ul class="pf-metas">' + res.okrs.map(anelMeta).join('') + '</ul>';
+    var p = eu(), okr = DV.meta === 'okrs', soma = p.metas.reduce(function (s, m) { return s + m.peso; }, 0);
+    var validos = p.okrs.filter(function (o) { return o.status === 'validada'; });
+    var geral = okr ? (validos.length ? Math.round(validos.reduce(function (s, o) { return s + dvOkrAting(o); }, 0) / validos.length) : null) : D.mediaMetas(p.metas);
+    var sub = '<div class="seg dv-sub" role="group" aria-label="Metas ou OKRs">' + [['metas', 'Metas', p.metas.length], ['okrs', 'OKRs', p.okrs.length]].map(function (a) { return '<button type="button" data-acao="dv-sub" data-id="' + a[0] + '" aria-pressed="' + (DV.meta === a[0]) + '"><span>' + a[1] + '</span><em>' + a[2] + '</em></button>'; }).join('') + '</div>';
+    var placar = '<section class="painel dv-placar"><div class="dv-placar-num"><small>' + (okr ? 'Atingimento dos OKRs' : 'Atingimento das metas') + ' no ciclo 2026</small>' + dvPct(geral) + '</div><div class="dv-placar-regua">' + dvRegua(geral, true) +
+      '<ul class="dv-legenda"><li class="vermelho">Até 49%</li><li class="amarelo">50 a 79%</li><li class="azul">80 a 99%</li><li class="verde">100% ou mais</li></ul></div><div class="dv-placar-info">' + (okr ? '' : '<span>Peso distribuído: <b>' + soma + '%</b></span>') + dvPrazo() + '</div></section>';
+    var botao = modoGestor ? '' : '<button type="button" data-acao="' + (okr ? 'dv-okr-novo' : 'dv-meta') + '" data-id="-1">' + (okr ? '+ Adicionar OKR' : '+ Nova meta') + '</button>';
+    var lista = okr ? p.okrs.map(dvCartaoOkr) : p.metas.map(dvCartaoMeta);
+    return '<div class="dv-topo">' + sub + botao + '</div>' + placar + (lista.length ? '<div class="dv-grade' + (okr ? ' larga' : '') + '">' + lista.join('') + '</div>' : '<div class="painel pf-vazio"><p>Nada cadastrado ainda.</p></div>') + dvDemo();
   }
+  function dvAlvo(ref) { var x = ref.split(':'), p = eu(); return x[0] === 'm' ? p.metas[x[1]] : p.okrs[x[1]].krs[x[2]]; }
+  function dvJanelaLanc(ref) {
+    var m = dvAlvo(ref), ordem = m.lanc.map(function (l, i) { return { l: l, i: i }; }).sort(function (a, b) { return a.l.mes < b.l.mes ? 1 : -1; });
+    var e = DV.edit > -1 ? m.lanc[DV.edit] : { mes: '', valor: '', obs: '' };
+    var como = { ultimo: 'vale o lançamento mais recente', soma: 'soma dos lançamentos', media: 'média dos lançamentos' }[m.agreg];
+    abrirJanela(m.objetivo || m.nome, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
+      '<p class="pequeno">Realizado: <b>' + dvValor(D.realizado(m), m.unidade) + '</b> de ' + dvValor(m.previsto, m.unidade) + ' (' + como + ')</p>' +
+      '<form id="f-dv" novalidate data-tipo="lanc" data-i="' + ref + '"><div class="dv-lanc-form"><div><label for="mes">Mês *</label><input id="mes" name="mes" type="month" value="' + e.mes + '"></div><div><label for="valor">Valor' + (m.unidade === 'reais' ? ' (R$)' : m.unidade === 'pct' ? ' (%)' : '') + ' *</label><input id="valor" name="valor" type="number" step="any" value="' + e.valor + '"></div><div class="obs"><label for="obs">Comentário</label><input id="obs" name="obs" type="text" maxlength="120" value="' + esc(e.obs) + '"></div><button type="submit">' + (DV.edit > -1 ? 'Salvar' : 'Lançar') + '</button></div><p class="erro" id="erro-dv" role="alert"></p></form>' +
+      (ordem.length ? '<table class="dv-lanc"><thead><tr><th>Mês</th><th>Valor</th><th>Comentário</th><th></th></tr></thead><tbody>' + ordem.map(function (x) { return '<tr' + (x.i === DV.edit ? ' class="editando"' : '') + '><td>' + dvMes(x.l.mes) + '</td><td>' + dvValor(x.l.valor, m.unidade) + '</td><td>' + esc(x.l.obs) + '</td><td><button type="button" class="texto" data-acao="dv-lanc-editar" data-id="' + ref + '|' + x.i + '">Editar</button><button type="button" class="texto" data-acao="dv-lanc-excluir" data-id="' + ref + '|' + x.i + '">Excluir</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="pequeno">Nenhum lançamento ainda.</p>'), 'pf-janela');
+  }
+  function dvDetalheMeta(i) {
+    var m = eu().metas[i], linhas = [['Indicador', m.indicador], ['Previsto', dvValor(m.previsto, m.unidade)], ['Unidade', DV_UN.filter(function (u) { return u[0] === m.unidade; })[0][1]], ['Como acumular', { ultimo: 'Último valor', soma: 'Soma', media: 'Média' }[m.agreg]], ['Sentido', m.sentido === 'menor' ? 'Quanto menor, melhor' : 'Quanto maior, melhor'], ['Peso', m.peso + '%']];
+    abrirJanela(m.objetivo, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><div>' + dvChip(m.status, DV_META[m.status]) + '</div><dl class="dv-dl">' + linhas.map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + esc(l[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      (modoGestor ? '' : '<div class="linha"><button type="button" class="sec mini" data-acao="dv-meta" data-id="' + i + '">Editar</button><button type="button" class="texto" data-acao="dv-meta-excluir" data-id="' + i + '">Excluir</button></div>'), 'pf-janela');
+  }
+  function dvCatalogo() {
+    var tem = eu().okrs.map(function (o) { return o.id; });
+    abrirJanela('OKRs da empresa', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><p class="pequeno">Escolha um objetivo. Ele vai para validação do seu líder.</p><ul class="pf-lista">' + D.okrEmpresa.map(function (o) {
+      return '<li><div><h3>' + esc(o.objetivo) + '</h3><p class="pequeno">' + o.krs.map(function (k) { return esc(k[0]) + ': ' + dvValor(k[1], k[2]); }).join(' · ') + '</p></div>' + (tem.indexOf(o.id) > -1 ? '<span class="pequeno">Já adicionado</span>' : '<button type="button" class="sec mini" data-acao="dv-okr-add" data-id="' + o.id + '">Adicionar</button>') + '</li>';
+    }).join('') + '</ul>', 'pf-janela');
+  }
+  /* desempenho: apurado pela empresa, só leitura */
+  function dvDadosCiclo(p, ano) {
+    if (ano !== '2026') { var c = p.ciclos.filter(function (x) { return x.ciclo === ano; })[0]; return { ano: ano, fechado: true, comp: c.comp, notas: c.notas, metas: c.metas, atingimento: c.atingimento, okr: c.okr, pdi: c.pdi.map(function (t) { return [t, 'Concluída']; }), resultado: c.resultado, feedback: c.feedback }; }
+    var notas = {}, soma = 0, n = 0;
+    Object.keys(p.competencias).forEach(function (k) { if (p.competencias[k].origem === 'avaliada') { notas[k] = p.competencias[k].nota; soma += notas[k]; n++; } });
+    var okrs = p.okrs.filter(function (o) { return o.status === 'validada'; });
+    return { ano: ano, fechado: false, notas: notas, comp: n ? Math.round(soma / n * 100) / 100 : null,
+      metas: p.metas.filter(function (m) { return m.status === 'validada' || m.status === 'avaliada'; }).map(function (m) { return [m.objetivo, D.atingimento(m)]; }), atingimento: D.mediaMetas(p.metas),
+      okr: okrs.length ? Math.round(okrs.reduce(function (s, o) { return s + dvOkrAting(o); }, 0) / okrs.length) : null,
+      pdi: p.pdi.map(function (t) { return [t, DV_PDI[dvStatusPdi(dvInfo(p, t))]]; }) };
+  }
+  function pfDesempenho() {
+    var p = eu(), anos = ['2026'].concat(p.ciclos.map(function (c) { return c.ciclo; }));
+    if (anos.indexOf(DV.ciclo) < 0) DV.ciclo = '2026';
+    var c = dvDadosCiclo(p, DV.ciclo), ant = anos.indexOf(DV.ciclo) + 1 < anos.length ? dvDadosCiclo(p, anos[anos.indexOf(DV.ciclo) + 1]) : null;
+    var seletor = '<div class="seg dv-sub" role="group" aria-label="Ciclo">' + anos.map(function (a) { return '<button type="button" data-acao="dv-ciclo" data-id="' + a + '" aria-pressed="' + (DV.ciclo === a) + '"><span>' + a + '</span></button>'; }).join('') + '</div>';
+    var feitos = c.pdi.filter(function (x) { return x[1] === 'Concluída'; }).length;
+    var classe = { 'Abaixo do esperado': 'atrasada', 'Dentro do esperado': 'andamento', 'Acima do esperado': 'validada' };
+    var bloco = function (rotulo, valor, extra) { return '<div class="painel dv-kpi"><small>' + rotulo + '</small>' + valor + (extra || '') + '</div>'; };
+    var kpis = '<div class="dv-kpis">' +
+      bloco('Resultado do ciclo', c.fechado ? '<b class="dv-kpi-texto">' + c.resultado + '</b>' : '<b class="dv-kpi-texto">Em andamento</b>', c.fechado ? dvChip(classe[c.resultado], 'Liberado pela empresa') : '<span class="pequeno">Sai após ' + data(D.PRAZO) + '</span>') +
+      bloco('Competências', '<b>' + (c.comp ? nota(c.comp) + ' de 4' : '—') + '</b>', c.comp ? '<div class="dv-barra"><i style="width:' + c.comp * 25 + '%"></i></div>' : '') +
+      bloco('Metas', dvPct(c.atingimento), dvRegua(c.atingimento)) + bloco('OKRs', dvPct(c.okr), dvRegua(c.okr)) +
+      bloco('PDI concluído', '<b>' + feitos + ' de ' + c.pdi.length + '</b>', '<div class="dv-barra"><i class="ok" style="width:' + (c.pdi.length ? feitos / c.pdi.length * 100 : 0) + '%"></i></div>') + '</div>';
+    var evolucao = anos.slice().reverse().map(function (a) { var d = dvDadosCiclo(p, a); return '<tr' + (a === DV.ciclo ? ' class="atual"' : '') + '><th scope="row">' + a + '</th><td data-r="Competências">' + (d.comp ? nota(d.comp) + ' de 4' : '—') + '</td><td data-r="Metas">' + dvPct(d.atingimento) + '</td><td data-r="OKRs">' + dvPct(d.okr) + '</td><td data-r="Resultado">' + (d.fechado ? d.resultado : 'Em andamento') + '</td></tr>'; }).join('');
+    // os dois ciclos lado a lado, cada um na sua coluna
+    var linhas = Object.keys(c.notas).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); }).map(function (k) {
+      var antes = ant && ant.notas[k], dif = antes ? c.notas[k] - antes : 0;
+      var mudou = !antes ? '<span class="dv-vazio">Sem avaliação</span>' : dif > 0 ? '<span class="sobe">▲ subiu ' + dif + '</span>' : dif < 0 ? '<span class="desce">▼ caiu ' + -dif + '</span>' : '<span class="dv-vazio">Manteve</span>';
+      var selo_ = function (n) { return n ? '<span class="dv-conceito n' + n + '"' + dica(n + ' · ' + ESCALA[n - 1]) + '><em>' + n + '</em></span>' : '<span class="dv-vazio">—</span>'; };
+      return '<tr><th scope="row">' + comp(k) + '<small>' + ESCALA[c.notas[k] - 1] + '</small></th>' + (ant ? '<td>' + selo_(antes) + '</td>' : '') + '<td class="agora">' + selo_(c.notas[k]) + '</td>' + (ant ? '<td class="dv-mudou">' + mudou + '</td>' : '') + '</tr>';
+    }).join('');
+    var comps = linhas ? '<table class="dv-comparar"><thead><tr><th>Competência</th>' + (ant ? '<th>' + ant.ano + '</th>' : '') + '<th class="agora">' + c.ano + '</th>' + (ant ? '<th>Mudança</th>' : '') + '</tr></thead><tbody>' + linhas + '</tbody></table>' : '';
+    var metas = c.metas.map(function (m) { return '<li><div class="dv-kr-topo"><span>' + esc(m[0]) + '</span>' + dvPct(m[1]) + '</div>' + dvRegua(m[1]) + '</li>'; }).join('');
+    var pdi = c.pdi.map(function (x) { return '<li class="dv-linha-pdi"><span>' + esc(x[0]) + '</span>' + dvChip(x[1] === 'Concluída' ? 'concluida' : '', x[1]) + '</li>'; }).join('');
+    return '<div class="dv-topo">' + seletor + '</div>' + kpis +
+      (c.fechado ? '<p class="painel dv-feedback"><b>Feedback do líder</b>' + esc(c.feedback) + '</p>' : '') +
+      pfBloco('evolucao', 'Evolução por ciclo', '', '<table class="dv-evolucao"><thead><tr><th>Ciclo</th><th>Competências</th><th>Metas</th><th>OKRs</th><th>Resultado</th></tr></thead><tbody>' + evolucao + '</tbody></table>') +
+      '<div class="pf-duas meio">' + pfBloco('comps', 'Competências avaliadas' + (ant ? ' · ' + c.ano + ' comparado com ' + ant.ano : ''), '', comps ? comps : '<p class="pequeno">O líder ainda não avaliou.</p>') +
+      '<div>' + pfBloco('metasc', 'Metas', '', metas ? '<ul class="dv-krs">' + metas + '</ul>' : '<p class="pequeno">Sem metas validadas.</p>') + pfBloco('pdic', 'PDI do ciclo', '', pdi ? '<ul class="dv-krs">' + pdi + '</ul>' : '<p class="pequeno">Sem ações no ciclo.</p>') + '</div></div>';
+  }
+  /* janelas de cadastro */
+  function dvForm(titulo, tipo, i, campos, botoes) {
+    abrirJanela(titulo, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><form id="f-dv" novalidate data-tipo="' + tipo + '" data-i="' + i + '"><div class="campos">' + campos + '</div><p class="erro" id="erro-dv" role="alert"></p><div class="pf-rodape">' + botoes + '</div></form>', 'pf-janela');
+  }
+  function dvArea(nome, rotulo, valor, max) { return '<div class="largo"><label for="' + nome + '">' + rotulo + '</label><textarea id="' + nome + '" name="' + nome + '" rows="2" maxlength="' + max + '">' + esc(valor || '') + '</textarea></div>'; }
+  function dvLargo(html) { return '<div class="largo">' + html + '</div>'; }
+  var dvSalvarBtn = '<span></span><button type="submit">Salvar</button>';
+  function dvJanelaPdi(i) {
+    var p = eu(), t = i < 0 ? '' : p.pdi[i], a = i < 0 ? { inicio: '', fim: '' } : dvInfo(p, t);
+    var comps = [['', 'Sem vínculo']].concat(Object.keys(p.competencias).sort(function (x, y) { return comp(x).localeCompare(comp(y), 'pt-BR'); }).map(function (k) { return [k, comp(k)]; }));
+    dvForm(i < 0 ? 'Nova ação de PDI' : 'Editar ação de PDI', 'pdi', i,
+      dvLargo('<label for="titulo">Título *</label>' + entradaTexto('titulo', 'text', t, 'maxlength="120"')) + dvLargo('<label for="competencia">Competência</label>' + escolha('competencia', comps, a.competencia || competenciaDe(t))) +
+      campo('Início *', 'inicio', entradaTexto('inicio', 'date', a.inicio)) + campo('Fim *', 'fim', entradaTexto('fim', 'date', a.fim)) +
+      dvArea('descricao', 'Descrição', a.descricao, 300) + dvArea('como', 'Como vai fazer', a.como, 300) + dvArea('evidencias', 'Evidências', a.evidencias, 300),
+      i < 0 ? '<button type="submit" class="sec" data-rascunho="1">Salvar rascunho</button><button type="submit">Enviar ao líder</button>' : dvSalvarBtn);
+  }
+  function dvJanelaMeta(i) {
+    var m = i < 0 ? { objetivo: '', indicador: '', peso: '', previsto: '', unidade: 'pct', sentido: 'maior', agreg: 'ultimo' } : eu().metas[i];
+    dvForm(i < 0 ? 'Nova meta' : 'Editar meta', 'meta', i,
+      dvLargo('<label for="objetivo">Objetivo *</label>' + entradaTexto('objetivo', 'text', m.objetivo, 'maxlength="200"')) + dvLargo('<label for="indicador">Indicador *</label>' + entradaTexto('indicador', 'text', m.indicador, 'maxlength="100"')) +
+      campo('Unidade *', 'unidade', escolha('unidade', DV_UN, m.unidade)) + campo('Previsto *', 'previsto', entradaTexto('previsto', 'number', m.previsto, 'step="any"')) +
+      campo('Peso (%) *', 'peso', entradaTexto('peso', 'number', m.peso, 'min="0" max="100"')) + campo('Como acumular *', 'agreg', escolha('agreg', [['ultimo', 'Último valor'], ['soma', 'Soma'], ['media', 'Média']], m.agreg)) +
+      campo('Sentido *', 'sentido', escolha('sentido', [['maior', 'Quanto maior, melhor'], ['menor', 'Quanto menor, melhor']], m.sentido)),
+      i < 0 ? '<button type="submit" class="sec" data-rascunho="1">Salvar rascunho</button><button type="submit">Enviar ao líder</button>' : dvSalvarBtn);
+  }
+  function dvMuda(msg) { salvar(); fecharJanela(); desenhar(); if (msg) avisar(msg); }
+  var DV_ACOES = {
+    'dv-filtro': function (id) { DV.filtro = id; desenhar(); },
+    'dv-fpdi': function (id) { DV.pdi = id; desenhar(); },
+    'dv-sub': function (id) { DV.meta = id; desenhar(); },
+    'dv-ciclo': function (id) { DV.ciclo = id; desenhar(); },
+    'dv-auto': function (id) { var x = id.split(':'), c = eu().competencias[x[0]]; c.auto = Number(x[1]); if (c.origem !== 'avaliada') c.nota = c.auto; salvar(); desenhar(); avisar('Autoavaliação registrada.'); },
+    'dv-pdi': function (i) { dvJanelaPdi(Number(i)); },
+    'dv-pdi-ver': function (i) { dvDetalhePdi(Number(i)); },
+    'dv-andamento': function (i) { var a = dvInfo(eu(), eu().pdi[i]); dvForm('Atualizar andamento', 'andamento', i, dvLargo('<label for="pct">Quanto foi feito: <b id="dv-pct">' + a.progresso + '%</b></label><input id="pct" name="pct" type="range" min="0" max="100" step="5" value="' + a.progresso + '">') + dvArea('obs', 'Comentário', '', 200), dvSalvarBtn); },
+    'dv-pdi-ok': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'andamento'; dvMuda('Ação aprovada.'); },
+    'dv-pdi-nao': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'recusada'; dvMuda('Ação recusada.'); },
+    'dv-pdi-enviar': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'aprovacao'; dvMuda('Enviada ao líder.'); },
+    'dv-pdi-excluir': function (i) { delete eu().pdiInfo[eu().pdi[i]]; eu().pdi.splice(Number(i), 1); dvMuda('Ação excluída.'); },
+    'dv-pdi-cancelar': function (i) { dvForm('Cancelar ação', 'cancelar', i, dvArea('justificativa', 'Justificativa *', '', 300), '<span></span><button type="submit">Cancelar ação</button>'); },
+    'dv-meta': function (i) { dvJanelaMeta(Number(i)); },
+    'dv-meta-ver': function (i) { dvDetalheMeta(Number(i)); },
+    'dv-meta-ok': function (i) { eu().metas[i].status = 'validada'; dvMuda('Meta validada.'); },
+    'dv-meta-nao': function (i) { eu().metas[i].status = 'recusada'; dvMuda('Meta recusada.'); },
+    'dv-meta-enviar': function (i) { eu().metas[i].status = 'aprovacao'; dvMuda('Enviada ao líder.'); },
+    'dv-meta-excluir': function (i) { eu().metas.splice(Number(i), 1); dvMuda('Meta excluída.'); },
+    'dv-avaliar': function (i) { dvForm('Avaliar meta', 'avaliar', i, dvLargo('<label for="nota">Avaliação *</label>' + escolha('nota', [['', 'Selecione']].concat(ESCALA.map(function (e, n) { return [n + 1, (n + 1) + ' · ' + e]; })), '')) + dvArea('comentario', 'Comentário', '', 300), dvSalvarBtn); },
+    'dv-lanc': function (ref) { DV.edit = -1; dvJanelaLanc(ref); },
+    'dv-lanc-editar': function (id) { var x = id.split('|'); DV.edit = Number(x[1]); dvJanelaLanc(x[0]); },
+    'dv-lanc-excluir': function (id) { var x = id.split('|'); dvAlvo(x[0]).lanc.splice(Number(x[1]), 1); DV.edit = -1; salvar(); desenhar(); dvJanelaLanc(x[0]); avisar('Lançamento excluído.'); },
+    'dv-okr-novo': function () { dvCatalogo(); },
+    'dv-okr-add': function (id) { var o = D.okrEmpresa.filter(function (x) { return x.id === id; })[0]; eu().okrs.push({ id: id, status: 'aprovacao', krs: o.krs.map(function (k) { return { nome: k[0], previsto: k[1], unidade: k[2], agreg: 'ultimo', sentido: 'maior', lanc: [] }; }) }); dvMuda('OKR enviado ao líder.'); },
+    'dv-okr-ok': function (i) { eu().okrs[i].status = 'validada'; dvMuda('OKR validado.'); },
+    'dv-okr-nao': function (i) { eu().okrs[i].status = 'recusada'; dvMuda('OKR recusado.'); },
+    'dv-okr-excluir': function (i) { eu().okrs.splice(Number(i), 1); dvMuda('OKR excluído.'); }
+  };
+  function dvSalvar(f, rascunho) {
+    var p = eu(), tipo = f.getAttribute('data-tipo'), ref = f.getAttribute('data-i'), i = Number(ref);
+    var v = function (n) { return f.elements[n] ? (f.elements[n].value || '').trim() : ''; }, falta = 'Preencha os campos obrigatórios.';
+    if (tipo === 'pdi') {
+      var t = v('titulo');
+      if (!t || !v('inicio') || !v('fim')) return falta;
+      if (v('fim') < v('inicio')) return 'O fim precisa ser depois do início.';
+      if (p.pdi.indexOf(t) > -1 && p.pdi.indexOf(t) !== i) return 'Já existe uma ação com esse título.';
+      var a = i < 0 ? { progresso: 0, status: rascunho ? 'rascunho' : 'aprovacao', hist: [] } : dvInfo(p, p.pdi[i]);
+      ['competencia', 'inicio', 'fim', 'descricao', 'como', 'evidencias'].forEach(function (c) { a[c] = v(c); });
+      if (i < 0) p.pdi.push(t); else { delete p.pdiInfo[p.pdi[i]]; p.pdi[i] = t; }
+      p.pdiInfo = p.pdiInfo || {}; p.pdiInfo[t] = a;
+    } else if (tipo === 'andamento') {
+      var x = dvInfo(p, p.pdi[i]); x.progresso = Number(v('pct')); x.status = x.progresso === 100 ? 'concluida' : 'andamento';
+      (x.hist = x.hist || []).push({ data: D.HOJE, pct: x.progresso, obs: v('obs') });
+    } else if (tipo === 'cancelar') {
+      if (!v('justificativa')) return falta;
+      var c = dvInfo(p, p.pdi[i]); c.status = 'cancelada'; c.justificativa = v('justificativa');
+    } else if (tipo === 'meta') {
+      if (!v('objetivo') || !v('indicador') || !v('previsto') || v('peso') === '') return falta;
+      var peso = Number(v('peso')), outras = p.metas.reduce(function (s, m, j) { return s + (j === i ? 0 : m.peso); }, 0);
+      if (outras + peso > 100) return 'O peso total passa de 100%. Disponível: ' + (100 - outras) + '%.';
+      var m = i < 0 ? { lanc: [] } : p.metas[i];
+      m.objetivo = v('objetivo'); m.indicador = v('indicador'); m.previsto = Number(v('previsto')); m.unidade = v('unidade'); m.peso = peso; m.sentido = v('sentido'); m.agreg = v('agreg');
+      m.status = rascunho ? 'rascunho' : 'aprovacao';
+      if (i < 0) p.metas.push(m);
+    } else if (tipo === 'lanc') {
+      var alvo = dvAlvo(ref);
+      if (!v('mes') || v('valor') === '') return falta;
+      if (alvo.lanc.some(function (l, j) { return l.mes === v('mes') && j !== DV.edit; })) return 'Já há um lançamento nesse mês. Use Editar.';
+      var novo = { mes: v('mes'), valor: Number(v('valor')), obs: v('obs') };
+      if (DV.edit > -1) alvo.lanc[DV.edit] = novo; else alvo.lanc.push(novo);
+    } else if (tipo === 'avaliar') {
+      if (!v('nota')) return falta;
+      p.metas[i].nota = Number(v('nota')); p.metas[i].comentario = v('comentario'); p.metas[i].status = 'avaliada';
+    }
+    return '';
+  }
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'f-dv') return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var f = ev.target, erro = dvSalvar(f, ev.submitter && ev.submitter.getAttribute('data-rascunho'));
+    if (erro) { f.querySelector('#erro-dv').textContent = erro; return; }
+    if (f.getAttribute('data-tipo') === 'lanc') { var ref = f.getAttribute('data-i'); DV.edit = -1; salvar(); desenhar(); dvJanelaLanc(ref); avisar('Lançamento salvo.'); return; }
+    dvMuda('Salvo.');
+  }, true);
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'pct') document.getElementById('dv-pct').textContent = ev.target.value + '%'; });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-acao]');
+    if (b && DV_ACOES[b.getAttribute('data-acao')]) DV_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id'));
+  });
+
   function pfCabecalho() {
     var p = eu();
     return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(pfLinha(p)) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
@@ -1033,7 +1293,7 @@
     moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
   }
   function telaDev() {
-    moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1>' + privado('Você, sua liderança e o RH') + '</div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : pfCompetencias()) + '</div>');
+    moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1></div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : PF.dev === 'desempenho' ? pfDesempenho() : pfCompetencias()) + '</div>');
   }
   // formulários em janela, com obrigatórios, mês e ano e contador
   function pfSelMes(nome, valor) {
@@ -1192,7 +1452,7 @@
     abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e vagas para você.</p>' +
       '<p><b>Vagas:</b> busque, filtre e salve vagas, e acompanhe suas candidaturas. O resultado (abaixo, dentro ou acima do esperado) vem da nota média nas competências e na formação pedidas.</p>' +
       '<p><b>Editar interesses:</b> o que você deseja. Organiza as vagas, sem mudar o resultado.</p>' +
-      '<p><b>Desenvolvimento:</b> competências, PDI, desempenho e metas.</p>' +
+      '<p><b>Desenvolvimento:</b> competências, PDI, metas, OKRs e desempenho.</p>' +
       '<p><b>Perfil:</b> sua trajetória e seus dados.</p>' +
       '<p><b>Central de Pessoas:</b> o organograma; toque em um nome para ver o perfil.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +

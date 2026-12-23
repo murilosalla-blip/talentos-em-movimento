@@ -55,6 +55,9 @@
     t('Contato de emergência fictício, com relação e telefone, para todos', D.pessoas.every(function (p) { var e = p.pessoais.emergencia; return e && e.nome && e.relacao && /^\(11\) 92000-\d{4}$/.test(e.celular); }));
     t('Holerite de todos: líquido positivo e igual a proventos menos descontos', D.pessoas.every(function (p) { var h = D.holerite(p); return h.meses.length > 0 && h.meses.every(function (m) { return m.liquido > 0 && Math.abs(m.bruto - m.total - m.liquido) < 0.01; }) && h.historico[0].valor === p.salario; }));
     t('Holerite: INSS e IRRF de um salário de R$ 5.500 pelas tabelas de 2026', (function () { var m = D.holerite(pessoa('marina')).meses[9]; var v = function (n) { return m.descontos.filter(function (x) { return x[0] === n; })[0][1]; }; return v('INSS') === 571.51 && v('IRRF') === 190.47; })());
+    t('Metas: peso de até 100% e atingimento calculado dos lançamentos', D.pessoas.every(function (p) { return p.metas.reduce(function (s, m) { return s + m.peso; }, 0) <= 100 && p.metas.every(function (m) { var a = D.atingimento(m); return a === null || a >= 0; }); }));
+    t('Faixas de atingimento: vermelho, amarelo, azul e verde', D.farol(49) === 'vermelho' && D.farol(50) === 'amarelo' && D.farol(80) === 'azul' && D.farol(100) === 'verde');
+    t('Ciclos anteriores: o resultado segue competências e metas', D.pessoas.every(function (p) { return p.ciclos.every(function (c) { return c.resultado === D.resultado(c.comp, c.atingimento) && c.feedback.indexOf(c.atingimento + '%') > -1; }); }));
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
     t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);
