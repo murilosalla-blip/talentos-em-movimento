@@ -710,6 +710,36 @@
     var apelido = p.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '.');
     p.contato = { email: apelido + '@empresa.example', celular: '(11) 90000-' + ('000' + (i + 1)).slice(-4), linkedin: 'linkedin.com/in/' + apelido.replace(/\./g, '-') + '-exemplo' };
   });
+  // contatos pessoais, salário, idiomas e destaques: todos fictícios
+  var SALARIOS = [1800, 2600, 3800, 5500, 8000, 11000, 17000, 24000, 32000, 42000, 55000];
+  var IDIOMAS = [[['Inglês', 'Básico']], [['Inglês', 'Intermediário']], [['Inglês', 'Avançado']], [['Inglês', 'Intermediário'], ['Espanhol', 'Básico']], [['Espanhol', 'Intermediário']], []];
+  var DESTAQUES = {
+    com: 'Acompanho a carteira de clientes e negocio renovações com o time.',
+    cs: 'Apoio clientes na adoção da solução e acompanho as renovações.',
+    mkt: 'Planejo campanhas e acompanho o resultado de cada uma.',
+    ops: 'Organizo a rotina da operação e acompanho os indicadores do time.',
+    tec: 'Entrego melhorias no produto junto com o time de tecnologia.',
+    fin: 'Fecho os números do mês e apoio as áreas no orçamento.',
+    rh: 'Cuido de processos de pessoas e apoio as lideranças.'
+  };
+  pessoas.forEach(function (p, i) {
+    var fim = p.contato.celular.slice(-4);
+    p.pessoais.email = p.contato.email.replace('@empresa.example', '@pessoal.example');
+    p.pessoais.celular = '(11) 91000-' + fim;
+    p.pessoais.fixo = '(11) 3000-' + fim;
+    p.salario = SALARIOS[degrauDe(p.cargo) - 1];
+    p.idiomas = copia(IDIOMAS[i % IDIOMAS.length]);
+    p.destaques = {};
+    p.usadas = {};
+    var atual = p.historico.length - 1;
+    if (atual >= 0 && DESTAQUES[p.area]) { p.destaques[atual] = DESTAQUES[p.area]; p.usadas[atual] = Object.keys(p.competencias).slice(0, 3); }
+    if (p.id === base.personaInicial) {
+      p.idiomas = [['Inglês', 'Intermediário'], ['Espanhol', 'Básico']];
+      p.destaques = { 1: 'Cuido de uma carteira de clientes plenos; levei a retenção acima da meta do ciclo.' };
+      p.usadas = { 1: ['cli', 'neg', 'dad'] };
+    }
+  });
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
   global.Dados = {
     base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,

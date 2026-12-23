@@ -3,12 +3,12 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v22';
+  var CHAVE = 'talentos-v23';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
-  var filtroGrupo = null, editando = '', avisoTimer = null;
+  var filtroGrupo = null, avisoTimer = null;
   var modoGestor = false, menuFechado = false, abertos = {};
 
   /* ---------- estado ---------- */
@@ -119,7 +119,7 @@
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
   function avatar(p, grande) { return '<span class="avatar ' + (grande ? 'grande ' : 'medio ') + 'area-' + p.area + '" aria-hidden="true">' + iniciais(p.nome) + '</span>'; }
 
-  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-pessoas', 'Pessoas', 'pessoas'], ['c-perfil', 'Perfil', 'pessoa']];
+  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-perfil', 'Perfil', 'pessoa'], ['c-pessoas', 'Pessoas', 'pessoas']];
   function link(i, atual) {
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
@@ -131,7 +131,7 @@
     });
     return lista;
   }
-  var TRILHAS = { 'c-vagas': 'Mobilidade interna / Vagas', 'c-pessoas': 'Central de Pessoas', 'c-perfil': 'Central de Pessoas / Meu perfil' };
+  var TRILHAS = { 'c-vagas': 'Mobilidade interna / Vagas', 'c-pessoas': 'Central de Pessoas', 'c-perfil': 'Central de Pessoas / Meu perfil', 'c-dev': 'Meu desenvolvimento' };
   function moldura(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : avisosPendentes().length;
@@ -160,7 +160,7 @@
        ['Líder', 'Sua área e quem pode ocupar sua vaga.', 'l-inicio'],
        ['Administrador', 'Cadastro e matching da empresa.', 'a-inicio']]
         .map(function (p) {
-          return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' +
+          return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' + (p[0] === 'Colaborador' ? '<label for="persona">Demonstração: entrar como</label><select id="persona">' + PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') + '</select>' : '') +
             '<a class="botao" href="#' + p[2] + '">Entrar como ' + p[0].toLowerCase() + '</a></article>';
         }).join('') + '</div>', true);
   }
@@ -290,7 +290,7 @@
     var minhas = candidaturasMinhas();
     var andamento = minhas.filter(ativa);
     var fim = minhas.filter(function (c) { return !ativa(c); }).sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); });
-    var grupos = [livresDoGrupo(0), livresDoGrupo(1), vagasOrdenadas().filter(function (x) { return E.salvas.indexOf(x.v.id) > -1; })];
+    var grupos = [livresDoGrupo(0), livresDoGrupo(1), vagasOrdenadas().filter(function (x) { return E.salvas.indexOf(x.v.id) > -1 && !minhaCandidatura(x.v.id); })];
 
     var sit = abertos.sit || 'and', lista;
     if (sit === 'fim') {
@@ -382,45 +382,57 @@
   }
 
   /* ---------- vagas ---------- */
-  var VT = { aba: 'todas', q: '', f: { area: [], sen: [], tipo: [], res: [] }, pag: 0, aberto: '' };
+  var VT = { aba: 'todas', q: '', f: { area: [], sen: [], tipo: [], res: [], status: [] }, pag: 0, aberto: '' };
   var V_ABAS = [
+    ['cand', 'Candidaturas', function () { return true; }],
     ['int', 'Seu interesse', function (x) { return x.quer && !x.env; }],
     ['per', 'Seu perfil', function (x) { return !x.quer && x.sugerir && !x.env; }],
     ['todas', 'Todas', function () { return true; }],
-    ['salvas', 'Salvas', function (x) { return E.salvas.indexOf(x.v.id) > -1; }]
+    ['salvas', 'Salvas', function (x) { return E.salvas.indexOf(x.v.id) > -1 && !x.env; }]
   ];
   var V_FILTROS = {
     area: ['Área', function (x) { return D.areas[x.v.area]; }],
     sen: ['Senioridade', function (x) { return x.v.senioridade; }],
     tipo: ['Tipo de vaga', function (x) { return x.v.modelo; }],
-    res: ['Resultado', function (x) { return barrada(x.v) ? 'Não recomendado' : x.r.faixa.nome; }]
+    res: ['Resultado', function (x) { return barrada(x.v) ? 'Não recomendado' : x.r.faixa.nome; }],
+    status: ['Status', function (x) { var c = x.cand || candidaturasMinhas().filter(function (y) { return y.vaga === x.v.id; })[0]; return c ? vStatus(c) : ''; }]
   };
   function vSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function vTodas() {
     return vagasOrdenadas().map(function (x) { x.env = !!minhaCandidatura(x.v.id); return x; });
   }
+  function vCandidaturas() {
+    return candidaturasMinhas().slice().sort(function (a, b) { return ativa(b) - ativa(a); }).map(function (c) {
+      var v = vaga(c.vaga); return { v: v, r: M.avaliar(eu(), v), env: true, cand: c };
+    });
+  }
+  function vStatus(c) { return SITUACOES[c.situacao] || ETAPAS[ETAPA_DE[c.situacao]][0]; }
+  function vBase(todas) { return VT.aba === 'cand' ? vCandidaturas() : todas; }
   function vFiltrar(todas, ignora) {
     var aba = V_ABAS.filter(function (a) { return a[0] === VT.aba; })[0][2], q = vSem(VT.q.trim());
-    return todas.filter(function (x) {
+    return vBase(todas).filter(function (x) {
       if (!aba(x)) return false;
       if (q && vSem(x.v.titulo + ' ' + x.v.codigo).indexOf(q) < 0) return false;
       
       return Object.keys(V_FILTROS).every(function (k) { return k === ignora || !VT.f[k].length || VT.f[k].indexOf(V_FILTROS[k][1](x)) > -1; });
     });
   }
+  function candidatou() { return '<span class="v-candidatou">✓ Candidatou-se</span>'; }
   function vMarca(id) {
+    if (minhaCandidatura(id)) return '';
     var salva = E.salvas.indexOf(id) > -1;
     return '<button type="button" class="v-marca" data-acao="v-salvar" data-id="' + id + '" aria-pressed="' + salva + '" aria-label="' + (salva ? 'Remover das salvas' : 'Salvar vaga') + '"' + dica(salva ? 'Remover das salvas' : 'Salvar vaga') + '>' + icone('salvar') + '</button>';
   }
   function vBarra(todas) {
     var abas = V_ABAS.map(function (a) {
-      return '<button type="button" data-acao="v-aba" data-id="' + a[0] + '" aria-pressed="' + (VT.aba === a[0]) + '"><span>' + a[1] + '</span><em>' + todas.filter(a[2]).length + '</em></button>';
+      return '<button type="button" data-acao="v-aba" data-id="' + a[0] + '" aria-pressed="' + (VT.aba === a[0]) + '"><span>' + a[1] + '</span><em>' + (a[0] === 'cand' ? vCandidaturas().length : todas.filter(a[2]).length) + '</em></button>';
     }).join('');
     var filtros = Object.keys(V_FILTROS).map(function (k) {
       var base = vFiltrar(todas, k), ops = [];
-      todas.forEach(function (x) { var o = V_FILTROS[k][1](x); if (o && ops.indexOf(o) < 0) ops.push(o); });
+      vBase(todas).forEach(function (x) { var o = V_FILTROS[k][1](x); if (o && ops.indexOf(o) < 0) ops.push(o); });
       if (k === 'sen') ops = D.senioridades.filter(function (n) { return ops.indexOf(n) > -1; });
       else if (k === 'res') ops = ['Acima do esperado', 'Dentro do esperado', 'Abaixo do esperado', 'Não recomendado'];
+      else if (k === 'status') { var ordem = ETAPAS.slice(0, 4).map(function (e) { return e[0]; }).concat(Object.keys(SITUACOES).map(function (s) { return SITUACOES[s]; })); ops.sort(function (a, b) { return ordem.indexOf(a) - ordem.indexOf(b); }); }
       else ops.sort();
       return '<div class="v-pop"><button type="button" class="v-filtro' + (VT.f[k].length ? ' on' : '') + '" data-acao="v-pop" data-id="' + k + '" aria-expanded="' + (VT.aberto === k) + '">' + V_FILTROS[k][0] + (VT.f[k].length ? ' (' + VT.f[k].length + ')' : '') + ' ▾</button>' +
         (VT.aberto === k ? '<ul>' + ops.map(function (o) {
@@ -437,9 +449,9 @@
   // cabeçalho fixo; abaixo dele, a mesma ficha do popup do Início
   function vDetalhe(v) {
     var c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
-    var acao = c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
+    var acao = c ? candidatou()
       : v.situacao !== 'aberta' || barrada(v) ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>';
-    return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><div><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p></div><div class="v-acoes"><button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>' + acao + '</div></div>' +
+    return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><div><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p></div><div class="v-acoes">' + (c ? '' : '<button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>') + acao + '</div></div>' +
       (c ? '' : avisoElegibilidade(v)) + detalheVaga(v, true);
   }
   // menu aberto fecha ao clicar fora dele ou com Esc, sem redesenhar a tela
@@ -463,8 +475,8 @@
       var c = minhaCandidatura(x.v.id);
       return '<div class="v-item' + (x.v.id === atual ? ' on' : '') + '">' + anel(x.r, x.v) +
         '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p><div class="linha">' + selo(x.v, x.r) +
-        (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>' + vMarca(x.v.id) + '</div>';
-    }).join('') : '<p class="sem-itens">' + (VT.aba === 'salvas' && !E.salvas.length ? 'Você ainda não salvou nenhuma vaga.' : 'Nenhuma vaga com esses filtros.') + '</p>';
+        (x.cand ? (SITUACOES[x.cand.situacao] ? chip(x.cand.situacao) : '<span class="selo">' + ETAPAS[ETAPA_DE[x.cand.situacao]][0] + '</span>') : c && SITUACOES[c.situacao] ? chip(c.situacao) : '') + (c ? candidatou() : '') + '</div></a>' + vMarca(x.v.id) + '</div>';
+    }).join('') : '<p class="sem-itens">' + (VT.aba === 'salvas' && !E.salvas.length ? 'Você ainda não salvou nenhuma vaga.' : VT.aba === 'cand' && !candidaturasMinhas().length ? 'Você ainda não se candidatou a nenhuma vaga.' : 'Nenhuma vaga com esses filtros.') + '</p>';
     var listaAntes = app.querySelector('.v-itens'), posicao = listaAntes ? listaAntes.scrollTop : 0;
     var buscando = document.activeElement && document.activeElement.id === 'v-busca';
     moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1></div>' +
@@ -537,7 +549,7 @@
       '<div class="status-vaga">' + selo(v, r) + (convidado ? '<span class="selo agora">' + nomeLink(v.lider) + ' convidou você</span>' : '') + '</div>' +
       (compara ? placar : '') +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + (f[2] ? f[1] : esc(f[1])) + '</dd></div>'; }).join('') + '</dl>' +
-      (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
+      (emJanela ? '' : '<div class="linha">' + (c ? candidatou()
         : v.situacao !== 'aberta' ? '' : barrada(v) ? avisoElegibilidade(v) : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
       (processo ? historicoProcesso(v, processo) : '') +
@@ -580,7 +592,7 @@
     var v = vaga(id), c = minhaCandidatura(id);
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
-    abrirJanela(v.titulo, '<div class="v-janela-acoes"><p class="v-id">' + idVaga(v) + '</p><button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button></div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
+    abrirJanela(v.titulo, '<div class="v-janela-acoes"><p class="v-id">' + idVaga(v) + '</p>' + (c ? candidatou() : '<button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button>') + '</div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
       (c || v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
@@ -808,11 +820,6 @@
     return '<span class="linha"><button type="button" class="texto" data-acao="editar" data-id="' + tipo + ':' + i + '">Editar</button>' +
       '<button type="button" class="texto" data-acao="remover" data-id="' + tipo + ':' + i + '">Remover</button></span>';
   }
-  function listaHistorico(p, edita) {
-    return p.historico.length ? '<ul class="limpa">' + p.historico.map(function (h, i) {
-      return '<li class="item"><div><h3>' + esc(h[0]) + '</h3><p class="pequeno">' + data(h[1]) + ' a ' + data(h[2]) + '</p></div>' + (edita ? acoesItem('experiencia', i) : '') + '</li>';
-    }).join('') + '</ul>' : '<p class="sub">Nenhuma experiência informada.</p>';
-  }
   function listaFormacao(p, edita) {
     var certs = p.certificacoes.map(function (c) { return '<li class="item"><div><h3>' + esc(D.certificacoes[c] || c) + '</h3><p class="pequeno">Certificação</p></div></li>'; }).join('');
     var cursos = p.formacao.map(function (f, i) { return '<li class="item"><div><h3>' + esc(f[0]) + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + esc(f[2]) + (f[3] ? ' · ' + D.base.areasFormacao[f[3]] : '') + '</p></div>' + (edita ? acoesItem('formacao', i) : '') + '</li>'; }).join('');
@@ -827,118 +834,282 @@
       return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('') + '</select>';
   }
-  function formulario(tipo, campos) {
-    return '<form id="f-perfil" class="pilha" novalidate data-tipo="' + tipo + '"><div class="campos">' + campos + '</div><p class="erro" id="erro-form" role="alert"></p>' +
-      '<div class="linha"><button type="submit">Salvar</button><button type="button" class="sec" data-acao="editar" data-id="">Cancelar</button></div></form>';
-  }
-  function botaoEditar(tipo, rotulo) { return editando === tipo ? '' : '<button type="button" class="sec mini" data-acao="editar" data-id="' + tipo + '">' + rotulo + '</button>'; }
-  function notas(acao, k, marcada, quem) {
-    return '<span class="nota"><span class="pequeno">Nota:</span>' + ESCALA.map(function (nome, n) {
-      return '<button type="button" data-acao="' + acao + '" data-id="' + k + ':' + (n + 1) + '" aria-pressed="' + (marcada === n + 1) + '" aria-label="' + comp(k) + ', ' + quem + ': ' + (n + 1) + ', ' + nome + '"' + dica(nome) + '>' + (n + 1) + '</button>';
-    }).join('') + '<span class="campo-conceito">' + (marcada ? ESCALA[marcada - 1] : 'Selecione uma nota') + '</span></span>';
-  }
-  function linhaCompetencia(k) {
-    var p = eu(), c = p.competencias[k];
-    var gestor = c && c.origem === 'avaliada';
-    if (modoGestor && c) {
-      var g = gestor ? c.nota : 0;
-      return '<li class="item"><div><h3>' + comp(k) + '</h3><span class="pequeno">' + (c.auto ? 'Autoavaliação: ' + ESCALA[c.auto - 1] : 'Sem autoavaliação') + '</span></div>' +
-        '<span class="linha">' + notas('gestor', k, g, 'avaliação do líder') + (g ? '<button type="button" class="texto" data-acao="gestor" data-id="' + k + ':0">Desfazer avaliação</button>' : '') + '</span></li>';
-    }
-    // no resultado mostramos só o conceito; a nota aparece no formulário
-    var direita = gestor
-      ? '<span class="campo-conceito"' + dica('Avaliação do líder no ciclo ' + p.resultados.ciclo + '. Vale sobre a autoavaliação.', true) + '>' + ESCALA[c.nota - 1] + '</span>'
-      : notas('nivel', k, c && c.auto, 'autoavaliação');
-    var origem = gestor ? '<span class="origem validada"' + dica('Seu líder confirmou esta competência.', true) + '>✓ Avaliada pelo líder</span>'
-      : c ? '<span class="origem"' + dica('Vale o que você informou até o líder avaliar.', true) + '>Autoavaliação</span>'
-        : '<span class="pequeno">Não informada</span>';
-    return '<li class="item"><div><h3>' + comp(k) + '</h3>' + origem + '</div>' + direita + '</li>';
-  }
-  function recolhido(chave, titulo, extra, corpo) {
-    return '<details class="cartao" data-chave="' + chave + '"' + (abertos[chave] || editando === chave ? ' open' : '') + '><summary><h2>' + titulo + '</h2>' + extra + '</summary><div class="pilha">' + corpo + '</div></details>';
-  }
   function statusAcao(p, acao) { return D.base.statusPdi[(p.pdiAndamento || []).indexOf(acao) > -1 ? 'andamento' : 'pendente']; }
   function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
-  function telaPerfil() {
-    var p = eu(), s = p.pessoais, res = p.resultados;
-    var generos = D.base.generos.map(function (x) { return [x, x]; });
-    var civis = D.base.estadosCivis.map(function (x) { return [x, x]; });
-    var minhas = Object.keys(p.competencias);
-    var outras = Object.keys(D.competencias).filter(function (k) { return !p.competencias[k]; });
-    var dados = editando === 'pessoais'
-      ? formulario('pessoais', campo('Gênero', 'genero', escolha('genero', generos, s.genero)) +
-        campo('Data de nascimento', 'nascimento', entradaTexto('nascimento', 'date', s.nascimento)) +
-        campo('Estado civil', 'estadoCivil', escolha('estadoCivil', civis, s.estadoCivil)) +
-        campo('Filhos', 'filhos', entradaTexto('filhos', 'number', s.filhos, 'min="0" max="20"')))
-      : '<p>' + esc(s.genero) + ' · ' + idade(p) + ' anos · ' + esc(s.estadoCivil) + ' · Filhos: ' + esc(s.filhos) + '</p><div>' + botaoEditar('pessoais', 'Editar') + '</div>';
-    var sobre = editando === 'sobre'
-      ? formulario('sobre', campo('Sobre você', 'sobre', '<textarea id="sobre" name="sobre" rows="3" maxlength="400">' + esc(p.sobre) + '</textarea>'))
-      : '<p>' + (p.sobre ? esc(p.sobre) : '<span class="sub">Conte o que você gosta de fazer.</span>') + ' <button type="button" class="texto" data-acao="editar" data-id="sobre">Editar</button></p>';
-    var parte = editando.split(':'), indice = parte.length > 1 ? Number(parte[1]) : -1;
-    var exp = parte[0] === 'experiencia' && p.historico[indice] || ['', '', ''];
-    var curso = parte[0] === 'formacao' && p.formacao[indice] || ['', '', ''];
-    var novaExp = parte[0] === 'experiencia'
-      ? formulario(editando, campo('Cargo', 'cargo', entradaTexto('cargo', 'text', exp[0], 'maxlength="80"')) +
-        campo('Início', 'inicio', entradaTexto('inicio', 'date', exp[1])) + campo('Fim (vazio se atual)', 'fim', entradaTexto('fim', 'date', exp[2] || ''))) : '';
-    var novaForm = parte[0] === 'formacao'
-      ? formulario(editando, campo('Curso', 'curso', entradaTexto('curso', 'text', curso[0], 'maxlength="80"')) +
-        campo('Instituição', 'instituicao', entradaTexto('instituicao', 'text', curso[1], 'maxlength="80"')) +
-        campo('Área de formação', 'areaFormacao', escolha('areaFormacao', [['', 'Selecione']].concat(Object.keys(D.base.areasFormacao).sort().map(function (k) { return [k, D.base.areasFormacao[k]]; })), curso[3] || '')) +
-        campo('Ano de conclusão', 'ano', entradaTexto('ano', 'number', curso[2])) +
-        campo('Certificação (opcional)', 'certificacao', escolha('certificacao', [['', 'Nenhuma']].concat(Object.keys(D.certificacoes).map(function (k) { return [k, D.certificacoes[k]]; })), ''))) : '';
-    var linhaMeta = function (m) { return '<li class="item"><div>' + esc(m[0]) + '</div><span class="selo">' + m[1] + '%</span></li>'; };
-    moldura('c-perfil',
-      '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1" class="nome-persona"><select id="persona" aria-label="Trocar de colaborador"' + dica('Trocar de colaborador: todo o painel passa a mostrar os dados dele.') + '>' +
-      PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') +
-      '</select></h1><p class="pequeno">Demonstração: troque o colaborador acima para simular outro cargo, nível e área.</p><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
-      '<p class="pequeno">Líder direto: ' + nomeLink(p.lider) + ' · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
-      '<div class="grade"><div class="pilha">' +
-      '<section class="cartao"><div class="cab"><h2>Minhas competências</h2></div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o líder avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do líder (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
-      (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
-      '<section class="cartao"><div class="cab"><h2>Interesse e disponibilidade de mudança</h2>' + privado() + '</div>' + contadorInteresses() + chipsRumo() + '</section>' +
-      '<section class="cartao"><div class="cab"><h2>Experiência</h2>' + botaoEditar('experiencia', '+ Adicionar') + '</div>' + novaExp + listaHistorico(p, true) + '</section>' +
-      '<section class="cartao"><div class="cab"><h2>Formação</h2>' + botaoEditar('formacao', '+ Adicionar') + '</div>' + novaForm + listaFormacao(p, true) + '</section>' +
-      '</div><div class="pilha">' +
-      '<section class="cartao"><h2>Minhas ações de PDI</h2>' + (p.pdi.length ? '<ul class="limpa">' + p.pdi.map(function (a, i) {
-        return '<li class="item"><div><h3>' + comp(competenciaDe(a)) + '</h3><p class="pequeno">' + esc(a) + '</p><span class="status-pdi">' + statusAcao(p, a) + '</span></div><button type="button" class="texto" data-acao="tirar-pdi" data-id="' + i + '">Excluir ação</button></li>';
-      }).join('') + '</ul>' : '<p class="sub">Nenhuma ação de PDI cadastrada.</p><a href="#c-vagas">Escolher o que desenvolver</a>') + '</section>' +
-      recolhido('resultados', 'Desempenho, metas e OKRs', '<span class="pequeno">' + esc(res.desempenho) + '</span>',
-        '<p class="pequeno">Ciclo ' + esc(res.ciclo) + '. Não entram na aderência.</p><h3>Metas</h3><ul class="limpa">' + res.metas.map(linhaMeta).join('') + '</ul><h3>OKRs</h3><ul class="limpa">' + res.okrs.map(linhaMeta).join('') + '</ul>') +
-      recolhido('pessoais', 'Dados pessoais', privado('Só você e o RH'), dados + '<p class="pequeno">Não entram na aderência às vagas.</p>') +
-      '<section class="cartao"><h2>Privacidade</h2><label class="opcao"><input type="checkbox" data-pref="aceitaSugestao"' + (p.aceitaSugestao ? ' checked' : '') + '><span>Posso aparecer como sugestão para gestores com vaga</span></label></section>' +
-      '</div></div>');
+  var PF = { perfil: 'visao', dev: 'comp', filtro: 'todas' };
+  var PF_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  var PF_DEV = [['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Desempenho e metas']];
+  var PF_NIVEL_IDIOMA = ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo'];
+  var PF_GRAUS = ['Ensino médio', 'Técnico', 'Graduação', 'Pós-graduação / MBA', 'Mestrado', 'Doutorado'];
+  function pfMes(d) { return d ? PF_MESES[Number(d.slice(5, 7)) - 1] + '/' + d.slice(0, 4) : 'atual'; }
+  function pfDuracao(a, b) { var m = Math.max(1, mesesEntre(a, b || D.HOJE)), x = Math.floor(m / 12), y = m % 12; return [x ? x + (x > 1 ? ' anos' : ' ano') : '', y ? y + (y > 1 ? ' meses' : ' mês') : ''].filter(Boolean).join(' e '); }
+  var PF_IC = { mais: 'M12 5v14M5 12h14', check: 'M5 13l4 4L19 7', cargo: 'M3 8h18v12H3zM9 8V5h6v3', curso: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5', selo: 'M12 3l7 3v6c0 5-4 8-7 9-3-1-7-4-7-9V6z', idioma: 'M4 5h16v11H9l-5 4z', texto: 'M5 6h14M5 12h14M5 18h9' };
+  function pfIc(n) { return '<svg class="pf-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + PF_IC[n] + '"/></svg>'; }
+  function pfSecoes(p) {
+    return [['sobre', 'Sobre', !!p.sobre, 'Conte em poucas linhas o que você faz e gosta'], ['experiencia', 'Experiência', p.historico.length > 0, 'Adicione seu cargo atual'],
+      ['destaque', 'Destaques da experiência', Object.keys(p.destaques).length >= p.historico.length, 'Escreva um resultado em cada experiência'],
+      ['formacao', 'Formação', p.formacao.length > 0, 'Sua formação conta na nota das vagas'], ['certificacao', 'Certificações', p.certificacoes.length > 0, 'Adicione cursos e certificados'], ['idioma', 'Idiomas', p.idiomas.length > 0, 'Informe os idiomas e o nível']];
   }
-
-  /* ---------- validação e gravação do perfil ---------- */
-  function salvarPerfil(tipo, f) {
-    var p = eu(), v = function (n) { return (f.elements[n].value || '').trim(); };
-    var parte = tipo.split(':'), indice = parte.length > 1 ? Number(parte[1]) : -1;
-    tipo = parte[0];
-    if (tipo === 'pessoais') {
-      var nasc = v('nascimento'), filhos = Number(v('filhos'));
-      if (!nasc || nasc < '1940-01-01' || mesesEntre(nasc, D.HOJE) < 14 * 12) return 'Informe uma data de nascimento válida.';
-      if (v('filhos') === '' || filhos < 0 || filhos > 20 || filhos % 1) return 'Informe o número de filhos, de 0 a 20.';
-      p.pessoais = { genero: v('genero'), nascimento: nasc, estadoCivil: v('estadoCivil'), filhos: filhos };
-    } else if (tipo === 'sobre') {
-      p.sobre = v('sobre');
-    } else if (tipo === 'experiencia') {
-      var ini = v('inicio'), fim = v('fim');
-      if (!v('cargo')) return 'Informe o cargo.';
-      if (!ini || ini > D.HOJE) return 'Informe uma data de início até hoje.';
-      if (fim && (fim < ini || fim > D.HOJE)) return 'A data de fim deve ficar entre o início e hoje.';
-      if (indice > -1) p.historico[indice] = [v('cargo'), ini, fim || null];
-      else p.historico.push([v('cargo'), ini, fim || null]);
-    } else if (tipo === 'formacao') {
-      var ano = Number(v('ano')), cert = v('certificacao');
-      if (!v('curso') || !v('instituicao')) return 'Informe o curso e a instituição.';
-      if (!ano || ano < 1960 || ano > 2030) return 'Informe o ano de conclusão, de 1960 a 2030.';
-      if (!v('areaFormacao')) return 'Selecione a área de formação.';
-      if (indice > -1) p.formacao[indice] = [v('curso'), v('instituicao'), ano, v('areaFormacao')];
-      else p.formacao.push([v('curso'), v('instituicao'), ano, v('areaFormacao')]);
-      if (cert && p.certificacoes.indexOf(cert) < 0) p.certificacoes.push(cert);
+  // o que ainda falta, na ordem em que o "Completar" percorre
+  function pfPendentes(p) {
+    var lista = [];
+    pfSecoes(p).forEach(function (s) {
+      if (s[2]) return;
+      if (s[0] !== 'destaque') { lista.push({ id: s[0], texto: s[3] }); return; }
+      p.historico.forEach(function (h, i) { if (!p.destaques[i]) lista.push({ id: 'experiencia:' + i, texto: 'Conte um resultado em ' + h[0] }); });
+    });
+    return lista;
+  }
+  function pfProximo() {
+    var falta = pfPendentes(eu());
+    if (!falta.length) { PF.guia = null; fecharJanela(); desenhar(); avisar('Perfil completo: 100%.'); return; }
+    PF.guia.atual = falta[0];
+    pfForm(falta[0].id);
+  }
+  function pfForca(p) {
+    var s = pfSecoes(p), ok = s.filter(function (x) { return x[2]; }).length, pct = Math.round(ok / s.length * 100), falta = s.filter(function (x) { return !x[2]; })[0];
+    return '<section class="painel pf-forca"><span class="anel pf-anel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + pct + ' 100"/></svg><b>' + pct + '%</b></span><div><h2>' + (falta ? 'Seu perfil está quase pronto' : 'Perfil completo') + '</h2><p class="pequeno">' + (falta ? 'Próximo passo: ' + falta[3] + '.' : 'Todas as seções preenchidas.') + '</p>' + (p.semLinkedin ? '<button type="button" class="texto pf-li-link" data-acao="pf-imp" data-id="inicio"><i class="pf-li-mini" aria-hidden="true">in</i>Importar do LinkedIn</button>' : '') + '</div>' +
+      (falta ? '<button type="button" data-acao="pf-completar">Completar</button>' : '') + '</section>';
+  }
+  // importação do LinkedIn: simulada, com autorização e revisão antes de gravar
+  var PF_LI = [
+    { id: 'sobre', secao: 'Sobre', nome: 'Resumo do perfil', info: 'Profissional de vendas que gosta de entender o cliente e usar dados para crescer a carteira.', aplica: function (p) { p.sobre = this.info; }, tem: function (p) { return p.sobre === this.info; }, muda: true },
+    { id: 'exp', secao: 'Experiência', nome: 'Assistente de Vendas · Loja Exemplo', info: 'Fev/2021 – Fev/2023', aplica: function (p) { p.historico.unshift([this.nome, '2021-02-01', '2023-02-28']); var d = {}, u = {}; Object.keys(p.destaques).forEach(function (k) { d[Number(k) + 1] = p.destaques[k]; }); Object.keys(p.usadas).forEach(function (k) { u[Number(k) + 1] = p.usadas[k]; }); p.destaques = d; p.usadas = u; }, tem: function (p) { var n = this.nome; return p.historico.some(function (h) { return h[0] === n; }); } },
+    { id: 'form', secao: 'Formação', nome: 'Técnico em Marketing', info: 'Escola Aurora · 2017', aplica: function (p) { p.formacao.push([this.nome, 'Escola Aurora', 2017, '04', 'concluido', 'Técnico']); }, tem: function (p) { var n = this.nome; return p.formacao.some(function (f) { return f[0] === n; }); } },
+    { id: 'cert', secao: 'Certificação', nome: '', info: '', aplica: function (p) { p.certificacoes.push(Object.keys(D.certificacoes)[0]); }, tem: function (p) { return p.certificacoes.indexOf(Object.keys(D.certificacoes)[0]) > -1; } },
+    { id: 'idi', secao: 'Idioma', nome: 'Francês', info: 'Básico', aplica: function (p) { p.idiomas.push(['Francês', 'Básico']); }, tem: function (p) { return p.idiomas.some(function (x) { return x[0] === 'Francês'; }); } }
+  ];
+  function pfImportar(passo) {
+    var p = eu();
+    var aviso = '<p class="pf-simula">Demonstração: nenhuma conexão é feita e os dados são fictícios.</p>';
+    if (passo !== 'revisar') {
+      abrirJanela('Preencher com o LinkedIn', '<p>Traga sua trajetória e revise antes de salvar.</p>' +
+        '<div class="pf-li-duas"><div><b>Vem do LinkedIn</b><ul><li>Sobre</li><li>Experiência</li><li>Formação</li><li>Certificações</li><li>Idiomas</li></ul></div><div><b>Continua com a empresa</b><ul><li>Cargo, área e líder</li><li>E-mail e celular</li><li>Competências avaliadas</li><li>Dados pessoais</li></ul></div></div>' +
+        '<button type="button" class="pf-li-botao" data-acao="pf-imp" data-id="revisar"><b>in</b> Compartilhar meu perfil do LinkedIn</button>' +
+        '<button type="button" class="texto" data-acao="pf-imp" data-id="revisar">Ou enviar o PDF do meu perfil</button>' + aviso +
+        '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'pf-janela pf-li');
+      return;
     }
+    PF_LI[3].nome = D.certificacoes[Object.keys(D.certificacoes)[0]]; PF_LI[3].info = 'Certificado';
+    var novos = PF_LI.filter(function (x) { return !x.tem(p); }).length;
+    abrirJanela('Revise antes de salvar', '<p class="pequeno">Marque o que entra no seu perfil. Nada é apagado.</p><ul class="pf-revisao">' + PF_LI.map(function (x) {
+      var ja = x.tem(p);
+      return '<li><label><input type="checkbox" name="li" value="' + x.id + '"' + (ja ? ' disabled' : x.muda && p.sobre ? '' : ' checked') + '><span><small>' + x.secao + '</small><b>' + esc(x.nome) + '</b><em>' + esc(x.info) + '</em></span><i class="' + (ja ? '' : x.muda && p.sobre ? 'muda' : 'novo') + '">' + (ja ? 'Já está no perfil' : x.muda && p.sobre ? 'Substitui o atual' : 'Novo') + '</i></label></li>';
+    }).join('') + '</ul>' + aviso + '<div class="pf-rodape"><button type="button" class="texto" data-acao="fechar">Cancelar</button>' + (novos ? '<button type="button" data-acao="pf-imp-ok">Importar selecionados</button>' : '') + '</div>', 'pf-janela pf-li');
+  }
+  function pfImportarOk() {
+    var p = eu(), marcados = [].map.call(janela.querySelectorAll('[name=li]:checked'), function (c) { return c.value; });
+    PF_LI.filter(function (x) { return marcados.indexOf(x.id) > -1; }).forEach(function (x) { x.aplica(p); });
+    salvar(); fecharJanela(); desenhar(); avisar(marcados.length ? marcados.length + (marcados.length > 1 ? ' itens importados.' : ' item importado.') : 'Nada foi importado.');
+  }
+  function pfLinkedin() {
+    if (eu().semLinkedin) return '';
+    return '<section class="painel pf-li-faixa"><b class="pf-li-marca" aria-hidden="true">in</b><div><h2>Preencha seu perfil com o LinkedIn</h2><p class="pequeno">Traga experiência, formação e idiomas e revise antes de salvar.</p></div><button type="button" data-acao="pf-imp" data-id="inicio">Importar do LinkedIn</button><button type="button" class="pf-mais" data-acao="pf-li-fechar" aria-label="Fechar"' + dica('Fechar. A opção continua no quadro de progresso do perfil.') + '>×</button></section>';
+  }
+  function pfBloco(id, titulo, acoes, corpo) {
+    if (acoes && acoes.indexOf('pf-add') > -1) { if (corpo.indexOf('pf-vazio') < 0) corpo += acoes; acoes = ''; }
+    return '<section class="painel pf-bloco" id="pf-' + id + '"><div class="cab-painel"><h2>' + titulo + '</h2><div class="pf-acoes">' + (acoes || '') + '</div></div><div class="pf-corpo">' + corpo + '</div></section>'; }
+  function pfMais(tipo, rotulo) { return '<button type="button" class="pf-add" data-acao="pf-form" data-id="' + tipo + '">' + pfIc('mais') + rotulo + '</button>'; }
+  function pfLapis(tipo, rotulo) { return '<button type="button" class="pf-mais" data-acao="pf-form" data-id="' + tipo + '" aria-label="' + rotulo + '"' + dica(rotulo) + '>' + icone('editar') + '</button>'; }
+  function pfVazio(texto, tipo, botao) { return '<div class="pf-vazio"><p>' + texto + '</p><button type="button" class="sec mini" data-acao="pf-form" data-id="' + tipo + '">' + botao + '</button></div>'; }
+  function pfVisao() {
+    var p = eu(), c = p.contato;
+    var exp = p.historico.map(function (h, i) { return { h: h, i: i }; }).reverse().map(function (x) {
+      var h = x.h, d = p.destaques[x.i], u = p.usadas[x.i] || [];
+      return '<li><span class="pf-marca">' + pfIc('cargo') + '</span><div><h3>' + esc(h[0]) + pfLapis('experiencia:' + x.i, 'Editar experiência') + '</h3><p class="pequeno">' + pfMes(h[1]) + ' – ' + pfMes(h[2]) + ' · ' + pfDuracao(h[1], h[2]) + '</p>' +
+        (d ? '<p>' + esc(d) + '</p>' : '<button type="button" class="texto" data-acao="pf-form" data-id="experiencia:' + x.i + '">+ Contar um resultado</button>') +
+        (u.length ? '<div class="pf-selos">' + u.map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>' : '') + '</div></li>';
+    }).join('');
+    var forma = p.formacao.map(function (f, i) {
+      return '<li><span class="pf-marca">' + pfIc('curso') + '</span><div><h3>' + esc(f[0]) + pfLapis('formacao:' + i, 'Editar formação') + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + (f[4] === 'andamento' ? 'previsão ' : '') + esc(f[2]) + '</p><p class="pequeno">' + (f[3] ? D.base.areasFormacao[f[3]] : '') + (f[4] === 'andamento' ? ' · <b>Em andamento</b>' : '') + '</p></div></li>';
+    }).join('');
+    var certs = p.certificacoes.map(function (k, i) { return '<li><span class="pf-marca">' + pfIc('selo') + '</span><div><h3>' + esc(D.certificacoes[k] || k) + '</h3><button type="button" class="texto" data-acao="pf-remover" data-id="certificacoes:' + i + '">Remover</button></div></li>'; }).join('');
+    var idiomas = p.idiomas.map(function (x, i) { var n = PF_NIVEL_IDIOMA.indexOf(x[1]) + 1; return '<li><span class="pf-marca">' + pfIc('idioma') + '</span><div><h3>' + esc(x[0]) + pfLapis('idioma:' + i, 'Editar idioma') + '</h3><p class="pequeno">' + x[1] + '</p><span class="pf-pontos">' + PF_NIVEL_IDIOMA.map(function (_, k) { return '<i class="' + (k < n ? 'on' : '') + '"></i>'; }).join('') + '</span></div></li>'; }).join('');
+    var linha = function (icone_, rotulo, valor, abre, fecha) { return '<li>' + abre + oIcone(icone_) + '<span><small>' + rotulo + '</small><b>' + esc(valor) + '</b></span>' + fecha + '</li>'; };
+    return pfLinkedin() + pfForca(p) + '<div class="pf-duas"><div>' +
+      pfBloco('sobre', 'Sobre', pfLapis('sobre', 'Editar sobre'), p.sobre ? '<p class="pf-sobre">' + esc(p.sobre) + '</p>' : pfVazio('Perfis com um resumo são mais fáceis de reconhecer.', 'sobre', 'Escrever')) +
+      pfBloco('experiencia', 'Experiência', pfMais('experiencia', 'Adicionar experiência'), exp ? '<ul class="pf-lista">' + exp + '</ul>' : pfVazio('Comece pelo seu cargo atual.', 'experiencia', 'Adicionar experiência')) +
+      pfBloco('formacao', 'Formação', pfMais('formacao', 'Adicionar formação'), forma ? '<ul class="pf-lista">' + forma + '</ul>' : pfVazio('A formação conta na nota das vagas.', 'formacao', 'Adicionar formação')) +
+      pfBloco('certificacao', 'Certificações', pfMais('certificacao', 'Adicionar certificação'), certs ? '<ul class="pf-lista">' + certs + '</ul>' : pfVazio('Cursos e certificados mostram o que você estudou além da formação.', 'certificacao', 'Adicionar certificação')) +
+      pfBloco('idioma', 'Idiomas', pfMais('idioma', 'Adicionar idioma'), idiomas ? '<ul class="pf-lista pf-dupla">' + idiomas + '</ul>' : pfVazio('Informe os idiomas que você usa.', 'idioma', 'Adicionar idioma')) +
+      '</div><div class="pf-lado">' +
+      pfBloco('contato', 'Contato', '', '<ul class="pf-contato">' + linha('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">', '</a>') + linha('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">', '</a>') + linha('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">', '</button>') + '</ul>') +
+      pfBloco('competencias', 'Competências', '<a href="#c-dev">Ver avaliação</a>', '<div class="pf-selos">' + Object.keys(p.competencias).map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>') +
+      '</div></div>';
+  }
+  function pfFichas(lista) { return '<dl class="pf-ficha">' + lista.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
+  // quem vê cada dado e se ele entra na nota: retrato do que o produto faz
+  var PF_QUEM = [
+    ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
+    ['Contatos pessoais', 1, 0, 0, 1, 0],
+    ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0],
+    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0]
+  ];
+  // o nível já aparece como senioridade: não se repete no nome do cargo
+  function pfCargo(p) { var s = ' ' + oSenioridade(p); return p.cargo.slice(-s.length) === s ? p.cargo.slice(0, -s.length) : p.cargo; }
+  function pfDados() {
+    var p = eu(), s = p.pessoais, c = p.contato;
+    var pessoais = pfFichas([['Nome', esc(p.nome)], ['Gênero', esc(s.genero)], ['Data de nascimento', data(s.nascimento)], ['Idade', idade(p) + ' anos'], ['Estado civil', esc(s.estadoCivil)], ['Filhos', esc(s.filhos)], ['E-mail pessoal', esc(s.email || '—')], ['Celular pessoal', esc(s.celular || '—')], ['Telefone fixo', esc(s.fixo || '—')]]);
+    var profissionais = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', oSenioridade(p)], ['Líder direto', nomeLink(p.lider)], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', 'R$ ' + p.salario.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '']]);
+    return '<div class="pf-duas meio">' + pfBloco('pessoais', 'Dados pessoais', pfLapis('pessoais', 'Editar dados pessoais'),
+        '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-protege">Como protegemos esses dados</button></p>' + pessoais) +
+      pfBloco('profissionais', 'Dados profissionais', '', '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-form" data-id="rh">Para corrigir, fale com o RH.</button></p>' + profissionais) + '</div>' +
+      pfBloco('privacidade', 'Privacidade', '', '<label class="opcao"><input type="checkbox" data-pref="aceitaSugestao"' + (p.aceitaSugestao ? ' checked' : '') + '><span>Posso aparecer como sugestão para gestores com vaga</span></label>');
+  }
+  // a um clique: quem vê e as duas leis
+  function pfProtege() {
+    var marca = function (v) { return v ? '<span class="pf-sim" aria-label="Sim">✓</span>' : '<span class="pf-nao" aria-label="Não">—</span>'; };
+    var cols = ['Você', 'Liderança', 'Colegas', 'RH', 'Entra na nota da vaga'];
+    var tabela = '<table class="pf-quem-ve"><thead><tr><th>Dado</th>' + cols.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + PF_QUEM.map(function (l) {
+      return '<tr' + (l[6] ? ' class="protegido"' : '') + '><th scope="row">' + l[0] + '</th>' + cols.map(function (x, i) { return '<td data-r="' + x + '">' + marca(l[i + 1]) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</tbody></table>';
+    abrirJanela('Como protegemos esses dados', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
+      '<h3>Quem vê o quê</h3>' + tabela +
+      '<h3>Base legal</h3><ul class="pf-leis"><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD, art. 6º</a>: os dados têm finalidade definida, só o necessário é usado e nunca para discriminar.</li>' +
+      '<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9029.htm" target="_blank" rel="noopener">Lei 9.029/1995, art. 1º</a>: proíbe discriminar no trabalho por sexo, estado civil, situação familiar ou idade, entre outros motivos.</li></ul>', 'pf-janela');
+  }
+  function pfReindexar(p, i) {
+    ['destaques', 'usadas'].forEach(function (campo_) {
+      var novo = {};
+      Object.keys(p[campo_]).forEach(function (k) { var n = Number(k); if (n !== i) novo[n > i ? n - 1 : n] = p[campo_][k]; });
+      p[campo_] = novo;
+    });
+  }
+  function pfBotaoPdi(k) {
+    var tem = eu().pdi.indexOf(D.acoes[k]) > -1;
+    return '<button type="button" class="' + (tem ? 'texto' : 'sec mini') + '" data-acao="' + (tem ? 'remover-pdi' : 'pdi') + '" data-id="' + k + '">' + (tem ? 'Excluir ação' : 'Cadastrar ação de PDI') + '</button>';
+  }
+  function pfCompetencias() {
+    var p = eu(), minhas = Object.keys(p.competencias);
+    var conta = { todas: minhas.length, desenvolver: minhas.filter(function (k) { return p.competencias[k].nota < 3; }).length, atende: minhas.filter(function (k) { return p.competencias[k].nota === 3; }).length, supera: minhas.filter(function (k) { return p.competencias[k].nota === 4; }).length };
+    var passa = function (k) { var n = p.competencias[k].nota; return PF.filtro === 'todas' || (PF.filtro === 'desenvolver' && n < 3) || (PF.filtro === 'atende' && n === 3) || (PF.filtro === 'supera' && n === 4); };
+    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['desenvolver', 'A desenvolver'], ['atende', 'Atende o esperado'], ['supera', 'Supera o esperado']].map(function (f) { return '<button type="button" data-acao="pf-filtro" data-id="' + f[0] + '" aria-pressed="' + (PF.filtro === f[0]) + '">' + f[1] + ' <em>' + conta[f[0]] + '</em></button>'; }).join('') + '</div>';
+    var barra = minhas.length ? '<div class="pf-mapa">' + [1, 2, 3, 4].map(function (n) { var q = minhas.filter(function (k) { return p.competencias[k].nota === n; }).length; return q ? '<i class="n' + n + '" style="flex:' + q + '"' + dica(q + ' · ' + ESCALA[n - 1]) + '>' + q + '</i>' : ''; }).join('') + '</div>' : '';
+    var cartao = function (k) {
+      var c = p.competencias[k], lider = c.origem === 'avaliada' && !modoGestor, usada = Object.keys(p.usadas).filter(function (i) { return p.usadas[i].indexOf(k) > -1; }).map(function (i) { return p.historico[i] && p.historico[i][0]; }).filter(Boolean)[0];
+      var seg = '<div class="pf-nota" role="group" aria-label="' + comp(k) + '">' + [1, 2, 3, 4].map(function (n) {
+        var cls = (n <= c.nota ? 'cheio n' + c.nota : '') + (n === 3 ? ' esperado' : '');
+        return lider ? '<span class="' + cls + '"></span>' : '<button type="button" class="' + cls + '" data-acao="' + (modoGestor ? 'gestor' : 'nivel') + '" data-id="' + k + ':' + n + '" aria-pressed="' + (c.nota === n) + '" aria-label="' + ESCALA[n - 1] + '"' + dica(n + ' · ' + ESCALA[n - 1]) + '></button>';
+      }).join('') + '</div>';
+      return '<article class="pf-comp' + (c.nota < 3 ? ' gap' : '') + '"><div class="pf-comp-topo"><h3>' + comp(k) + '</h3><span class="pf-quemav ' + (c.origem === 'avaliada' ? 'lider' : '') + '">' + (c.origem === 'avaliada' ? '✓ Avaliada pelo líder' : 'Autoavaliação') + '</span></div>' + seg + '<p class="pf-conceito">' + ESCALA[c.nota - 1] + '</p>' +
+        (usada ? '<p class="pequeno">Usada em ' + esc(usada) + '</p>' : '') + (c.nota < 3 ? pfBotaoPdi(k) : '') + '</article>';
+    };
+    var grupo = function (titulo, tipo) { var l = minhas.filter(function (k) { return D.tipoDe(k) === tipo && passa(k); }).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }); return l.length ? '<h2 class="pf-titulo">' + titulo + '</h2><div class="pf-grade">' + l.map(cartao).join('') + '</div>' : ''; };
+    var g = grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica');
+    return pfBloco('mapa', 'Seu mapa de competências', '<button type="button" class="sec mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>', barra + '<p class="pequeno">A linha marca o esperado para o seu cargo. Avaliadas pelo líder não mudam por aqui; nas demais, toque na barra para se avaliar.</p>') +
+      filtros + (g || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>') +
+      '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> simular a avaliação do líder</span></label>';
+  }
+  function pfPdi() {
+    var p = eu();
+    var colunas = ['pendente', 'andamento'].map(function (st) {
+      var l = p.pdi.map(function (a, i) { return { a: a, i: i }; }).filter(function (x) { return statusAcao(p, x.a) === D.base.statusPdi[st]; });
+      return '<section class="pf-coluna"><h2>' + D.base.statusPdi[st] + ' <em>' + l.length + '</em></h2>' + (l.length ? l.map(function (x) {
+        var k = competenciaDe(x.a), c = p.competencias[k];
+        return '<article class="pf-acao ' + st + '"><h3>' + comp(k) + '</h3><p>' + esc(x.a) + '</p><p class="pequeno">Hoje: ' + (c ? ESCALA[c.nota - 1] : 'Não informada') + '</p><button type="button" class="texto" data-acao="tirar-pdi" data-id="' + x.i + '">Excluir ação</button></article>';
+      }).join('') : '<p class="pf-vazio">Nenhuma ação aqui.</p>') + '</section>';
+    }).join('');
+    var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && p.pdi.indexOf(D.acoes[k]) < 0 && D.acoes[k]; });
+    return '<div class="pf-kanban">' + colunas + '</div>' + (sugerir.length ? pfBloco('sugestoes', 'Competências abaixo do esperado sem ação', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '');
+  }
+  function pfMetas() {
+    var res = eu().resultados;
+    var anelMeta = function (m) { var v = Math.min(100, m[1]); return '<li class="painel pf-meta"><span class="anel pf-anel ' + (m[1] >= 100 ? 'batida' : '') + '"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + m[1] + '%</b></span><div><h3>' + esc(m[0]) + '</h3><p class="pequeno">' + (m[1] >= 100 ? 'Meta batida' : 'Faltam ' + (100 - m[1]) + ' pontos') + '</p></div></li>'; };
+    return '<section class="painel pf-ciclo"><div><p class="pequeno">Desempenho no ciclo ' + esc(res.ciclo) + '</p><b>' + esc(res.desempenho) + '</b></div><p class="pequeno">Não entra na nota das vagas.</p></section>' +
+      '<h2 class="pf-titulo">Metas</h2><ul class="pf-metas">' + res.metas.map(anelMeta).join('') + '</ul><h2 class="pf-titulo">OKRs</h2><ul class="pf-metas">' + res.okrs.map(anelMeta).join('') + '</ul>';
+  }
+  function pfCabecalho() {
+    var p = eu();
+    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(pfCargo(p)) + ' · ' + D.areas[p.area] + ' · ' + oSenioridade(p) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
+      '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div></section>';
+  }
+  function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
+  function telaPerfil() {
+    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
+  }
+  function telaDev() {
+    moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1>' + privado('Você, sua liderança e o RH') + '</div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : pfCompetencias()) + '</div>');
+  }
+  // formulários em janela, com obrigatórios, mês e ano e contador
+  function pfSelMes(nome, valor) {
+    var ano = valor ? valor.slice(0, 4) : '', mes = valor ? valor.slice(5, 7) : '';
+    var anos = []; for (var a = 2027; a >= 1990; a--) anos.push([String(a), String(a)]);
+    return '<div class="pf-mesano">' + escolha(nome + 'M', [['', 'Mês']].concat(PF_MESES.map(function (m, i) { return [('0' + (i + 1)).slice(-2), m]; })), mes) + escolha(nome + 'A', [['', 'Ano']].concat(anos), ano) + '</div>';
+  }
+  function pfTexto(nome, rotulo, valor, max, exemplo) { return '<div class="largo"><label for="' + nome + '">' + rotulo + '</label><textarea id="' + nome + '" name="' + nome + '" rows="3" maxlength="' + max + '" placeholder="' + exemplo + '" data-conta="1">' + esc(valor || '') + '</textarea><small class="pf-conta">' + (valor || '').length + ' de ' + max + '</small></div>'; }
+  function pfForm(id) {
+    var p = eu(), parte = id.split(':'), tipo = parte[0], i = parte.length > 1 ? Number(parte[1]) : -1, titulo = '', campos = '';
+    if (tipo === 'sobre') { titulo = 'Sobre'; campos = pfTexto('sobre', 'Sobre você', p.sobre, 400, 'O que você faz, no que é bom e o que quer aprender'); }
+    if (tipo === 'experiencia') {
+      var h = p.historico[i] || ['', '', ''], usadas = p.usadas[i] || []; titulo = i < 0 ? 'Adicionar experiência' : 'Editar experiência';
+      campos = campo('Cargo *', 'cargo', entradaTexto('cargo', 'text', h[0], 'maxlength="80" placeholder="Ex.: Analista Comercial Pleno"')) + campo('Início *', 'inicioM', pfSelMes('inicio', h[1])) +
+        '<label class="opcao largo"><input type="checkbox" name="atual" data-atual="1"' + (i >= 0 && !h[2] ? ' checked' : '') + '><span>Trabalho neste cargo atualmente</span></label>' + '<div class="pf-fim"' + (i >= 0 && !h[2] ? ' hidden' : '') + '><label>Término</label>' + pfSelMes('fim', h[2]) + '</div>' +
+        pfTexto('destaque', 'Destaques', p.destaques[i], 600, 'Projetos, problemas que você resolveu ou resultados que conseguiu') +
+        '<fieldset class="largo pf-chips"><legend>Competências usadas (até 5)</legend>' + Object.keys(p.competencias).map(function (k) { return '<label><input type="checkbox" name="usada" value="' + k + '"' + (usadas.indexOf(k) > -1 ? ' checked' : '') + '><span>' + comp(k) + '</span></label>'; }).join('') + '</fieldset>';
+    }
+    if (tipo === 'formacao') {
+      var f = p.formacao[i] || ['', '', '', '', '']; titulo = i < 0 ? 'Adicionar formação' : 'Editar formação';
+      campos = campo('Grau *', 'grau', escolha('grau', [['', 'Selecione']].concat(PF_GRAUS.map(function (g) { return [g, g]; })), f[5] || (f[0].indexOf('MBA') === 0 ? PF_GRAUS[3] : f[0] ? PF_GRAUS[2] : ''))) + campo('Status *', 'status', escolha('status', [['concluido', 'Concluído'], ['andamento', 'Em andamento'], ['trancado', 'Trancado']], f[4] || 'concluido')) +
+        campo('Curso *', 'curso', entradaTexto('curso', 'text', f[0], 'maxlength="80"')) + campo('Instituição *', 'instituicao', entradaTexto('instituicao', 'text', f[1], 'maxlength="80"')) +
+        campo('Área de formação *', 'areaFormacao', escolha('areaFormacao', [['', 'Selecione']].concat(Object.keys(D.base.areasFormacao).sort().map(function (k) { return [k, D.base.areasFormacao[k]]; })), f[3])) + campo('Ano de conclusão ou previsão *', 'ano', entradaTexto('ano', 'number', f[2], 'min="1970" max="2035"'));
+    }
+    if (tipo === 'certificacao') { titulo = 'Adicionar certificação'; campos = campo('Certificação *', 'certificacao', escolha('certificacao', [['', 'Selecione']].concat(Object.keys(D.certificacoes).map(function (k) { return [k, D.certificacoes[k]]; })), '')); }
+    if (tipo === 'idioma') { var d = p.idiomas[i] || ['', '']; titulo = i < 0 ? 'Adicionar idioma' : 'Editar idioma'; campos = campo('Idioma *', 'idioma', entradaTexto('idioma', 'text', d[0], 'maxlength="40" placeholder="Ex.: Inglês"')) + campo('Nível *', 'nivel', escolha('nivel', [['', 'Selecione']].concat(PF_NIVEL_IDIOMA.map(function (n) { return [n, n]; })), d[1])); }
+    if (tipo === 'pessoais') { var s = p.pessoais; titulo = 'Dados pessoais'; campos = campo('Gênero', 'genero', escolha('genero', D.base.generos.map(function (x) { return [x, x]; }), s.genero)) + campo('Data de nascimento', 'nascimento', entradaTexto('nascimento', 'date', s.nascimento)) + campo('Estado civil', 'estadoCivil', escolha('estadoCivil', D.base.estadosCivis.map(function (x) { return [x, x]; }), s.estadoCivil)) + campo('Filhos', 'filhos', entradaTexto('filhos', 'number', s.filhos, 'min="0" max="20"')) + campo('E-mail pessoal', 'email', entradaTexto('email', 'email', s.email, 'maxlength="80"')) + campo('Celular pessoal', 'celular', entradaTexto('celular', 'tel', s.celular, 'maxlength="20"')) + campo('Telefone fixo (opcional)', 'fixo', entradaTexto('fixo', 'tel', s.fixo, 'maxlength="20"')); }
+    if (tipo === 'competencia') { titulo = 'Declarar competência'; campos = campo('Competência *', 'competencia', escolha('competencia', [['', 'Selecione']].concat(Object.keys(D.competencias).filter(function (k) { return !p.competencias[k]; }).map(function (k) { return [k, comp(k)]; })), '')) + campo('Como você se avalia *', 'nota', escolha('nota', [['', 'Selecione']].concat(ESCALA.map(function (e, n) { return [n + 1, (n + 1) + ' · ' + e]; })), '')); }
+    if (tipo === 'rh') { titulo = 'Falar com o RH'; campos = pfTexto('mensagem', 'Mensagem *', '', 600, ''); }
+    var g = PF.guia && PF.guia.atual && PF.guia.atual.id === id ? PF.guia : null, passo = '', ultimo = false;
+    if (g) {
+      var resta = pfPendentes(p).length, feito = g.total - resta, pct = Math.round(feito / g.total * 100);
+      ultimo = resta === 1;
+      passo = '<div class="pf-passo"><div><b>Passo ' + (feito + 1) + ' de ' + g.total + '</b><span>' + esc(g.atual.texto) + '</span></div><i><u style="width:' + pct + '%"></u></i></div>';
+    }
+    abrirJanela(titulo, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + passo + '<form id="f-pf" novalidate data-tipo="' + id + '"><div class="campos">' + campos + '</div><p class="erro" id="erro-pf" role="alert"></p><div class="pf-rodape">' +
+      (i >= 0 && (tipo === 'experiencia' || tipo === 'formacao' || tipo === 'idioma') ? '<button type="button" class="texto" data-acao="pf-remover" data-id="' + { experiencia: 'historico', formacao: 'formacao', idioma: 'idiomas' }[tipo] + ':' + i + '">Excluir</button>' : '<span></span>') +
+      '<button type="submit">' + (g ? (ultimo ? 'Salvar e concluir' : 'Salvar e avançar') : tipo === 'rh' ? 'Enviar' : 'Salvar') + '</button></div></form>', 'pf-janela');
+    if (g && tipo === 'experiencia' && i >= 0) janela.querySelector('[name=destaque]').focus();
+  }
+  function pfSalvar(f) {
+    var p = eu(), parte = f.getAttribute('data-tipo').split(':'), tipo = parte[0], i = parte.length > 1 ? Number(parte[1]) : -1;
+    var v = function (n) { return f.elements[n] ? (f.elements[n].value || '').trim() : ''; };
+    var falta = 'Preencha os campos obrigatórios.';
+    if (tipo === 'rh') { if (!v('mensagem')) return 'Escreva a mensagem.'; (p.mensagensRH = p.mensagensRH || []).push({ data: D.HOJE, texto: v('mensagem') }); }
+    if (tipo === 'sobre') p.sobre = v('sobre');
+    if (tipo === 'experiencia') {
+      var atual = f.elements.atual.checked, ini = v('inicioA') && v('inicioM') ? v('inicioA') + '-' + v('inicioM') + '-01' : '', fim = !atual && v('fimA') && v('fimM') ? v('fimA') + '-' + v('fimM') + '-28' : null;
+      if (!v('cargo') || !ini || (!atual && !fim)) return falta;
+      if (ini > D.HOJE) return 'Informe uma data de início até hoje.';
+      if (fim && fim < ini) return 'O término precisa ser depois do início.';
+      if (PF.guia && i >= 0 && !v('destaque')) return 'Escreva um destaque para avançar.';
+      var usadas = [].filter.call(f.querySelectorAll('[name=usada]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
+      if (usadas.length > 5) return 'Escolha até 5 competências.';
+      if (i < 0) { p.historico.push([v('cargo'), ini, fim]); i = p.historico.length - 1; } else p.historico[i] = [v('cargo'), ini, fim];
+      if (v('destaque')) p.destaques[i] = v('destaque'); else delete p.destaques[i];
+      p.usadas[i] = usadas;
+    }
+    if (tipo === 'formacao') {
+      if (!v('curso') || !v('instituicao') || !v('areaFormacao') || !v('ano') || !v('grau')) return falta;
+      var item = [v('curso'), v('instituicao'), Number(v('ano')), v('areaFormacao'), v('status'), v('grau')];
+      if (i < 0) p.formacao.push(item); else p.formacao[i] = item;
+    }
+    if (tipo === 'certificacao') { if (!v('certificacao')) return falta; if (p.certificacoes.indexOf(v('certificacao')) < 0) p.certificacoes.push(v('certificacao')); }
+    if (tipo === 'idioma') { if (!v('idioma') || !v('nivel')) return falta; if (i < 0) p.idiomas.push([v('idioma'), v('nivel')]); else p.idiomas[i] = [v('idioma'), v('nivel')]; }
+    if (tipo === 'pessoais') { var nasc = v('nascimento'), filhos = Number(v('filhos')); if (!nasc || nasc < '1940-01-01' || mesesEntre(nasc, D.HOJE) < 14 * 12) return 'Informe uma data de nascimento válida.'; if (v('filhos') === '' || filhos < 0 || filhos > 20 || filhos % 1) return 'Informe o número de filhos, de 0 a 20.'; if (v('email') && !/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(v('email'))) return 'Informe um e-mail válido.'; if ([v('celular'), v('fixo')].some(function (n) { return n && n.replace(/\D/g, '').length < 10; })) return 'Informe o telefone com DDD.'; p.pessoais = { genero: v('genero'), nascimento: v('nascimento'), estadoCivil: v('estadoCivil'), filhos: Number(v('filhos')), email: v('email'), celular: v('celular'), fixo: v('fixo') }; }
+    if (tipo === 'competencia') { if (!v('competencia') || !v('nota')) return falta; p.competencias[v('competencia')] = { nota: Number(v('nota')), auto: Number(v('nota')), origem: 'autodeclarada' }; }
     return '';
   }
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'f-pf') return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var guiado = PF.guia && PF.guia.atual && ev.target.getAttribute('data-tipo') === PF.guia.atual.id;
+    var erro = pfSalvar(ev.target);
+    if (erro) { ev.target.querySelector('#erro-pf').textContent = erro; return; }
+    salvar();
+    if (guiado) { desenhar(); pfProximo(); return; }
+    fecharJanela(); desenhar(); avisar(ev.target.getAttribute('data-tipo') === 'rh' ? 'Mensagem enviada ao RH.' : 'Perfil atualizado.');
+  }, true);
+  document.addEventListener('input', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-conta')) ev.target.parentNode.querySelector('.pf-conta').textContent = ev.target.value.length + ' de ' + ev.target.maxLength; });
+  document.addEventListener('change', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-atual')) ev.target.form.querySelector('.pf-fim').hidden = ev.target.checked; });
 
   /* ---------- janelas ---------- */
   var focoAnterior = null;
@@ -1000,7 +1171,6 @@
   function desenhar() {
     var rota = location.hash.replace('#', '') || 'entrada';
     var mudou = rota !== rotaAtual;
-    if (mudou) { editando = ''; }
     rotaAtual = rota;
     var m;
     if (rota === 'entrada') telaEntrada();
@@ -1010,6 +1180,7 @@
     else if (rota === 'c-pessoas') telaPessoas(EU);
     else if ((m = rota.match(/^c-pessoa-(.+)$/))) telaPessoas(m[1]);
     else if (rota === 'c-perfil') telaPerfil();
+    else if (rota === 'c-dev') telaDev();
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
@@ -1107,7 +1278,7 @@
     'tirar-pdi': function (i) { eu().pdi.splice(Number(i), 1); salvar(); desenhar(); },
     'v-aba': function (id) { VT.aba = id; VT.pag = 0; VT.aberto = ''; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); },
     'v-pop': function (id) { VT.aberto = VT.aberto === id ? '' : id; desenhar(); },
-    'v-limpar': function () { VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
+    'v-limpar': function () { VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [], status: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
     'v-pg': function (id) { VT.pag += Number(id); desenhar(); app.querySelector('.v-itens').scrollTop = 0; },
     'v-salvar': function (id) { var i = E.salvas.indexOf(id); if (i < 0) E.salvas.push(id); else E.salvas.splice(i, 1); salvar(); var noPopup = janela.querySelector('.corpo-vaga'); desenhar(); if (noPopup) janelaVaga(id); avisar(i < 0 ? 'Vaga salva.' : 'Vaga removida das salvas.'); },
     'o-abre': function (id) {
@@ -1123,6 +1294,15 @@
     'o-limpar': function () { OT.areas = []; OT.aberto = false; oFocar(EU); OT.zoom = 1; desenhar(); oCentrar(EU); },
     'o-linkedin': function () { avisar('Perfil fictício de demonstração: o link não abre.'); },
     'o-foco-perfil': function (id) { fecharJanela(); ACOES['o-foco'](id); },
+    'pf-aba': function (id) { var x = id.split(':'); PF[x[0]] = x[1]; desenhar(); },
+    'pf-filtro': function (id) { PF.filtro = id; desenhar(); },
+    'pf-protege': function () { pfProtege(); },
+    'pf-form': function (id) { PF.guia = null; pfForm(id); },
+    'pf-completar': function () { PF.guia = { total: pfPendentes(eu()).length }; pfProximo(); },
+    'pf-remover': function (id) { var x = id.split(':'), p = eu(), i = Number(x[1]); p[x[0]].splice(i, 1); if (x[0] === 'historico') { pfReindexar(p, i); } salvar(); fecharJanela(); desenhar(); avisar('Item excluído.'); },
+    'pf-imp': function (id) { pfImportar(id); },
+    'pf-imp-ok': function () { pfImportarOk(); },
+    'pf-li-fechar': function () { eu().semLinkedin = true; salvar(); desenhar(); avisar('A importação continua no quadro de progresso do perfil.'); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
@@ -1139,12 +1319,6 @@
       janela.insertBefore(base, lado);
       vagaAberta = aberta;
       lado.querySelector('.caixa').focus({ preventScroll: true });
-    },
-    editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
-    remover: function (id) {
-      var parte = id.split(':');
-      (parte[0] === 'experiencia' ? eu().historico : eu().formacao).splice(Number(parte[1]), 1);
-      editando = ''; salvar(); desenhar();
     },
     nivel: function (id) {
       var parte = id.split(':'), p = eu(), k = parte[0], n = Number(parte[1]);
@@ -1208,15 +1382,6 @@
     if (ev.target.id === 'sim-gestor') { modoGestor = ev.target.checked; desenhar(); }
     var pref = ev.target.getAttribute('data-pref');
     if (pref) { eu()[pref] = ev.target.checked; salvar(); avisar('Preferência salva.'); }
-  });
-  document.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    var f = ev.target, erro = f.querySelector('#erro-form');
-    if (f.id === 'f-perfil') {
-      var msg = salvarPerfil(f.getAttribute('data-tipo'), f);
-      if (msg) { erro.textContent = msg; return; }
-      editando = ''; salvar(); desenhar(); avisar('Perfil atualizado.');
-    }
   });
   /* ---------- dicas ao passar o mouse, focar ou tocar ---------- */
   var caixaDica = document.createElement('div'), alvoDica = null, esperaDica = null;
