@@ -39,4 +39,4 @@ Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reser
 
 ## Escolha de perfil dentro do portal
 
-A primeira tela é de boas-vindas. O requisito de escolher o perfil é atendido no portal, pela troca de perfil no alto da tela (decisão do autor, 23/12/2026). Líder e administrador serão liberados nas próximas etapas.
+A tela de boas-vindas fica como está e não conta como a tela inicial do case: a tela inicial é o portal. O requisito de escolher o perfil é atendido no portal, pela troca de perfil no alto da tela (decisão do autor, 23/12/2026). Líder e administrador serão liberados nas próximas etapas. Explicar essa leitura no documento de apoio.
