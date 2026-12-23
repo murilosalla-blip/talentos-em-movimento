@@ -131,7 +131,7 @@
     });
     return lista;
   }
-  var TRILHAS = { 'c-vagas': 'Mobilidade interna / Vagas', 'c-pessoas': 'Central de Pessoas', 'c-perfil': 'Central de Pessoas / Meu perfil', 'c-dev': 'Meu desenvolvimento' };
+  var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-perfil': 'Perfil', 'c-pessoas': 'Central de Pessoas' };
   function moldura(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : avisosPendentes().length;
@@ -142,7 +142,7 @@
       (semMenu ? '' :
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: convites e entrevistas">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
         '<button type="button" data-acao="trocar" aria-label="Trocar perfil" data-dica="Voltar à escolha de perfil">' + icone('trocar') + '<span class="so-largo">Trocar perfil</span></button>' +
-        '<a class="icone" href="#c-perfil" aria-label="Meu perfil" data-dica="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></a>') +
+        '<button type="button" class="icone" data-acao="meu-perfil" aria-label="Meu perfil" data-dica="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></button>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
@@ -1348,6 +1348,7 @@
     holerite: function () { HL.aba = 'mes'; HL.ref = ''; janelaHolerite(); },
     'hl-aba': function (id) { HL.aba = id; janelaHolerite(); },
     'hl-mes': function (id) { HL.aba = 'mes'; HL.ref = id; janelaHolerite(); },
+    'meu-perfil': function () { PF.perfil = 'visao'; fecharJanela(); if (location.hash !== '#c-perfil') location.hash = 'c-perfil'; else desenhar(); window.scrollTo(0, 0); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
