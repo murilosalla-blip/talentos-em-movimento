@@ -1901,7 +1901,7 @@
     }, 120);
   }
   var AJ_TEMPO = 5200;
-  var AJ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', AJ_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  var AJ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', AJ_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   // pausar guarda o tempo que faltava; continuar retoma dali, com a barra no mesmo ponto
   function ajPausa() {
     var t = AJ.tour; if (!t) return;
@@ -1921,8 +1921,7 @@
     if (!v) { v = document.createElement('div'); v.id = 'aj-tour'; document.body.appendChild(v); }
     var r = alvo.getBoundingClientRect(), topo = r.bottom <= 56 ? Math.max(2, r.top - 4) : Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
     v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
-      '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração"><small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><i class="aj-tempo"></i><div><button type="button" class="texto" data-acao="aj-sair">Sair</button><span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
-      '<button type="button" class="sec mini aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button>' +
+      '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração"><small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><div class="aj-linha"><button type="button" class="aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button><span class="aj-trilho"><i class="aj-tempo"></i></span></div><div><button type="button" class="texto" data-acao="aj-sair">Sair</button><span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
       '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? 'Concluir' : 'Avançar') + '</button></div></div>';
     var balao = v.querySelector('.aj-balao'), h = balao.offsetHeight;
     // o balão nunca cobre o destaque: tenta abaixo, acima, à direita e à esquerda;

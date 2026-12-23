@@ -1543,3 +1543,11 @@ main .cab-painel button, main .cab-painel .botao { white-space:nowrap; }
 .aj-papeis span { border-color:#E7C3BA; color:var(--texto2); opacity:1; }
 .aj-papeis span.on { background:#fff; color:#B3240C; border-color:var(--coral); }
 .pf-faixa, .pf-capa { background:linear-gradient(120deg, color-mix(in srgb, var(--n) 20%, #fff), color-mix(in srgb, var(--n) 7%, #fff)); border-bottom:3px solid var(--n); }
+/* demonstração: tocar e pausar na frente da barra de andamento, como num vídeo */
+.aj-balao .aj-linha { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+.aj-balao button.aj-pausa { flex:none; width:36px; height:36px; min-width:36px; min-height:36px; padding:0; background:none; border:0; border-radius:50%; color:var(--texto); display:inline-flex; align-items:center; justify-content:center; }
+.aj-balao button.aj-pausa:hover { background:#F1F2F5; }
+.aj-balao .aj-pausa svg { width:18px; height:18px; fill:currentColor; stroke:none; }
+.aj-balao .aj-linha .aj-trilho { flex:1; height:4px; background:#E3E4E9; border-radius:3px; overflow:hidden; }
+.aj-balao .aj-tempo { height:100%; margin:0; }
+@media (max-width:900px) { .aj-balao button.aj-pausa { width:44px; height:44px; min-width:44px; min-height:44px; } }
