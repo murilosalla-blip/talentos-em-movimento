@@ -137,16 +137,19 @@
     var n = semMenu ? 0 : avisosPendentes().length;
     app.innerHTML =
       '<header class="topo">' + (semMenu ? '' : '<button type="button" data-acao="menu" aria-label="Abrir ou recolher o menu">' + icone('menu') + '</button>') +
-      '<a class="marca" href="#entrada">Talentos em Movimento</a>' +
-      '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Ajuda</span>' : '') + '</button>' +
-      (semMenu ? '' :
+      '<a class="marca" href="#entrada">' + marcaTopo() + '<span>talentos <i>em</i> movimento</span></a>' +
+      (semMenu ? '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + '<span class="so-largo">Ajuda</span></button>' :
+        '<div class="tm-teste" role="group" aria-label="Espaço de teste">' +
+        (window.name.indexOf('tm-celular') === 0 ? '' : '<button type="button" class="tr-ver" data-acao="tr-celular" aria-label="Ver no celular ou tablet" data-dica="Espaço de teste: ver a plataforma no celular ou no tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg><span class="so-largo">Celular/Tablet</span></button>') +
+        '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: Colaborador)" data-dica="Espaço de teste: trocar perfil e pessoa">' + icone('trocar') + '<span class="so-largo">Colaborador</span></button></div>' +
+        '<div class="tm-direita"><button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + '</button>' +
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: convites e entrevistas">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
-        (window.name.indexOf('tm-celular') === 0 ? '' : '<button type="button" class="tr-ver" data-acao="tr-celular" aria-label="Ver no celular ou tablet" data-dica="Ver a plataforma no celular ou no tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg><span class="so-largo">Celular/Tablet</span></button>') + '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: Colaborador)" data-dica="Trocar perfil e pessoa">' + icone('trocar') + '<span class="so-largo">Colaborador</span></button>' +
-        '<button type="button" class="icone" data-acao="meu-perfil" aria-label="Meu perfil" data-dica="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></button>') +
+        '<button type="button" class="icone" data-acao="tm-conta" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta"><span class="avatar">' + iniciais(eu().nome) + '</span></button></div>' +
+        '<div class="tm-menu" hidden><p>' + esc(eu().nome) + '</p><button type="button" data-acao="meu-perfil">' + icone('pessoa') + 'Perfil</button><a href="#entrada">' + icone('sair') + 'Sair</a></div>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
-        MENU.map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '</nav>') +
+        MENU.map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Home</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
@@ -168,6 +171,12 @@
       'values="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 12 6 3 13 3C20 3 21 16 24 25C27 19 29 9 35 9C41 9 44 17 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 17 7 9 13 9C19 9 21 19 24 25C27 16 28 3 35 3C42 3 44 12 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
       '</path>' +
       '</svg>';
+  document.addEventListener('click', function (ev) { var m = app.querySelector('.tm-menu'); if (m && !m.hidden && !ev.target.closest('.tm-menu, [data-acao=tm-conta]')) m.hidden = true; }, true);
+  document.addEventListener('keydown', function (ev) { var m = app.querySelector('.tm-menu'); if (m && ev.key === 'Escape') m.hidden = true; });
+  function marcaTopo() {
+    var m = BV_MARCA.replace(/bv-g/g, 'tm-g').replace('class="bv-m"', 'class="tm-m"').replace('stroke="url(#tm-g)"', 'stroke="#fff"').replace('stroke="#fff" stroke-width="2.2"', 'stroke="#FFC4B0" stroke-width="2.2"');
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? m.replace(/<animate [^>]*\/>/g, '') : m;
+  }
   function telaEntrada() {
     var b = D.base.boasVindas, cores = ['var(--coral)', '#A78BFA'];
     document.body.className = 'sem-menu bv-corpo';
@@ -426,8 +435,9 @@
     c.getBoundingClientRect(); c.classList.add('abre');
     setTimeout(function () {
       location.hash = 'c-inicio';
-      setTimeout(function () { c.classList.remove('abre'); setTimeout(function () { c.remove(); }, 760); }, 260);
-    }, 720);
+      // dois quadros para a tela terminar de desenhar; depois o coral se desfaz por inteiro
+      requestAnimationFrame(function () { requestAnimationFrame(function () { c.classList.add('some'); setTimeout(function () { c.remove(); }, 750); }); });
+    }, 640);
   });
   window.addEventListener('resize', function () { if (!tela.isConnected) return; montar(); if (parado) quadro(0); }, sinal);
   montar(); requestAnimationFrame(quadro);
@@ -2656,7 +2666,7 @@
     var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
       return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
-    }).join('') + '</nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
+    }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
   }
 
   /* ajustes aplicados depois que cada tela é desenhada */
@@ -2669,7 +2679,7 @@
   }
   function omBarra() {
     var nav = app.querySelector('.abas-baixo'); if (!nav || nav.querySelector('.om-botao-mais, .om-periodo-lado')) return;
-    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
+    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('beforeend', '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
     OM_MAIS.forEach(function (r) { var a = nav.querySelector('a[href="#' + r + '"]'); if (a) a.remove(); });
     var rota = location.hash.replace('#', ''), b = document.createElement('button');
     b.type = 'button'; b.className = 'om-botao-mais'; b.setAttribute('data-acao', 'om-mais');
@@ -2978,6 +2988,7 @@
     holerite: function () { HL.aba = 'mes'; HL.ref = ''; janelaHolerite(); },
     'hl-aba': function (id) { HL.aba = id; janelaHolerite(); },
     'hl-mes': function (id) { HL.aba = 'mes'; HL.ref = id; janelaHolerite(); },
+    'tm-conta': function () { var m = app.querySelector('.tm-menu'); if (!m) return; m.hidden = !m.hidden; app.querySelector('[data-acao=tm-conta]').setAttribute('aria-expanded', !m.hidden); },
     'meu-perfil': function () { PF.perfil = 'visao'; fecharJanela(); if (location.hash !== '#c-perfil') location.hash = 'c-perfil'; else desenhar(); window.scrollTo(0, 0); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
@@ -3154,7 +3165,7 @@
     ['.avatar', function (e) { var n = e.parentElement.querySelector('b, h1, h2'); return n ? exTexto(n) : ''; }],
     ['.periodo', function () { return 'Período de avaliação e metas em vigor'; }],
     ['.trilha a', function () { return 'Voltar ao Início'; }],
-    ['.marca', function () { return 'Voltar à escolha de perfil'; }],
+    ['.marca', function () { return 'Voltar às boas-vindas'; }],
     ['a[href^="#c-vaga-"]', function () { return 'Abrir os detalhes desta vaga'; }],
     ['.titulo-vaga h3, .cand-vaga h3, .v-item h3, .cand h3', function () { return 'Abrir os detalhes desta vaga'; }],
     ['[data-acao="aba-cand"]', function (e) { return /Finalizadas/.test(exTexto(e)) ? 'Processos já encerrados' : 'Processos que ainda estão correndo'; }],

@@ -1543,3 +1543,22 @@ main .cab-painel button, main .cab-painel .botao { white-space:nowrap; }
 .aj-balao .aj-linha .aj-trilho { flex:1; height:4px; background:#E3E4E9; border-radius:3px; overflow:hidden; }
 .aj-balao .aj-tempo { height:100%; margin:0; }
 @media (max-width:900px) { .aj-balao button.aj-pausa { width:44px; height:44px; min-width:44px; min-height:44px; } }
+/* barra do topo: marca animada, espaço de teste ao centro e conta à direita */
+.topo .marca { display:flex; align-items:center; gap:9px; font-family:'Poppins','Nunito Sans','Segoe UI',system-ui,sans-serif; font-size:1.08rem; letter-spacing:-.035em; line-height:1; }
+.topo .marca i { font-style:normal; font-weight:300; }
+.topo .tm-m { width:36px; height:24px; flex:none; overflow:visible; }
+.tm-teste, .tm-direita { display:flex; align-items:center; gap:2px; }
+@media (min-width:760px) {
+  .tm-teste { position:absolute; left:50%; top:6px; transform:translateX(-50%); border:1px dashed rgba(255,255,255,.65); border-radius:99px; padding:0 4px; background:rgba(0,0,0,.08); }
+  .topo .tm-teste button { height:38px; min-height:38px; border-radius:99px; padding:0 14px; white-space:nowrap; }
+}
+@media (max-width:759px) { .topo .marca { font-size:.82rem; gap:6px; } .topo .tm-m { width:28px; height:19px; } .tm-teste, .tm-direita, .tm-direita button { gap:0; } }
+@media (max-width:379px) { .topo .marca span { font-size:.74rem; } .topo button, .topo .icone { min-width:40px; padding:0 4px; } }
+.tm-menu { position:absolute; top:56px; right:calc(var(--sobra, 0px) + 10px); min-width:220px; background:#fff; color:var(--texto); border:1px solid var(--borda); border-radius:10px; box-shadow:0 12px 30px rgba(20,23,32,.22); padding:6px; z-index:40; }
+.tm-menu[hidden] { display:none; }
+.tm-menu p { margin:0; padding:8px 10px; font-weight:700; font-size:.86rem; border-bottom:1px solid var(--borda); }
+.tm-menu a, .topo .tm-menu button { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:44px; height:44px; padding:0 10px; background:none; border:0; border-radius:6px; color:var(--texto); font-weight:600; font-size:.9rem; text-decoration:none; }
+.tm-menu a:hover, .topo .tm-menu button:hover { background:#FFEFEB; color:#B3240C; }
+.tm-menu svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+/* passagem do Acessar: o coral cobre a tela e se desfaz de uma vez */
+.bv-cortina.some { opacity:0; transition:opacity .7s ease; }
