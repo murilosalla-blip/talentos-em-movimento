@@ -119,7 +119,7 @@
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
   function avatar(p, grande) { return '<span class="avatar ' + (grande ? 'grande ' : 'medio ') + 'area-' + p.area + '" aria-hidden="true">' + iniciais(p.nome) + '</span>'; }
 
-  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-perfil', 'Perfil', 'pessoa'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-tempo', 'Tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas']];
+  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-perfil', 'Perfil', 'pessoa'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-tempo', 'Tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
   function link(i, atual) {
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
@@ -131,14 +131,14 @@
     });
     return lista;
   }
-  var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma' };
+  var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma', 'c-ajuda': 'Central de Ajuda' };
   function moldura(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : avisosPendentes().length;
     app.innerHTML =
       '<header class="topo">' + (semMenu ? '' : '<button type="button" data-acao="menu" aria-label="Abrir ou recolher o menu">' + icone('menu') + '</button>') +
       '<a class="marca" href="#entrada">Talentos em Movimento</a>' +
-      '<button type="button" data-acao="ajuda" aria-label="Como usar" data-dica="Como usar">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Como usar</span>' : '') + '</button>' +
+      '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Ajuda desta tela">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Ajuda</span>' : '') + '</button>' +
       (semMenu ? '' :
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: convites e entrevistas">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
         '<button type="button" data-acao="trocar" aria-label="Trocar perfil" data-dica="Voltar à escolha de perfil">' + icone('trocar') + '<span class="so-largo">Trocar perfil</span></button>' +
@@ -149,7 +149,7 @@
         MENU.map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Home</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
-      (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
+      (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
   }
 
   /* ---------- entrada ---------- */
@@ -1595,6 +1595,145 @@
     salvar(); fecharJanela(); desenhar(); avisar('Solicitação enviada.');
   }, true);
 
+  var AJUDA_MODULOS = D.ajudaModulos, AJUDA = D.ajuda;
+  /* ---------- Central de Ajuda ---------- */
+  var AJ = { q: '', mod: '', tour: null, timer: null, util: {}, duvida: '' };
+  var AJ_TELA = { 'c-inicio': 'o-que-e', 'c-vagas': 'nota-vaga', 'c-perfil': 'quem-ve', 'c-dev': 'avaliacao', 'c-tempo': 'horas', 'c-pessoas': 'organograma' };
+  function ajArtigo(id) { return AJUDA.filter(function (a) { return a.id === id; })[0]; }
+  function ajModulo(id) { return AJUDA_MODULOS.filter(function (m) { return m.id === id; })[0]; }
+  function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.passos, (a.regras || []).map(function (r) { return r.join(' '); })).join(' ')); }
+  function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
+  function ajResultados() {
+    var q = ajSem(AJ.q.trim()), termos = q.split(/\s+/).filter(function (x) { return x.length > 1; });
+    if (!termos.length) return '';
+    var l = AJUDA.filter(function (a) { var t = ajTexto(a); return termos.every(function (x) { return t.indexOf(x) > -1; }); });
+    return '<section class="painel aj-bloco"><h2>' + l.length + (l.length === 1 ? ' resposta' : ' respostas') + '</h2>' + (l.length ? ajLista(l) : '<p class="pequeno">Nada encontrado. Tente outra palavra, como "férias", "nota" ou "PDI".</p>') + '</section>';
+  }
+  // exemplo calculado com os dados de quem está usando
+  function ajExemplo(tipo) {
+    var p = eu();
+    if (tipo === 'nota') {
+      var x = vagasOrdenadas().filter(function (o) { return alcanceDe(o.v) === 'candidatura'; })[0];
+      if (!x) return '';
+      return '<p>Na vaga <a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a>, sua nota é <b>' + nota(x.r.nota) + ' de 4</b>: ' + x.r.faixa.nome.toLowerCase() + '.</p><table class="aj-tabela"><tbody>' + x.r.itens.map(function (i) { return '<tr><th>' + nomeItem(i) + '</th><td>nota ' + i.nota + '</td><td>peso ' + Math.round(i.parte * 100) + '%</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    if (tipo === 'meta') {
+      var m = p.metas.filter(function (y) { return D.atingimento(y) !== null; })[0];
+      if (!m) return '';
+      return '<p>Sua meta <b>' + esc(m.objetivo) + '</b> está em <b>' + D.atingimento(m) + '%</b>: ' + dvValor(D.realizado(m), m.unidade) + ' de ' + dvValor(m.previsto, m.unidade) + '.</p>' + dvRegua(D.atingimento(m), true);
+    }
+    var banco = 0; Object.keys(p.pontos).forEach(function (d) { var y = tpDia(p, d); if (!y.aberto) banco += y.saldo; });
+    return '<p>Seu banco de horas hoje está em <b>' + (banco > 0 ? '+' : '') + tpHoras(banco) + '</b>, somando os dias desde outubro.</p>';
+  }
+  function telaAjuda(id) {
+    var a = id && ajArtigo(id), corpo;
+    if (a) {
+      var m = ajModulo(a.m), irmaos = AJUDA.filter(function (x) { return x.m === a.m && x.id !== a.id; });
+      corpo = '<p class="aj-voltar"><a class="botao sec mini" href="#c-ajuda">← Voltar à Central de Ajuda</a></p><div class="aj-duas"><article class="painel aj-artigo"><h1 tabindex="-1">' + a.t + '</h1><p class="aj-resumo">' + a.resumo + '</p>' +
+        (a.demo ? '<div class="aj-demo"><button type="button" data-acao="aj-tour" data-id="' + a.id + '">▶ Mostrar na tela</button></div>' : '') +
+        (a.antes ? '<h2>Antes de começar</h2><ul>' + a.antes.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        '<h2>Passo a passo</h2><ol class="aj-passos">' + a.passos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+        (a.regras ? '<h2>Regras e critérios</h2><table class="aj-tabela"><tbody>' + a.regras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        (a.exemplo ? '<h2>Exemplo com os seus dados</h2><div class="aj-exemplo">' + ajExemplo(a.exemplo) + '</div>' : '') +
+        '<div class="aj-util">' + (AJ.util[a.id] ? '<span>Obrigado pela resposta.</span>' : AJ.duvida === a.id ? '<form id="f-aj" data-id="' + a.id + '"><label for="aj-texto">Quer enviar uma dúvida ou registrar uma reclamação? (opcional)</label><textarea id="aj-texto" rows="3" maxlength="600"></textarea><button type="submit" class="mini">Enviar</button></form>' : '<span>Isso respondeu sua dúvida?</span><button type="button" class="sec mini" data-acao="aj-util" data-id="' + a.id + '">Sim</button><button type="button" class="sec mini" data-acao="aj-nao" data-id="' + a.id + '">Não</button>') + '</div></article>' +
+        '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
+    } else {
+      var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
+      corpo = '<section class="aj-capa"><h1 tabindex="-1">Central de Ajuda</h1><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Pergunte: férias, nota da vaga, quem vê meus dados…" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
+        '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder · em breve</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
+        '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
+        mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
+        '<p class="aj-pe"><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></p>';
+    }
+    moldura('c-ajuda', '<div class="pf-pagina">' + corpo + '</div>');
+  }
+  /* demonstração guiada: destaca o elemento na tela de verdade */
+  function ajFim() {
+    clearTimeout(AJ.timer); var v = document.getElementById('aj-tour'); if (v) v.remove(); AJ.tour = null;
+  }
+  function ajPasso(n) {
+    var t = AJ.tour; if (!t) return;
+    clearTimeout(AJ.timer);
+    if (n < 0) n = 0;
+    if (n >= t.a.demo.length) { var id = t.a.id; ajFim(); location.hash = 'c-ajuda-' + id; return; }
+    t.n = n;
+    var p = t.a.demo[n], rota = p[0];
+    // a conta e os botões da vaga ficam no detalhe (no celular, em tela própria)
+    if (rota === 'c-vagas' && /placar|comps|v-acoes/.test(p[1])) {
+      var vg = vagasOrdenadas().filter(function (o) { return alcanceDe(o.v) === 'candidatura' && !minhaCandidatura(o.v.id); })[0];
+      if (vg) rota = 'c-vaga-' + vg.v.id;
+    }
+    if (location.hash !== '#' + rota) location.hash = rota;
+    setTimeout(function () {
+      if (AJ.tour !== t) return;
+      if (p[3]) { var c = app.querySelector(p[3]); if (c && c.getAttribute('aria-pressed') !== 'true') c.click(); }
+      setTimeout(function () {
+        if (AJ.tour !== t) return;
+        var alvo = null;
+        p[1].split(',').some(function (s) {
+          var e = document.querySelector(s.trim()), c = e && e.getBoundingClientRect();
+          if (c && c.width > 40 && c.right > 0 && c.left < window.innerWidth) alvo = e;
+          return !!alvo;
+        });
+        if (!alvo) alvo = app.querySelector('main');
+        alvo.scrollIntoView({ block: 'center' });
+        setTimeout(function () { ajDesenharTour(t, alvo, p[2]); }, 60);
+      }, 120);
+    }, 120);
+  }
+  var AJ_TEMPO = 5200;
+  var AJ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', AJ_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  // pausar guarda o tempo que faltava; continuar retoma dali, com a barra no mesmo ponto
+  function ajPausa() {
+    var t = AJ.tour; if (!t) return;
+    t.pausado = !t.pausado;
+    clearTimeout(AJ.timer);
+    if (t.pausado) t.resta -= Date.now() - t.desde;
+    else { t.desde = Date.now(); AJ.timer = setTimeout(function () { ajPasso(t.n + 1); }, Math.max(300, t.resta)); }
+    var v = document.getElementById('aj-tour'), b = v.querySelector('.aj-pausa');
+    v.querySelector('.aj-balao').classList.toggle('pausado', t.pausado);
+    b.innerHTML = t.pausado ? AJ_PLAY : AJ_PAUSE;
+    b.setAttribute('aria-label', t.pausado ? 'Continuar' : 'Pausar');
+    b.setAttribute('data-dica', t.pausado ? 'Continuar' : 'Pausar para ler com calma');
+  }
+  function ajDesenharTour(t, alvo, texto) {
+    if (AJ.tour !== t) return;
+    var v = document.getElementById('aj-tour');
+    if (!v) { v = document.createElement('div'); v.id = 'aj-tour'; document.body.appendChild(v); }
+    var r = alvo.getBoundingClientRect(), topo = Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
+    v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
+      '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração"><small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><i class="aj-tempo"></i><div><button type="button" class="texto" data-acao="aj-sair">Sair</button><span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
+      '<button type="button" class="sec mini aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button>' +
+      '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? 'Concluir' : 'Avançar') + '</button></div></div>';
+    var balao = v.querySelector('.aj-balao'), h = balao.offsetHeight;
+    var y = base + 12 + h < window.innerHeight ? base + 12 : topo - h - 12 > 56 ? topo - h - 12 : window.innerHeight - h - 12;
+    balao.style.top = y + 'px';
+    balao.style.left = Math.max(8, Math.min(window.innerWidth - balao.offsetWidth - 8, r.left)) + 'px';
+    t.resta = AJ_TEMPO; t.desde = Date.now();
+    if (!t.pausado) AJ.timer = setTimeout(function () { ajPasso(t.n + 1); }, t.resta);
+  }
+  var AJ_ACOES = {
+    'aj-mod': function (id) { AJ.mod = AJ.mod === id ? '' : id; desenhar(); var l = document.getElementById('aj-artigos'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+    'aj-util': function (id) { AJ.util[id] = true; AJ.duvida = ''; desenhar(); },
+    'aj-nao': function (id) { AJ.duvida = id; desenhar(); var c = document.getElementById('aj-texto'); if (c) c.focus(); },
+    'aj-tour': function (id) { AJ.tour = { a: ajArtigo(id), n: 0, pausado: false }; ajPasso(0); },
+    'aj-pausa': ajPausa,
+    'aj-avancar': function () { ajPasso(AJ.tour.n + 1); },
+    'aj-voltar': function () { ajPasso(AJ.tour.n - 1); },
+    'aj-sair': function () { ajFim(); }
+  };
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acao]'); if (b && AJ_ACOES[b.getAttribute('data-acao')]) AJ_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id')); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && AJ.tour) ajFim(); });
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'f-aj') return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var id = ev.target.getAttribute('data-id'), texto = document.getElementById('aj-texto').value.trim(), p = eu();
+    if (texto) { (p.mensagensAjuda = p.mensagensAjuda || []).push({ data: D.HOJE, artigo: id, texto: texto }); salvar(); }
+    AJ.util[id] = true; AJ.duvida = ''; desenhar(); if (texto) avisar('Mensagem enviada.');
+  }, true);
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'aj-busca') { AJ.q = ev.target.value; document.getElementById('aj-resultados').innerHTML = ajResultados(); } });
+
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
@@ -1632,18 +1771,6 @@
       '<div class="rodape-int"><button type="button" class="texto" data-acao="limpar-int">Limpar</button><button type="button" data-acao="fechar">Pronto</button></div>', 'interesses');
   }
 
-  function ajuda() {
-    abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e vagas para você.</p>' +
-      '<p><b>Vagas:</b> busque, filtre e salve vagas, e acompanhe suas candidaturas. O resultado (abaixo, dentro ou acima do esperado) vem da nota média nas competências e na formação pedidas.</p>' +
-      '<p><b>Editar interesses:</b> o que você deseja. Organiza as vagas, sem mudar o resultado.</p>' +
-      '<p><b>Desenvolvimento:</b> competências, PDI, metas, OKRs e desempenho.</p>' +
-      '<p><b>Perfil:</b> sua trajetória e seus dados.</p>' +
-      '<p><b>Gestão do tempo:</b> suas horas, férias e ausências, e os pedidos ao líder.</p>' +
-      '<p><b>Organograma:</b> quem responde a quem; toque em um nome para ver o perfil.</p>' +
-      '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
-      '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');
-  }
-
   function avaliarComoGestor(k, valor) {
     var p = eu(), c = p.competencias[k];
     if (valor) p.competencias[k] = { nota: Number(valor), origem: 'avaliada', auto: c.auto };
@@ -1669,6 +1796,8 @@
     else if (rota === 'c-perfil') telaPerfil();
     else if (rota === 'c-dev') telaDev();
     else if (rota === 'c-tempo') telaTempo();
+    else if (rota === 'c-ajuda') telaAjuda('');
+    else if ((m = rota.match(/^c-ajuda-(.+)$/))) telaAjuda(m[1]);
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
@@ -1700,7 +1829,7 @@
     if (b) b.focus({ preventScroll: true });
   }
   var ACOES = {
-    ajuda: ajuda,
+    ajuda: function () { var rota = location.hash.replace('#', ''), id = AJ_TELA[rota] || (/^c-vaga/.test(rota) ? 'quais-vagas' : ''); location.hash = id ? 'c-ajuda-' + id : 'c-ajuda'; },
     menu: function () {
       if (window.matchMedia('(max-width:900px)').matches) document.body.classList.toggle('menu-aberto');
       else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
@@ -1911,7 +2040,7 @@
   window.addEventListener('scroll', esconderDica, { passive: true, capture: true });
 
   /* ---------- explicação ao passar o mouse, em todas as telas ---------- */
-  var EX_MENU = { 'c-inicio': 'Suas candidaturas e as vagas para você', 'c-vagas': 'Vagas internas abertas e suas candidaturas', 'c-perfil': 'Sua trajetória e seus dados', 'c-dev': 'Competências, PDI, metas, OKRs e desempenho', 'c-tempo': 'Horas, férias, ausências e pedidos', 'c-pessoas': 'Organograma e perfis dos colegas' };
+  var EX_MENU = { 'c-inicio': 'Suas candidaturas e as vagas para você', 'c-vagas': 'Vagas internas abertas e suas candidaturas', 'c-perfil': 'Sua trajetória e seus dados', 'c-dev': 'Competências, PDI, metas, OKRs e desempenho', 'c-tempo': 'Horas, férias, ausências e pedidos', 'c-ajuda': 'Como usar, regras e o que significa cada coisa', 'c-pessoas': 'Organograma e perfis dos colegas' };
   var EX_TERMO = {
     'Área': 'Parte da empresa em que o cargo fica', 'Cargo': 'A função, sem o nível', 'Senioridade': 'Nível no cargo: Júnior, Pleno ou Sênior', 'Tipo de vaga': 'Onde o trabalho é feito', 'Gestor da vaga': 'Quem contrata e decide o processo',
     'Líder direto': 'A quem você responde hoje', 'Admissão': 'Data de entrada na empresa', 'Tempo de empresa': 'Contado desde a admissão', 'Salário': 'Salário mensal bruto', 'E-mail corporativo': 'E-mail de trabalho', 'Celular corporativo': 'Telefone de trabalho',
@@ -1925,7 +2054,7 @@
   };
   var EX_ACAO = {
     'pf-completar': 'Preencher o que falta, um passo de cada vez', 'pf-imp': 'Trazer experiência, formação e idiomas do LinkedIn', 'pf-protege': 'Ver quem enxerga cada dado', 'ver-perfil': 'Ver o perfil profissional', 'holerite': 'Abrir holerite, 12 meses e histórico salarial', 'rumo': 'Escolher áreas, cargos e senioridade de interesse',
-    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Como usar o protótipo', 'avisos': 'Convites e entrevistas', 'trocar': 'Voltar à escolha de perfil', 'menu': 'Abrir ou recolher o menu',
+    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Ajuda da tela em que você está', 'avisos': 'Convites e entrevistas', 'trocar': 'Voltar à escolha de perfil', 'menu': 'Abrir ou recolher o menu',
     'dv-pdi': 'Criar ou editar uma ação de PDI', 'dv-andamento': 'Informar quanto da ação já foi feito', 'dv-pdi-ver': 'Ver descrição, datas e histórico', 'dv-pdi-ok': 'Aprovar a ação', 'dv-pdi-nao': 'Devolver a ação', 'dv-pdi-enviar': 'Mandar para aprovação do líder', 'dv-meta': 'Criar ou editar uma meta', 'dv-meta-ver': 'Ver indicador, previsto e regras', 'dv-lanc': 'Registrar e corrigir o realizado mês a mês', 'dv-meta-ok': 'Validar a meta', 'dv-meta-nao': 'Devolver a meta', 'dv-meta-enviar': 'Mandar para validação do líder', 'dv-avaliar': 'Dar a nota do líder para a meta', 'dv-okr-novo': 'Escolher um OKR da lista da empresa',
     'tp-nova': 'Pedir férias, day off, licença ou registrar ausência', 'tp-ajuste': 'Corrigir as marcações deste dia', 'tp-ok': 'Aprovar o pedido', 'tp-nao': 'Recusar o pedido', 'tp-cancelar': 'Desistir do pedido', 'o-foco': 'Mostrar esta pessoa no organograma', 'o-eu': 'Mostrar só a estrutura da sua área', 'fechar': 'Fechar', 'v-salvar': 'Guardar a vaga para ver depois'
   };
