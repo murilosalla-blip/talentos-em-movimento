@@ -463,6 +463,23 @@
   }
   document.addEventListener('click', function (ev) { if (!ev.target.closest('.v-pop')) fecharMenus(); }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharMenus(); });
+  // os filtros ficam em uma linha que desliza; o menu aberto flutua por cima, para não ser cortado
+  function posicionarMenu() {
+    var ul = app.querySelector('.v-barra .v-pop ul'); if (!ul || window.matchMedia('(max-width:900px)').matches) return;
+    var botao = ul.parentNode.querySelector('.v-filtro'), linha = ul.closest('.v-linha'), b = botao.getBoundingClientRect(), l = linha.getBoundingClientRect();
+    if (b.right > l.right) linha.scrollLeft += b.right - l.right + 4; else if (b.left < l.left) linha.scrollLeft -= l.left - b.left + 4;
+    b = botao.getBoundingClientRect();
+    ul.style.top = (b.bottom + 4) + 'px';
+    ul.style.left = Math.max(8, Math.min(b.left, document.documentElement.clientWidth - ul.offsetWidth - 8)) + 'px';
+  }
+  function acompanharMenu(ev) {
+    var ul = app.querySelector('.v-barra .v-pop ul'); if (!ul || (ev.target.nodeType === 1 && ul.contains(ev.target)) || window.matchMedia('(max-width:900px)').matches) return;
+    var b = ul.parentNode.querySelector('.v-filtro').getBoundingClientRect();
+    ul.style.top = (b.bottom + 4) + 'px';
+    ul.style.left = Math.max(8, Math.min(b.left, document.documentElement.clientWidth - ul.offsetWidth - 8)) + 'px';
+  }
+  document.addEventListener('scroll', acompanharMenu, true);
+  window.addEventListener('resize', acompanharMenu);
   function telaVagas(id) {
     if (filtroGrupo !== null) { VT.aba = ['int', 'per', 'salvas'][filtroGrupo]; VT.pag = 0; filtroGrupo = null; }
     var todas = vTodas(), lista = vFiltrar(todas), POR = 20;
@@ -479,12 +496,15 @@
     }).join('') : '<p class="sem-itens">' + (VT.aba === 'salvas' && !E.salvas.length ? 'Você ainda não salvou nenhuma vaga.' : VT.aba === 'cand' && !candidaturasMinhas().length ? 'Você ainda não se candidatou a nenhuma vaga.' : 'Nenhuma vaga com esses filtros.') + '</p>';
     var listaAntes = app.querySelector('.v-itens'), posicao = listaAntes ? listaAntes.scrollTop : 0;
     var buscando = document.activeElement && document.activeElement.id === 'v-busca';
+    var linhaAntes = app.querySelector('.v-barra .v-linha:last-child'), deslize = linhaAntes ? linhaAntes.scrollLeft : 0;
     moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1></div>' +
       '<div class="v-tela' + (aberta ? ' aberta' : '') + '">' + vBarra(todas) +
       '<div class="v-duas"><section class="painel v-lista"><div class="v-itens">' + itens + '</div><div class="v-pag"><span>Exibindo ' + (lista.length ? VT.pag * POR + 1 : 0) + ' a ' + (VT.pag * POR + parte.length) + ' de ' + lista.length + '</span><span>' +
       '<button type="button" class="sec mini" data-acao="v-pg" data-id="-1" aria-label="Página anterior"' + (VT.pag ? '' : ' disabled') + '>‹</button> <button type="button" class="sec mini" data-acao="v-pg" data-id="1" aria-label="Próxima página"' + (VT.pag < paginas - 1 ? '' : ' disabled') + '>›</button></span></div></section>' +
       '<section class="v-detalhe">' + (atual ? vDetalhe(vaga(atual)) : '<p class="sem-itens">Escolha uma vaga na lista.</p>') + '</section></div></div>');
     app.querySelector('.v-itens').scrollTop = posicao;
+    var linhaNova = app.querySelector('.v-barra .v-linha:last-child'); if (linhaNova) linhaNova.scrollLeft = deslize;
+    posicionarMenu();
     if (buscando) { var b = document.getElementById('v-busca'); b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); }
   }
   document.addEventListener('input', function (ev) { if (ev.target.id === 'v-busca') { VT.q = ev.target.value; VT.pag = 0; desenhar(); } });
@@ -2599,7 +2619,7 @@
   var ACOES = {
     ajuda: function () { AJ.mod = ''; AJ.q = ''; if (location.hash === '#c-ajuda') desenhar(); else location.hash = 'c-ajuda'; },
     menu: function () {
-      if (window.matchMedia('(max-width:900px)').matches) document.body.classList.toggle('menu-aberto');
+      if (window.matchMedia('(max-width:599px)').matches) document.body.classList.toggle('menu-aberto');
       else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
     },
     avisos: function () {

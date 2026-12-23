@@ -1228,7 +1228,7 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
 .om-filtrar, .om-chips { display:none; }
 @media (max-width:900px) {
   /* topo compacto: a barra de baixo já diz onde a pessoa está */
-  .topo [data-acao=menu], .gaveta, .cortina, main > .trilha { display:none !important; }
+  .gaveta, .cortina, main > .trilha { display:none !important; }
   .topo { padding-left:14px; }
   main { padding-top:12px; }
   main h1 { font-size:1.2rem; margin:0; }
@@ -1388,3 +1388,18 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
 }
 /* setas de página de Vagas com folga também no computador */
 .v-pag > span:last-child { display:flex; gap:8px; flex:none; }
+
+/* Vagas no computador: abas e filtros em uma linha só, que desliza para o lado quando não cabe */
+@media (min-width:901px) {
+  .v-barra .v-linha:last-child { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
+  html.no-aparelho .v-barra .v-linha:last-child { scrollbar-width:thin; }
+  .v-barra .v-linha:last-child > * { flex:none; }
+  .v-barra .v-linha:last-child .v-pop ul { position:fixed; z-index:20; }
+}
+
+/* menu: no celular só a barra de baixo; no tablet em pé, o botão de três linhas fecha e reabre a coluna */
+@media (max-width:599px) { .topo [data-acao=menu] { display:none !important; } }
+@media (min-width:600px) and (max-width:900px) {
+  html body.menu-fechado .abas-baixo { display:none; }
+  body.com-abas.menu-fechado main, body.com-abas.menu-fechado footer { margin-left:0; }
+}
