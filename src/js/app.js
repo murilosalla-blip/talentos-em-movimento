@@ -1523,11 +1523,11 @@
   function tpDiasFixos(tipo, inicio) {
     // empresa do Programa Empresa Cidadã: o período da lei mais 15 dias
     if (tipo === 'paternidade') return (inicio >= '2029-01-01' ? 20 : inicio >= '2028-01-01' ? 15 : inicio >= '2027-01-01' ? 10 : 5) + 15;
-    return { maternidade: 120, casamento: 3, luto: 2, sangue: 1, dayoff: 1, filho: 1 }[tipo] || 0;
+    return { maternidade: 180, casamento: 3, luto: 2, sangue: 1, dayoff: 1, filho: 1 }[tipo] || 0;
   }
   function tpRegra(tipo) {
     return { ferias: 'Até 3 períodos: um de 14 dias ou mais e os outros de 5 ou mais. Peça com 30 dias de antecedência e não comece nos 2 dias antes de feriado ou domingo.',
-      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '120 dias.', paternidade: '20 dias em 2026 e 25 em 2027 (Empresa Cidadã). Peça a prorrogação em até 2 dias úteis após o parto e participe da orientação sobre paternidade responsável.', casamento: '3 dias consecutivos.', luto: '2 dias consecutivos.', sangue: '1 dia a cada 12 meses.', exame: 'Até 3 dias a cada 12 meses.', filho: '1 dia por ano, filho de até 6 anos.', outra: 'Seu líder avalia o pedido.' }[tipo];
+      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '180 dias: 120 da licença e 60 da Empresa Cidadã.', paternidade: '20 dias em 2026 e 25 em 2027 (Empresa Cidadã). Peça a prorrogação em até 2 dias úteis após o parto e participe da orientação sobre paternidade responsável.', casamento: '3 dias consecutivos.', luto: '2 dias consecutivos.', sangue: '1 dia a cada 12 meses.', exame: 'Até 3 dias a cada 12 meses.', filho: '1 dia por ano, filho de até 6 anos.', outra: 'Seu líder avalia o pedido.' }[tipo];
   }
   function tpPrevia() {
     var f = document.getElementById('f-tp'); if (!f || f.getAttribute('data-tipo') !== 'pedido') return;
