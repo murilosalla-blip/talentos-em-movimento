@@ -1502,3 +1502,11 @@ body.bv-corpo { --noite:#06070A; --roxo:#6227EA; --lilas:#A78BFA; --cinza:#A6A8B
 .tp-nav .pf-mais { box-sizing:border-box; width:36px; height:36px; min-width:0; padding:0; justify-self:center; }
 @media (max-width:900px) { .tp-nav .pf-mais { width:44px; height:44px; } }
 .toque .tp-nav .pf-mais { width:44px; height:44px; }
+
+/* revisão do fluxo: nada muda de lugar ao trocar de tela, botões em uma linha e resumo da competência antes do link */
+@media (min-width:901px) { html:has(body.com-abas) { scrollbar-gutter:stable; } }
+main .cab-painel button, main .cab-painel .botao { white-space:nowrap; }
+@media (max-width:900px) {
+  .dv-tabela tr.om-comp th { display:flex; flex-direction:column; align-items:flex-start; }
+  .dv-tabela tr.om-comp th > a, .dv-tabela tr.om-comp th > button { order:2; } .dv-tabela tr.om-comp th::after { order:3; }
+}
