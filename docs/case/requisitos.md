@@ -47,7 +47,7 @@ Situação em 23/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 4.13 | Boa leitura no celular | ux | designer-ux | revisor-ux | ok |
 | 5.1 | Colaborador: vagas compatíveis | valor | inteligencia-e-valor | qa | ok |
 | 5.2 | Colaborador: o que falta para concorrer | valor | inteligencia-e-valor | qa | ok |
-| 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | mockup |
+| 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | ok |
 | 5.4 | Líder: quem pode ocupar a vaga, com motivos | valor | inteligencia-e-valor | qa | falta |
 | 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | falta |
 | 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | falta |

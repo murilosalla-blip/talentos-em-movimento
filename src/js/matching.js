@@ -35,7 +35,7 @@
       soma += nota * peso; pesos += peso;
       return {
         competencia: ex.competencia, peso: peso, parte: peso / pesoTotal, nota: nota,
-        atende: nota >= NOTA_REFERENCIA, semAvaliacao: !registro, validado: !!registro && !declarado
+        atende: nota >= (ex.nivel || NOTA_REFERENCIA), nivel: ex.nivel || NOTA_REFERENCIA, semAvaliacao: !registro, validado: !!registro && !declarado
       };
     });
     // a formação entra na conta como mais um item: aderente vale 3, sem formação aderente vale 0
@@ -136,6 +136,9 @@
   }
   // Funil: área e senioridade abrem as vagas (sem área, a senioridade vale em todas); o cargo afunila dentro da área
   function quer(pessoa, vaga) {
+    // o objetivo de carreira salvo soma aos interesses, sem mudar os que a pessoa já tinha
+    var alvo = pessoa.proximoPasso;
+    if (alvo && vaga.area === alvo.area && vaga.familia === alvo.familia && vaga.senioridade === alvo.nivel) return true;
     var r = pessoa.rumo || {};
     var temArea = !!(r.areas && r.areas.length);
     if (temArea ? r.areas.indexOf(vaga.area) < 0 : !(r.niveis && r.niveis.length)) return false;

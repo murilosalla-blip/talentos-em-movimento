@@ -477,6 +477,18 @@
   var formacoesDaArea = { com: ['04', null], cs: [null, '04', '03'], mkt: ['04', '03', null], ops: ['07', '04', null], tec: ['06', '07', null], fin: ['04', '03'], rh: ['03', '04', null] };
   var sorteioTipo = 29;
   function sortear(n) { sorteioTipo = (sorteioTipo * 48271) % 2147483647; return sorteioTipo % n; }
+  // cargos de liderança pedem mais: competências de gestão e, em algumas, "Supera o esperado" (4)
+  function exigenciasDeLideranca(degrau, cargo) {
+    if (degrau < 6 || (degrau === 6 && !/^(Coordena|Supervis)/.test(cargo))) return [];
+    return degrau === 6 ? [['dpe', 3]] : degrau === 7 ? [['dpe', 3], ['pes', 4]] : degrau === 8 ? [['dpe', 3], ['arq', 3], ['pes', 4], ['pla', 4]] : [['dpe', 4], ['arq', 4], ['neg', 3], ['pes', 4], ['pla', 4], ['res', 4]];
+  }
+  vagas.concat(vagasFinalizadas).forEach(function (v) {
+    exigenciasDeLideranca(v.degrau, v.titulo).forEach(function (x) {
+      var e = v.exigencias.filter(function (i) { return i.competencia === x[0]; })[0];
+      if (!e) v.exigencias.push(e = { competencia: x[0], peso: 1 });
+      if (x[1] > 3) e.nivel = x[1];
+    });
+  });
   vagas.concat(vagasFinalizadas).forEach(function (v) {
     var opcoes = formacoesDaArea[v.area];
     v.formacao = opcoes[sortear(opcoes.length)];
@@ -539,6 +551,12 @@
     });
   });
 
+  // quem já ocupa a liderança tem as competências que o cargo passou a pedir
+  pessoas.forEach(function (p) {
+    exigenciasDeLideranca(degrauDe(p.cargo), p.cargo).forEach(function (x) {
+      if (!p.competencias[x[0]]) p.competencias[x[0]] = { nota: x[1], origem: 'avaliada' };
+    });
+  });
   /* ---------- Dados de apoio da demonstração: a tela só lê ---------- */
   var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
   var base = {
@@ -595,7 +613,7 @@
     // elegibilidade (fora da nota): pouco tempo no cargo só avisa; vaga fora do nível impede a candidatura
     elegibilidade: {
       mesesNoCargo: 6,
-      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento.' }
+      textos: { tempo: 'Você ainda não completou 6 meses no cargo atual.', nivel: 'Vaga não recomendada para seu plano de carreira no momento. Falar com seu líder direto.' }
     },
     // situação da ação de PDI, com os nomes da Plataforma Mereo
     statusPdi: { pendente: 'Ação pendente de aprovação', andamento: 'Em andamento' },
@@ -967,13 +985,27 @@
     { id: 'org', nome: 'Organograma', icone: 'pessoas', texto: 'O desenho das equipes da empresa. Descubra quem lidera quem e encontre colegas.' }
   ];
   var AJUDA = [
+    { id: 'jornada', m: 'comeco', t: 'O que é a jornada no Início?', resumo: 'Um resumo do que já está em dia e do que ainda falta você fazer.',
+      oque: ['A jornada é o quadro no alto do Início. Ela junta seis marcos seus. Marco com número quer dizer que falta fazer algo; marco com ✓ está em dia.',
+        'É só para você se organizar: não compara você com colegas e não muda a sua nota em nenhuma vaga.'],
+      passos: ['Abra o [[inicio|Início]] e olhe o quadro "Sua jornada está em movimento".', 'Toque em um marco com número. "Autoavaliação", "Plano (PDI)", "PDI sem atrasos" e "Metas do mês" abrem uma janela e você resolve ali mesmo.', '"Próximo passo" e "Perfil completo" levam você ao lugar certo para preencher.', 'Toque em um marco com ✓ para conferir.', 'O que a janela grava: a nota que você tocar, a ação que adicionar, o andamento informado ou o valor do mês. Vale na hora.'],
+      palavras: [['Marco', 'Uma etapa que você pode concluir.'], ['PDI', 'Plano de Desenvolvimento Individual: as ações para você aprender ou melhorar algo.']],
+      regras: [['Perfil completo', 'Todas as partes do perfil preenchidas.'], ['Autoavaliação', 'Você deu a sua nota em todas as competências.'], ['Plano (PDI)', 'Toda competência abaixo do esperado tem uma ação no plano. Ação cancelada não conta.'], ['PDI sem atrasos', 'Nenhuma ação passou do prazo. Atualizar o andamento não muda o prazo.'], ['Próximo passo', 'Você salvou para onde quer ir.'], ['Percentual do círculo', 'É a média dos seis marcos. Cada marco vale o quanto dele já está feito: por exemplo, 2 de 3 metas lançadas valem dois terços.'], ['Metas do mês', 'Conta como pendente a meta validada que ainda não tem lançamento no mês.'], ['Cores', 'Coral cheio com ✓: feito. Contorno tracejado com número: falta, e o número diz quantos itens.']],
+      demo: [['c-inicio', '.vv-jornada', 'Este é o quadro da jornada. O círculo mostra o quanto está em dia.'], ['c-inicio', '.vv-marcos', 'Toque em um marco com número para resolver.']] },
+    { id: 'proximos-passos', m: 'dev', t: 'Como planejo o meu próximo passo de carreira?', resumo: 'Diga para onde quer ir e veja o que já tem, o que falta e quem pode apoiar.',
+      oque: ['Em Vagas, a plataforma compara o que você é hoje com as vagas abertas. Em "Próximos passos" é o contrário: você escolhe aonde quer chegar, mesmo sem vaga aberta.',
+        'A tela tem: o caminho na carreira (os níveis entre hoje e o destino), a barra dos requisitos, os cards de cada requisito, as vagas do destino e quem pode apoiar você.'],
+      passos: ['Abra [[passos|Desenvolvimento > Próximos passos]].', 'Escolha área, cargo e senioridade.', 'Em "Você tem ou precisa desenvolver?", toque em "Tenho, incluir no perfil" para informar a sua nota, ou em "Preciso desenvolver" para criar a ação no PDI.', 'Toque em "Ver no PDI" para ir direto à ação, destacada. O botão "Voltar" traz você de volta.', 'Para tirar uma ação, toque no × do card. Se ela já começou, a plataforma pede uma justificativa e guarda o histórico.', 'Toque em "Salvar como meu objetivo". Ele aparece no seu Perfil e as vagas dele entram em "Seu interesse", sem apagar os interesses que você já tinha. "Remover" desfaz.', 'Em "Ver em Vagas", a tela Vagas mostra só as vagas do destino, com uma faixa no alto. "Ver todas as vagas" tira o filtro.', 'No [[perfil|Perfil]], a faixa "Cargo atual → Próximo passo" é um botão: toque para voltar a esta tela. Se o destino está acima do que você pode disputar hoje, ela diz "Objetivo de longo prazo".'],
+      palavras: [['Senioridade', 'O nível no cargo, como Júnior, Pleno, Sênior, Coordenação ou Gerência.'], ['Requisito', 'Competência ou formação que o cargo pede.'], ['Objetivo de longo prazo', 'Destino acima do que você pode disputar hoje.'], ['Movimento lateral', 'Mudar de cargo ou de área sem mudar de nível.']],
+      regras: [['Barrinhas de nota', 'São os quatro níveis. Preenchidas: a sua nota. A contornada: a nota pedida.'], ['Mudar minha nota', 'Aparece quando foi você quem informou a nota.'], ['Card de Formação', 'Mostra o curso pedido. "Tenho, incluir no perfil" abre o cadastro de formação.'], ['Vagas do destino', 'Cada uma mostra a sua nota. Anel cinza com "–": não disponível para candidatura no momento. "Sem a sua candidatura": você ainda não se candidatou. "Candidaturas anteriores": o que já aconteceu com vagas deste cargo.'], ['De onde vêm os requisitos', 'Das vagas já publicadas para aquele cargo.'], ['Conta da barra', 'Requisitos que você atende dividido pelo total pedido. Exemplo: 6 de 10 = 60%. Não mede os níveis de carreira.'], ['Cores da barra', 'Cheia: o que você já tem. Listrada: o que está no seu PDI.'], ['Atender um requisito', 'Nota 3 ou mais. Cargos de liderança pedem 4 em algumas competências.'], ['Cores dos cards', 'Coral: falta você responder. Amarelo: no PDI. Verde com ✓: você já tem.'], ['Nota do líder', 'Quando o líder já avaliou, vale a nota dele: o card oferece só o desenvolvimento.'], ['Ação concluída no PDI', 'Fica em um grupo próprio até a nova avaliação.'], ['Quem pode apoiar', 'Até três pessoas que aceitam ser sugeridas e estão na posição ou lideram quem está.'], ['Quem vê o objetivo', 'Ele fica no seu cadastro, para o RH e o seu líder direto. Nesta demonstração, a busca deles ainda não existe.']],
+      demo: [['c-dev', '.vp-onde', 'Aqui está onde você está hoje. Ao lado, escolha área, cargo e senioridade do destino.', '[data-id="dev:passos"]'], ['c-dev', '.vp-plano', 'O caminho mostra cada nível até o destino. A barra mostra quanto dos requisitos você já tem.'], ['c-dev', '.vp-cards', 'Cada card é um requisito. Diga se você já tem ou se precisa desenvolver.'], ['c-dev', '.vp-vagas', 'As vagas abertas para o destino, com a sua nota em cada uma.'], ['c-dev', '.vp-apoio', 'Pessoas que você pode procurar para conversar.']] },
     { id: 'o-que-e', m: 'comeco', t: 'O que dá para fazer na plataforma?', resumo: 'Um só lugar para você cuidar da sua carreira e da sua rotina na empresa.',
       oque: ['A plataforma reúne o que você precisa no dia a dia como colaborador: as vagas internas, o seu perfil, o seu desenvolvimento, as suas horas e o organograma da empresa.',
         'Cada item do menu trata de um assunto. No computador, o menu fica à esquerda, e o botão de três linhas abre e fecha. No celular, fica na barra de baixo; em "Mais" estão Gestão do tempo, Organograma e Central de Ajuda. No tablet, todos os itens ficam numa coluna à esquerda, que o botão de três linhas fecha e reabre.'],
       passos: ['Na primeira tela, escolha "Entrar como colaborador". Nesta demonstração, você também pode escolher qual pessoa fictícia quer ser.', 'Comece pelo [[inicio|Início]]: ele mostra as suas candidaturas e as vagas sugeridas para você.', 'Abra o seu [[perfil|Perfil]] e confira se os seus dados e a sua experiência estão corretos.', 'Sempre que não entender um número, uma cor ou uma etiqueta, passe o mouse sobre ela (no celular, toque).', 'Para ler a explicação da tela em que está, toque no "?" ao lado do título da seção. O "?" do topo abre a Central inteira.'],
       palavras: [['Colaborador', 'Qualquer pessoa que trabalha na empresa.'], ['Líder direto', 'A pessoa a quem você responde no dia a dia.'], ['Gestor da vaga', 'A pessoa que vai contratar e decide o processo daquela vaga.'], ['RH', 'A área de Recursos Humanos, que cuida dos cadastros e dos processos de pessoas.']],
       regras: [['Dados', 'São todos fictícios e ficam guardados apenas neste navegador.'], ['Recomeçar do zero', 'No fim da [[ajuda|Central de Ajuda]], use "Reiniciar demonstração". Tudo o que você alterou é apagado.']],
-      demo: [['c-inicio', '.gaveta, .abas-baixo', 'Este é o menu. Cada item leva a um assunto: comece pelo Início.'], ['c-inicio', 'main .painel', 'Em "Minhas candidaturas" você acompanha o que já enviou.'], ['c-inicio', 'main .painel ~ .painel', 'Em "Vagas para você" ficam as vagas sugeridas.'], ['c-inicio', '.topo [data-acao="ajuda"]', 'Este botão abre a Central de Ajuda. Dentro das telas, o "?" ao lado de cada seção explica aquela parte.']] },
+      demo: [['c-inicio', '.gaveta, .abas-baixo', 'Este é o menu. Cada item leva a um assunto: comece pelo Início.'], ['c-inicio', '.vv-jornada', 'A jornada mostra o que está em dia e o que falta.'], ['c-inicio', '.cand', 'Em "Minhas candidaturas" você acompanha o que já enviou.'], ['c-inicio', '.v-titulo', 'Em "Vagas para você" ficam as vagas sugeridas.'], ['c-inicio', '.topo [data-acao="ajuda"]', 'Este botão abre a Central de Ajuda. Dentro das telas, o "?" ao lado de cada seção explica aquela parte.']] },
     { id: 'nota-vaga', m: 'vagas', t: 'Como é calculada a minha nota em uma vaga?', resumo: 'A nota mostra o quanto o seu perfil atende o que a vaga pede, de 1 a 4.', exemplo: 'nota',
       oque: ['Cada vaga pede algumas competências e, às vezes, uma formação. Competência é o conhecimento ou o comportamento necessário para fazer o trabalho, como "Negociação" ou "Análise de dados".',
         'A plataforma compara o que a vaga pede com o que está no seu perfil e calcula uma nota. Ela serve para você saber onde já está bem e o que ainda precisa desenvolver. Não é a decisão do processo: quem decide é o gestor da vaga.'],
@@ -985,9 +1017,9 @@
     { id: 'quais-vagas', m: 'vagas', t: 'Para quais vagas eu posso me candidatar?', resumo: 'Vagas do seu nível atual ou até dois níveis acima.',
       oque: ['Nível, ou senioridade, é o degrau em que você está na carreira, como Júnior, Pleno ou Sênior. A empresa permite candidaturas a vagas próximas do seu degrau atual.',
         'Você pode ver todas as vagas abertas, mas o botão "Candidatar-se" só aparece nas que estão ao seu alcance.'],
-      passos: ['Na lista acima estão as vagas de maior nota que você já pode disputar. Toque no nome para abrir a vaga.', 'Para ver todas, abra [[vagas|Vagas]] e use a busca e os filtros.', 'Se aparecer "Vaga não recomendada para seu plano de carreira no momento", ela está fora do seu alcance por enquanto.'],
+      passos: ['Na lista acima estão as vagas de maior nota que você já pode disputar. Toque no nome para abrir a vaga.', 'Para ver todas, abra [[vagas|Vagas]] e use a busca e os filtros.', 'Se aparecer "Vaga não recomendada para seu plano de carreira no momento. Falar com seu líder direto.", ela está fora do seu alcance por enquanto.'],
       palavras: [['Senioridade', 'O nível no cargo: Júnior, Pleno ou Sênior.'], ['Tipo de vaga', 'Onde o trabalho é feito: presencial, híbrido ou remoto.']],
-      regras: [['Alcance', 'O mesmo nível que o seu ou até dois níveis acima.'], ['Coordenação e Supervisão', 'Exigem que você seja pelo menos Sênior.'], ['Menos de 6 meses no cargo atual', 'A plataforma mostra um aviso, mas permite a candidatura.']],
+      regras: [['Alcance', 'O mesmo nível que o seu ou até dois níveis acima.'], ['Coordenação e Supervisão', 'Exigem que você seja pelo menos Sênior.'], ['Anel cinza com "–"', 'A vaga não está disponível para candidatura no momento, por isso não há nota.'], ['Menos de 6 meses no cargo atual', 'A plataforma mostra um aviso, mas permite a candidatura.']],
       demo: [['c-vagas', '.v-barra', 'Aqui você busca pelo nome do cargo ou pelo código da vaga e aplica os filtros.'], ['c-vagas', '.v-acoes', 'Dentro da vaga, use estes botões para salvar ou se candidatar.']] },
     { id: 'candidatar', m: 'vagas', t: 'Como me candidato e acompanho o processo?', resumo: 'Você envia a candidatura pela própria vaga e acompanha cada etapa no Início.',
       oque: ['Candidatar-se é avisar a empresa de que você quer concorrer àquela vaga. A partir daí, o processo passa por etapas, e você vê em qual está e quem é o responsável no momento.'],
@@ -998,8 +1030,8 @@
     { id: 'interesses', m: 'vagas', t: 'Para que servem os interesses?', resumo: 'Para a plataforma mostrar primeiro as vagas do tipo que você procura.',
       oque: ['Interesses são as áreas, os cargos e os níveis que você gostaria de seguir na carreira. Ao marcá-los, as vagas correspondentes aparecem separadas na aba "Seu interesse".',
         'Eles servem apenas para organizar a lista. A sua nota em cada vaga continua sendo calculada pelas competências e pela formação.'],
-      passos: ['Veja acima o que está marcado hoje.', 'Toque em "Editar interesses": a janela abre aqui mesmo.', 'Marque áreas, cargos e senioridade e salve.', 'As vagas correspondentes aparecem na aba [[int|Seu interesse]].'],
-      regras: [['Senioridade', 'Só há Júnior, Pleno e Sênior. Cargos de liderança são escolhidos pelo nome do cargo.'], ['Quem vê', 'Somente você. O seu líder e os colegas não veem os seus interesses.']],
+      passos: ['Veja acima o que está marcado hoje.', 'Toque em "Editar interesses": a janela abre aqui mesmo.', 'Marque áreas, cargos e senioridade e salve.', 'As vagas correspondentes aparecem na aba [[int|Seu interesse]].', 'O objetivo que você salva em [[passos|Próximos passos]] também entra nessa aba.'],
+      regras: [['Senioridade', 'Só há Júnior, Pleno e Sênior. Cargos de liderança são escolhidos pelo nome do cargo.'], ['Quem vê', 'Os interesses que você marca: somente você. O objetivo de carreira é diferente: fica no seu cadastro, para o RH e o seu líder direto.']],
       demo: [['c-vagas', '.v-editar', 'Este botão abre a escolha de áreas, cargos e senioridade.']] },
     { id: 'quem-ve', m: 'perfil', t: 'Quem vê os meus dados?', resumo: 'Depende da informação: algumas são só suas e do RH, outras ajudam o seu líder a apoiar você.',
       oque: ['A empresa guarda os seus dados para cuidar do seu vínculo de trabalho e do seu desenvolvimento. Nem todos podem ver tudo: cada pessoa enxerga apenas o que precisa.',
@@ -1035,7 +1067,7 @@
         'Avaliar competências é comparar o que se espera do seu cargo com o que você demonstra hoje. O resultado mostra os seus pontos fortes e o que desenvolver.'],
       passos: ['Abra [[comp|Desenvolvimento > Competências]].', 'Em cada linha, toque em um número de 1 a 4 na coluna da sua autoavaliação. Seja sincero: pense em exemplos do seu trabalho.', 'Acompanhe a coluna do líder e a situação de cada competência.', 'Use os filtros para ver só o que falta avaliar ou o que está abaixo do esperado.'],
       palavras: [['Autoavaliação', 'A nota que você dá a si mesmo.'], ['Avaliação do líder', 'A nota que o seu líder dá a você.'], ['Esperado', 'O nível que o cargo pede, que é 3.']],
-      regras: [['Nota 1', 'Distante do esperado.'], ['Nota 2', 'Atende parcialmente.'], ['Nota 3', 'Atende o esperado.'], ['Nota 4', 'Supera o esperado.'], ['Quem altera o quê', 'Cada um edita apenas a própria nota.'], ['Prazo', '31/01/2027, data ilustrativa desta demonstração.']],
+      regras: [['Nota 1', 'Distante do esperado.'], ['Nota 2', 'Atende parcialmente.'], ['Nota 3', 'Atende o esperado.'], ['Nota 4', 'Supera o esperado.'], ['Vagas de liderança', 'Algumas competências pedem nota 4.'], ['Quem altera o quê', 'Cada um edita apenas a própria nota.'], ['Prazo', '31/01/2027, data ilustrativa desta demonstração.']],
       demo: [['c-dev', '.dv-tabela tbody tr', 'Cada linha é uma competência: a sua nota, a do líder e a situação.', '[data-id="dev:comp"]'], ['c-dev', '.pf-filtros', 'Os filtros mostram, por exemplo, só o que ainda falta avaliar.'], ['c-dev', '.pf-demo', 'Para experimentar a visão do líder nesta demonstração, marque esta opção.']] },
     { id: 'pdi', m: 'dev', t: 'Como crio e acompanho uma ação de PDI?', resumo: 'Escolha o que quer melhorar, defina uma ação com prazo e registre o avanço.',
       oque: ['PDI significa Plano de Desenvolvimento Individual. É a lista das ações que você vai fazer para evoluir, cada uma com prazo. Uma ação pode ser um curso, um projeto, uma leitura ou acompanhar um colega mais experiente.',

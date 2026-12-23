@@ -70,7 +70,10 @@
   // nota final no formato da Mereo
   function nota(n) { return n === null ? '–' : n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }); }
   function anel(r, vg) {
-    if (alcanceDe(vg) !== 'candidatura') return '';
+    if (alcanceDe(vg) !== 'candidatura') {
+      var fora = 'Sem nota: esta vaga não está disponível para candidatura no momento.';
+      return '<span class="anel vp-fora"' + dica(fora, true) + ' role="img" aria-label="' + fora + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="100 100"/></svg><b>–</b></span>';
+    }
     var v = r.nota === null ? 0 : Math.round(r.nota / 4 * 100);
     var frase = r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' de 4';
     return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica(frase + '. Clique para ver.') + ' aria-label="' + frase + '. Ver competências">' +
@@ -113,7 +116,7 @@
     lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', pessoas: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6',
     pessoa: 'M12 12a5 5 0 100-10 5 5 0 000 10zM4 22c0-5 4-7 8-7s8 2 8 7', sino: 'M18 9a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
     ajuda: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', trocar: 'M7 7h13l-4-4M17 17H4l4 4',
-    voltar: 'M20 12H5M11 6l-6 6 6 6', enviar: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14l5-5', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z', conversa: 'M4 5h16v11H9l-5 4z', sair: 'M10 4H5v16h5M14 8l4 4-4 4M9 12h9', retomar: 'M4 12a8 8 0 108-8H7M10 1L7 4l3 3', editar: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', salvar: 'M6 3h12v18l-6-4-6 4z'
+    voltar: 'M20 12H5M11 6l-6 6 6 6', seguir: 'M4 12h15M13 6l6 6-6 6', enviar: 'M21 3L3 10.5l7 3.5 3.5 7zM10 14l5-5', olho: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z', conversa: 'M4 5h16v11H9l-5 4z', sair: 'M10 4H5v16h5M14 8l4 4-4 4M9 12h9', retomar: 'M4 12a8 8 0 108-8H7M10 1L7 4l3 3', editar: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', salvar: 'M6 3h12v18l-6-4-6 4z'
   };
   function icone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICONES[n] + '"/></svg>'; }
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
@@ -502,6 +505,8 @@
   var ESCALA = D.base.escala;
   function conceito(i) { return i.semAvaliacao ? 'Não informada' : ESCALA[i.nota - 1]; }
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
+  // liderança pede 4 em algumas: quem tem 3 precisa saber por que ainda falta
+  function pedeMais(i) { return !i.formacao && !i.atende && !i.semAvaliacao && i.nivel > 3 ? ' <em class="pede">a vaga pede ' + i.nivel + '</em>' : ''; }
   function classeNota(i) { return i.semAvaliacao ? 'sem' : 'n' + i.nota; }
   function quemAvaliou(i) { return i.formacao ? 'Formação do perfil' : i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
@@ -510,7 +515,7 @@
     var v = vaga(id), r = M.avaliar(eu(), v);
     var linha = function (i) {
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(nomeItem(i)) +
-        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + conceito(i) + '</b>' + quemAvaliou(i) + '</small></li>';
+        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + conceito(i) + pedeMais(i) + '</b>' + quemAvaliou(i) + '</small></li>';
     };
     var grupo = function (titulo, itens) {
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' + itens.map(linha).join('') + '</ul>' : '';
@@ -588,7 +593,7 @@
 
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
-      '<p class="rumo">' + esc(pfLinha(p)) + ' · Líder direto: ' + nomeLink(p.lider) + '</p>' +
+      '<p class="rumo">' + esc(pfLinha(p)) + ' · Líder direto: ' + nomeLink(p.lider) + '</p>' + vvCartao() +
       '<section class="painel"><div class="cab-painel"><h2>Minhas candidaturas</h2>' +
       segmentos('aba-cand', sit, [['and', 'Em andamento', andamento.length], ['fim', 'Finalizadas', fim.length]], 'Situação') + '</div>' + lista + '</section>' +
       '<section class="painel"><div class="cab-painel"><div class="v-titulo"><h2>Vagas para você</h2><button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
@@ -601,7 +606,7 @@
     // sem área marcada valem todas; a senioridade marcada continua filtrando
     var rumo = eu().rumo, semFiltro = !rumo.areas.length && !rumo.niveis.length;
     var filtro = { areas: rumo.areas.length ? rumo.areas : Object.keys(D.areas), cargos: rumo.cargos, niveis: rumo.niveis };
-    var minhas = vagasOrdenadas().filter(function (x) { return M.quer({ rumo: filtro }, x.v); });
+    var minhas = vagasOrdenadas().filter(function (x) { return M.quer({ rumo: filtro, proximoPasso: eu().proximoPasso }, x.v); });
     var livres = minhas.filter(function (x) { return !minhaCandidatura(x.v.id); }).length;
     var enviadas = minhas.length - livres;
     return '<p class="contador-vagas" role="status"><b>' + livres + '</b><span>' + (livres === 1 ? 'vaga disponível' : 'vagas disponíveis') + (semFiltro ? '' : ' para o seu interesse') +
@@ -677,12 +682,12 @@
   };
   function vSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function vTodas() {
-    return vagasOrdenadas().map(function (x) { x.env = !!minhaCandidatura(x.v.id); return x; });
+    return vpSoDestino(vagasOrdenadas().map(function (x) { x.env = !!minhaCandidatura(x.v.id); return x; }));
   }
   function vCandidaturas() {
-    return candidaturasMinhas().slice().sort(function (a, b) { return ativa(b) - ativa(a); }).map(function (c) {
+    return vpSoDestino(candidaturasMinhas().slice().sort(function (a, b) { return ativa(b) - ativa(a); }).map(function (c) {
       var v = vaga(c.vaga); return { v: v, r: M.avaliar(eu(), v), env: true, cand: c };
-    });
+    }));
   }
   function vStatus(c) { return SITUACOES[c.situacao] || ETAPAS[ETAPA_DE[c.situacao]][0]; }
   function vBase(todas) { return VT.aba === 'cand' ? vCandidaturas() : todas; }
@@ -719,7 +724,7 @@
         }).join('') + '</ul>' : '') + '</div>';
     }).join('');
     var tem = VT.q || Object.keys(V_FILTROS).some(function (k) { return VT.f[k].length; });
-    return '<section class="painel v-barra"><div class="v-linha"><input id="v-busca" type="search" placeholder="Buscar por cargo ou ID" aria-label="Buscar por cargo ou ID" value="' + esc(VT.q) + '">' +
+    return vpAvisoDestino() + '<section class="painel v-barra"><div class="v-linha"><input id="v-busca" type="search" placeholder="Buscar por cargo ou ID" aria-label="Buscar por cargo ou ID" value="' + esc(VT.q) + '">' +
       '<button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
       '<div class="v-linha"><div class="seg">' + abas + '</div><span class="v-divisor" aria-hidden="true"></span>' + filtros +
       (tem ? '<button type="button" class="texto" data-acao="v-limpar">Limpar filtros</button>' : '') + '</div></section>';
@@ -759,6 +764,7 @@
   document.addEventListener('scroll', acompanharMenu, true);
   window.addEventListener('resize', acompanharMenu);
   function telaVagas(id) {
+    vpChegada(id);
     if (filtroGrupo !== null) { VT.aba = ['int', 'per', 'salvas'][filtroGrupo]; VT.pag = 0; filtroGrupo = null; }
     var todas = vTodas(), lista = vFiltrar(todas), POR = 20;
     var paginas = Math.max(1, Math.ceil(lista.length / POR));
@@ -801,17 +807,18 @@
     var processo = c || candidaturasMinhas().filter(function (x) { return x.vaga === v.id; })[0];
     var convidado = E.convites.some(function (x) { return x.pessoa === EU && x.vaga === v.id; });
     var botaoPdi = function (i) {
+      var acao = D.acoes[i.competencia]; if (p.pdi.indexOf(acao) > -1 && dvInfo(p, acao).status === 'concluida') return '<span class="pequeno">Concluída no PDI</span>';
       return p.pdi.indexOf(D.acoes[i.competencia]) > -1
         ? '<button type="button" class="texto" data-acao="remover-pdi" data-id="' + i.competencia + '">Excluir ação</button>'
         : '<button type="button" class="texto" data-acao="pdi" data-id="' + i.competencia + '">Cadastrar ação de PDI</button>';
     };
     var linha = function (i) {
       if (!compara) return '<li class="simples"><span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
-        (tipoAlcance === 'acima' ? '<span class="acao">' + botaoPdi(i) + '</span>' : '') + '</li>';
+        (tipoAlcance === 'acima' && !i.atende ? '<span class="acao">' + botaoPdi(i) + '</span>' : '') + '</li>';
       var quem = i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação';
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</i>' +
         '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
-        '<span class="resultado ' + classeNota(i) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + conceito(i) + '</span>' +
+        '<span class="resultado ' + classeNota(i) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + conceito(i) + pedeMais(i) + '</span>' +
         '<span class="quem' + (i.semAvaliacao ? ' ninguem' : '') + '"' + explica(i.semAvaliacao ? 'ninguem' : i.validado ? 'lider' : 'voce') + '>' + quem + '</span>' +
         (i.atende ? '' : '<span class="acao">' + botaoPdi(i) + '</span>') + '</li>';
     };
@@ -1136,7 +1143,7 @@
   function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
   var PF = { perfil: 'visao', dev: 'comp', filtro: 'todas' };
   var PF_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  var PF_DEV = [['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho']];
+  var PF_DEV = [['passos', 'Próximos passos'], ['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho']];
   var PF_NIVEL_IDIOMA = ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo'];
   var PF_GRAUS = ['Ensino médio', 'Técnico', 'Graduação', 'Pós-graduação / MBA', 'Mestrado', 'Doutorado'];
   function pfMes(d) { return d ? PF_MESES[Number(d.slice(5, 7)) - 1] + '/' + d.slice(0, 4) : 'atual'; }
@@ -1166,7 +1173,7 @@
   }
   function pfForca(p) {
     var s = pfSecoes(p), ok = s.filter(function (x) { return x[2]; }).length, pct = Math.round(ok / s.length * 100), falta = s.filter(function (x) { return !x[2]; })[0];
-    return '<section class="painel pf-forca"><span class="anel pf-anel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + pct + ' 100"/></svg><b>' + pct + '%</b></span><div><h2>' + (falta ? 'Seu perfil está quase pronto' : 'Perfil completo') + '</h2><p class="pequeno">' + (falta ? 'Próximo passo: ' + falta[3] + '.' : 'Todas as seções preenchidas.') + '</p>' + (p.semLinkedin ? '<button type="button" class="texto pf-li-link" data-acao="pf-imp" data-id="inicio"><i class="pf-li-mini" aria-hidden="true">in</i>Importar do LinkedIn</button>' : '') + '</div>' +
+    return '<section class="painel pf-forca"><span class="anel pf-anel"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + pct + ' 100"/></svg><b>' + pct + '%</b></span><div><h2>' + (falta ? 'Seu perfil está quase pronto' : 'Perfil completo') + '</h2><p class="pequeno">' + (falta ? 'Falta: ' + falta[3] + '.' : 'Todas as seções preenchidas.') + '</p>' + (p.semLinkedin ? '<button type="button" class="texto pf-li-link" data-acao="pf-imp" data-id="inicio"><i class="pf-li-mini" aria-hidden="true">in</i>Importar do LinkedIn</button>' : '') + '</div>' +
       (falta ? '<button type="button" data-acao="pf-completar">Completar</button>' : '') + '</section>';
   }
   // importação do LinkedIn: simulada, com autorização e revisão antes de gravar
@@ -1327,7 +1334,7 @@
       var c = p.competencias[k], avaliada = c.origem === 'avaliada';
       var propria = modoGestor ? (c.auto ? dvConceito(c.auto) : '<span class="dv-vazio">Não informou</span>') : dvEscolha('dv-auto', k, c.auto, 'autoavaliação');
       var lider = modoGestor ? dvEscolha('gestor', k, avaliada ? c.nota : 0, 'avaliação do líder') : dvConceito(avaliada ? c.nota : 0);
-      var acao = !modoGestor && c.nota < 3 ? '<span class="dv-acao">' + (p.pdi.indexOf(D.acoes[k]) > -1 ? '<button type="button" class="texto" data-acao="pf-aba" data-id="dev:pdi">Ver no PDI</button>' : pfBotaoPdi(k)) + '</span>' : '';
+      var acao = !modoGestor && c.nota < 3 ? '<span class="dv-acao">' + (p.pdi.indexOf(D.acoes[k]) > -1 ? '<button type="button" class="texto" data-vp="verpdi" data-k="' + k + '">Ver no PDI</button>' : pfBotaoPdi(k)) + '</span>' : '';
       return '<tr><th scope="row">' + comp(k) + acao + '</th><td data-r="' + (modoGestor ? 'Autoavaliação do colaborador' : 'Sua autoavaliação') + '">' + propria + '</td><td data-r="Avaliação do líder">' + lider + '</td><td data-r="Situação">' +
         dvChip(avaliada ? 'avaliada' : c.auto ? 'aguarda' : 'falta', avaliada ? 'Avaliada' : c.auto ? 'Aguardando líder' : 'Falta autoavaliação') + '</td></tr>';
     };
@@ -1363,7 +1370,7 @@
     };
     var visiveis = lista.filter(function (x) { return DV.pdi === 'todas' || dvStatusPdi(x.a) === DV.pdi; });
     var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
-    return '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
+    return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
       (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
       (sugerir.length && !modoGestor ? pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '') + dvDemo();
   }
@@ -1584,8 +1591,8 @@
 
   function pfCabecalho() {
     var p = eu();
-    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(pfLinha(p)) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
-      '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div></section>';
+    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
+      '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div>' + vpFaixaPerfil() + '</section>';
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
   function telaPerfil() {
@@ -1595,7 +1602,8 @@
     moldura('c-tempo', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Gestão do tempo</h1></div>' + pfTempo() + '</div>');
   }
   function telaDev() {
-    moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1></div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : PF.dev === 'desempenho' ? pfDesempenho() : pfCompetencias()) + '</div>');
+    vpDono();
+    moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1></div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'passos' ? '<div class="vp-tela">' + vpTela() + '</div>' : PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : PF.dev === 'desempenho' ? pfDesempenho() : pfCompetencias()) + '</div>');
   }
   // formulários em janela, com obrigatórios, mês e ano e contador
   function pfSelMes(nome, valor) {
@@ -1974,7 +1982,7 @@
   /* ---------- Central de Ajuda ---------- */
   var AJ = { q: '', mod: '', tour: null, timer: null, util: {}, duvida: '' };
   var AJ_TELA = { 'c-inicio': 'o-que-e', 'c-vagas': 'nota-vaga', 'c-perfil': 'quem-ve', 'c-dev': 'avaliacao', 'c-tempo': 'horas', 'c-pessoas': 'organograma' };
-  var AJ_IR = { inicio: ['c-inicio'], vagas: ['c-vagas'], cand: ['c-vagas', '[data-acao="v-aba"][data-id="cand"]'], salvas: ['c-vagas', '[data-acao="v-aba"][data-id="salvas"]'], int: ['c-vagas', '[data-acao="v-aba"][data-id="int"]'], perfil: ['c-perfil', '[data-id="perfil:visao"]'], dados: ['c-perfil', '[data-id="perfil:dados"]'], comp: ['c-dev', '[data-id="dev:comp"]'], pdi: ['c-dev', '[data-id="dev:pdi"]'], metas: ['c-dev', '[data-id="dev:metas"]'], desempenho: ['c-dev', '[data-id="dev:desempenho"]'], tempo: ['c-tempo'], org: ['c-pessoas'], ajuda: ['c-ajuda'] };
+  var AJ_IR = { inicio: ['c-inicio'], vagas: ['c-vagas'], cand: ['c-vagas', '[data-acao="v-aba"][data-id="cand"]'], salvas: ['c-vagas', '[data-acao="v-aba"][data-id="salvas"]'], int: ['c-vagas', '[data-acao="v-aba"][data-id="int"]'], perfil: ['c-perfil', '[data-id="perfil:visao"]'], dados: ['c-perfil', '[data-id="perfil:dados"]'], comp: ['c-dev', '[data-id="dev:comp"]'], passos: ['c-dev', '[data-id="dev:passos"]'], pdi: ['c-dev', '[data-id="dev:pdi"]'], metas: ['c-dev', '[data-id="dev:metas"]'], desempenho: ['c-dev', '[data-id="dev:desempenho"]'], tempo: ['c-tempo'], org: ['c-pessoas'], ajuda: ['c-ajuda'] };
   function ajLink(x) { return x.replace(/\[\[(\w+)\|([^\]]+)\]\]/g, function (_, k, r) { return '<a class="aj-ir" href="#' + AJ_IR[k][0] + '" data-acao="aj-ir" data-id="' + k + '">' + r + '&nbsp;→</a>'; }); }
   function ajIr(k) {
     var d = AJ_IR[k]; location.hash = d[0];
@@ -2132,7 +2140,8 @@
     ['#pf-dv-comportamental h2, #pf-dv-tecnica h2', 'avaliacao'], ['.dv-topo .pf-filtros, #pf-sugestoes h2', 'pdi'], ['.dv-placar-num > small', 'metas'],
     ['.dv-kpis .dv-kpi:first-child > small, #pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
     ['.tp-kpis .tp-kpi:nth-child(3) > small, #pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['.tp-kpis .tp-kpi:nth-child(4) > small, #pf-tp-pedidos h2', 'ferias'],
-    ['.o-barra', 'organograma']
+    ['.o-barra', 'organograma'],
+    ['.vp-plano .vp-titulo h3, .vp-apoio h3', 'proximos-passos'], ['.vv-frase h2', 'jornada']
   ];
   function ajSecoes() {
     if (location.hash.indexOf('#c-ajuda') === 0) return;
@@ -2799,11 +2808,300 @@
     var th = ev.target.closest('.om-comp > th');
     if (th) { var tr = th.parentNode; tr.classList.toggle('om-aberta'); OM.abertas[tr.getAttribute('data-om')] = tr.classList.contains('om-aberta'); }
   });
+  /* ---------- jornada do Início ---------- */
+  var VV_PARADO = window.matchMedia('(prefers-reduced-motion: reduce)').matches, vvAntes = null, vvVisto = {};
+  // marcos pessoais, sem comparação com colegas; todos saem de dados que a própria pessoa atualiza
+  var VV_MES = D.HOJE.slice(0, 7);
+  function vvSemAuto() { var p = eu(); return Object.keys(p.competencias).filter(function (k) { return !p.competencias[k].auto; }); }
+  function vvSemPlano() { var p = eu(); return Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && (p.pdi.indexOf(D.acoes[k]) < 0 || dvInfo(p, D.acoes[k]).status === 'cancelada'); }); }
+  function vvAtrasadas() { var p = eu(); return p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).filter(function (x) { return dvStatusPdi(x.a) === 'atrasada'; }); }
+  function vvMetas() { return eu().metas.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.status === 'validada' && !x.m.lanc.some(function (l) { return l.mes === VV_MES; }); }); }
+  function vvJornada() {
+    var p = eu(), secoes = pfSecoes(p), ok = secoes.filter(function (s) { return s[2]; }).length, comps = Object.keys(p.competencias).length;
+    var auto = vvSemAuto().length, plano = vvSemPlano().length, atraso = vvAtrasadas().length, metas = vvMetas().length, validas = p.metas.filter(function (m) { return m.status === 'validada'; }).length;
+    return [
+      { id: 'passo', nome: 'Próximo passo', icone: 'seguir', pct: p.proximoPasso ? 1 : 0, falta: p.proximoPasso ? 0 : 1, info: 'diga onde quer chegar', ver: ['c-dev', 'passos'] },
+      { id: 'perfil', nome: 'Perfil completo', icone: 'pessoa', pct: ok / secoes.length, falta: secoes.length - ok, info: Math.round(ok / secoes.length * 100) + '% preenchido', ver: ['c-perfil', ''] },
+      { id: 'auto', nome: 'Autoavaliação', icone: 'lista', pct: comps ? (comps - auto) / comps : 1, falta: auto, info: auto === 1 ? '1 competência para avaliar' : auto + ' competências para avaliar', ver: ['c-dev', 'comp'] },
+      { id: 'plano', nome: 'Plano (PDI)', icone: 'retomar', pct: plano ? p.pdi.length / (p.pdi.length + plano) : 1, falta: plano, info: plano === 1 ? '1 competência abaixo sem ação' : plano + ' competências abaixo sem ação', ver: ['c-dev', 'pdi'] },
+      { id: 'prazo', nome: 'PDI sem atrasos', icone: 'relogio', pct: p.pdi.length ? (p.pdi.length - atraso) / p.pdi.length : 1, falta: atraso, info: atraso === 1 ? '1 ação atrasada' : atraso + ' ações atrasadas', ver: ['c-dev', 'pdi'] },
+      { id: 'metas', nome: 'Metas do mês', icone: 'vaga', pct: validas ? (validas - metas) / validas : 1, falta: metas, info: metas === 1 ? '1 meta sem lançamento no mês' : metas + ' metas sem lançamento no mês', ver: ['c-dev', 'metas'] }
+    ];
+  }
+  function vvCartao() {
+    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta; }).length;
+    return '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/></svg><b data-conta="' + pct + '">' + pct + '%</b></div>' +
+      '<div class="vv-frase"><h2>Sua jornada está em movimento</h2><p>' + (feitos < j.length ? feitos + ' de ' + j.length + ' marcos alcançados. Clique em um marco pendente para resolver.' : 'Todos os marcos alcançados. Clique em um deles para conferir.') + '</p></div></div>' +
+      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
+  }
+  // o percentual conta até o valor só quando a tela acabou de abrir
+  function vvConta() {
+    var b = app.querySelector('.vv-anel [data-conta]'); if (!b || VV_PARADO || !document.documentElement.classList.contains('vv-anima')) return;
+    var alvo = Number(b.getAttribute('data-conta')), t0 = performance.now();
+    (function conta(t) { var k = Math.min(1, (t - t0) / 900); b.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))) + '%'; if (k < 1) requestAnimationFrame(conta); })(t0);
+  }
+  // janela de preenchimento: a pessoa conclui sem sair do Início
+  var vvAberta = '';
+  function vvJanela(id) {
+    var titulos = { auto: 'Sua autoavaliação', plano: 'Plano de desenvolvimento', prazo: 'Ações atrasadas', metas: 'Lançamento do mês' }, corpo = '', p = eu();
+    vvAberta = id;
+    if (id === 'auto') corpo = vvSemAuto().map(function (k) { return '<li><h3>' + comp(k) + '</h3><div class="vv-notas">' + ESCALA.map(function (e, n) { return '<button type="button" class="sec" data-vv-auto="' + k + ':' + (n + 1) + '" data-dica="' + e + '">' + (n + 1) + '</button>'; }).join('') + '</div></li>'; }).join('');
+    if (id === 'plano') corpo = vvSemPlano().map(function (k) { return '<li><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p><button type="button" data-vv-plano="' + k + '">Adicionar ao meu plano</button></li>'; }).join('');
+    if (id === 'prazo') corpo = vvAtrasadas().map(function (x) { return '<li><h3>' + esc(x.t) + '</h3><label>Quanto foi feito: <b>' + x.a.progresso + '%</b><input type="range" min="0" max="100" step="5" value="' + x.a.progresso + '" oninput="this.previousElementSibling.textContent=this.value+\'%\'"></label><button type="button" data-vv-prazo="' + x.i + '">Salvar andamento</button></li>'; }).join('');
+    if (id === 'metas') corpo = vvMetas().map(function (x) { return '<li><h3>' + esc(x.m.objetivo) + '</h3><p class="pequeno">' + esc(x.m.indicador) + ' · previsto ' + dvValor(x.m.previsto, x.m.unidade) + '</p><div class="vv-linha"><input type="number" step="any" min="0" aria-label="Valor do mês" placeholder="Valor do mês"><button type="button" data-vv-meta="' + x.i + '">Lançar</button></div></li>'; }).join('');
+    abrirJanela(titulos[id], '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + (id === 'auto' && corpo ? '<p class="pequeno">' + ESCALA.map(function (e, n) { return (n + 1) + ' ' + e; }).join(' · ') + '</p>' : '') + (corpo ? '<ul class="vv-lista">' + corpo + '</ul>' : '<div class="vv-pronto"><span>✓</span><h3>Marco alcançado!</h3><p>Tudo em dia por aqui.</p><button type="button" data-acao="fechar">Continuar</button></div>'), 'pf-janela');
+  }
+  function vvConclui(msg) { salvar(); desenhar(); vvJanela(vvAberta); avisar(msg); }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-vv-marco], [data-vv-auto], [data-vv-plano], [data-vv-prazo], [data-vv-meta]'); if (!b) return;
+    var p = eu();
+    if (b.hasAttribute('data-vv-marco')) {
+      var x = vvJornada().filter(function (y) { return y.id === b.getAttribute('data-vv-marco'); })[0];
+      if (x.id === 'passo') { vpAbrirPassos(); return; }
+      if (!x.falta) { if (x.ver[0] === 'c-dev') PF.dev = x.ver[1]; else PF.perfil = 'visao'; location.hash = x.ver[0]; return; }
+      if (x.id === 'perfil') { ACOES['pf-completar'](); return; }
+      vvJanela(x.id); return;
+    }
+    if (b.hasAttribute('data-vv-auto')) { var v = b.getAttribute('data-vv-auto').split(':'), k = p.competencias[v[0]]; k.auto = Number(v[1]); if (k.origem !== 'avaliada') k.nota = k.auto; vvConclui('Autoavaliação registrada.'); }
+    if (b.hasAttribute('data-vv-plano')) { var acao = D.acoes[b.getAttribute('data-vv-plano')]; if (p.pdi.indexOf(acao) < 0) p.pdi.push(acao); else dvInfo(p, acao).status = 'aprovacao'; vvConclui('Ação adicionada ao plano.'); }
+    if (b.hasAttribute('data-vv-prazo')) { var i = Number(b.getAttribute('data-vv-prazo')), a = dvInfo(p, p.pdi[i]), pct = Number(b.parentNode.querySelector('input').value); a.progresso = pct; a.status = pct === 100 ? 'concluida' : 'andamento'; (a.hist = a.hist || []).push({ data: D.HOJE, pct: pct, obs: '' }); vvConclui(pct < 100 && a.fim < D.HOJE ? 'Andamento atualizado. O prazo continua o mesmo.' : 'Andamento atualizado.'); }
+    if (b.hasAttribute('data-vv-meta')) { var campo = b.parentNode.querySelector('input'); if (campo.value === '' || Number(campo.value) < 0) { if (Number(campo.value) < 0) avisar('Informe um valor de zero para cima.'); campo.focus(); return; } p.metas[Number(b.getAttribute('data-vv-meta'))].lanc.push({ mes: VV_MES, valor: Number(campo.value), obs: '' }); vvConclui('Lançamento registrado.'); }
+  });
+  // a marcação do menu desliza de um item para o outro
+  function vvMenu() {
+    var nav = app.querySelector('.gaveta'); if (!nav || nav.querySelector('.vv-pilula')) return;
+    var a = nav.querySelector('a[aria-current=page]'), pi = document.createElement('i'); pi.className = 'vv-pilula'; nav.appendChild(pi);
+    [].forEach.call(nav.querySelectorAll('a'), function (x, i) { x.style.setProperty('--i', i); });
+    if (!a) { pi.style.opacity = 0; return; }
+    var de = vvAntes === null ? a.offsetTop : vvAntes; pi.style.height = a.offsetHeight + 'px'; pi.style.transform = 'translateY(' + de + 'px)';
+    pi.getBoundingClientRect(); pi.style.transition = VV_PARADO ? 'none' : 'transform .45s cubic-bezier(.3,1.4,.5,1)'; pi.style.transform = 'translateY(' + a.offsetTop + 'px)';
+    if (de !== a.offsetTop) a.classList.add('vv-chegou');
+    vvAntes = a.offsetTop;
+  }
+  // a entrada animada só acontece ao mudar de tela: escolher outra vaga não repete tudo
+  var vvTela = '';
+  function vvBase() { return location.hash.replace('#', '').replace(/^c-vaga-.*/, 'c-vagas').replace(/^c-pessoa-.*/, 'c-pessoas').replace(/^c-ajuda-.*/, 'c-ajuda'); }
+  function vvEntrada() {
+    var b = vvBase(); if (b === vvTela) return; vvTela = b;
+    var h = document.documentElement; h.classList.add('vv-anima'); clearTimeout(h.vvT); h.vvT = setTimeout(function () { h.classList.remove('vv-anima'); }, 1400);
+  }
+
+  /* ---------- próximos passos de carreira ---------- */
+  var VP = { sel: null, dono: null, volta: null, chave: null, ant: [0, 0] }, vpCurta = false, vpUltima = null;
+  try { var vpGuardado = JSON.parse(sessionStorage.getItem('vp-passos')); if (vpGuardado) { VP.sel = vpGuardado.sel; VP.dono = vpGuardado.dono; if (vpGuardado.aba) PF.dev = 'passos'; } } catch (e) {}
+  // destino e aba são de cada pessoa; recarregar a página mantém os dois
+  function vpDono() { if (VP.dono === EU) return; if (VP.dono !== null) { VP.sel = null; VP.volta = null; VP.chave = null; VT.destino = null; if (PF.dev === 'passos') PF.dev = 'comp'; } VP.dono = EU; }
+  function vpGuardar() { try { sessionStorage.setItem('vp-passos', JSON.stringify({ aba: PF.dev === 'passos', sel: VP.sel, dono: VP.dono })); } catch (e) {} }
+  function vpEsquecer() { try { sessionStorage.removeItem('vp-passos'); } catch (e) {} }
+  function vpAbrirPassos() { PF.dev = 'passos'; VP.sel = null; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); }
+  var VP_DEG = { 'Estagiário': 1, 'Assistente': 2, 'Júnior': 3, 'Pleno': 4, 'Sênior': 5, 'Especialista': 6, 'Coordenação': 6, 'Gerência': 7, 'Head': 8, 'Diretoria': 9, 'Vice-presidência': 10, 'Presidência': 11 };
+  function vpEu() { var p = eu(); return { area: p.area, familia: D.familiaDe(p.cargo), nivel: vpNivelDe(p.cargo) }; }
+  function vpNivelDe(cargo) { var g = M.degrau(cargo); return g === 6 ? (/^Especialista/.test(cargo) ? 'Especialista' : 'Coordenação') : ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', '', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'][g]; }
+  function vpSimples(n) { return /^(Júnior|Pleno|Sênior)$/.test(n); }
+  function vpNome(d) { return d.familia + (vpSimples(d.nivel) ? ' ' + d.nivel : ''); }
+  function vpCargo(area, familia) { return (D.matriz[area] || []).filter(function (c) { return c.familia === familia; })[0]; }
+  function vpCompleto(d) { return !!(d && d.area && d.familia && d.nivel); }
+  function vpMesma(a, b) { return a.area === b.area && a.familia === b.familia && a.nivel === b.nivel; }
+  function vpVagasDe(lista, d) { return lista.filter(function (v) { return v.area === d.area && v.familia === d.familia && v.senioridade === d.nivel; }); }
+  // o que o cargo pede, a partir das vagas já publicadas para ele
+  function vpRequisitos(d) {
+    var todas = D.vagas.concat(D.vagasFinalizadas || []), vs = vpVagasDe(todas, d), p = eu();
+    if (!vs.length) vs = todas.filter(function (v) { return v.area === d.area && v.familia === d.familia; });
+    var l = [], vistos = {};
+    vs.forEach(function (v) { v.exigencias.forEach(function (x) { var k = x.competencia; if (vistos[k]) return; vistos[k] = 1; var r = p.competencias[k], pede = x.nivel || 3; l.push({ k: k, nome: comp(k), pede: pede, nota: r ? r.nota : 0, ok: !!r && r.nota >= pede, lider: !!r && r.origem === 'avaliada', minha: !!r && r.origem === 'autodeclarada' }); }); });
+    var f = vs.filter(function (v) { return v.formacao; })[0];
+    if (f) { var area = D.base.areasFormacao[f.formacao]; l.push({ k: 'formacao', formacao: true, nome: 'Formação em ' + area, nota: 0, ok: p.formacao.some(function (x) { return x[3] === f.formacao && x[4] !== 'andamento'; }) }); }
+    return l;
+  }
+  function vpAcao(r) { return r.formacao ? 'Buscar ' + r.nome.charAt(0).toLowerCase() + r.nome.slice(1) : (D.acoes[r.k] || 'Desenvolver ' + r.nome); }
+  function vpNoPdi(r) { var a = vpAcao(r); return eu().pdi.indexOf(a) > -1 && dvInfo(eu(), a).status !== 'cancelada'; }
+  function vpSituacao(r) { return dvStatusPdi(dvInfo(eu(), vpAcao(r))); }
+  function vpX(r) { return vpNoPdi(r) && vpSituacao(r) !== 'concluida' ? '<button type="button" class="vp-x" data-vp-tirar="' + r.k + '" aria-label="Remover do PDI" data-dica="Remover do PDI">×</button>' : ''; }
+  // vagas do destino: a mesma regra aqui e na tela Vagas, para os números baterem
+  function vpDoDestino(v, d) { return v.area === d.area && v.familia === d.familia && v.senioridade === d.nivel && v.situacao === 'aberta' && v.lider !== EU; }
+  function vpVagas(d) {
+    var abertas = vagasOrdenadas().map(function (x) { return x.v; }).filter(function (v) { return vpDoDestino(v, d); }), antigas = {};
+    candidaturasMinhas().forEach(function (c) {
+      var v = vaga(c.vaga); if (!v || !vpVagasDe([v], d).length || abertas.indexOf(v) > -1) return;
+      var rotulo = vStatus(c); antigas[rotulo] = (antigas[rotulo] || 0) + 1;
+    });
+    return { abertas: abertas, antigas: antigas };
+  }  function vpApoio(d, req) {
+    var alvo = VP_DEG[d.nivel] || 4, lac = req.filter(function (r) { return !r.ok && !r.formacao; }).map(function (r) { return r.k; });
+    return E.pessoas.filter(function (x) { return x.id !== EU && x.aceitaSugestao !== false && x.area === d.area; }).map(function (x) {
+      var par = D.familiaDe(x.cargo) === d.familia && M.degrau(x.cargo) >= alvo;
+      var lider = E.pessoas.some(function (y) { return y.lider === x.id && D.familiaDe(y.cargo) === d.familia; });
+      if (!par && !lider) return null;
+      var apoia = lac.filter(function (k) { return x.competencias[k] && x.competencias[k].nota >= 3; });
+      return { p: x, papel: par ? 'Já está nesta posição' : 'Lidera quem está nesta posição', apoia: apoia, peso: apoia.length * 10 + (par ? 2 : 1) };
+    }).filter(Boolean).sort(function (a, b) { return b.peso - a.peso || a.p.nome.localeCompare(b.p.nome, 'pt-BR'); }).slice(0, 3);
+  }
+  function vpOpcoes(lista, atual, vazio) { return '<option value="">' + vazio + '</option>' + lista.map(function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === atual ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join(''); }
+  function vpNiveis(r) { return '<span class="vp-niveis" data-dica="Você: ' + (r.nota || 'não informado') + ' · Pedido: ' + r.pede + '">' + [1, 2, 3, 4].map(function (n) { return '<i class="' + (n <= r.nota ? 'eu' : '') + (n === r.pede ? ' alvo' : '') + '"></i>'; }).join('') + '</span>'; }
+  function vpTitulo(r) { return (r.formacao ? '<header><em>Formação</em></header>' : '') + '<h4>' + esc(r.formacao ? r.nome.replace('Formação em ', '') : r.nome) + '</h4>'; }
+  function vpNota(r) { return '<div class="vp-linha-nivel">' + vpNiveis(r) + '<small>' + (r.lider ? 'Líder avaliou ' + r.nota : r.nota ? 'Você informou ' + r.nota : 'Não informada') + ' · pedido ' + r.pede + '</small></div>'; }
+  function vpCartao(r, i) {
+    var plano = vpNoPdi(r), feita = plano && vpSituacao(r) === 'concluida';
+    var tenho = r.lider ? '' : '<button type="button" class="sec" data-vp-tenho="' + r.k + '">' + (r.nota ? 'Mudar minha nota' : 'Tenho, incluir no perfil') + '</button>';
+    var aviso = feita ? '<small>' + (r.lider ? 'Falta o líder avaliar de novo.' : r.formacao ? 'Falta incluir no perfil.' : 'Falta informar sua nota.') + '</small>' : '';
+    return '<article class="vp-card' + (plano ? ' plano' : '') + '" style="--i:' + i + '">' + vpX(r) + vpTitulo(r) + (r.formacao ? '<small>Não está no seu perfil</small>' : vpNota(r)) + aviso +
+      '<div class="vp-botoes">' + tenho + (plano ? '<button type="button" class="texto" data-vp="verpdi" data-k="' + r.k + '">Ver no PDI</button>' : '<button type="button" data-vp-dev="' + r.k + '">Preciso desenvolver</button>') + '</div></article>';
+  }
+  function vpRumoNivel(s) {
+    var p = eu(), hoje = vpEu(), meu = M.degrau(p.cargo), alvo = VP_DEG[s.nivel] || meu, n = alvo - meu;
+    var fora = M.alcance(p, { degrau: alvo, funcao: M.funcao(vpNome(s)) }) === 'acima';
+    var nome = function (g) { return g === 6 ? 'Coordenação' : ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', '', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'][g]; };
+    var nos = [[hoje.nivel || nome(meu), 'Você está aqui', 'eu']];
+    for (var g = meu + (n > 0 ? 1 : -1); n && g !== alvo; g += n > 0 ? 1 : -1) nos.push([nome(g), '', '']);
+    nos.push([s.nivel, 'Seu destino', 'alvo']);
+    var quantos = Math.abs(n) === 1 ? '1 nível' : Math.abs(n) + ' níveis';
+    var texto = n > 0 ? quantos + ' acima do seu. ' + (fora ? 'É um objetivo de longo prazo: o seu próximo degrau é <b>' + nome(meu + 1) + '</b>.' : 'Está ao seu alcance.')
+      : n < 0 ? quantos + ' abaixo do seu.' : 'Mesmo nível que o seu: é um movimento lateral.';
+    return { fora: fora, html: '<ol class="vp-trilha">' + nos.map(function (x) { return '<li class="' + x[2] + '"><i></i><b>' + x[0] + '</b><small>' + x[1] + '</small></li>'; }).join('') + '</ol><p class="vp-nivel longe">' + texto + '</p>' };
+  }
+  // o que a pessoa já atende: mesmo card das outras seções, sem ações
+  function vpCartaoTem(r, i) {
+    return '<article class="vp-card tem" style="--i:' + i + '">' + vpTitulo(r) + (r.formacao ? '<small>Está no seu perfil</small>' : vpNota(r)) + (r.minha ? '<div class="vp-botoes"><button type="button" class="texto" data-vp-tenho="' + r.k + '">Mudar minha nota</button></div>' : '') + '<span class="vp-check" aria-label="Atende">✓</span></article>';
+  }
+  function vpLonge(d) { var p = eu(), g = VP_DEG[d.nivel] || 0; return g > M.degrau(p.cargo) && M.alcance(p, { degrau: g, funcao: M.funcao(vpNome(d)) }) === 'acima'; }
+  function vpTela() {
+    var p = eu(), hoje = vpEu();
+    if (!VP.sel) VP.sel = eu().proximoPasso ? { area: eu().proximoPasso.area, familia: eu().proximoPasso.familia, nivel: eu().proximoPasso.nivel } : { area: '', familia: '', nivel: '' };
+    var s = VP.sel;
+    // durante a demonstração da ajuda, sem destino escolhido, mostra um exemplo sem gravar nada
+    if (AJ.tour && !vpCompleto(s)) s = { area: hoje.area, familia: hoje.familia, nivel: 'Sênior' };
+    var cargo = vpCargo(s.area, s.familia);
+    var html = '<section class="painel vp-onde"><div class="vp-hoje"><span>Onde você está</span><b>' + esc(vpNome(hoje)) + '</b><small>' + D.areas[hoje.area] + '</small></div><i class="vp-seta" aria-hidden="true">→</i>' +
+      '<div class="vp-quero"><span>Onde você quer chegar</span><div class="vp-campos">' +
+      '<label>Área<select data-vp-sel="area">' + vpOpcoes(Object.keys(D.matriz).map(function (a) { return [a, D.areas[a]]; }), s.area, 'Escolha') + '</select></label>' +
+      '<label>Cargo<select data-vp-sel="familia"' + (s.area ? '' : ' disabled') + '>' + vpOpcoes((D.matriz[s.area] || []).map(function (c) { return [c.familia, c.familia]; }), s.familia, 'Escolha') + '</select></label>' +
+      '<label>Senioridade<select data-vp-sel="nivel"' + (cargo ? '' : ' disabled') + '>' + vpOpcoes((cargo ? cargo.niveis : []).map(function (n) { return [n, n]; }), s.nivel, 'Escolha') + '</select></label></div></div></section>';
+    if (!vpCompleto(s)) return html + '<p class="painel vp-dica">Escolha área, cargo e senioridade para montar o seu plano.</p>';
+    if (vpMesma(s, hoje)) return html + '<p class="painel vp-dica">Essa é a sua posição de hoje. Escolha um destino diferente.</p>';
+    var req = vpRequisitos(s), tem = req.filter(function (r) { return r.ok; }), falta = req.filter(function (r) { return !r.ok; });
+    var plano = falta.filter(vpNoPdi), decidir = falta.filter(function (r) { return !vpNoPdi(r); });
+    var feitas = plano.filter(function (r) { return vpSituacao(r) === 'concluida'; }), andando = plano.filter(function (r) { return vpSituacao(r) !== 'concluida'; });
+    var pct = req.length ? Math.round(tem.length / req.length * 100) : null, pctPlano = req.length ? Math.round(plano.length / req.length * 100) : 0;
+    var salvo = !!eu().proximoPasso && vpMesma(eu().proximoPasso, s), chave = s.area + s.familia + s.nivel, novo = VP.chave !== chave;
+    if (novo) { VP.chave = chave; VP.ant = [0, 0]; }
+    html += '<div class="vp-corpo' + (novo ? ' vp-entra' : '') + '"><div class="vp-main"><section class="painel vp-plano"><div class="vp-titulo"><h3>Caminho na carreira</h3>' + (salvo ? '<span class="vp-ok">✓ Meu objetivo <button type="button" class="texto" data-vp="remover">Remover</button></span>' : '<button type="button" data-vp="salvar">Salvar como meu objetivo</button>') + '</div>';
+    html += vpRumoNivel(s).html;
+    if (pct === null) html += '<h3 class="vp-rotulo">Requisitos do cargo que você já tem</h3><p>A empresa ainda não descreveu o que este cargo pede. Você pode salvar o objetivo mesmo assim.</p></section>';
+    else {
+      html += '<h3 class="vp-rotulo">Requisitos do cargo que você já tem</h3><div class="vp-barra' + (pct === 100 ? ' cheia' : '') + '"><i class="tem" style="width:' + VP.ant[0] + '%" data-w="' + pct + '"></i><i class="dev" style="width:' + VP.ant[1] + '%" data-w="' + pctPlano + '"></i><em style="left:' + VP.ant[0] + '%" data-l="' + pct + '">' + pct + '%</em></div><p class="pequeno vp-leg">Cheio: você já tem. Listrado: no seu PDI. Conta competências e formação, não os níveis de carreira.</p>';
+      VP.ant = [pct, pctPlano];
+            html += '</section>';
+      if (decidir.length) html += '<h3 class="vp-sec falta">Você tem ou precisa desenvolver? (' + decidir.length + ')</h3><div class="vp-cards">' + decidir.map(vpCartao).join('') + '</div>';
+      if (andando.length) html += '<h3 class="vp-sec dev">Em desenvolvimento (' + andando.length + ')</h3><div class="vp-cards">' + andando.map(vpCartao).join('') + '</div>';
+      if (feitas.length) html += '<h3 class="vp-sec dev">Ação concluída no PDI (' + feitas.length + ')</h3><div class="vp-cards">' + feitas.map(vpCartao).join('') + '</div>';
+      if (tem.length) html += '<h3 class="vp-sec tem">' + (falta.length ? 'Você já tem (' + tem.length + ')' : 'Você já tem os ' + tem.length + ' itens pedidos') + '</h3><div class="vp-cards">' + tem.map(vpCartaoTem).join('') + '</div><p class="pequeno vp-origem">Os itens vêm das vagas já publicadas para este cargo.</p>';
+    }
+    var v = vpVagas(s), n = v.abertas.length, antigas = Object.keys(v.antigas);
+    html += '</div><aside class="vp-lado"><section class="painel vp-vagas"><h3>' + (n ? n + (n === 1 ? ' vaga aberta' : ' vagas abertas') + ' para este destino' : 'Vagas para este destino') + '</h3>' +
+      (n ? '<div class="vp-lista">' + v.abertas.map(function (x) { var c = minhaCandidatura(x.id); var r = M.avaliar(eu(), x); return '<div class="vp-vaga">' + anel(r, x) + '<a href="#c-vaga-' + x.id + '" data-vp-vaga="1"><b>' + esc(x.titulo) + '</b><small>' + idVaga(x) + ' · ' + modelo(x) + '</small>' + selo(x, r) + (c ? '<span class="foi">' + vStatus(c) + '</span>' : barrada(x) ? '' : '<span>Sem a sua candidatura</span>') + '</a></div>'; }).join('') + '</div><button type="button" data-vp="vagas">Ver em Vagas</button>' : '<p class="pequeno">Nenhuma vaga aberta agora. Com o objetivo salvo, elas aparecem em "Seu interesse" quando abrirem.</p>') +
+      (antigas.length ? '<p class="vp-antes">Suas candidaturas anteriores neste cargo: ' + antigas.map(function (k) { return '<span>' + v.antigas[k] + ' · ' + k + '</span>'; }).join('') + '</p>' : '') + '</section>';
+    var m = vpApoio(s, req);
+    html += '<section class="painel vp-apoio"><h3>Quem pode apoiar você</h3>' + (m.length ? '<div class="vp-gente">' + m.map(function (x) { return '<article>' + avatar(x.p) + '<button type="button" class="texto" data-acao="ver-perfil" data-id="' + x.p.id + '">' + esc(x.p.nome) + '</button><small>' + esc(x.p.cargo) + '</small>' + (x.apoia.length ? '<p>Pode apoiar em: ' + x.apoia.slice(0, 3).map(comp).join(', ') + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="pequeno">Ainda não há ninguém para sugerir neste destino.</p>') + '</section>';
+    return html + '<p class="pequeno vp-nota">O objetivo salvo fica nas suas preferências: o RH e o seu líder direto podem encontrar você ao buscar quem quer seguir esse caminho.</p></aside></div>';
+  }
+  // a barra anda do valor anterior até o novo
+  function vpAnima() { setTimeout(function () { [].forEach.call(app.querySelectorAll('.vp-barra [data-w]'), function (e) { e.style.width = e.getAttribute('data-w') + '%'; }); var m = app.querySelector('.vp-barra em'); if (m) m.style.left = m.getAttribute('data-l') + '%'; }, 40); }  // "Tenho": a pessoa informa a nota; vale como autodeclarada, como no botão de declarar competência
+  function vpInformarComp(k) {
+    abrirJanela(comp(k), '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><p>Como você se avalia nesta competência?</p><div class="vv-notas">' + ESCALA.map(function (e, n) { return '<button type="button" class="sec" data-vp-nota="' + k + ':' + (n + 1) + '" data-dica="' + e + '">' + (n + 1) + '</button>'; }).join('') + '</div><p class="pequeno">' + ESCALA.map(function (e, n) { return (n + 1) + ' ' + e; }).join(' · ') + '</p>', 'pf-janela');
+  }
+  function vpRedesenha() { var c = app.querySelector('.vp-tela'); if (c) { c.innerHTML = vpTela(); vpAnima(); ajSecoes(); } vpGuardar(); }
+  function vpFaixaPerfil() {
+    vpDono();
+    var h = vpEu(), d = eu().proximoPasso;
+    return '<button type="button" class="vp-perfil' + (d ? '' : ' vazio') + '" data-vp="ir"><span><small>Cargo atual</small><b>' + esc(vpNome(h)) + '</b><em>' + D.areas[h.area] + '</em></span><i aria-hidden="true">→</i><span><small>' + (d && vpLonge(d) ? 'Objetivo de longo prazo' : 'Próximo passo') + '</small><b>' + (d ? esc(vpNome(d)) : 'Escolher para onde quero ir') + '</b><em>' + (d ? D.areas[d.area] : 'Monte o seu plano') + '</em></span><u aria-hidden="true">›</u></button>';
+  }
+  /* vagas: a lista filtrada pelo destino, com os mesmos números de onde a pessoa veio */
+  function vpSoDestino(l) { return VT.destino ? l.filter(function (x) { return vpDoDestino(x.v, VT.destino); }) : l; }
+  function vpAvisoDestino() { return VT.destino ? '<div class="painel vp-filtro"><span>Mostrando as vagas abertas do destino escolhido: <b>' + esc(vpNome(VT.destino)) + ' · ' + D.areas[VT.destino.area] + '</b></span><button type="button" class="sec mini" data-vp="limpar">Ver todas as vagas</button></div>' : ''; }
+  function vpLimparFiltros() { VT.aba = 'todas'; VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [], status: [] }; VT.pag = 0; }
+  // ao chegar por um atalho, a lista precisa mostrar a vaga aberta
+  function vpChegada(id) {
+    if (id && id !== vpUltima && vaga(id)) {
+      var pos = function () { return vFiltrar(vTodas()).map(function (x) { return x.v.id; }).indexOf(id); }, i = pos();
+      if (i < 0) { VT.destino = null; vpLimparFiltros(); i = pos(); }
+      if (i > -1) VT.pag = Math.floor(i / 20);
+    }
+    vpUltima = id || null;
+  }
+  // o que acontece depois de cada tela desenhada
+  function vpDepois(rota) {
+    if (!/^c-vaga/.test(rota)) { vpUltima = null; VT.destino = null; }
+    if (rota !== 'c-dev') { VP.chave = null; VP.volta = null; }
+    vvMenu(); vvConta();
+    if (rota === 'c-dev') { vpGuardar(); if (PF.dev === 'passos') vpAnima(); }
+    var marcada = app.querySelector('.v-item.on'), lista = marcada && marcada.closest('.v-itens');
+    if (lista && (marcada.offsetTop < lista.scrollTop || marcada.offsetTop + marcada.offsetHeight > lista.scrollTop + lista.clientHeight)) lista.scrollTop += marcada.getBoundingClientRect().top - lista.getBoundingClientRect().top;
+  }
+  /* "Ver no PDI": abre o PDI já no item daquela competência, e o voltar retorna de onde veio */
+  function vpIrPdi(k, titulo) {
+    var p = eu(), ids = [];
+    p.pdi.forEach(function (t, i) { if (t === titulo || (dvInfo(p, t).competencia || competenciaDe(t)) === k) ids.push(i); });
+    VP.volta = { aba: PF.dev, y: window.scrollY, nome: PF.dev === 'passos' ? 'Próximos passos' : 'Competências' };
+    history.pushState({ vpPdi: 1 }, '', location.href);
+    PF.dev = 'pdi'; DV.pdi = 'todas'; desenhar();
+    setTimeout(function () {
+      var cartoes = ids.map(function (i) { var b = app.querySelector('[data-acao="dv-pdi-ver"][data-id="' + i + '"]'); return b && b.closest('.dv-item'); }).filter(Boolean);
+      if (!cartoes.length) return;
+      cartoes.forEach(function (c) { c.classList.add('vp-alvo'); });
+      cartoes[0].setAttribute('tabindex', '-1'); cartoes[0].focus({ preventScroll: true }); cartoes[0].scrollIntoView({ block: 'center' });
+    }, 180);
+  }
+  window.addEventListener('popstate', function () {
+    var v = VP.volta; if (!v || (history.state && history.state.vpPdi)) return;
+    VP.volta = null; PF.dev = v.aba;
+    if (location.hash === '#c-dev') desenhar();
+    setTimeout(function () { window.scrollTo(0, v.y); }, 160);
+  });
+  // o contorno é só para localizar: sai no primeiro clique fora do card (ou Esc)
+  function vpTiraDestaque(fora) { [].forEach.call(app.querySelectorAll('.dv-item.vp-alvo'), function (c) { if (!fora || !c.contains(fora)) { c.classList.remove('vp-alvo'); c.removeAttribute('tabindex'); c.blur(); } }); }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') vpTiraDestaque(null); });
+  document.addEventListener('click', function (ev) {
+    vpTiraDestaque(ev.target);
+    if (ev.target.closest('[data-vp-voltar]')) history.back();
+    if (ev.target.closest('[data-vp-vaga]')) { VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); vpUltima = null; }
+  }, true);
+  document.addEventListener('change', function (ev) {
+    var t = ev.target, k = t.getAttribute && t.getAttribute('data-vp-sel'); if (!k) return;
+    VP.sel[k] = t.value; if (k === 'area') { VP.sel.familia = ''; VP.sel.nivel = ''; }
+    if (k === 'familia') { var c = vpCargo(VP.sel.area, VP.sel.familia); VP.sel.nivel = c && c.niveis.length === 1 ? c.niveis[0] : ''; }
+    vpRedesenha(); var f = app.querySelector('[data-vp-sel="' + k + '"]'); if (f) f.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', function (ev) {
+    var t = ev.target.closest('[data-vp], [data-vp-tenho], [data-vp-dev], [data-vp-nota], [data-vp-tirar], [data-vp-tirar-ok]'); if (!t) return;
+    var p = eu();
+    if (t.hasAttribute('data-vp-tenho')) { var k = t.getAttribute('data-vp-tenho'); if (k === 'formacao') { PF.guia = null; pfForm('formacao'); } else vpInformarComp(k); return; }
+    if (t.hasAttribute('data-vp-dev')) {
+      var r = vpRequisitos(VP.sel).filter(function (x) { return x.k === t.getAttribute('data-vp-dev'); })[0], a = vpAcao(r);
+      if (p.pdi.indexOf(a) < 0) { p.pdi.push(a); var info = dvInfo(p, a); if (!r.formacao) info.competencia = r.k; }
+      else if (dvInfo(p, a).status === 'cancelada') dvInfo(p, a).status = 'aprovacao';
+      salvar(); vpRedesenha(); avisar('Incluído no seu PDI.'); return;
+    }
+    if (t.hasAttribute('data-vp-tirar')) {
+      var rr = vpRequisitos(VP.sel).filter(function (x) { return x.k === t.getAttribute('data-vp-tirar'); })[0], i = p.pdi.indexOf(vpAcao(rr)), sit = vpSituacao(rr);
+      if (sit === 'andamento' || sit === 'atrasada') { DV_ACOES['dv-pdi-cancelar'](String(i)); return; }
+      abrirJanela('Remover do PDI?', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><p><b>' + esc(vpAcao(rr)) + '</b></p><p class="pequeno">A ação sai do seu plano de desenvolvimento.</p><div class="linha"><button type="button" class="sec" data-acao="fechar">Manter</button><button type="button" data-vp-tirar-ok="' + i + '">Remover</button></div>', 'pf-janela vp-confirma'); return;
+    }
+    if (t.hasAttribute('data-vp-tirar-ok')) { var n2 = Number(t.getAttribute('data-vp-tirar-ok')); delete p.pdiInfo[p.pdi[n2]]; p.pdi.splice(n2, 1); salvar(); fecharJanela(); desenhar(); avisar('Removida do seu PDI.'); return; }
+    if (t.hasAttribute('data-vp-nota')) { var n = t.getAttribute('data-vp-nota').split(':'), v = Number(n[1]); p.competencias[n[0]] = { nota: v, origem: 'autodeclarada', auto: v }; salvar(); fecharJanela(); desenhar(); avisar('Competência registrada.'); return; }
+    var x = t.getAttribute('data-vp');
+    if (x === 'ir') vpAbrirPassos();
+    if (x === 'salvar') { p.proximoPasso = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; salvar(); vpRedesenha(); avisar('Salvo no seu perfil e nas vagas do seu interesse.'); }
+    if (x === 'remover') { p.proximoPasso = null; salvar(); vpRedesenha(); avisar('Objetivo removido.'); }
+    if (x === 'vagas') { VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); location.hash = 'c-vagas'; }
+    if (x === 'limpar') { VT.destino = null; VT.pag = 0; desenhar(); }
+    if (x === 'verpdi') { var kk = t.getAttribute('data-k'), item = VP.sel && vpCompleto(VP.sel) ? vpRequisitos(VP.sel).filter(function (q) { return q.k === kk; })[0] : null; vpIrPdi(kk, item && item.formacao ? vpAcao(item) : D.acoes[kk]); }
+  });
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
     if (!janela.innerHTML) focoAnterior = document.activeElement;
     vagaAberta = null;
+    vpCurta = /pf-janela/.test(classe || '') && !/hl-janela|pf-li|vp-confirma/.test(classe || '');
     janela.innerHTML = '<div class="fundo-janela ' + (classe || '') + '"><div class="caixa" role="dialog" aria-modal="true" aria-labelledby="t-janela" tabindex="-1"><h2 id="t-janela">' + esc(titulo) + '</h2>' + corpo + '</div></div>';
     janela.querySelector('.caixa').focus();
   }
@@ -2815,6 +3113,8 @@
     janela.firstElementChild.classList.remove('com-perfil');
     janela.firstElementChild.querySelector('.caixa').focus({ preventScroll: true });
     return true;
+    var caixa = janela.querySelector('.caixa');
+    if (vpCurta && caixa && caixa.querySelectorAll('input,select,textarea').length <= 2 && !caixa.querySelector('table') && caixa.textContent.trim().length < 300) janela.firstElementChild.classList.add('vp-curta');
   }
   function fecharJanela() {
     if (!janela.innerHTML) return;
@@ -2851,6 +3151,7 @@
     var rota = location.hash.replace('#', '') || 'entrada';
     var mudou = rota !== rotaAtual;
     rotaAtual = rota;
+    if (mudou) vvEntrada();
     var m;
     if (rota === 'entrada') telaEntrada();
     else if (rota === 'c-inicio' || rota === 'c-candidaturas') telaInicio();
@@ -2866,6 +3167,7 @@
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
+    vpDepois(rota);
     if (vagaAberta && janela.innerHTML) janelaVaga(vagaAberta);
     if (mudou) {
       window.scrollTo(0, 0);
@@ -2910,7 +3212,7 @@
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {}; VP.dono = null; VP.sel = null; VP.volta = null; VT.destino = null; PF.dev = 'comp'; vpEsquecer();
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -2960,7 +3262,7 @@
     'tirar-pdi': function (i) { eu().pdi.splice(Number(i), 1); salvar(); desenhar(); },
     'v-aba': function (id) { VT.aba = id; VT.pag = 0; VT.aberto = ''; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); },
     'v-pop': function (id) { VT.aberto = VT.aberto === id ? '' : id; desenhar(); },
-    'v-limpar': function () { VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [], status: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
+    'v-limpar': function () { VT.destino = null; VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [], status: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
     'v-pg': function (id) { VT.pag += Number(id); desenhar(); app.querySelector('.v-itens').scrollTop = 0; },
     'v-salvar': function (id) { var i = E.salvas.indexOf(id); if (i < 0) E.salvas.push(id); else E.salvas.splice(i, 1); salvar(); var noPopup = janela.querySelector('.corpo-vaga'); desenhar(); if (noPopup) janelaVaga(id); avisar(i < 0 ? 'Vaga salva.' : 'Vaga removida das salvas.'); },
     'o-abre': function (id) {
