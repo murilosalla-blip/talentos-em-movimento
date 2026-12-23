@@ -36,3 +36,7 @@ A liderança direta vê o motivo e as datas de cada ausência, para planejar o t
 ## Vaga congelada não traz justificativa
 
 Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reservado.
+
+## Escolha de perfil dentro do portal
+
+A primeira tela é de boas-vindas. O requisito de escolher o perfil é atendido no portal, pela troca de perfil no alto da tela (decisão do autor, 23/12/2026). Líder e administrador serão liberados nas próximas etapas.
