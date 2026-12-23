@@ -109,7 +109,7 @@
 
   /* ---------- moldura ---------- */
   var ICONES = {
-    menu: 'M4 6h16M4 12h16M4 18h16', casa: 'M3 11l9-8 9 8M5 10v10h14V10', vaga: 'M3 8h18v12H3zM9 8V5h6v3',
+    relogio: 'M12 22a10 10 0 100-20 10 10 0 000 20zM12 6v6l4 2', menu: 'M4 6h16M4 12h16M4 18h16', casa: 'M3 11l9-8 9 8M5 10v10h14V10', vaga: 'M3 8h18v12H3zM9 8V5h6v3',
     lista: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', pessoas: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6',
     pessoa: 'M12 12a5 5 0 100-10 5 5 0 000 10zM4 22c0-5 4-7 8-7s8 2 8 7', sino: 'M18 9a6 6 0 10-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4',
     ajuda: 'M12 22a10 10 0 100-20 10 10 0 000 20zM9 9a3 3 0 115 2c-1 1-2 1-2 3M12 18h.01', trocar: 'M7 7h13l-4-4M17 17H4l4 4',
@@ -119,7 +119,7 @@
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
   function avatar(p, grande) { return '<span class="avatar ' + (grande ? 'grande ' : 'medio ') + 'area-' + p.area + '" aria-hidden="true">' + iniciais(p.nome) + '</span>'; }
 
-  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-perfil', 'Perfil', 'pessoa'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-pessoas', 'Pessoas', 'pessoas']];
+  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-perfil', 'Perfil', 'pessoa'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-tempo', 'Tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas']];
   function link(i, atual) {
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
@@ -131,7 +131,7 @@
     });
     return lista;
   }
-  var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-perfil': 'Perfil', 'c-pessoas': 'Central de Pessoas' };
+  var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma' };
   function moldura(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : avisosPendentes().length;
@@ -146,10 +146,10 @@
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
-        MENU.map(function (i) { return link(i[0] === 'c-pessoas' ? [i[0], 'Central de Pessoas', i[2]] : i, atual); }).join('') + '</nav>') +
+        MENU.map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Home</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
-      (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.map(function (i) { return link(i, atual); }).join('') + '</nav>');
+      (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
   }
 
   /* ---------- entrada ---------- */
@@ -698,7 +698,7 @@
     var buscando = document.activeElement && document.activeElement.id === 'o-busca';
     var areas = Object.keys(D.areas).filter(function (a) { return E.pessoas.some(function (p) { return p.area === a; }); });
     moldura('c-pessoas',
-      '<div class="cab-pagina"><h1 tabindex="-1">Central de Pessoas</h1></div>' +
+      '<div class="cab-pagina"><h1 tabindex="-1">Organograma</h1></div>' +
       '<section class="o-barra"><div class="o-procura"><input id="o-busca" type="search" placeholder="Buscar por nome, área, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(OT.q) + '"><div id="o-resultado">' + oSugestoes() + '</div></div>' +
       oFiltroArea(areas) +
       '<button type="button" class="sec mini" data-acao="o-eu">Minha posição</button>' +
@@ -1290,7 +1290,10 @@
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
   function telaPerfil() {
-    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados'], ['tempo', 'Gestão do tempo']]) + (PF.perfil === 'dados' ? pfDados() : PF.perfil === 'tempo' ? pfTempo() : pfVisao()) + '</div>');
+    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
+  }
+  function telaTempo() {
+    moldura('c-tempo', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Gestão do tempo</h1></div>' + pfTempo() + '</div>');
   }
   function telaDev() {
     moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1></div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : PF.dev === 'desempenho' ? pfDesempenho() : pfCompetencias()) + '</div>');
@@ -1634,8 +1637,9 @@
       '<p><b>Vagas:</b> busque, filtre e salve vagas, e acompanhe suas candidaturas. O resultado (abaixo, dentro ou acima do esperado) vem da nota média nas competências e na formação pedidas.</p>' +
       '<p><b>Editar interesses:</b> o que você deseja. Organiza as vagas, sem mudar o resultado.</p>' +
       '<p><b>Desenvolvimento:</b> competências, PDI, metas, OKRs e desempenho.</p>' +
-      '<p><b>Perfil:</b> sua trajetória, seus dados e a gestão do tempo: horas, férias e ausências.</p>' +
-      '<p><b>Central de Pessoas:</b> o organograma; toque em um nome para ver o perfil.</p>' +
+      '<p><b>Perfil:</b> sua trajetória e seus dados.</p>' +
+      '<p><b>Gestão do tempo:</b> suas horas, férias e ausências, e os pedidos ao líder.</p>' +
+      '<p><b>Organograma:</b> quem responde a quem; toque em um nome para ver o perfil.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
       '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');
   }
@@ -1664,6 +1668,7 @@
     else if ((m = rota.match(/^c-pessoa-(.+)$/))) telaPessoas(m[1]);
     else if (rota === 'c-perfil') telaPerfil();
     else if (rota === 'c-dev') telaDev();
+    else if (rota === 'c-tempo') telaTempo();
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
     else naoEncontrado();
@@ -1906,7 +1911,7 @@
   window.addEventListener('scroll', esconderDica, { passive: true, capture: true });
 
   /* ---------- explicação ao passar o mouse, em todas as telas ---------- */
-  var EX_MENU = { 'c-inicio': 'Suas candidaturas e as vagas para você', 'c-vagas': 'Vagas internas abertas e suas candidaturas', 'c-perfil': 'Sua trajetória, seus dados e seu tempo', 'c-dev': 'Competências, PDI, metas, OKRs e desempenho', 'c-pessoas': 'Organograma e perfis dos colegas' };
+  var EX_MENU = { 'c-inicio': 'Suas candidaturas e as vagas para você', 'c-vagas': 'Vagas internas abertas e suas candidaturas', 'c-perfil': 'Sua trajetória e seus dados', 'c-dev': 'Competências, PDI, metas, OKRs e desempenho', 'c-tempo': 'Horas, férias, ausências e pedidos', 'c-pessoas': 'Organograma e perfis dos colegas' };
   var EX_TERMO = {
     'Área': 'Parte da empresa em que o cargo fica', 'Cargo': 'A função, sem o nível', 'Senioridade': 'Nível no cargo: Júnior, Pleno ou Sênior', 'Tipo de vaga': 'Onde o trabalho é feito', 'Gestor da vaga': 'Quem contrata e decide o processo',
     'Líder direto': 'A quem você responde hoje', 'Admissão': 'Data de entrada na empresa', 'Tempo de empresa': 'Contado desde a admissão', 'Salário': 'Salário mensal bruto', 'E-mail corporativo': 'E-mail de trabalho', 'Celular corporativo': 'Telefone de trabalho',
