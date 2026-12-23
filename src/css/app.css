@@ -1030,3 +1030,13 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .tp-cores { list-style:none; margin:12px 0 0; padding:12px 0 0; border-top:1px solid var(--borda); display:flex; gap:10px 16px; flex-wrap:wrap; font-size:.74rem; color:var(--texto2); }
 .tp-cores li::before { content:''; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px; vertical-align:-3px; background:var(--c, #fff); border:var(--b, 1px solid transparent); }
 .tp-cores .ok { --c:#E5F1FB; } .tp-cores .extra { --c:#FCE6C8; } .tp-cores .falta { --c:#FDE8E6; } .tp-cores .ausente { --c:#EADCF8; } .tp-cores .ferias { --c:#CDEBD8; } .tp-cores .feriado { --c:#ECECEF; } .tp-cores .pendente { --b:2px dashed #B97A00; } .tp-cores .hoje { --b:2px solid var(--acao); }
+
+/* ---------- espaçamento padrão: toda tela nova segue este bloco ---------- */
+:root { --esp:16px; }
+main > .trilha { margin:0 0 var(--esp); }
+main > :not(.trilha):not(.pf-pagina):not(.v-tela):not(.rumo):not(.cab-pagina), .pf-pagina > *, .v-tela > * { margin-top:0; margin-bottom:var(--esp); }
+main > .rumo { margin-bottom:var(--esp); }
+main .cab-pagina { margin:0 0 var(--esp); } .cab-pagina h1 { margin:0; }
+main .painel { margin-bottom:var(--esp); }
+.pf-duas { column-gap:var(--esp); } .v-duas, .dv-grade, .tp-kpis, .dv-kpis { gap:var(--esp); }
+main .pf-pagina > :last-child, main .v-tela > :last-child { margin-bottom:0; }
