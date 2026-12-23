@@ -119,7 +119,7 @@
   function iniciais(nome) { var p = nome.split(' '); return esc(p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')); }
   function avatar(p, grande) { return '<span class="avatar ' + (grande ? 'grande ' : 'medio ') + 'area-' + p.area + '" aria-hidden="true">' + iniciais(p.nome) + '</span>'; }
 
-  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-perfil', 'Perfil', 'pessoa'], ['c-pessoas', 'Pessoas', 'pessoas']];
+  var MENU = [['c-inicio', 'Início', 'casa'], ['c-vagas', 'Vagas', 'vaga'], ['c-perfil', 'Perfil', 'pessoa'], ['c-dev', 'Desenvolvimento', 'lista'], ['c-pessoas', 'Pessoas', 'pessoas']];
   function link(i, atual) {
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
