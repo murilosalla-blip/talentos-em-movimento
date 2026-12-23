@@ -881,8 +881,24 @@
   }
 
   function abrirCandidatura(vagaId) {
-    var v = vaga(vagaId);
+    var v = vaga(vagaId), base = vagaAberta === vagaId && janela.querySelector('.fundo-janela.da-vaga'), foco = focoAnterior;
     dialogo({ titulo: 'Candidatar-se', icone: 'enviar', vaga: v.id, corpo: perguntaEnvio(v) + '<div class="dlg-botoes"><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>' });
+    // vindo do popup da vaga, o envio abre por cima: a descrição continua atrás
+    if (!base) return;
+    var cima = janela.firstElementChild;
+    cima.classList.add('por-cima');
+    cima.querySelector('h2').id = 't-envio'; cima.querySelector('.caixa').setAttribute('aria-labelledby', 't-envio');
+    janela.insertBefore(base, cima);
+    vagaAberta = vagaId; focoAnterior = foco;
+  }
+  // fecha só o envio que está por cima da vaga; devolve false se não houver
+  function fecharPorCima() {
+    var cima = janela.querySelector('.fundo-janela.por-cima');
+    if (!cima) return false;
+    cima.remove();
+    var botao = janela.querySelector('.da-vaga [data-acao="candidatar"]');
+    if (botao) botao.focus({ preventScroll: true });
+    return true;
   }
   // popup da vaga no Início: mesmos botões da tela Vagas; a descrição rola
   var vagaAberta = null;
@@ -3277,7 +3293,7 @@
       else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
     },
     avisos: function () { SN.todas = false; snAbrir(); },
-    fechar: function (id, b) { if (b && b.closest('.perfil-p.sobre')) fecharPerfilAoLado(); else fecharJanela(); },
+    fechar: function (id, b) { if (b && b.closest('.perfil-p.sobre')) fecharPerfilAoLado(); else if (!fecharPorCima()) fecharJanela(); },
     trocar: trAbrir,
     reiniciar: function () {
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
@@ -3427,10 +3443,10 @@
     }
     var b = ev.target.closest('[data-acao]');
     if (b && ACOES[b.getAttribute('data-acao')]) ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id'), b);
-    else if (ev.target.classList.contains('fundo-janela')) fecharJanela();
+    else if (ev.target.classList.contains('fundo-janela') && !fecharPorCima()) fecharJanela();
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && !fecharPerfilAoLado()) fecharJanela();
+    if (ev.key === 'Escape' && !fecharPerfilAoLado() && !fecharPorCima()) fecharJanela();
   });
   document.addEventListener('toggle', function (ev) {
     var chave = ev.target.getAttribute && ev.target.getAttribute('data-chave');

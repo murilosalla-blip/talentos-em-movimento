@@ -1794,3 +1794,6 @@ main .sn-alvo { outline:3px solid var(--coral) !important; outline-offset:2px; b
 html.no-aparelho .v-barra .v-linha:last-child { flex-wrap:wrap; overflow:visible; }
 html.no-aparelho .v-barra .v-linha:last-child > .seg { display:flex; flex-wrap:wrap !important; overflow:visible !important; flex:1 1 100%; width:100%; min-width:0; }
 html.no-aparelho .v-barra .v-linha:last-child > .seg button { flex:1 1 30%; justify-content:center; }
+
+/* envio aberto por cima do popup da vaga */
+.fundo-janela.por-cima { z-index:21; }
