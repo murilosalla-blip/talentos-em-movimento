@@ -883,14 +883,14 @@
     var v = vaga(vagaId);
     dialogo({ titulo: 'Candidatar-se', icone: 'enviar', vaga: v.id, corpo: perguntaEnvio(v) + '<div class="dlg-botoes"><button type="button" class="texto" data-acao="fechar">Cancelar</button></div>' });
   }
-  // popup da vaga no Início: descrição com rolagem e envio no rodapé
+  // popup da vaga no Início: mesmos botões da tela Vagas; a descrição rola
   var vagaAberta = null;
   function janelaVaga(id) {
     var v = vaga(id), c = minhaCandidatura(id);
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
-    abrirJanela(v.titulo, '<div class="v-janela-acoes"><p class="v-id">' + idVaga(v) + '</p>' + (c ? candidatou() : '<button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button>') + '</div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
-      (c || v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
+    var acao = c || v.situacao !== 'aberta' || barrada(v) ? '' : '<button type="button" class="mini" data-acao="candidatar" data-id="' + id + '">Candidatar-se</button>';
+    abrirJanela(v.titulo, '<div class="v-janela-acoes"><p class="v-id">' + idVaga(v) + '</p><div class="v-acoes">' + (c ? candidatou() : '<button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button>') + acao + '</div></div><div class="corpo-vaga" tabindex="0">' + (c ? '' : avisoElegibilidade(v)) + detalheVaga(v, true) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
     janela.querySelector('.corpo-vaga').scrollTop = posicao;
