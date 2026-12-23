@@ -1414,7 +1414,7 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
 .bv-topo { display:flex; align-items:center; padding:22px 28px; }
 /* marca própria: um "m" de movimento, que termina subindo */
 .bv-marca { display:flex; align-items:center; gap:10px; font-family:'Poppins','Nunito Sans','Segoe UI',system-ui,sans-serif; font-weight:700; font-size:1.3rem; letter-spacing:-.035em; line-height:1; text-transform:lowercase; white-space:nowrap; }
-.bv-marca svg { width:48px; height:32px; flex:none; overflow:visible; }
+.bv-marca svg { width:60px; height:32px; flex:none; overflow:visible; }
 .bv-marca .luz { opacity:.75; }
 .bv-marca i { font-style:normal; font-weight:300; opacity:.85; }
 
@@ -1454,7 +1454,7 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
 
 
 @media (max-width:620px) {
-  .bv-topo { padding:16px; } .bv-marca { font-size:1.05rem; } .bv-marca svg { width:39px; height:26px; }
+  .bv-topo { padding:16px; } .bv-marca { font-size:1.05rem; } .bv-marca svg { width:49px; height:26px; }
   .bv-voos { grid-template-columns:1fr 1fr; gap:10px; margin-top:30px; }
   .bv-voo:last-child:nth-child(3n+2) { grid-column:auto; } .bv-voo:last-child:nth-child(odd) { grid-column:1 / -1; }
   .bv-voo button { padding:12px; min-height:52px; } .bv-voo span { font-size:.84rem; }
@@ -1546,13 +1546,13 @@ main .cab-painel button, main .cab-painel .botao { white-space:nowrap; }
 /* barra do topo: marca animada, espaço de teste ao centro e conta à direita */
 .topo .marca { display:flex; align-items:center; gap:9px; font-family:'Poppins','Nunito Sans','Segoe UI',system-ui,sans-serif; font-size:1.08rem; letter-spacing:-.035em; line-height:1; }
 .topo .marca i { font-style:normal; font-weight:300; }
-.topo .tm-m { width:36px; height:24px; flex:none; overflow:visible; }
+.topo .tm-m { width:45px; height:24px; flex:none; overflow:visible; }
 .tm-teste, .tm-direita { display:flex; align-items:center; gap:2px; }
 @media (min-width:760px) {
   .tm-teste { position:absolute; left:50%; top:6px; transform:translateX(-50%); border:1px dashed rgba(255,255,255,.65); border-radius:99px; padding:0 4px; background:rgba(0,0,0,.08); }
   .topo .tm-teste button { height:38px; min-height:38px; border-radius:99px; padding:0 14px; white-space:nowrap; }
 }
-@media (max-width:759px) { .topo .marca { font-size:.82rem; gap:6px; } .topo .tm-m { width:28px; height:19px; } .tm-teste, .tm-direita, .tm-direita button { gap:0; } }
+@media (max-width:759px) { .topo .marca { font-size:.82rem; gap:6px; } .topo .tm-m { width:35px; height:19px; } .tm-teste, .tm-direita, .tm-direita button { gap:0; } }
 @media (max-width:379px) { .topo .marca span { font-size:.74rem; } .topo button, .topo .icone { min-width:40px; padding:0 4px; } }
 .tm-menu { position:absolute; top:56px; right:calc(var(--sobra, 0px) + 10px); min-width:220px; background:#fff; color:var(--texto); border:1px solid var(--borda); border-radius:10px; box-shadow:0 12px 30px rgba(20,23,32,.22); padding:6px; z-index:40; }
 .tm-menu[hidden] { display:none; }
@@ -1800,3 +1800,6 @@ main .sn-alvo { outline:3px solid var(--coral) !important; outline-offset:2px; b
   main .seg:not(:has(> button:nth-child(4))) { display:flex !important; width:100%; }
   main .seg:not(:has(> button:nth-child(4))) > button { flex:1 1 0 !important; min-width:0; min-height:44px; display:flex; align-items:center; justify-content:center; gap:6px; white-space:normal; line-height:1.2; text-align:center; }
 }
+
+/* telas estreitas: o nome do marco não quebra no meio da palavra */
+@media (max-width:400px) { main .vv-marcos button { padding-left:0; padding-right:0; } main .vv-marcos small { font-size:12px; letter-spacing:-.02em; hyphens:manual; overflow-wrap:normal; } }

@@ -152,18 +152,18 @@
 
   /* ---------- boas-vindas ---------- */
   var bvParar = null;
-  var BV_MARCA = '<svg class="bv-m" viewBox="0 0 48 32" aria-hidden="true">' +
-      '<defs><linearGradient id="bv-g" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="48" y2="0">' +
+  var BV_MARCA = '<svg class="bv-m" viewBox="-12 0 60 32" aria-hidden="true">' +
+      '<defs><linearGradient id="bv-g" gradientUnits="userSpaceOnUse" x1="-8" y1="32" x2="48" y2="0">' +
       '<stop offset="0" stop-color="#FF4D2E"><animate attributeName="stop-color" values="#FF4D2E;#FF8A4C;#8B5CF6;#FF4D2E" dur="7s" repeatCount="indefinite"/></stop>' +
       '<stop offset="1" stop-color="#FF9A62"><animate attributeName="stop-color" values="#FF9A62;#FF5C39;#FF5C39;#FF9A62" dur="7s" repeatCount="indefinite"/></stop></linearGradient></defs>' +
-      '<path class="fita" pathLength="100" fill="none" stroke="url(#bv-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
+      '<path class="fita" pathLength="100" fill="none" stroke="url(#bv-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
       '<animate attributeName="d" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"' +
-      'values="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 12 6 3 13 3C20 3 21 16 24 25C27 19 29 9 35 9C41 9 44 17 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 17 7 9 13 9C19 9 21 19 24 25C27 16 28 3 35 3C42 3 44 12 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
+      'values="M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M-8 27C-8 20.5 -5 17.2 -2 17.2C1 17.2 3 20.5 4 27C4 12.8 7 3 14 3C21 4.5 22 17 24 25.1C26 17.9 27 7.5 34 9C41 9 44 16.3 44 27;M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M-8 27C-8 22.1 -5 19.6 -2 19.6C1 19.6 3 22.1 4 27C4 16.3 7 9 14 9C21 7.5 22 17.9 24 25.1C26 17 27 4.5 34 3C41 3 44 12.8 44 27;M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
       '</path>' +
-      '<path class="luz" pathLength="100" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12 88" d="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
+      '<path class="luz" pathLength="100" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12 88" d="M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
       '<animate attributeName="stroke-dashoffset" from="12" to="-100" dur="2.4s" repeatCount="indefinite"/>' +
       '<animate attributeName="d" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"' +
-      'values="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 12 6 3 13 3C20 3 21 16 24 25C27 19 29 9 35 9C41 9 44 17 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 17 7 9 13 9C19 9 21 19 24 25C27 16 28 3 35 3C42 3 44 12 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
+      'values="M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M-8 27C-8 20.5 -5 17.2 -2 17.2C1 17.2 3 20.5 4 27C4 12.8 7 3 14 3C21 4.5 22 17 24 25.1C26 17.9 27 7.5 34 9C41 9 44 16.3 44 27;M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M-8 27C-8 22.1 -5 19.6 -2 19.6C1 19.6 3 22.1 4 27C4 16.3 7 9 14 9C21 7.5 22 17.9 24 25.1C26 17 27 4.5 34 3C41 3 44 12.8 44 27;M-8 27C-8 21 -5 18 -2 18C1 18 3 21 4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
       '</path>' +
       '</svg>';
   document.addEventListener('click', function (ev) { var m = app.querySelector('.tm-menu'); if (m && !m.hidden && !ev.target.closest('.tm-menu, [data-acao=tm-conta]')) m.hidden = true; }, true);
