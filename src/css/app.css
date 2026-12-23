@@ -871,3 +871,5 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
   .pf-quem-ve td { display:flex; justify-content:space-between; }
   .pf-quem-ve td::before { content:attr(data-r); color:var(--texto2); }
 }
+.pf-bloco .pf-sub { margin:18px 0 12px; padding-top:14px; border-top:1px solid var(--borda); font-size:.9rem; }
+.pf-janela .campos .pf-sub { margin:6px 0 0; }

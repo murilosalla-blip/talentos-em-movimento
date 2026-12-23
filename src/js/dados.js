@@ -715,6 +715,7 @@
   // contatos pessoais, salário, idiomas e destaques: todos fictícios
   var RUAS = ['Rua das Acácias', 'Rua dos Ipês', 'Avenida das Palmeiras', 'Rua das Laranjeiras', 'Alameda dos Jacarandás', 'Rua das Figueiras', 'Avenida dos Cedros'];
   var BAIRROS = ['Jardim Modelo', 'Vila Exemplo', 'Centro', 'Parque das Flores', 'Bela Vista'];
+  var EMERGENCIA = { 'Cônjuge': ['Alex', 'Ariel', 'Noah'], 'Mãe': ['Sônia', 'Marta', 'Lúcia'], 'Pai': ['Jorge', 'Paulo', 'Sérgio'], 'Irmã': ['Lia', 'Nina', 'Bia'], 'Irmão': ['Caio', 'Davi', 'Igor'] };
   var SALARIOS = [1800, 2600, 3800, 5500, 8000, 11000, 17000, 24000, 32000, 42000, 55000];
   var IDIOMAS = [[['Inglês', 'Básico']], [['Inglês', 'Intermediário']], [['Inglês', 'Avançado']], [['Inglês', 'Intermediário'], ['Espanhol', 'Básico']], [['Espanhol', 'Intermediário']], []];
   var DESTAQUES = {
@@ -738,6 +739,12 @@
     p.pessoais.bairro = BAIRROS[i % BAIRROS.length];
     p.pessoais.cidade = 'Cidade Exemplo';
     p.pessoais.cep = '00000-' + ('00' + (i + 1)).slice(-3);
+    var parente = /^Casad/.test(p.pessoais.estadoCivil) ? 'Cônjuge' : ['Mãe', 'Pai', 'Irmã', 'Irmão'][i % 4];
+    var nomes = EMERGENCIA[parente];
+    p.pessoais.emergencia = {
+      nome: nomes[i % nomes.length] + ' ' + p.nome.split(' ').pop(), relacao: parente,
+      celular: '(11) 92000-' + p.contato.celular.slice(-4), fixo: i % 2 ? '' : '(11) 3100-' + p.contato.celular.slice(-4)
+    };
     p.idiomas = copia(IDIOMAS[i % IDIOMAS.length]);
     p.destaques = {};
     p.usadas = {};
