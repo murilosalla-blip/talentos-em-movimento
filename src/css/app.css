@@ -718,4 +718,6 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 /* perfil ao lado de outra janela: as duas ficam visíveis; clicar fora fecha ambas */
 .fundo-janela.perfil-p.sobre { z-index:21; background:transparent; pointer-events:none; }
 .perfil-p.sobre .caixa { pointer-events:auto; box-shadow:-10px 0 30px rgba(0,0,0,.28); }
-@media (min-width:901px) { .fundo-janela.com-perfil { padding-right:476px; } }
+@media (min-width:901px) { .lateral.perfil-p.sobre .caixa { max-width:clamp(320px, calc((100vw - 700px) / 2), 460px); } }
+.perfil-p .caixa { container-type:inline-size; }
+@container (max-width:400px) { .pf-blocos { grid-template-columns:1fr 1fr; } .pf-blocos div:first-child { grid-column:1 / -1; } }
