@@ -948,13 +948,17 @@
     janela.innerHTML = '<div class="fundo-janela ' + (classe || '') + '"><div class="caixa" role="dialog" aria-modal="true" aria-labelledby="t-janela" tabindex="-1"><h2 id="t-janela">' + esc(titulo) + '</h2>' + corpo + '</div></div>';
     janela.querySelector('.caixa').focus();
   }
-  var janelaAnterior = null;
+  // fecha só o perfil que está ao lado de outra janela; devolve false se não houver
+  function fecharPerfilAoLado() {
+    var lado = janela.querySelector('.perfil-p.sobre');
+    if (!lado) return false;
+    lado.remove();
+    janela.firstElementChild.classList.remove('com-perfil');
+    janela.firstElementChild.querySelector('.caixa').focus({ preventScroll: true });
+    return true;
+  }
   function fecharJanela() {
     if (!janela.innerHTML) return;
-    if (janelaAnterior) {
-      janela.replaceChildren(janelaAnterior.no); vagaAberta = janelaAnterior.vaga; janelaAnterior = null;
-      return;
-    }
     janela.innerHTML = '';
     vagaAberta = null;
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
@@ -1047,7 +1051,7 @@
       abrirJanela('Avisos', (lista.length ? '<ul class="limpa">' + lista.map(function (a) { return '<li class="item"><a href="#' + a[0] + '">' + esc(a[1]) + '</a></li>'; }).join('') + '</ul>'
         : '<p class="sub">Nenhum aviso por enquanto. Convites e entrevistas aparecem aqui.</p>') + '<div><button type="button" data-acao="fechar">Fechar</button></div>');
     },
-    fechar: function () { fecharJanela(); },
+    fechar: function (id, b) { if (b && b.closest('.perfil-p.sobre')) fecharPerfilAoLado(); else fecharJanela(); },
     trocar: function () { location.hash = 'entrada'; },
     reiniciar: function () {
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
@@ -1118,16 +1122,23 @@
     'o-pop': function () { OT.aberto = !OT.aberto; desenhar(); },
     'o-limpar': function () { OT.areas = []; OT.aberto = false; oFocar(EU); OT.zoom = 1; desenhar(); oCentrar(EU); },
     'o-linkedin': function () { avisar('Perfil fictício de demonstração: o link não abre.'); },
-    'o-foco-perfil': function (id) { janelaAnterior = null; fecharJanela(); ACOES['o-foco'](id); },
+    'o-foco-perfil': function (id) { fecharJanela(); ACOES['o-foco'](id); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
     'ver-todas': function (id) { filtroGrupo = Number(id); location.hash = 'c-vagas'; },
     requisitos: function (id, el) { verRequisitos(id, el); },
     'ver-perfil': function (id) {
-      var atual = janela.firstElementChild;
-      if (atual && !atual.classList.contains('perfil-p')) janelaAnterior = { no: atual, vaga: vagaAberta };
+      // com outra janela aberta, o perfil entra ao lado dela, sem escondê-la
+      var base = janela.querySelector('.fundo-janela:not(.perfil-p)'), aberta = vagaAberta;
       verPerfil(id);
+      if (!base) return;
+      var lado = janela.firstElementChild;
+      lado.classList.add('sobre');
+      base.classList.add('com-perfil');
+      janela.insertBefore(base, lado);
+      vagaAberta = aberta;
+      lado.querySelector('.caixa').focus({ preventScroll: true });
     },
     editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
     remover: function (id) {
@@ -1184,7 +1195,7 @@
     else if (ev.target.classList.contains('fundo-janela')) fecharJanela();
   });
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape') fecharJanela();
+    if (ev.key === 'Escape' && !fecharPerfilAoLado()) fecharJanela();
   });
   document.addEventListener('toggle', function (ev) {
     var chave = ev.target.getAttribute && ev.target.getAttribute('data-chave');
@@ -1245,7 +1256,7 @@
   window.addEventListener('hashchange', function () {
     if (!/^#c-vaga/.test(location.hash)) filtroGrupo = null;
     if (/^#c-pessoa-/.test(location.hash)) oFocar(location.hash.slice(10));
-    esconderDica(); janelaAnterior = null; fecharJanela();
+    esconderDica(); fecharJanela();
     var noOrganograma = /^#c-pesso/.test(location.hash) && /^c-pesso/.test(rotaAtual);
     if (noOrganograma && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(desenhar);
     else desenhar();

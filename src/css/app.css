@@ -714,3 +714,8 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .o-conta dd { margin:0; font-size:.82rem; font-weight:700; }
 .o-legenda .o-total { color:var(--texto); }
 .o-legenda li b { color:var(--texto); }
+
+/* perfil ao lado de outra janela: as duas ficam visíveis; clicar fora fecha ambas */
+.fundo-janela.perfil-p.sobre { z-index:21; background:transparent; pointer-events:none; }
+.perfil-p.sobre .caixa { pointer-events:auto; box-shadow:-10px 0 30px rgba(0,0,0,.28); }
+@media (min-width:901px) { .fundo-janela.com-perfil { padding-right:476px; } }
