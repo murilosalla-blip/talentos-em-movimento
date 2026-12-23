@@ -39,13 +39,13 @@
 - R11. O líder da vaga pode **convidar**; o convite aparece no início do colaborador.
 
 ### Candidatura e sigilo
-- R12. Antes de enviar: "Você já conversou com seu líder sobre esta vaga?", com recomendação, sem opção marcada, e o aviso de que na aprovação o líder será avisado.
-- R13. "Sim": o líder atual vê a candidatura. "Prefiro manter em sigilo": não vê nada. A pessoa pode mudar para "sim" depois.
+- R12. Ao enviar, a pessoa escolhe "Enviar e informar" ou "Enviar sem informar por enquanto", com o aviso de que na entrevista a liderança direta será informada.
+- R13. Informando, a liderança direta vê a candidatura; sem informar, não vê. A pessoa pode informar depois; o aviso não se desfaz.
 - R14. O líder da vaga nunca vê essa resposta.
 - R15. Situações: enviada → entrevista → aprovada ou não seguiu; a pessoa pode retirar.
-- R16. Em "entrevista", quem escolheu sigilo recebe o lembrete de conversar com o líder. Em "aprovada", o líder atual é avisado.
-- R17. "Não seguiu" mostra o que faltou e o próximo passo; o líder atual em sigilo não é avisado.
-- R18. Se a vaga é do próprio líder, a pergunta não aparece.
+- R16. Em "entrevista", a liderança direta é informada, e a pessoa recebe o lembrete de conversar com ela.
+- R17. "Não aprovada" mostra o que faltou e o próximo passo; a liderança direta que não sabia não é informada.
+- R18. Se a vaga é da própria liderança direta, o envio avisa que ela verá a candidatura.
 
 ### Quem vê o quê
 

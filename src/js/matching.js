@@ -19,7 +19,7 @@
 
   // Formação da pessoa que atende a vaga: se houver mais de uma, vale a que bate com a área pedida
   function formacaoAderente(formacoes, area) {
-    return (formacoes || []).filter(function (f) { return !area || f[3] === area; })[0] || null;
+    return (formacoes || []).filter(function (f) { return (!area || f[3] === area) && f[4] !== 'andamento' && f[4] !== 'trancado'; })[0] || null;
   }
   function calcular(competencias, formacoes, vaga) {
     var temFormacao = vaga.formacao !== undefined;

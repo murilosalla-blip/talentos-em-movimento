@@ -2,12 +2,14 @@
 
 ## O líder atual deve saber da candidatura?
 
-Recomendamos o alinhamento, sem obrigar. Ao se candidatar, a pessoa diz se conversou com o líder:
+Recomendamos o alinhamento, sem obrigar. Ao enviar a candidatura, a pessoa escolhe:
 
-- **Sim:** o líder atual vê a candidatura.
-- **Manter em sigilo:** ele não vê nada; a candidatura segue normalmente.
+- **Enviar e informar:** a liderança direta passa a ver a candidatura. O aviso não se desfaz.
+- **Enviar sem informar por enquanto:** ela não vê; a pessoa pode informar depois.
 
-A resposta não entra no matching e o líder da vaga não a vê. Na entrevista, há um lembrete para conversar; na aprovação, o líder atual é avisado, para planejar a transição. No produto, cada empresa configuraria o momento do aviso.
+Se a candidatura avançar para a entrevista, a liderança direta é informada, para planejarem a transição. Quando a liderança direta é quem contrata para a vaga, o produto avisa que ela verá a candidatura de qualquer forma.
+
+A resposta não entra na nota. No produto, cada empresa configuraria o momento do aviso.
 
 Referências:
 
