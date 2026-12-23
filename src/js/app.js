@@ -8,7 +8,7 @@
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
-  var filtroGrupo = null, filtroArea = '', busca = '', editando = '', avisoTimer = null;
+  var filtroGrupo = null, busca = '', editando = '', avisoTimer = null;
   var modoGestor = false, menuFechado = false, abertos = {};
 
   /* ---------- estado ---------- */
@@ -261,7 +261,7 @@
   function cartaoVaga(x) {
     var c = minhaCandidatura(x.v.id);
     return '<article class="vaga-cartao">' +
-      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p></div></div>' +
+      '<div class="titulo-vaga">' + anel(x.r, x.v) + '<div><h3><a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a></h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p></div>' + vMarca(x.v.id) + '</div>' +
       '<div class="linha selos">' + selo(x.v, x.r) + '</div>' +
       '<div class="linha">' + (c ? '<span class="selo"' + dica('Acompanhe em Minhas candidaturas.', true) + '>Candidatura enviada</span>'
         : '<button type="button" class="' + (barrada(x.v) ? 'sec mini' : 'mini') + '" data-acao="abrir-vaga" data-id="' + x.v.id + '">' + (barrada(x.v) ? 'Ver vaga' : 'Candidatar-se') + '</button>') + '</div></article>';
@@ -278,17 +278,6 @@
     var desistidas = minhas.filter(function (c) { return c.situacao === 'retirada'; }).map(function (c) { return c.vaga; });
     return vagasOrdenadas().filter(function (x) { return !minhaCandidatura(x.v.id) && GRUPOS_VAGA[i][1](x) && (i === 0 || desistidas.indexOf(x.v.id) < 0); });
   }
-  // o que a pessoa escolheu, junto da lista que isso produz
-  function resumoInteresse() {
-    var r = eu().rumo;
-    var partes = [
-      r.areas.map(function (a) { return D.areas[a]; }).join(', '),
-      r.cargos.map(function (c) { return c.split('|')[1]; }).join(', '),
-      r.niveis.join(', ')
-    ].filter(Boolean);
-    return '<div class="criterio">' + (partes.length ? '<span>Você escolheu:</span>' + partes.map(function (t) { return '<span class="escolha">' + esc(t) + '</span>'; }).join('') : '<span>Você ainda não escolheu interesses.</span>') +
-      '<button type="button" class="texto" data-acao="rumo">' + icone('editar') + (partes.length ? 'Editar interesses' : 'Escolher interesses') + '</button></div>';
-  }
   function linhaFinalizada(c) {
     var v = vaga(c.vaga);
     return '<article class="cand fim"><div><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + '</p></div>' + etapas(c) + '<div class="cand-lado">' + chip(c.situacao) +
@@ -299,7 +288,7 @@
     var minhas = candidaturasMinhas();
     var andamento = minhas.filter(ativa);
     var fim = minhas.filter(function (c) { return !ativa(c); }).sort(function (a, b) { return (b.movimento || '').localeCompare(a.movimento || ''); });
-    var grupos = [livresDoGrupo(0), livresDoGrupo(1)];
+    var grupos = [livresDoGrupo(0), livresDoGrupo(1), vagasOrdenadas().filter(function (x) { return E.salvas.indexOf(x.v.id) > -1; })];
 
     var sit = abertos.sit || 'and', lista;
     if (sit === 'fim') {
@@ -311,19 +300,19 @@
     }
 
     var g = abertos.grupo || 0, todas = grupos[g];
-    var criterio = g === 0 ? resumoInteresse() : '<div class="criterio"><span>Vagas do seu nível ou do próximo em que sua nota fica dentro ou acima do esperado.</span></div>';
+    var criterio = g !== 1 ? '' : '<div class="criterio"><span>Vagas do seu nível ou do próximo em que sua nota fica dentro ou acima do esperado.</span></div>';
     var vagas = todas.length
       ? '<div class="grade-vagas">' + todas.slice(0, 4).map(cartaoVaga).join('') + '</div><div class="pe-painel"><span>Mostrando ' + Math.min(4, todas.length) + ' de ' + todas.length + '</span>' +
         '<button type="button" class="texto" data-acao="ver-todas" data-id="' + g + '">' + (todas.length > 1 ? 'Ver todas as ' + todas.length + ' vagas' : 'Ver a vaga') + ' →</button></div>'
-      : '<p class="sem-itens">' + (g !== 0 ? 'Nenhuma outra vaga aderente agora.' : p.rumo.areas.length || p.rumo.niveis.length ? 'Nenhuma vaga para esses interesses agora.' : 'Escolha uma área para ver vagas aqui.') + '</p>';
+      : '<p class="sem-itens">' + (g === 2 ? 'Você ainda não salvou nenhuma vaga.' : g !== 0 ? 'Nenhuma outra vaga aderente agora.' : p.rumo.areas.length || p.rumo.niveis.length ? 'Nenhuma vaga para esses interesses agora.' : 'Escolha uma área para ver vagas aqui.') + '</p>';
 
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
       '<p class="rumo">' + esc(p.cargo) + ' · Líder direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a></p>' +
       '<section class="painel"><div class="cab-painel"><h2>Minhas candidaturas</h2>' +
       segmentos('aba-cand', sit, [['and', 'Em andamento', andamento.length], ['fim', 'Finalizadas', fim.length]], 'Situação') + '</div>' + lista + '</section>' +
-      '<section class="painel"><div class="cab-painel"><h2>Vagas para você</h2>' +
-      segmentos('aba-vagas', String(g), [['0', GRUPOS_VAGA[0][0], grupos[0].length, 'Seu interesse'], ['1', GRUPOS_VAGA[1][0], grupos[1].length, 'Seu perfil']], 'Tipo de sugestão') + '</div>' + criterio + vagas + '</section>');
+      '<section class="painel"><div class="cab-painel"><div class="v-titulo"><h2>Vagas para você</h2><button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
+      segmentos('aba-vagas', String(g), [['0', GRUPOS_VAGA[0][0], grupos[0].length, 'Seu interesse'], ['1', GRUPOS_VAGA[1][0], grupos[1].length, 'Seu perfil'], ['2', 'Salvas', grupos[2].length]], 'Tipo de sugestão') + '</div>' + criterio + vagas + '</section>');
   }
 
   /* ---------- interesses de carreira ---------- */
@@ -391,32 +380,98 @@
   }
 
   /* ---------- vagas ---------- */
-  function telaVagas(id) {
-    var todas = filtroGrupo === null ? vagasOrdenadas() : livresDoGrupo(filtroGrupo);
-    var lista = todas.filter(function (x) { return (!filtroArea || x.v.area === filtroArea); });
-    var grupos = GRUPOS_VAGA.map(function (g) { return [g[0], lista.filter(g[1])]; }).filter(function (g) { return g[1].length; });
-    var aberta = id && vaga(id);
-    var atual = aberta ? id : (grupos[0] && grupos[0][1][0].v.id);
-    var opcoes = '<option value="">Todas as áreas</option>' + D.areasVagas.map(function (a) {
-      return '<option value="' + a + '"' + (filtroArea === a ? ' selected' : '') + '>' + D.areas[a] + '</option>';
-    }).join('');
-    var itens = grupos.length ? grupos.map(function (g) {
-      return '<h2 class="grupo">' + g[0] + '</h2>' + g[1].map(function (x) {
-        var c = minhaCandidatura(x.v.id);
-        return '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3>' +
-          '<p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p><div class="linha">' + selo(x.v, x.r) +
-          (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>';
-      }).join('');
-    }).join('') : vazio('Nenhuma vaga nesta área', 'Ajuste o filtro para ver outras.',
-      '<button type="button" data-acao="limpar-filtro">Limpar filtro</button>');
-    var detalhe = atual ? detalheVaga(vaga(atual)) : '';
-    var listaAntes = app.querySelector('.lista-vagas'), posicao = listaAntes ? listaAntes.scrollTop : 0;
-    moldura('c-vagas', (filtroGrupo === null ? '' : '<p class="voltar-inicio"><a href="#c-inicio">← Início</a> · ' + GRUPOS_VAGA[filtroGrupo][0] + '</p>') + '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1><button type="button" class="sec mini" data-acao="rumo">Interesse e disponibilidade de mudança</button></div>' +
-      '<div class="vagas' + (aberta ? ' aberta' : '') + '"><div class="lista-vagas"><div class="filtros"><select id="filtro" aria-label="Área">' + opcoes + '</select>' +
-      '</div>' +
-      itens + '</div><div class="detalhe">' + detalhe + '</div></div>');
-    app.querySelector('.lista-vagas').scrollTop = posicao;
+  var VT = { aba: 'todas', q: '', f: { area: [], sen: [], tipo: [], res: [] }, pag: 0, aberto: '' };
+  var V_ABAS = [
+    ['int', 'Seu interesse', function (x) { return x.quer && !x.env; }],
+    ['per', 'Seu perfil', function (x) { return !x.quer && x.sugerir && !x.env; }],
+    ['todas', 'Todas', function () { return true; }],
+    ['salvas', 'Salvas', function (x) { return E.salvas.indexOf(x.v.id) > -1; }]
+  ];
+  var V_FILTROS = {
+    area: ['Área', function (x) { return D.areas[x.v.area]; }],
+    sen: ['Senioridade', function (x) { return x.v.senioridade; }],
+    tipo: ['Tipo de vaga', function (x) { return x.v.modelo; }],
+    res: ['Resultado', function (x) { return barrada(x.v) ? 'Não recomendado' : x.r.faixa.nome; }]
+  };
+  function vSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function vTodas() {
+    return vagasOrdenadas().map(function (x) { x.env = !!minhaCandidatura(x.v.id); return x; });
   }
+  function vFiltrar(todas, ignora) {
+    var aba = V_ABAS.filter(function (a) { return a[0] === VT.aba; })[0][2], q = vSem(VT.q.trim());
+    return todas.filter(function (x) {
+      if (!aba(x)) return false;
+      if (q && vSem(x.v.titulo + ' ' + x.v.codigo).indexOf(q) < 0) return false;
+      
+      return Object.keys(V_FILTROS).every(function (k) { return k === ignora || !VT.f[k].length || VT.f[k].indexOf(V_FILTROS[k][1](x)) > -1; });
+    });
+  }
+  function vMarca(id) {
+    var salva = E.salvas.indexOf(id) > -1;
+    return '<button type="button" class="v-marca" data-acao="v-salvar" data-id="' + id + '" aria-pressed="' + salva + '" aria-label="' + (salva ? 'Remover das salvas' : 'Salvar vaga') + '"' + dica(salva ? 'Remover das salvas' : 'Salvar vaga') + '>' + icone('salvar') + '</button>';
+  }
+  function vBarra(todas) {
+    var abas = V_ABAS.map(function (a) {
+      return '<button type="button" data-acao="v-aba" data-id="' + a[0] + '" aria-pressed="' + (VT.aba === a[0]) + '"><span>' + a[1] + '</span><em>' + todas.filter(a[2]).length + '</em></button>';
+    }).join('');
+    var filtros = Object.keys(V_FILTROS).map(function (k) {
+      var base = vFiltrar(todas, k), ops = [];
+      todas.forEach(function (x) { var o = V_FILTROS[k][1](x); if (o && ops.indexOf(o) < 0) ops.push(o); });
+      if (k === 'sen') ops = D.senioridades.filter(function (n) { return ops.indexOf(n) > -1; });
+      else if (k === 'res') ops = ['Acima do esperado', 'Dentro do esperado', 'Abaixo do esperado', 'Não recomendado'];
+      else ops.sort();
+      return '<div class="v-pop"><button type="button" class="v-filtro' + (VT.f[k].length ? ' on' : '') + '" data-acao="v-pop" data-id="' + k + '" aria-expanded="' + (VT.aberto === k) + '">' + V_FILTROS[k][0] + (VT.f[k].length ? ' (' + VT.f[k].length + ')' : '') + ' ▾</button>' +
+        (VT.aberto === k ? '<ul>' + ops.map(function (o) {
+          var n = base.filter(function (x) { return V_FILTROS[k][1](x) === o; }).length;
+          return '<li><label><input type="checkbox" data-vf="' + k + '" value="' + o + '"' + (VT.f[k].indexOf(o) > -1 ? ' checked' : '') + '>' + o + '<span>' + n + '</span></label></li>';
+        }).join('') + '</ul>' : '') + '</div>';
+    }).join('');
+    var tem = VT.q || Object.keys(V_FILTROS).some(function (k) { return VT.f[k].length; });
+    return '<section class="painel v-barra"><div class="v-linha"><input id="v-busca" type="search" placeholder="Buscar por cargo ou ID" aria-label="Buscar por cargo ou ID" value="' + esc(VT.q) + '">' +
+      '<button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
+      '<div class="v-linha"><div class="seg">' + abas + '</div><span class="v-divisor" aria-hidden="true"></span>' + filtros +
+      (tem ? '<button type="button" class="texto" data-acao="v-limpar">Limpar filtros</button>' : '') + '</div></section>';
+  }
+  // cabeçalho fixo; abaixo dele, a mesma ficha do popup do Início
+  function vDetalhe(v) {
+    var c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
+    var acao = c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
+      : v.situacao !== 'aberta' || barrada(v) ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>';
+    return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2><div class="v-acoes"><button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>' + acao + '</div></div>' +
+      (c ? '' : avisoElegibilidade(v)) + detalheVaga(v, true);
+  }
+  function telaVagas(id) {
+    if (filtroGrupo !== null) { VT.aba = ['int', 'per', 'salvas'][filtroGrupo]; VT.pag = 0; filtroGrupo = null; }
+    var todas = vTodas(), lista = vFiltrar(todas), POR = 20;
+    var paginas = Math.max(1, Math.ceil(lista.length / POR));
+    if (VT.pag >= paginas) VT.pag = 0;
+    var parte = lista.slice(VT.pag * POR, VT.pag * POR + POR);
+    var aberta = id && vaga(id);
+    var atual = aberta ? id : (parte[0] && parte[0].v.id);
+    var itens = parte.length ? parte.map(function (x) {
+      var c = minhaCandidatura(x.v.id);
+      return '<div class="v-item' + (x.v.id === atual ? ' on' : '') + '">' + anel(x.r, x.v) +
+        '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p><div class="linha">' + selo(x.v, x.r) +
+        (c ? (SITUACOES[c.situacao] ? chip(c.situacao) : '<span class="selo">Candidatura enviada</span>') : '') + '</div></a>' + vMarca(x.v.id) + '</div>';
+    }).join('') : '<p class="sem-itens">' + (VT.aba === 'salvas' && !E.salvas.length ? 'Você ainda não salvou nenhuma vaga.' : 'Nenhuma vaga com esses filtros.') + '</p>';
+    var listaAntes = app.querySelector('.v-itens'), posicao = listaAntes ? listaAntes.scrollTop : 0;
+    var buscando = document.activeElement && document.activeElement.id === 'v-busca';
+    moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1></div>' +
+      '<div class="v-tela' + (aberta ? ' aberta' : '') + '">' + vBarra(todas) +
+      '<div class="v-duas"><section class="painel v-lista"><div class="v-itens">' + itens + '</div><div class="v-pag"><span>Exibindo ' + (lista.length ? VT.pag * POR + 1 : 0) + ' a ' + (VT.pag * POR + parte.length) + ' de ' + lista.length + '</span><span>' +
+      '<button type="button" class="sec mini" data-acao="v-pg" data-id="-1" aria-label="Página anterior"' + (VT.pag ? '' : ' disabled') + '>‹</button> <button type="button" class="sec mini" data-acao="v-pg" data-id="1" aria-label="Próxima página"' + (VT.pag < paginas - 1 ? '' : ' disabled') + '>›</button></span></div></section>' +
+      '<section class="v-detalhe">' + (atual ? vDetalhe(vaga(atual)) : '<p class="sem-itens">Escolha uma vaga na lista.</p>') + '</section></div></div>');
+    app.querySelector('.v-itens').scrollTop = posicao;
+    if (buscando) { var b = document.getElementById('v-busca'); b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); }
+  }
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'v-busca') { VT.q = ev.target.value; VT.pag = 0; desenhar(); } });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target; if (!t.getAttribute || !t.getAttribute('data-vf')) return;
+    var a = VT.f[t.getAttribute('data-vf')], i = a.indexOf(t.value);
+    if (i < 0) a.push(t.value); else a.splice(i, 1);
+    VT.pag = 0; desenhar();
+  });
+
   // Ficha padrão da vaga, igual na aba Vagas e no popup
   function detalheVaga(v, emJanela) {
     var p = eu(), r = M.avaliar(p, v), c = minhaCandidatura(v.id);
@@ -477,7 +532,7 @@
       (processo ? historicoProcesso(v, processo) : '') +
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
-      grupo('Competências técnicas', 'tecnica') + grupo('Competências comportamentais', 'comportamental') + formacao +
+      formacao + grupo('Competências comportamentais', 'comportamental') + grupo('Competências técnicas', 'tecnica') +
       '</article>';
   }
 
@@ -514,7 +569,7 @@
     var v = vaga(id), c = minhaCandidatura(id);
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
-    abrirJanela(v.titulo, '<div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
+    abrirJanela(v.titulo, '<div class="v-janela-acoes"><button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button></div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
       (c || v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;
@@ -817,7 +872,7 @@
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); filtroArea = ''; busca = ''; abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); busca = ''; abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -865,10 +920,15 @@
       salvar(); desenhar();
     },
     'tirar-pdi': function (i) { eu().pdi.splice(Number(i), 1); salvar(); desenhar(); },
+    'v-aba': function (id) { VT.aba = id; VT.pag = 0; VT.aberto = ''; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); },
+    'v-pop': function (id) { VT.aberto = VT.aberto === id ? '' : id; desenhar(); },
+    'v-limpar': function () { VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
+    'v-pg': function (id) { VT.pag += Number(id); desenhar(); app.querySelector('.v-itens').scrollTop = 0; },
+    'v-salvar': function (id) { var i = E.salvas.indexOf(id); if (i < 0) E.salvas.push(id); else E.salvas.splice(i, 1); salvar(); var noPopup = janela.querySelector('.corpo-vaga'); desenhar(); if (noPopup) janelaVaga(id); avisar(i < 0 ? 'Vaga salva.' : 'Vaga removida das salvas.'); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
-    'ver-todas': function (id) { filtroGrupo = Number(id); filtroArea = ''; location.hash = 'c-vagas'; },
+    'ver-todas': function (id) { filtroGrupo = Number(id); location.hash = 'c-vagas'; },
     requisitos: function (id, el) { verRequisitos(id, el); },
     'ver-perfil': verPerfil,
     editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
@@ -884,7 +944,6 @@
     },
     gestor: function (id) { var x = id.split(':'); avaliarComoGestor(x[0], Number(x[1])); salvar(); desenhar(); avisar(x[1] === '0' ? 'Avaliação do líder removida.' : 'Avaliação do líder registrada.'); var b = app.querySelector('[data-acao="gestor"][data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); },
 
-    'limpar-filtro': function () { filtroArea = ''; desenhar(); },
     alinhei: function (id) {
       var propria = vaga(id).lider === eu().lider;
       var quem = esc(nomeDe(eu().lider)) + ', sua liderança direta';
@@ -941,8 +1000,7 @@
     if (ev.target.id === 'busca') { busca = ev.target.value; document.getElementById('resultado-pessoas').innerHTML = resultadosBusca(); }
   });
   document.addEventListener('change', function (ev) {
-    if (ev.target.id === 'filtro') { filtroArea = ev.target.value; if (location.hash !== '#c-vagas') location.hash = 'c-vagas'; else desenhar(); }
-    if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; abertos = {}; filtroArea = ''; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
+    if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; abertos = {}; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
     if (ev.target.id === 'sim-gestor') { modoGestor = ev.target.checked; desenhar(); }
     var pref = ev.target.getAttribute('data-pref');
     if (pref) { eu()[pref] = ev.target.checked; salvar(); avisar('Preferência salva.'); }
