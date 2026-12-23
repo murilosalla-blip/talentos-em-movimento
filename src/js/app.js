@@ -440,6 +440,15 @@
     return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2><div class="v-acoes"><button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>' + acao + '</div></div>' +
       (c ? '' : avisoElegibilidade(v)) + detalheVaga(v, true);
   }
+  // menu aberto fecha ao clicar fora dele ou com Esc, sem redesenhar a tela
+  function fecharMenus() {
+    if (!VT.aberto) return;
+    VT.aberto = '';
+    [].forEach.call(app.querySelectorAll('.v-pop ul'), function (e) { e.remove(); });
+    [].forEach.call(app.querySelectorAll('.v-pop [aria-expanded]'), function (e) { e.setAttribute('aria-expanded', 'false'); });
+  }
+  document.addEventListener('click', function (ev) { if (!ev.target.closest('.v-pop')) fecharMenus(); }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') fecharMenus(); });
   function telaVagas(id) {
     if (filtroGrupo !== null) { VT.aba = ['int', 'per', 'salvas'][filtroGrupo]; VT.pag = 0; filtroGrupo = null; }
     var todas = vTodas(), lista = vFiltrar(todas), POR = 20;
