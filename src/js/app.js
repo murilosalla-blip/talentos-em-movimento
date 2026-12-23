@@ -37,6 +37,8 @@
   function vaga(id) { return achar(D.vagas, id) || achar(D.vagasFinalizadas, id); }
   function eu() { return pessoa(EU); }
   function nomeDe(id) { var p = pessoa(id); return p ? p.nome : '—'; }
+  // todo nome de colaborador na tela abre o perfil lateral
+  function nomeLink(id) { return pessoa(id) ? '<button type="button" class="nome-link" data-acao="ver-perfil" data-id="' + id + '">' + esc(nomeDe(id)) + '</button>' : esc(nomeDe(id)); }
   function primeiro(id) { return nomeDe(id).split(' ')[0]; }
   function comp(id) { return D.competencias[id] || id; }
   function data(iso) { return iso ? iso.split('-').reverse().join('/') : 'atual'; }
@@ -191,17 +193,17 @@
     }).join('') + '</ol>';
   }
   function diaMes(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7); }
-  function quemE(id, papel) { return papel === 'Você' ? 'você' : esc(nomeDe(id)) + ' (' + papel + ')'; }
+  function quemE(id, papel) { return papel === 'Você' ? 'você' : nomeLink(id) + ' (' + papel + ')'; }
   function historicoProcesso(v, c) {
     var meuLider = eu().lider;
     return '<section><h3 class="titulo-grupo">Histórico do processo</h3><ol class="limpa processo">' + D.historico(c, v, meuLider).map(function (h) {
       if (h.alinhamento) {
         var avisou = h.alinhamento === 'aviso';
         return '<li class="feita"><b>' + 'Liderança direta informada' + '</b><span>' + diaMes(h.data) + ' · ' +
-          (avisou ? 'aviso automático a ' + esc(nomeDe(h.por)) : 'aviso enviado por você') + '</span></li>';
+          (avisou ? 'aviso automático a ' + nomeLink(h.por) : 'aviso enviado por você') + '</span></li>';
       }
       if (h.fim) return '<li class="feita"><b>' + chip(h.fim) + '</b><span>' + diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel) + '</span></li>';
-      var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Com ' + esc(nomeDe(meuLider)) + ' (seu líder direto)</small>' : '';
+      var nome = ETAPAS[h.etapa][2] || ETAPAS[h.etapa][0], par = h.etapa === 3 && !h.pendente ? '<small>Com ' + nomeLink(meuLider) + ' (seu líder direto)</small>' : '';
       if (h.pendente) return '<li class="pendente"><b>' + nome + '</b></li>';
       var dias = diasDesde(h.data);
       var texto = h.atual
@@ -308,7 +310,7 @@
 
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
-      '<p class="rumo">' + esc(p.cargo) + ' · Líder direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a></p>' +
+      '<p class="rumo">' + esc(p.cargo) + ' · Líder direto: ' + nomeLink(p.lider) + '</p>' +
       '<section class="painel"><div class="cab-painel"><h2>Minhas candidaturas</h2>' +
       segmentos('aba-cand', sit, [['and', 'Em andamento', andamento.length], ['fim', 'Finalizadas', fim.length]], 'Situação') + '</div>' + lista + '</section>' +
       '<section class="painel"><div class="cab-painel"><div class="v-titulo"><h2>Vagas para você</h2><button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
@@ -530,11 +532,11 @@
         '<span class="quem' + (i.atende ? '' : ' ninguem') + '">' + (i.atende ? 'Perfil' : '—') + '</span>' +
         (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
     });
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeDe(v.lider)]];
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider), true]];
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + selo(v, r) + idVaga(v) + (convidado ? '<span class="selo agora">' + esc(nomeDe(v.lider)) + ' convidou você</span>' : '') + '</div>' +
+      '<div class="status-vaga">' + selo(v, r) + idVaga(v) + (convidado ? '<span class="selo agora">' + nomeLink(v.lider) + ' convidou você</span>' : '') + '</div>' +
       (compara ? placar : '') +
-      '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + esc(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + (f[2] ? f[1] : esc(f[1])) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
         : v.situacao !== 'aberta' ? '' : barrada(v) ? avisoElegibilidade(v) : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>') +
         '</div>') +
@@ -645,7 +647,8 @@
   function oLista() {
     var item = function (x) {
       var n = equipe(x.id).length;
-      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" data-acao="o-foco" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small></span>' + (n ? '<i>' + n + ' ▸</i>' : '') + '</button></div>';
+      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small></span></button>' +
+        (n ? '<button type="button" class="o-ir" data-acao="o-foco" data-id="' + x.id + '" aria-label="Ver a equipe de ' + esc(x.nome) + '">' + n + ' ▸</button>' : '') + '</div>';
     };
     // com áreas escolhidas, a liderança acima de cada uma vem antes
     if (OT.areas.length && !OT.minha) return OT.areas.map(function (a) {
@@ -779,7 +782,7 @@
       contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
       contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
       '<section><h3>Na organização</h3>' +
-      (chefe ? '<button type="button" class="pf-lider" data-acao="o-foco-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(chefe.cargo) + '</small></span></button>' : '') +
+      (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(chefe.cargo) + '</small></span></button>' : '') +
       '<p class="pequeno">' + (time ? time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ' · ' + oTotal(p.id) + ' no total' : 'Sem equipe direta') + '</p>' +
       '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
@@ -874,7 +877,7 @@
       '<section class="cartao destaque capa">' + avatar(p, true) + '<div><h1 tabindex="-1" class="nome-persona"><select id="persona" aria-label="Trocar de colaborador"' + dica('Trocar de colaborador: todo o painel passa a mostrar os dados dele.') + '>' +
       PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') +
       '</select></h1><p class="pequeno">Demonstração: troque o colaborador acima para simular outro cargo, nível e área.</p><p>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</p>' +
-      '<p class="pequeno">Líder direto: <a href="#c-pessoa-' + p.lider + '">' + esc(nomeDe(p.lider)) + '</a> · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
+      '<p class="pequeno">Líder direto: ' + nomeLink(p.lider) + ' · ' + tempoDeCasa(p) + ' de empresa (desde ' + data(p.admissao) + ')</p>' + sobre + '</div></section><br>' +
       '<div class="grade"><div class="pilha">' +
       '<section class="cartao"><div class="cab"><h2>Minhas competências</h2></div><p class="pequeno">Informe em relação ao esperado para o seu cargo (1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado). Quando o líder avaliar, vale a avaliação dele.</p><label class="modo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span>Simular a avaliação do líder (demonstração)</span></label><ul class="limpa">' + minhas.map(linhaCompetencia).join('') + '</ul>' +
       (outras.length ? '<details data-chave="outras"' + (abertos.outras ? ' open' : '') + '><summary>Declarar outra competência</summary><ul class="limpa">' + outras.map(linhaCompetencia).join('') + '</ul></details>' : '') + '</section>' +
@@ -931,8 +934,13 @@
     janela.innerHTML = '<div class="fundo-janela ' + (classe || '') + '"><div class="caixa" role="dialog" aria-modal="true" aria-labelledby="t-janela" tabindex="-1"><h2 id="t-janela">' + esc(titulo) + '</h2>' + corpo + '</div></div>';
     janela.querySelector('.caixa').focus();
   }
+  var janelaAnterior = null;
   function fecharJanela() {
     if (!janela.innerHTML) return;
+    if (janelaAnterior) {
+      janela.replaceChildren(janelaAnterior.no); vagaAberta = janelaAnterior.vaga; janelaAnterior = null;
+      return;
+    }
     janela.innerHTML = '';
     vagaAberta = null;
     if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
@@ -1096,13 +1104,17 @@
     'o-pop': function () { OT.aberto = !OT.aberto; desenhar(); },
     'o-limpar': function () { OT.areas = []; OT.aberto = false; oFocar(EU); OT.zoom = 1; desenhar(); oCentrar(EU); },
     'o-linkedin': function () { avisar('Perfil fictício de demonstração: o link não abre.'); },
-    'o-foco-perfil': function (id) { fecharJanela(); ACOES['o-foco'](id); },
+    'o-foco-perfil': function (id) { janelaAnterior = null; fecharJanela(); ACOES['o-foco'](id); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
     'ver-todas': function (id) { filtroGrupo = Number(id); location.hash = 'c-vagas'; },
     requisitos: function (id, el) { verRequisitos(id, el); },
-    'ver-perfil': verPerfil,
+    'ver-perfil': function (id) {
+      var atual = janela.firstElementChild;
+      if (atual && !atual.classList.contains('perfil-p')) janelaAnterior = { no: atual, vaga: vagaAberta };
+      verPerfil(id);
+    },
     editar: function (id) { editando = id; desenhar(); var f = app.querySelector('#f-perfil input, #f-perfil select, #f-perfil textarea'); if (f) f.focus(); },
     remover: function (id) {
       var parte = id.split(':');
@@ -1118,7 +1130,7 @@
 
     alinhei: function (id) {
       var propria = vaga(id).lider === eu().lider;
-      var quem = esc(nomeDe(eu().lider)) + ', sua liderança direta';
+      var quem = nomeLink(eu().lider) + ', sua liderança direta';
       dialogo({ titulo: 'Informar sua liderança direta', icone: 'enviar', vaga: id,
         intro: propria ? quem + ', é quem contrata para esta vaga e já vê sua candidatura.' : 'Enviaremos um aviso a ' + quem + '. Ela pode apoiar seu crescimento e seu plano de carreira.',
         pontos: propria
@@ -1219,7 +1231,7 @@
   window.addEventListener('hashchange', function () {
     if (!/^#c-vaga/.test(location.hash)) filtroGrupo = null;
     if (/^#c-pessoa-/.test(location.hash)) oFocar(location.hash.slice(10));
-    esconderDica(); fecharJanela();
+    esconderDica(); janelaAnterior = null; fecharJanela();
     var noOrganograma = /^#c-pesso/.test(location.hash) && /^c-pesso/.test(rotaAtual);
     if (noOrganograma && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(desenhar);
     else desenhar();
