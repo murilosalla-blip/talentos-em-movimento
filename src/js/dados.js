@@ -99,12 +99,14 @@
     if (d === 6) return /^Especialista/.test(cargo) ? 'Especialista' : 'Coordenação';
     return ['Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', null, 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'][d - 1];
   }
-  // o cargo sem a palavra de nível: "Gerente Comercial" e "Estagiário Comercial" são da família "Comercial"
+  // Cargo é só a função: o nível (Júnior, Pleno, Sênior) e a área têm campo próprio e não se repetem no nome
   function familiaDe(cargo) {
-    return cargo.replace(/^(Estagiário|Assistente|Coordenação|Supervisão|Gerente|Head|Vice-presidente|Diretor|Especialista)( de| em)?\s+/, '')
-      .replace(/ (Júnior|Pleno|Sênior)$/, '').replace(/^Financeira$/, 'Financeiro');
+    var s = cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
+    var lideranca = s.match(/^(Estagiário|Assistente|Coordenador|Supervisor|Gerente|Head|Diretor(?!-))(?= |$)/);
+    if (lideranca) return lideranca[1];
+    return s.replace(/^(Analista|Especialista)( de| em)? (Comercial|Financeiro|Customer Success|Marketing|Gente e Gestão|Operações|Tecnologia)$/, '$1');
   }
-
+  function nivelVisivel(senioridade) { return /^(Júnior|Pleno|Sênior)$/.test(senioridade || '') ? senioridade : ''; }
   function funcaoDe(cargo) {
     if (/^Coordena/.test(cargo)) return 'Coordenação';
     if (/^Supervis/.test(cargo)) return 'Supervisão';
@@ -112,9 +114,10 @@
     if (/^Diretor(?!-presidente)/.test(cargo)) return 'Direção';
     return cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
   }
+  function deArea(nome) { return /^(Comercial|Financeiro)$/.test(nome) ? nome : 'de ' + nome; }
   function niveisDaArea(nomes, nome, artigo) {
     return ['Estagiário ' + nomes.estagio, 'Assistente ' + nomes.assistente].concat(nomes.lista, [
-      'Especialista em ' + nomes.especialista, 'Coordenação ' + artigo, 'Gerente ' + artigo, 'Head de ' + nome, 'Diretor de ' + nome
+      'Especialista em ' + nomes.especialista, 'Coordenador ' + artigo, 'Gerente ' + artigo, 'Head ' + deArea(nome), 'Diretor ' + deArea(nome)
     ]).map(comNivel).map(function (c) { return [c, degrauDe(c)]; });
   }
   var cargos = {
@@ -129,13 +132,12 @@
     tec: niveisDaArea({ estagio: 'de Tecnologia', assistente: 'de Tecnologia', especialista: 'Arquitetura',
       lista: ['Desenvolvedor Júnior', 'Analista de Infraestrutura', 'Desenvolvedor Pleno', 'Analista de Produto', 'Analista de Dados', 'Desenvolvedor Sênior', 'Analista de Dados Sênior', 'Product Owner'] }, 'Tecnologia', 'de Tecnologia'),
     fin: niveisDaArea({ estagio: 'Financeiro', assistente: 'Financeiro', especialista: 'Controladoria',
-      lista: ['Analista Financeiro Júnior', 'Analista Financeiro Pleno', 'Analista Financeiro Sênior'] }, 'Financeiro', 'Financeira'),
+      lista: ['Analista Financeiro Júnior', 'Analista Financeiro Pleno', 'Analista Financeiro Sênior'] }, 'Financeiro', 'Financeiro'),
     rh: niveisDaArea({ estagio: 'de Gente e Gestão', assistente: 'de Gente e Gestão', especialista: 'Desenvolvimento Humano',
       lista: ['Analista de Gente e Gestão Júnior', 'Analista de Gente e Gestão', 'Analista de Gente e Gestão Sênior'] }, 'Gente e Gestão', 'de Gente e Gestão')
   };
   // ajustes de nomenclatura de algumas lideranças
-  cargos.ops = cargos.ops.map(function (c) { return c[0] === 'Coordenação de Operações' ? ['Supervisão de Operações', 6] : c; });
-  cargos.fin = cargos.fin.map(function (c) { return c[0] === 'Gerente Financeira' ? ['Gerente Financeiro', 7] : c; });
+  cargos.ops = cargos.ops.map(function (c) { return c[0] === 'Coordenador de Operações' ? ['Supervisor de Operações', 6] : c; });
 
   // Nível do cargo: usado só para decidir quem é sugerido, nunca na nota
   function nivelDoCargo(cargo) { return degrauDe(cargo); }
@@ -168,7 +170,7 @@
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
       ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5* pla:3 neg:1 cli:4* ven:3 prj:3* ino:3* res:4* col:4* crm:3* cam:3* mid:3* ret:2*', {
         interesseMudar: true,
-        rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista de Customer Success', 'tec|Product Owner', 'tec|Analista de Dados'], niveis: ['Sênior'] },
+        rumo: { areas: ['cs', 'tec'], cargos: ['cs|Analista', 'tec|Product Owner', 'tec|Analista de Dados'], niveis: ['Sênior'] },
         sobre: 'Gosto de entender o cliente e usar dados para melhorar a experiência.',
         historico: [['Assistente Comercial', '2023-03-06', '2024-08-31'], ['Analista Comercial Pleno', '2024-09-01', null]],
         formacao: [['Graduação em Administração', 'Faculdade Horizonte', 2019], ['MBA em Gestão de Clientes', 'Escola Aurora', 2025]],
@@ -255,13 +257,13 @@
   }
 
   var vagas = [
-    vaga('cs-coord', 'Coordenação de Customer Success', 'Coordenação', 6, 6, 'cs', 'rafael',
+    vaga('cs-coord', 'Coordenador de Customer Success', 'Coordenação', 6, 6, 'cs', 'rafael',
       'Liderar o time que garante que clientes usem e renovem a solução.',
       'com:4:E pes:3:E dad:4:D pla:3:D neg:3:D'),
     vaga('dados-sr', 'Analista de Dados Sênior', 'Analista de Dados', 5, 5, 'tec', 'diego',
       'Transformar dados de produto e clientes em decisões.',
       'dad:4:E tec:4:E com:3:D pro:3:D col:3:D'),
-    vaga('ops-sup', 'Supervisão de Operações', 'Supervisão', 6, 6, 'ops', 'bruno',
+    vaga('ops-sup', 'Supervisor de Operações', 'Supervisão', 6, 6, 'ops', 'bruno',
       'Conduzir o time de operações, prazos e custos.',
       'pro:4:E pes:3:E pla:4:E fin:3:D res:3:D'),
     vaga('contas', 'Executivo de Contas Estratégicas', 'Executivo de Contas Estratégicas', 5, 5, 'com', 'paula',
@@ -369,8 +371,8 @@
 
   Object.keys(vpDaArea).forEach(function (area) {
     var nomeArea = areas[area];
-    var diretor = gerar('Diretor de ' + nomeArea, area, vpDaArea[area]);
-    var head = gerar('Head de ' + nomeArea, area, diretor.id);
+    var diretor = gerar('Diretor ' + deArea(nomeArea), area, vpDaArea[area]);
+    var head = gerar('Head ' + deArea(nomeArea), area, diretor.id);
     var c = cargos[area].map(function (x) { return x[0]; });
     var achar = function (regra) { return c.filter(function (n) { return regra.test(n); })[0]; };
     var gerente = achar(/^Gerente/), coordenacao = achar(/^(Coordena|Supervis)/);
@@ -550,7 +552,7 @@
       { pessoa: 'marina', vaga: 'cs-sr', alinhamento: 'sim', situacao: 'alinhamento', dataAlinhamento: '2026-11-23', data: '2026-11-23', movimento: '2026-12-17' }
     ],
     // uma persona por nível e áreas variadas: id fixo ou [área, degrau, cargo que começa com]
-    perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisão'], 'paula', ['mkt', 8], ['tec', 9]],
+    perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisor'], 'paula', ['mkt', 8], ['tec', 9]],
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
     etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Avaliação', 'Quem lidera a vaga está avaliando seu perfil.'],
@@ -683,7 +685,7 @@
       var alcancaveis = vagas.filter(doNivel).sort(function (a, b) { return b.degrau - a.degrau; });
       var niveis = [senioridadeDe(p.cargo)];
       alcancaveis.filter(function (v) { return v.area === p.area; }).forEach(function (v) { if (niveis.indexOf(v.senioridade) < 0) niveis.push(v.senioridade); });
-      p.rumo = { areas: [p.area], cargos: [], niveis: niveis };
+      p.rumo = { areas: [p.area], cargos: [], niveis: niveis.filter(nivelVisivel) };
       [alcancaveis.filter(function (v) { return v.area === p.area; })[0], alcancaveis.filter(function (v) { return v.area !== p.area; })[0]].forEach(function (v) {
         if (!v) return;
         v.exigencias.forEach(function (e) {
@@ -711,6 +713,8 @@
     p.contato = { email: apelido + '@empresa.example', celular: '(11) 90000-' + ('000' + (i + 1)).slice(-4), linkedin: 'linkedin.com/in/' + apelido.replace(/\./g, '-') + '-exemplo' };
   });
   // contatos pessoais, salário, idiomas e destaques: todos fictícios
+  var RUAS = ['Rua das Acácias', 'Rua dos Ipês', 'Avenida das Palmeiras', 'Rua das Laranjeiras', 'Alameda dos Jacarandás', 'Rua das Figueiras', 'Avenida dos Cedros'];
+  var BAIRROS = ['Jardim Modelo', 'Vila Exemplo', 'Centro', 'Parque das Flores', 'Bela Vista'];
   var SALARIOS = [1800, 2600, 3800, 5500, 8000, 11000, 17000, 24000, 32000, 42000, 55000];
   var IDIOMAS = [[['Inglês', 'Básico']], [['Inglês', 'Intermediário']], [['Inglês', 'Avançado']], [['Inglês', 'Intermediário'], ['Espanhol', 'Básico']], [['Espanhol', 'Intermediário']], []];
   var DESTAQUES = {
@@ -728,6 +732,12 @@
     p.pessoais.celular = '(11) 91000-' + fim;
     p.pessoais.fixo = '(11) 3000-' + fim;
     p.salario = SALARIOS[degrauDe(p.cargo) - 1];
+    p.pessoais.rua = RUAS[i % RUAS.length];
+    p.pessoais.numero = String(20 + (i * 37) % 980);
+    p.pessoais.complemento = i % 3 ? '' : 'Apto ' + (11 + i % 80);
+    p.pessoais.bairro = BAIRROS[i % BAIRROS.length];
+    p.pessoais.cidade = 'Cidade Exemplo';
+    p.pessoais.cep = '00000-' + ('00' + (i + 1)).slice(-3);
     p.idiomas = copia(IDIOMAS[i % IDIOMAS.length]);
     p.destaques = {};
     p.usadas = {};
@@ -741,7 +751,7 @@
   });
   function copia(x) { return JSON.parse(JSON.stringify(x)); }
   global.Dados = {
-    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, tipoDe: tipoDe,
+    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento

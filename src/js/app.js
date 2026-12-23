@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v23';
+  var CHAVE = 'talentos-v24';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -160,7 +160,7 @@
        ['Líder', 'Sua área e quem pode ocupar sua vaga.', 'l-inicio'],
        ['Administrador', 'Cadastro e matching da empresa.', 'a-inicio']]
         .map(function (p) {
-          return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' + (p[0] === 'Colaborador' ? '<label for="persona">Demonstração: entrar como</label><select id="persona">' + PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + q.cargo) + '</option>'; }).join('') + '</select>' : '') +
+          return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' + (p[0] === 'Colaborador' ? '<label for="persona">Demonstração: entrar como</label><select id="persona">' + PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>'; }).join('') + '</select>' : '') +
             '<a class="botao" href="#' + p[2] + '">Entrar como ' + p[0].toLowerCase() + '</a></article>';
         }).join('') + '</div>', true);
   }
@@ -310,7 +310,7 @@
 
     moldura('c-inicio',
       '<div class="ola"><h1 tabindex="-1">Olá, ' + esc(p.nome.split(' ')[0]) + '</h1><a class="editar" href="#c-perfil" aria-label="Editar meu perfil"' + dica('Editar meu perfil') + '>' + icone('editar') + '</a></div>' +
-      '<p class="rumo">' + esc(p.cargo) + ' · Líder direto: ' + nomeLink(p.lider) + '</p>' +
+      '<p class="rumo">' + esc(pfLinha(p)) + ' · Líder direto: ' + nomeLink(p.lider) + '</p>' +
       '<section class="painel"><div class="cab-painel"><h2>Minhas candidaturas</h2>' +
       segmentos('aba-cand', sit, [['and', 'Em andamento', andamento.length], ['fim', 'Finalizadas', fim.length]], 'Situação') + '</div>' + lista + '</section>' +
       '<section class="painel"><div class="cab-painel"><div class="v-titulo"><h2>Vagas para você</h2><button type="button" class="texto v-editar" data-acao="rumo">' + icone('editar') + 'Editar interesses</button></div>' +
@@ -355,7 +355,7 @@
         if (!marcados.length || marcados.indexOf(a + '|' + c.familia) > -1) c.niveis.forEach(function (n) { existentes[n] = true; });
       });
     });
-    var usados = D.senioridades.filter(function (n) { return D.areasVagas.some(function (a) { return D.matriz[a].some(function (c) { return c.niveis.indexOf(n) > -1; }); }); });
+    var usados = D.senioridades.filter(D.nivelVisivel).filter(function (n) { return D.areasVagas.some(function (a) { return D.matriz[a].some(function (c) { return c.niveis.indexOf(n) > -1; }); }); });
     opcoesInteresse = {
       areas: D.areasVagas,
       cargos: escolhidas.reduce(function (lista, a) { return lista.concat(D.matriz[a].map(function (c) { return a + '|' + c.familia; })); }, []),
@@ -392,7 +392,7 @@
   ];
   var V_FILTROS = {
     area: ['Área', function (x) { return D.areas[x.v.area]; }],
-    sen: ['Senioridade', function (x) { return x.v.senioridade; }],
+    sen: ['Senioridade', function (x) { return D.nivelVisivel(x.v.senioridade); }],
     tipo: ['Tipo de vaga', function (x) { return x.v.modelo; }],
     res: ['Resultado', function (x) { return barrada(x.v) ? 'Não recomendado' : x.r.faixa.nome; }],
     status: ['Status', function (x) { var c = x.cand || candidaturasMinhas().filter(function (y) { return y.vaga === x.v.id; })[0]; return c ? vStatus(c) : ''; }]
@@ -544,7 +544,7 @@
         '<span class="quem' + (i.atende ? '' : ' ninguem') + '">' + (i.atende ? 'Perfil' : '—') + '</span>' +
         (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
     });
-    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider), true]];
+    var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', D.nivelVisivel(v.senioridade)], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider), true]].filter(function (f) { return f[1]; });
     return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p>') +
       '<div class="status-vaga">' + selo(v, r) + (convidado ? '<span class="selo agora">' + nomeLink(v.lider) + ' convidou você</span>' : '') + '</div>' +
       (compara ? placar : '') +
@@ -639,7 +639,7 @@
     var n = oNivel(p), time = oEquipe(p.id).length, aberto = !!OT.abertos[p.id], apoio = OT.areas.length && OT.areas.indexOf(p.area) < 0;
     return '<div class="o-cartao ' + n[0] + (p.id === OT.foco ? ' foco' : '') + (apoio ? ' apoio' : '') + '" id="o-' + p.id + '">' +
       '<button type="button" class="o-corpo" data-acao="ver-perfil" data-id="' + p.id + '" aria-label="Ver perfil de ' + esc(p.nome) + '">' + avatar(p) +
-      '<span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + '</small><small class="o-area">' + D.areas[p.area] + '</small></span>' + (p.id === EU ? '<em>Você</em>' : '') + '</button>' +
+      '<span><b>' + esc(p.nome) + '</b><small>' + esc([pfCargo(p), pfNivel(p)].filter(Boolean).join(' · ')) + '</small><small class="o-area">' + D.areas[p.area] + '</small></span>' + (p.id === EU ? '<em>Você</em>' : '') + '</button>' +
       (time ? (function (c) { return '<dl class="o-conta"><div><dt>Diretas</dt><dd>' + c.diretas + '</dd></div><div><dt>Indiretas</dt><dd>' + c.indiretas + '</dd></div><div><dt>Total</dt><dd>' + c.total + '</dd></div></dl>'; })(oContagem(p.id)) : '') +
       (time ? '<button type="button" class="o-mais" data-acao="o-abre" data-id="' + p.id + '" aria-expanded="' + aberto + '"' + dica(time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ', ' + oTotal(p.id) + ' no total') + '>' + time + ' ' + (aberto ? '▴' : '▾') + '</button>' : '') + '</div>';
   }
@@ -666,14 +666,14 @@
     if (q.length < 2) return '';
     var l = E.pessoas.filter(function (p) { return [p.nome, p.cargo, D.areas[p.area]].concat(Object.keys(p.competencias).map(comp)).join(' ').toLowerCase().indexOf(q) > -1; });
     return '<div class="o-sugestoes" role="listbox">' + (l.length ? l.slice(0, 8).map(function (p) {
-      return '<button type="button" data-acao="o-foco" data-id="' + p.id + '">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</small></span></button>';
+      return '<button type="button" data-acao="o-foco" data-id="' + p.id + '">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + '</small></span></button>';
     }).join('') + (l.length > 8 ? '<p>e mais ' + (l.length - 8) + '. Digite mais para refinar.</p>' : '') : '<p>Ninguém encontrado.</p>') + '</div>';
   }
   // celular: uma coluna, com a liderança acima e a equipe abaixo
   function oLista() {
     var item = function (x) {
       var n = equipe(x.id).length;
-      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small>' + (n ? '<small>' + n + (n > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(x.id) - n) + ' indiretas · ' + oTotal(x.id) + ' no total</small>' : '') + '</span></button>' +
+      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(pfLinha(x)) + '</small>' + (n ? '<small>' + n + (n > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(x.id) - n) + ' indiretas · ' + oTotal(x.id) + ' no total</small>' : '') + '</span></button>' +
         (n ? '<button type="button" class="o-ir" data-acao="o-foco" data-id="' + x.id + '" aria-label="Ver a equipe de ' + esc(x.nome) + '">' + n + ' ▸</button>' : '') + '</div>';
     };
     // com áreas escolhidas, a liderança acima de cada uma vem antes
@@ -802,13 +802,13 @@
     abrirJanela(p.nome,
       '<header class="pf-capa ' + oNivel(p)[0] + '"><button type="button" class="pf-x" data-acao="fechar" aria-label="Fechar">×</button></header>' +
       '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + tempoDeCasa(p) + ' de empresa</p></div>' +
-      '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(pfCargo(p)) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div><div><dt>Senioridade</dt><dd>' + oSenioridade(p) + '</dd></div></dl>' +
+      '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(pfCargo(p)) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div>' + (pfNivel(p) ? '<div><dt>Senioridade</dt><dd>' + pfNivel(p) + '</dd></div>' : '') + '</dl>' +
       '<section><h3>Contato</h3><ul class="pf-contato">' +
       contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') +
       contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
       contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
       '<section><h3>Na organização</h3>' +
-      (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(chefe.cargo) + '</small></span></button>' : '') +
+      (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(pfLinha(chefe)) + '</small></span></button>' : '') +
       '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
       '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
@@ -937,20 +937,23 @@
       pfBloco('competencias', 'Competências', '<a href="#c-dev">Ver avaliação</a>', '<div class="pf-selos">' + Object.keys(p.competencias).map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>') +
       '</div></div>';
   }
-  function pfFichas(lista) { return '<dl class="pf-ficha">' + lista.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
+  function pfFichas(lista) { return '<dl class="pf-ficha">' + lista.filter(function (x) { return x[1] !== ''; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
   // quem vê cada dado e se ele entra na nota: retrato do que o produto faz
   var PF_QUEM = [
     ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
-    ['Contatos pessoais', 1, 0, 0, 1, 0],
+    ['Contatos pessoais', 1, 0, 0, 1, 0], ['Endereço', 1, 0, 0, 1, 0],
     ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0],
     ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0]
   ];
-  // o nível já aparece como senioridade: não se repete no nome do cargo
-  function pfCargo(p) { return /^Supervis/.test(p.cargo) ? p.cargo : D.familiaDe(p.cargo); }
+  // cargo é só a função: área e nível têm campo próprio
+  function pfCargo(p) { return D.familiaDe(p.cargo); }
+  function pfNivel(p) { return D.nivelVisivel(oSenioridade(p)); }
+  // cargo · área · senioridade, sem repetir palavra
+  function pfLinha(p) { return [pfCargo(p), D.areas[p.area], pfNivel(p)].filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' · '); }
   function pfDados() {
     var p = eu(), s = p.pessoais, c = p.contato;
-    var pessoais = pfFichas([['Nome', esc(p.nome)], ['Gênero', esc(s.genero)], ['Data de nascimento', data(s.nascimento)], ['Idade', idade(p) + ' anos'], ['Estado civil', esc(s.estadoCivil)], ['Filhos', esc(s.filhos)], ['E-mail pessoal', esc(s.email || '—')], ['Celular pessoal', esc(s.celular || '—')], ['Telefone fixo', esc(s.fixo || '—')]]);
-    var profissionais = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', oSenioridade(p)], ['Líder direto', nomeLink(p.lider)], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', 'R$ ' + p.salario.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '']]);
+    var pessoais = pfFichas([['Nome', esc(p.nome)], ['Gênero', esc(s.genero)], ['Data de nascimento', data(s.nascimento)], ['Idade', idade(p) + ' anos'], ['Estado civil', esc(s.estadoCivil)], ['Filhos', esc(s.filhos)], ['E-mail pessoal', esc(s.email || '—')], ['Celular pessoal', esc(s.celular || '—')], ['Telefone fixo', esc(s.fixo || '—')], ['Rua', esc(s.rua || '—')], ['Número', esc(s.numero || '—')], ['Complemento', esc(s.complemento || '—')], ['Bairro', esc(s.bairro || '—')], ['Cidade', esc(s.cidade || '—')], ['CEP', esc(s.cep || '—')]]);
+    var profissionais = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', pfNivel(p)], ['Líder direto', nomeLink(p.lider)], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', 'R$ ' + p.salario.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '']]);
     return '<div class="pf-duas meio">' + pfBloco('pessoais', 'Dados pessoais', pfLapis('pessoais', 'Editar dados pessoais'),
         '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-protege">Como protegemos esses dados</button></p>' + pessoais) +
       pfBloco('profissionais', 'Dados profissionais', '', '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-form" data-id="rh">Para corrigir, fale com o RH.</button></p>' + profissionais) + '</div>' +
@@ -1020,7 +1023,7 @@
   }
   function pfCabecalho() {
     var p = eu();
-    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc([pfCargo(p), D.areas[p.area], oSenioridade(p)].filter(function (x, i, l) { return l.indexOf(x) === i; }).join(' · ')) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
+    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(pfLinha(p)) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
       '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div></section>';
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
@@ -1055,7 +1058,7 @@
     }
     if (tipo === 'certificacao') { titulo = 'Adicionar certificação'; campos = campo('Certificação *', 'certificacao', escolha('certificacao', [['', 'Selecione']].concat(Object.keys(D.certificacoes).map(function (k) { return [k, D.certificacoes[k]]; })), '')); }
     if (tipo === 'idioma') { var d = p.idiomas[i] || ['', '']; titulo = i < 0 ? 'Adicionar idioma' : 'Editar idioma'; campos = campo('Idioma *', 'idioma', entradaTexto('idioma', 'text', d[0], 'maxlength="40" placeholder="Ex.: Inglês"')) + campo('Nível *', 'nivel', escolha('nivel', [['', 'Selecione']].concat(PF_NIVEL_IDIOMA.map(function (n) { return [n, n]; })), d[1])); }
-    if (tipo === 'pessoais') { var s = p.pessoais; titulo = 'Dados pessoais'; campos = campo('Gênero', 'genero', escolha('genero', D.base.generos.map(function (x) { return [x, x]; }), s.genero)) + campo('Data de nascimento', 'nascimento', entradaTexto('nascimento', 'date', s.nascimento)) + campo('Estado civil', 'estadoCivil', escolha('estadoCivil', D.base.estadosCivis.map(function (x) { return [x, x]; }), s.estadoCivil)) + campo('Filhos', 'filhos', entradaTexto('filhos', 'number', s.filhos, 'min="0" max="20"')) + campo('E-mail pessoal', 'email', entradaTexto('email', 'email', s.email, 'maxlength="80"')) + campo('Celular pessoal', 'celular', entradaTexto('celular', 'tel', s.celular, 'maxlength="20"')) + campo('Telefone fixo (opcional)', 'fixo', entradaTexto('fixo', 'tel', s.fixo, 'maxlength="20"')); }
+    if (tipo === 'pessoais') { var s = p.pessoais; titulo = 'Dados pessoais'; campos = campo('Gênero', 'genero', escolha('genero', D.base.generos.map(function (x) { return [x, x]; }), s.genero)) + campo('Data de nascimento', 'nascimento', entradaTexto('nascimento', 'date', s.nascimento)) + campo('Estado civil', 'estadoCivil', escolha('estadoCivil', D.base.estadosCivis.map(function (x) { return [x, x]; }), s.estadoCivil)) + campo('Filhos', 'filhos', entradaTexto('filhos', 'number', s.filhos, 'min="0" max="20"')) + campo('E-mail pessoal', 'email', entradaTexto('email', 'email', s.email, 'maxlength="80"')) + campo('Celular pessoal', 'celular', entradaTexto('celular', 'tel', s.celular, 'maxlength="20"')) + campo('Telefone fixo (opcional)', 'fixo', entradaTexto('fixo', 'tel', s.fixo, 'maxlength="20"')) + campo('Rua', 'rua', entradaTexto('rua', 'text', s.rua, 'maxlength="80"')) + campo('Número', 'numero', entradaTexto('numero', 'text', s.numero, 'maxlength="10"')) + campo('Complemento (opcional)', 'complemento', entradaTexto('complemento', 'text', s.complemento, 'maxlength="40"')) + campo('Bairro', 'bairro', entradaTexto('bairro', 'text', s.bairro, 'maxlength="60"')) + campo('Cidade', 'cidade', entradaTexto('cidade', 'text', s.cidade, 'maxlength="60"')) + campo('CEP', 'cep', entradaTexto('cep', 'text', s.cep, 'maxlength="9" inputmode="numeric"')); }
     if (tipo === 'competencia') { titulo = 'Declarar competência'; campos = campo('Competência *', 'competencia', escolha('competencia', [['', 'Selecione']].concat(Object.keys(D.competencias).filter(function (k) { return !p.competencias[k]; }).map(function (k) { return [k, comp(k)]; })), '')) + campo('Como você se avalia *', 'nota', escolha('nota', [['', 'Selecione']].concat(ESCALA.map(function (e, n) { return [n + 1, (n + 1) + ' · ' + e]; })), '')); }
     if (tipo === 'rh') { titulo = 'Falar com o RH'; campos = pfTexto('mensagem', 'Mensagem *', '', 600, ''); }
     var g = PF.guia && PF.guia.atual && PF.guia.atual.id === id ? PF.guia : null, passo = '', ultimo = false;
@@ -1094,7 +1097,7 @@
     }
     if (tipo === 'certificacao') { if (!v('certificacao')) return falta; if (p.certificacoes.indexOf(v('certificacao')) < 0) p.certificacoes.push(v('certificacao')); }
     if (tipo === 'idioma') { if (!v('idioma') || !v('nivel')) return falta; if (i < 0) p.idiomas.push([v('idioma'), v('nivel')]); else p.idiomas[i] = [v('idioma'), v('nivel')]; }
-    if (tipo === 'pessoais') { var nasc = v('nascimento'), filhos = Number(v('filhos')); if (!nasc || nasc < '1940-01-01' || mesesEntre(nasc, D.HOJE) < 14 * 12) return 'Informe uma data de nascimento válida.'; if (v('filhos') === '' || filhos < 0 || filhos > 20 || filhos % 1) return 'Informe o número de filhos, de 0 a 20.'; if (v('email') && !/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(v('email'))) return 'Informe um e-mail válido.'; if ([v('celular'), v('fixo')].some(function (n) { return n && n.replace(/\D/g, '').length < 10; })) return 'Informe o telefone com DDD.'; p.pessoais = { genero: v('genero'), nascimento: v('nascimento'), estadoCivil: v('estadoCivil'), filhos: Number(v('filhos')), email: v('email'), celular: v('celular'), fixo: v('fixo') }; }
+    if (tipo === 'pessoais') { var nasc = v('nascimento'), filhos = Number(v('filhos')); if (!nasc || nasc < '1940-01-01' || mesesEntre(nasc, D.HOJE) < 14 * 12) return 'Informe uma data de nascimento válida.'; if (v('filhos') === '' || filhos < 0 || filhos > 20 || filhos % 1) return 'Informe o número de filhos, de 0 a 20.'; if (v('email') && !/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(v('email'))) return 'Informe um e-mail válido.'; if ([v('celular'), v('fixo')].some(function (n) { return n && n.replace(/\D/g, '').length < 10; })) return 'Informe o telefone com DDD.'; if (v('cep') && !/^\d{5}-?\d{3}$/.test(v('cep'))) return 'Informe o CEP com 8 números.'; p.pessoais = { genero: v('genero'), nascimento: v('nascimento'), estadoCivil: v('estadoCivil'), filhos: Number(v('filhos')), email: v('email'), celular: v('celular'), fixo: v('fixo'), rua: v('rua'), numero: v('numero'), complemento: v('complemento'), bairro: v('bairro'), cidade: v('cidade'), cep: v('cep') }; }
     if (tipo === 'competencia') { if (!v('competencia') || !v('nota')) return falta; p.competencias[v('competencia')] = { nota: Number(v('nota')), auto: Number(v('nota')), origem: 'autodeclarada' }; }
     return '';
   }

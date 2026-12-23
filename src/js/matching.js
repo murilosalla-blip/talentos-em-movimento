@@ -139,9 +139,11 @@
     var r = pessoa.rumo || {};
     var temArea = !!(r.areas && r.areas.length);
     if (temArea ? r.areas.indexOf(vaga.area) < 0 : !(r.niveis && r.niveis.length)) return false;
-    if (r.niveis && r.niveis.length && r.niveis.indexOf(vaga.senioridade) < 0) return false;
     var daArea = temArea ? r.cargos.filter(function (c) { return c.split('|')[0] === vaga.area; }) : [];
-    return !daArea.length || daArea.some(function (c) { return c.split('|')[1] === vaga.familia; });
+    var marcado = daArea.some(function (c) { return c.split('|')[1] === vaga.familia; });
+    // cargos sem Júnior, Pleno ou Sênior entram quando o próprio cargo é marcado
+    if (r.niveis && r.niveis.length && r.niveis.indexOf(vaga.senioridade) < 0 && (/^(Júnior|Pleno|Sênior)$/.test(vaga.senioridade) || !marcado)) return false;
+    return !daArea.length || marcado;
   }
   function movimento(pessoa, vaga) {
     var t = [pessoa.area === vaga.area ? 'Mesma área' : 'Muda de área'];
