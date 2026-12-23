@@ -1081,3 +1081,8 @@ main .pf-pagina > :last-child, main .v-tela > :last-child { margin-bottom:0; }
 #f-aj { flex:1 1 100%; display:flex; flex-direction:column; gap:8px; align-items:flex-start; } #f-aj label { margin:0; } #f-aj textarea { width:100%; }
 .aj-voltar { display:flex; }
 .pf-legenda-prot { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:.8rem; color:var(--texto2); } .pf-legenda-prot i { flex:none; width:14px; height:14px; border-radius:3px; background:#FFF8E8; border:1px solid #E0B44C; }
+/* artigo da ajuda: 8 px dentro de cada parte, 16 px entre as partes */
+.painel.aj-artigo > * { margin:8px 0 0; }
+.painel.aj-artigo > :first-child { margin-top:0; }
+.painel.aj-artigo > h2, .painel.aj-artigo > .aj-demo, .painel.aj-artigo > .aj-util, .painel.aj-artigo > .pf-leis { margin-top:var(--esp); }
+.painel.aj-artigo > .aj-acao { display:block; }
