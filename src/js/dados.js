@@ -101,7 +101,7 @@
   }
   // o cargo sem a palavra de nível: "Gerente Comercial" e "Estagiário Comercial" são da família "Comercial"
   function familiaDe(cargo) {
-    return cargo.replace(/^(Estagiário|Assistente|Coordenação|Supervisão|Gerente|Head|Diretor|Especialista)( de| em)?\s+/, '')
+    return cargo.replace(/^(Estagiário|Assistente|Coordenação|Supervisão|Gerente|Head|Vice-presidente|Diretor|Especialista)( de| em)?\s+/, '')
       .replace(/ (Júnior|Pleno|Sênior)$/, '').replace(/^Financeira$/, 'Financeiro');
   }
 
@@ -741,7 +741,7 @@
   });
   function copia(x) { return JSON.parse(JSON.stringify(x)); }
   global.Dados = {
-    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
+    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento

@@ -802,7 +802,7 @@
     abrirJanela(p.nome,
       '<header class="pf-capa ' + oNivel(p)[0] + '"><button type="button" class="pf-x" data-acao="fechar" aria-label="Fechar">×</button></header>' +
       '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + tempoDeCasa(p) + ' de empresa</p></div>' +
-      '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(p.cargo) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div><div><dt>Senioridade</dt><dd>' + oSenioridade(p) + '</dd></div></dl>' +
+      '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(pfCargo(p)) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div><div><dt>Senioridade</dt><dd>' + oSenioridade(p) + '</dd></div></dl>' +
       '<section><h3>Contato</h3><ul class="pf-contato">' +
       contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') +
       contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
@@ -946,7 +946,7 @@
     ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0]
   ];
   // o nível já aparece como senioridade: não se repete no nome do cargo
-  function pfCargo(p) { var s = ' ' + oSenioridade(p); return p.cargo.slice(-s.length) === s ? p.cargo.slice(0, -s.length) : p.cargo; }
+  function pfCargo(p) { return /^Supervis/.test(p.cargo) ? p.cargo : D.familiaDe(p.cargo); }
   function pfDados() {
     var p = eu(), s = p.pessoais, c = p.contato;
     var pessoais = pfFichas([['Nome', esc(p.nome)], ['Gênero', esc(s.genero)], ['Data de nascimento', data(s.nascimento)], ['Idade', idade(p) + ' anos'], ['Estado civil', esc(s.estadoCivil)], ['Filhos', esc(s.filhos)], ['E-mail pessoal', esc(s.email || '—')], ['Celular pessoal', esc(s.celular || '—')], ['Telefone fixo', esc(s.fixo || '—')]]);
@@ -1020,7 +1020,7 @@
   }
   function pfCabecalho() {
     var p = eu();
-    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc(pfCargo(p)) + ' · ' + D.areas[p.area] + ' · ' + oSenioridade(p) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
+    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p>' + esc([pfCargo(p), D.areas[p.area], oSenioridade(p)].filter(function (x, i, l) { return l.indexOf(x) === i; }).join(' · ')) + '</p><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
       '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div></section>';
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }

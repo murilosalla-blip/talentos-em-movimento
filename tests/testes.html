@@ -50,6 +50,7 @@
     t('Contatos corporativos fictícios, em domínio reservado', D.pessoas.every(function (p) { return /^[a-z.]+@empresa\.example$/.test(p.contato.email) && /^\(11\) 90000-\d{4}$/.test(p.contato.celular) && /-exemplo$/.test(p.contato.linkedin); }));
     t('Contatos pessoais, salário e idiomas fictícios para todos', D.pessoas.every(function (p) { return /@pessoal\.example$/.test(p.pessoais.email) && /^\(11\) 91000-\d{4}$/.test(p.pessoais.celular) && p.salario > 0 && Array.isArray(p.idiomas) && p.destaques && p.usadas; }));
     t('Salário cresce com o nível do cargo', D.pessoas.every(function (a) { return D.pessoas.every(function (b) { return M.degrau(a.cargo) >= M.degrau(b.cargo) || a.salario < b.salario; }); }));
+    t('Cargo ao lado da senioridade não repete o nível', D.pessoas.every(function (p) { return !/(Júnior|Pleno|Sênior)$|^(Estagiário|Assistente|Coordenação|Gerente|Head|Especialista)\b/.test(D.familiaDe(p.cargo)); }));
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
     t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);
