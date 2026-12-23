@@ -152,17 +152,130 @@
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
   }
 
-  /* ---------- entrada ---------- */
+  /* ---------- boas-vindas ---------- */
+  var bvParar = null;
   function telaEntrada() {
-    moldura('', '<h1 tabindex="-1">Como você quer entrar?</h1><p class="sub">Vagas internas, desenvolvimento e rotina de trabalho em um só lugar.</p><br>' +
-      '<div class="cartoes">' +
-      [['Colaborador', 'Veja vagas internas, cuide do seu perfil e do seu desenvolvimento e consulte as suas horas.', 'c-inicio'],
-       ['Líder', 'Sua área e quem pode ocupar sua vaga.', 'l-inicio'],
-       ['Administrador', 'Cadastro e matching da empresa.', 'a-inicio']]
-        .map(function (p) {
-          return '<article class="cartao destaque"><h2>' + p[0] + '</h2><p class="sub" style="flex:1">' + p[1] + '</p>' + (p[0] === 'Colaborador' ? '<label for="persona">Demonstração: entrar como</label><select id="persona">' + PERSONAS.map(function (id) { var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>'; }).join('') + '</select>' : '') +
-            '<a class="botao" href="#' + p[2] + '">Entrar como ' + p[0].toLowerCase() + '</a></article>';
-        }).join('') + '</div>', true);
+    var b = D.base.boasVindas, cores = ['var(--coral)', '#A78BFA'], tempos = [[4.6, -1], [5.4, -3], [6.2, -2], [5.8, -4], [4.9, 0], [6.6, -5]];
+    document.body.className = 'sem-menu bv-corpo';
+    app.innerHTML = '<canvas class="bv-ceu" aria-hidden="true"></canvas><div class="bv-aura a" aria-hidden="true"></div><div class="bv-aura b" aria-hidden="true"></div>' +
+      '<div class="bv"><header class="bv-topo bv-surge"><div class="bv-marca"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="#FF5C39" stroke-width="2"/><path d="M10 22l7-7 3 3 5-6M20 12h5v5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Talentos em Movimento</div>' +
+      '<button type="button" class="bv-ajuda" data-acao="ajuda">? Ajuda</button></header>' +
+      '<div class="bv-palco" role="main"><div class="bv-miolo"><h1 tabindex="-1" class="bv-surge" style="--a:.15s" aria-label="' + esc(b.titulo.join(' ') + ' ' + b.frases[0]) + '">' +
+      b.titulo.map(function (l) { return '<span class="linha" aria-hidden="true">' + l + '</span>'; }).join('') +
+      '<span class="troca" aria-hidden="true"><span class="bv-palavra">' + b.frases[0] + '</span><span class="cursor"></span></span></h1>' +
+      '<p class="bv-surge" style="--a:.3s">' + b.sub + '</p>' +
+      '<div class="bv-surge bv-acao" style="--a:.45s"><button type="button" class="bv-entrar" id="bv-entrar">Acessar <b aria-hidden="true">→</b></button></div></div>' +
+      '<div class="bv-voos" aria-label="O que você encontra">' + b.menus.map(function (m, i) {
+        return '<div class="bv-voo v' + (i + 1) + '" style="--c:' + cores[(i % 2 + (i > 2 ? 1 : 0)) % 2] + '; --t:' + tempos[i][0] + 's; --d:' + tempos[i][1] + 's"><button type="button" aria-expanded="false"><span><i></i>' + m[0] + '</span><small><em>' + m[1] + '</em></small></button></div>';
+      }).join('') + '</div></div>' +
+      '<footer>Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div><div class="bv-cortina"></div>';
+    bvLigar();
+  }
+  function bvLigar() {
+    if (bvParar) bvParar.abort();
+    var parar = bvParar = new AbortController(), sinal = { signal: parar.signal };
+  var parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tela = app.querySelector('.bv-ceu'), g = tela.getContext('2d'), L = 0, A = 0, estrelas = [], arco = [];
+  var rato = { x: -999, y: -999, ax: 0, ay: 0 }, ondas = [];
+
+  function montar() {
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth; A = window.innerHeight;
+    tela.width = L * d; tela.height = A * d; g.setTransform(d, 0, 0, d, 0, 0);
+    var n = Math.round(Math.min(130, L * A / 11000));
+    estrelas = []; for (var i = 0; i < n; i++) estrelas.push({ x: Math.random() * L, y: Math.random() * A, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 1.6 + .4, cor: Math.random() < .3 ? '255,92,57' : Math.random() < .5 ? '167,139,250' : '255,255,255' });
+    var m = L < 620 ? 700 : 1700;
+    arco = []; for (var j = 0; j < m; j++) arco.push({ a: Math.random(), p: Math.pow(Math.random(), 2.4), r: Math.random() * 1.3 + .4, f: Math.random() * 6.28 });
+  }
+
+  function quadro(t) {
+    if (!tela.isConnected) { parar.abort(); return; }
+    g.clearRect(0, 0, L, A);
+    var s = t / 1000;
+    // horizonte de pontos, como um mundo girando no rodapé
+    var raio = Math.max(L * .85, 620), cx = L / 2 + rato.ax * 18, cy = A + raio - A * .17 + rato.ay * 8;
+    var brilho = g.createRadialGradient(cx, cy - raio, 0, cx, cy - raio, L * .55);
+    brilho.addColorStop(0, 'rgba(255,92,57,.30)'); brilho.addColorStop(1, 'rgba(255,92,57,0)');
+    g.fillStyle = brilho; g.fillRect(0, 0, L, A);
+    var abre = Math.asin(Math.min(1, (L / 2 + 80) / raio));
+    for (var j = 0; j < arco.length; j++) {
+      var q = arco[j], ang = -Math.PI / 2 - abre + (((q.a + s * .008) % 1) * 2 * abre), rr = raio - q.p * 150;
+      var x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
+      if (y > A + 4) continue;
+      var perto = Math.max(0, 1 - Math.hypot(x - rato.x, y - rato.y) / 150);
+      var luz = (1 - q.p) * (.35 + .25 * Math.sin(s * 2 + q.f)) + perto;
+      g.fillStyle = 'rgba(255,' + Math.round(120 + perto * 110) + ',' + Math.round(80 + perto * 130) + ',' + Math.min(1, luz) + ')';
+      g.beginPath(); g.arc(x, y - perto * 14, q.r + perto * 1.6, 0, 6.29); g.fill();
+    }
+    // pontos que se ligam perto do ponteiro: pessoas se conectando
+    var ligados = [];
+    for (var i = 0; i < estrelas.length; i++) {
+      var e = estrelas[i];
+      e.x += e.vx; e.y += e.vy;
+      if (e.x < 0) e.x = L; if (e.x > L) e.x = 0; if (e.y < 0) e.y = A; if (e.y > A) e.y = 0;
+      var dx = e.x - rato.x, dy = e.y - rato.y, d = Math.hypot(dx, dy), px = e.x, py = e.y;
+      if (d < 170) { px -= dx * (1 - d / 170) * .18; py -= dy * (1 - d / 170) * .18; ligados.push([px, py, 1 - d / 170]); }
+      g.fillStyle = 'rgba(' + e.cor + ',' + (d < 170 ? .95 : .5) + ')';
+      g.beginPath(); g.arc(px, py, d < 170 ? e.r + 1 : e.r, 0, 6.29); g.fill();
+    }
+    g.lineWidth = 1;
+    ligados.forEach(function (p, k) {
+      g.strokeStyle = 'rgba(255,92,57,' + p[2] * .5 + ')'; g.beginPath(); g.moveTo(rato.x, rato.y); g.lineTo(p[0], p[1]); g.stroke();
+      for (var z = k + 1; z < ligados.length; z++) { var o = ligados[z]; if (Math.hypot(p[0] - o[0], p[1] - o[1]) < 110) { g.strokeStyle = 'rgba(167,139,250,' + Math.min(p[2], o[2]) * .7 + ')'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(o[0], o[1]); g.stroke(); } }
+    });
+    ondas = ondas.filter(function (o) { var r = (s - o.t) * 420; if (r < 0 || r > 320) return r < 0; g.strokeStyle = 'rgba(255,255,255,' + (1 - r / 320) * .35 + ')'; g.beginPath(); g.arc(o.x, o.y, r, 0, 6.29); g.stroke(); return true; });
+    if (!parado) requestAnimationFrame(quadro);
+  }
+
+  var auras = document.querySelectorAll('.bv-aura'), botao = document.getElementById('bv-entrar');
+  function mover(ev) {
+    rato.x = ev.clientX; rato.y = ev.clientY; rato.ax = ev.clientX / L - .5; rato.ay = ev.clientY / A - .5;
+    if (parado || ev.pointerType === 'touch') return;
+    auras[0].style.transform = 'translate(' + rato.ax * 80 + 'px,' + rato.ay * 60 + 'px)';
+    auras[1].style.transform = 'translate(' + rato.ax * -90 + 'px,' + rato.ay * -50 + 'px)';
+    // o botão é puxado de leve pelo ponteiro
+    var b = botao.getBoundingClientRect(), dx = ev.clientX - (b.x + b.width / 2), dy = ev.clientY - (b.y + b.height / 2), perto = Math.hypot(dx, dy) < 160;
+    botao.style.transform = perto ? 'translate(' + dx * .16 + 'px,' + dy * .24 + 'px) scale(1.04)' : '';
+  }
+  window.addEventListener('pointermove', mover, sinal);
+  window.addEventListener('pointerdown', function (ev) { mover(ev); ondas.push({ x: ev.clientX, y: ev.clientY, t: performance.now() / 1000 }); }, sinal);
+  document.documentElement.addEventListener('pointerleave', function () { rato.x = rato.y = -999; botao.style.transform = ''; }, sinal);
+
+  // cartões inclinam conforme o ponteiro
+  [].forEach.call(document.querySelectorAll('.bv-voo button'), function (c) {
+    c.addEventListener('pointermove', function (ev) {
+      if (parado || ev.pointerType === 'touch') return;
+      var r = c.getBoundingClientRect(), x = (ev.clientX - r.x) / r.width - .5, y = (ev.clientY - r.y) / r.height - .5;
+      c.style.setProperty('--ry', x * 14 + 'deg'); c.style.setProperty('--rx', y * -14 + 'deg');
+    });
+    c.addEventListener('pointerleave', function () { c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); });
+    // no toque, um clique abre e outro fecha
+    c.addEventListener('click', function () {
+      var v = c.parentNode, abrir = !v.classList.contains('aberto');
+      [].forEach.call(document.querySelectorAll('.bv-voo'), function (o) { o.classList.remove('aberto'); o.firstChild.setAttribute('aria-expanded', 'false'); });
+      v.classList.toggle('aberto', abrir); c.setAttribute('aria-expanded', abrir);
+    });
+  });
+
+  // só o texto do nó muda, sem recriar elementos a cada letra
+  var frases = D.base.boasVindas.frases, qual = 0, letras = frases[0].length, apagando = true;
+  var palavra = app.querySelector('.bv-palavra').firstChild;
+  function digitar() {
+    if (!tela.isConnected) return;
+    var f = frases[qual], espera = apagando ? 30 : 60;
+    letras += apagando ? -1 : 1; palavra.nodeValue = f.slice(0, letras) || '\u00a0';
+    if (!apagando && letras === f.length) { apagando = true; espera = 2200; }
+    else if (apagando && letras === 0) { apagando = false; qual = (qual + 1) % frases.length; espera = 300; }
+    setTimeout(digitar, espera);
+  }
+  if (!parado) setTimeout(digitar, 2600);
+  botao.addEventListener('click', function () {
+    var b = botao.getBoundingClientRect(), c = app.querySelector('.bv-cortina');
+    c.style.left = (b.x + b.width / 2) + 'px'; c.style.top = (b.y + b.height / 2) + 'px'; c.classList.add('abre');
+    setTimeout(function () { location.hash = 'c-inicio'; }, parado ? 0 : 650);
+  });
+  window.addEventListener('resize', function () { if (!tela.isConnected) return; montar(); if (parado) quadro(0); }, sinal);
+  montar(); requestAnimationFrame(quadro);
   }
   function telaEmConstrucao(perfil) {
     moldura('', vazio('Área do ' + perfil + ' em construção', 'Por enquanto, explore a jornada do colaborador.',

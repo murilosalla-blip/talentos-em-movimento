@@ -544,7 +544,20 @@
   var base = {
     personaInicial: 'marina',
     endereco: 'https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ',
-      periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
+      boasVindas: {
+      titulo: ['O seu próximo passo', 'começa com'],
+      frases: ['uma vaga interna', 'um perfil completo', 'um plano de desenvolvimento', 'uma conversa com a sua liderança'],
+      sub: 'Vagas internas, desenvolvimento e rotina de trabalho em um só lugar.',
+      menus: [
+        ['Vagas', 'Veja as vagas internas e acompanhe cada etapa da sua candidatura.'],
+        ['Perfil', 'Conte a sua experiência, a sua formação e para onde quer ir.'],
+        ['Desenvolvimento', 'Avalie as suas competências e acompanhe metas e o seu plano.'],
+        ['Gestão do tempo', 'Consulte as suas horas, férias e ausências.'],
+        ['Organograma', 'Conheça as equipes e quem lidera cada uma.'],
+        ['Central de Ajuda', 'Entenda cada parte com demonstrações na própria tela.']
+      ]
+    },
+    periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
     candidaturasExemplo: [
       { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
@@ -958,7 +971,7 @@
   var AJUDA = [
     { id: 'o-que-e', m: 'comeco', t: 'O que dá para fazer na plataforma?', resumo: 'Um só lugar para você cuidar da sua carreira e da sua rotina na empresa.',
       oque: ['A plataforma reúne o que você precisa no dia a dia como colaborador: as vagas internas, o seu perfil, o seu desenvolvimento, as suas horas e o organograma da empresa.',
-        'Cada item do menu trata de um assunto. No computador, o menu fica à esquerda. No celular, fica na barra de baixo; em "Mais" estão Gestão do tempo, Organograma e Central de Ajuda. No tablet em pé, todos os itens ficam numa coluna à esquerda.'],
+        'Cada item do menu trata de um assunto. No computador, o menu fica no topo. No celular, fica na barra de baixo; em "Mais" estão Gestão do tempo, Organograma e Central de Ajuda. No tablet, todos os itens ficam numa coluna à esquerda, que o botão de três linhas fecha e reabre.'],
       passos: ['Na primeira tela, escolha "Entrar como colaborador". Nesta demonstração, você também pode escolher qual pessoa fictícia quer ser.', 'Comece pelo [[inicio|Início]]: ele mostra as suas candidaturas e as vagas sugeridas para você.', 'Abra o seu [[perfil|Perfil]] e confira se os seus dados e a sua experiência estão corretos.', 'Sempre que não entender um número, uma cor ou uma etiqueta, passe o mouse sobre ela (no celular, toque).', 'Para ler a explicação da tela em que está, toque no "?" ao lado do título da seção. O "?" do topo abre a Central inteira.'],
       palavras: [['Colaborador', 'Qualquer pessoa que trabalha na empresa.'], ['Líder direto', 'A pessoa a quem você responde no dia a dia.'], ['Gestor da vaga', 'A pessoa que vai contratar e decide o processo daquela vaga.'], ['RH', 'A área de Recursos Humanos, que cuida dos cadastros e dos processos de pessoas.']],
       regras: [['Dados', 'São todos fictícios e ficam guardados apenas neste navegador.'], ['Recomeçar do zero', 'No fim da [[ajuda|Central de Ajuda]], use "Reiniciar demonstração". Tudo o que você alterou é apagado.']],
