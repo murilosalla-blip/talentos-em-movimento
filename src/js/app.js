@@ -138,7 +138,7 @@
     app.innerHTML =
       '<header class="topo">' + (semMenu ? '' : '<button type="button" data-acao="menu" aria-label="Abrir ou recolher o menu">' + icone('menu') + '</button>') +
       '<a class="marca" href="#entrada">Talentos em Movimento</a>' +
-      '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Ajuda desta tela">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Ajuda</span>' : '') + '</button>' +
+      '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Ajuda</span>' : '') + '</button>' +
       (semMenu ? '' :
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: convites e entrevistas">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
         '<button type="button" data-acao="trocar" aria-label="Trocar perfil" data-dica="Voltar à escolha de perfil">' + icone('trocar') + '<span class="so-largo">Trocar perfil</span></button>' +
@@ -154,9 +154,9 @@
 
   /* ---------- entrada ---------- */
   function telaEntrada() {
-    moldura('', '<h1 tabindex="-1">Como você quer entrar?</h1><p class="sub">Pessoas e vagas internas. Escolha um perfil.</p><br>' +
+    moldura('', '<h1 tabindex="-1">Como você quer entrar?</h1><p class="sub">Vagas internas, desenvolvimento e rotina de trabalho em um só lugar.</p><br>' +
       '<div class="cartoes">' +
-      [['Colaborador', 'Seus interesses, suas candidaturas e quem é quem.', 'c-inicio'],
+      [['Colaborador', 'Veja vagas internas, cuide do seu perfil e do seu desenvolvimento e consulte as suas horas.', 'c-inicio'],
        ['Líder', 'Sua área e quem pode ocupar sua vaga.', 'l-inicio'],
        ['Administrador', 'Cadastro e matching da empresa.', 'a-inicio']]
         .map(function (p) {
@@ -256,7 +256,7 @@
       (anel(r, v) || '<span aria-hidden="true"></span>') + '<div class="cand-vaga"><h3><a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a></h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + ' · ' + modelo(v) + '</p>' + selo(v, r) + '</div>' +
       etapas(c) + '<div class="cand-lado">' + tagGestor(c) +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
-      '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Retira sua candidatura.') + '>Desistir</button></p></div>' +
+      '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Sai deste processo. Se mudar de ideia, você pode se candidatar de novo.') + '>Desistir</button></p></div>' +
       ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">' + (c.situacao === 'entrevista' ? 'Você está na etapa da entrevista com o gestor, caso ainda não tenha feito, sugerimos que converse com sua liderança direta.' : 'Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.') + '<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '</article>';
   }
@@ -892,7 +892,7 @@
     }
     PF_LI[3].nome = D.certificacoes[Object.keys(D.certificacoes)[0]]; PF_LI[3].info = 'Certificado';
     var novos = PF_LI.filter(function (x) { return !x.tem(p); }).length;
-    abrirJanela('Revise antes de salvar', '<p class="pequeno">Marque o que entra no seu perfil. Nada é apagado.</p><ul class="pf-revisao">' + PF_LI.map(function (x) {
+    abrirJanela('Revise antes de salvar', '<p class="pequeno">Marque o que você quer trazer para o perfil. Só os itens marcados como "Substitui o atual" trocam o que já está cadastrado.</p><ul class="pf-revisao">' + PF_LI.map(function (x) {
       var ja = x.tem(p);
       return '<li><label><input type="checkbox" name="li" value="' + x.id + '"' + (ja ? ' disabled' : x.muda && p.sobre ? '' : ' checked') + '><span><small>' + x.secao + '</small><b>' + esc(x.nome) + '</b><em>' + esc(x.info) + '</em></span><i class="' + (ja ? '' : x.muda && p.sobre ? 'muda' : 'novo') + '">' + (ja ? 'Já está no perfil' : x.muda && p.sobre ? 'Substitui o atual' : 'Novo') + '</i></label></li>';
     }).join('') + '</ul>' + aviso + '<div class="pf-rodape"><button type="button" class="texto" data-acao="fechar">Cancelar</button>' + (novos ? '<button type="button" data-acao="pf-imp-ok">Importar selecionados</button>' : '') + '</div>', 'pf-janela pf-li');
@@ -1428,8 +1428,8 @@
   function tpDia(p, d) {
     var m = p.pontos[d], previsto = D.diaUtil(d) ? 480 : 0;
     if (!m) return { previsto: 0, feito: 0, saldo: 0 };
-    var feito = tpMin(m[1]) - tpMin(m[0]) + (m[3] ? tpMin(m[3]) - tpMin(m[2]) : 0);
-    if (!m[3]) return { previsto: previsto, feito: feito, saldo: 0, aberto: true, marcas: m };
+    var feito = (m[0] && m[1] ? tpMin(m[1]) - tpMin(m[0]) : 0) + (m[2] && m[3] ? tpMin(m[3]) - tpMin(m[2]) : 0);
+    if (m[2] && !m[3]) return { previsto: previsto, feito: feito, saldo: 0, aberto: true, marcas: m };
     var dif = feito - previsto;
     return { previsto: previsto, feito: feito, saldo: Math.abs(dif) <= 10 ? 0 : dif, marcas: m };
   }
@@ -1449,7 +1449,7 @@
     if (a) return t + TP_TIPOS[a.tipo] + ' (' + TP_STATUS[a.status] + ')';
     if (D.feriados[d]) return t + 'Feriado: ' + D.feriados[d];
     if (x.marcas) {
-      var m = x.marcas, marcas = m[0] + ' às ' + m[1] + ' e ' + m[2] + ' às ' + (m[3] || '…');
+      var m = x.marcas, marcas = tpMarcasTexto(m);
       return t + marcas + ' · ' + (x.aberto ? 'dia em aberto' : tpHoras(x.feito) + (x.saldo > 0 ? ', ' + tpHoras(x.saldo) + ' de hora extra' : x.saldo < 0 ? ', faltaram ' + tpHoras(-x.saldo) : ', jornada completa'));
     }
     return t + (D.diaSemana(d) % 6 ? (d > D.HOJE ? 'Dia útil ainda por vir' : 'Sem marcações') : 'Fim de semana');
@@ -1475,15 +1475,15 @@
     var linhas = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return D.diaMais(seg, n); }).filter(function (d) { return D.diaSemana(d) % 6 || p.pontos[d]; }).map(function (d) {
       var x = tpDia(p, d), a = tpAusencia(p, d), trilho = '';
       if (x.marcas) {
-        var m = x.marcas, fim = m[3] || m[2], limite = m[3] && x.saldo > 0 ? pos(m[3]) - x.saldo / 840 * 100 : null;
-        trilho = tpBloco('bloco', pos(m[0]), pos(m[1]) - pos(m[0]), 'Manhã: ' + m[0] + ' às ' + m[1] + ' (' + tpHoras(tpMin(m[1]) - tpMin(m[0])) + ')') + (m[3] ? tpBloco('bloco', pos(m[2]), pos(fim) - pos(m[2]), 'Tarde: ' + m[2] + ' às ' + m[3] + ' (' + tpHoras(tpMin(m[3]) - tpMin(m[2])) + ')') : tpBloco('bloco aberto', pos(m[2]), 6, 'Em aberto desde ' + m[2])) +
-          (limite !== null ? tpBloco('bloco extra', limite, pos(m[3]) - limite, 'Hora extra: ' + tpHoras(x.saldo) + ', até ' + m[3]) : '');
+        var m = x.marcas, ultimo = m[3] || (x.aberto ? '' : m[1]), fim = m[3] || m[2], limite = ultimo && x.saldo > 0 ? pos(ultimo) - x.saldo / 840 * 100 : null;
+        trilho = (m[0] ? tpBloco('bloco', pos(m[0]), pos(m[1]) - pos(m[0]), 'Manhã: ' + m[0] + ' às ' + m[1] + ' (' + tpHoras(tpMin(m[1]) - tpMin(m[0])) + ')') : '') + (m[3] ? tpBloco('bloco', pos(m[2]), pos(fim) - pos(m[2]), 'Tarde: ' + m[2] + ' às ' + m[3] + ' (' + tpHoras(tpMin(m[3]) - tpMin(m[2])) + ')') : m[2] ? tpBloco('bloco aberto', pos(m[2]), 6, 'Em aberto desde ' + m[2]) : '') +
+          (limite !== null ? tpBloco('bloco extra', limite, pos(ultimo) - limite, 'Hora extra: ' + tpHoras(x.saldo) + ', até ' + ultimo) : '');
       } else if (a) trilho = '<span class="faixa ' + a.tipo + '"' + dica(TP_TIPOS[a.tipo] + ': ' + data(a.inicio) + ' a ' + data(a.fim) + ' · ' + TP_STATUS[a.status]) + '>' + TP_TIPOS[a.tipo] + (a.status !== 'aprovada' ? ' · ' + TP_STATUS[a.status] : '') + '</span>';
       else if (D.feriados[d]) trilho = '<span class="faixa feriado"' + dica('Feriado nacional: ' + D.feriados[d]) + '>Feriado · ' + D.feriados[d] + '</span>';
       var total = x.marcas ? (x.aberto ? '<b>Em aberto</b>' : '<b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? '<em class="' + (x.saldo < 0 ? 'neg' : 'pos') + '">' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</em>' : '')) : '';
       return '<button type="button" class="tp-dia' + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '><span class="tp-rotulo">' + TP_DIAS[D.diaSemana(d)] + ' <small>' + d.slice(8) + '/' + d.slice(5, 7) + '</small></span><span class="tp-trilho">' + trilho + '</span><span class="tp-total">' + total + '</span></button>';
     }).join('');
-    var semana = pfBloco('tp-semana', 'Minha semana', '<button type="button" class="pf-mais" data-acao="tp-semana" data-id="-7" aria-label="Semana anterior">‹</button><span class="tp-periodo">' + data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5) + '</span><button type="button" class="pf-mais" data-acao="tp-semana" data-id="7" aria-label="Próxima semana">›</button>',
+    var semana = pfBloco('tp-semana', 'Minha semana', tpNav('tp-semana', -7, 7, data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5), 'Semana anterior', 'Próxima semana', 'tp-escolher-semana', 'Escolher ano, mês e semana') + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="tp-ajuste" data-id="">+ Lançar horas</button>'),
       '<div class="tp-escala"><span></span><span class="tp-horas">' + ['07h', '09h', '11h', '13h', '15h', '17h', '19h', '21h'].map(function (h) { return '<i>' + h + '</i>'; }).join('') + '</span><span></span></div>' + linhas +
       '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
     /* calendário do mês */
@@ -1493,12 +1493,12 @@
       var a = tpAusencia(p, d), x = tpDia(p, d), classe = d.slice(0, 7) !== cm ? 'fora' : a ? a.tipo + (a.status !== 'aprovada' ? ' pendente' : '') + ' ausente' : D.feriados[d] ? 'feriado' : x.saldo > 0 ? 'extra' : x.saldo < 0 ? 'falta' : x.marcas ? 'ok' : D.diaSemana(d) % 6 ? '' : 'folga';
       celulas += '<button type="button" class="' + classe + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '>' + Number(d.slice(8)) + '</button>';
     }
-    var calendario = pfBloco('tp-mes', TP_MESES[Number(cm.slice(5)) - 1] + ' ' + cm.slice(0, 4), '<button type="button" class="pf-mais" data-acao="tp-mes" data-id="-1" aria-label="Mês anterior">‹</button><button type="button" class="pf-mais" data-acao="tp-mes" data-id="1" aria-label="Próximo mês">›</button>', '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<small>' + s + '</small>'; }).join('') + celulas + '</div><ul class="tp-cores">' + [['ok', 'Jornada completa'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ausente', 'Ausência ou day off'], ['ferias', 'Férias'], ['feriado', 'Feriado'], ['pendente', 'Em análise'], ['hoje', 'Hoje']].map(function (c) { return '<li class="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul>');
+    var calendario = pfBloco('tp-mes', 'Meu mês', tpNav('tp-mes', -1, 1, TP_MESES[Number(cm.slice(5)) - 1] + ' ' + cm.slice(0, 4), 'Mês anterior', 'Próximo mês', 'tp-escolher-mes', 'Escolher ano e mês'), '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<small>' + s + '</small>'; }).join('') + celulas + '</div><ul class="tp-cores">' + [['ok', 'Jornada completa'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ausente', 'Ausência ou day off'], ['ferias', 'Férias'], ['feriado', 'Feriado'], ['pendente', 'Em análise'], ['hoje', 'Hoje']].map(function (c) { return '<li class="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul>');
     /* solicitações e time */
     var lista = p.solicitacoes.map(function (s, i) { return { s: s, i: i }; }).sort(function (a, b) { return a.s.inicio < b.s.inicio ? 1 : -1; }).map(function (o) {
       var s = o.s, pendente = s.status === 'lider';
       var botoes = modoGestor && s.status === 'lider' ? '<button type="button" class="mini" data-acao="tp-ok" data-id="' + o.i + '">Aprovar</button><button type="button" class="sec mini" data-acao="tp-nao" data-id="' + o.i + '">Recusar</button>' : !modoGestor && pendente ? '<button type="button" class="texto" data-acao="tp-cancelar" data-id="' + o.i + '">Cancelar</button>' : '';
-      return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + ' dias' : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
+      return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + ' dias' : '') + (s.tipo === 'ajuste' && s.marcas.length === 4 ? ' · ' + tpMarcasTexto(s.marcas) : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
     }).join('');
     var pedidos = pfBloco('tp-pedidos', 'Minhas solicitações', modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-nova">+ Nova solicitação</button>', lista ? '<ul class="pf-lista tp-pedidos">' + lista + '</ul>' : '<p class="pequeno">Nenhuma solicitação ainda.</p>');
     return kpis + semana + '<div class="pf-duas meio"><div>' + calendario + '</div><div>' + pedidos + '</div></div>' +
@@ -1506,8 +1506,8 @@
   }
   function tpJanelaDia(d) {
     var p = eu(), x = tpDia(p, d), a = tpAusencia(p, d), m = x.marcas;
-    var corpo = m ? '<dl class="dv-dl">' + [['Entrada', m[0]], ['Saída para o intervalo', m[1]], ['Volta', m[2]], ['Saída', m[3] || 'Em aberto']].map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl><p class="pequeno">Trabalhado: <b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? ' · saldo do dia: <b>' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</b>' : '') + '</p>' : '<p>' + (a ? TP_TIPOS[a.tipo] + ' · ' + TP_STATUS[a.status] : D.feriados[d] ? 'Feriado: ' + D.feriados[d] : 'Sem marcações neste dia.') + '</p>';
-    abrirJanela(TP_DIAS[D.diaSemana(d)] + ', ' + data(d), '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo + (m && !modoGestor && m[3] ? '<div class="linha"><button type="button" class="sec mini" data-acao="tp-ajuste" data-id="' + d + '">Pedir ajuste</button></div>' : ''), 'pf-janela');
+    var corpo = m ? '<dl class="dv-dl">' + [['Entrada', m[0]], ['Saída para o intervalo', m[1]], ['Volta', m[2]], ['Saída', m[3] || (m[2] ? 'Em aberto' : null)]].map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + (l[1] || '—') + '</dd></div>'; }).join('') + '</dl><p class="pequeno">Trabalhado: <b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? ' · saldo do dia: <b>' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</b>' : '') + '</p>' : '<p>' + (a ? TP_TIPOS[a.tipo] + ' · ' + TP_STATUS[a.status] : D.feriados[d] ? 'Feriado: ' + D.feriados[d] : 'Sem marcações neste dia.') + '</p>';
+    abrirJanela(TP_DIAS[D.diaSemana(d)] + ', ' + data(d), '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo + (!modoGestor && d < D.HOJE ? '<div class="linha"><button type="button" class="sec mini" data-acao="tp-ajuste" data-id="' + d + '">Lançar ou corrigir horas</button></div>' : ''), 'pf-janela');
   }
   function tpForm(titulo, tipo, campos, botao) {
     abrirJanela(titulo, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><form id="f-tp" novalidate data-tipo="' + tipo + '"><div class="campos">' + campos + '</div><div id="tp-previa"></div><p class="erro" id="erro-tp" role="alert"></p><div class="pf-rodape"><span></span><button type="submit">' + botao + '</button></div></form>', 'pf-janela');
@@ -1545,12 +1545,7 @@
   function tpProximoUtil(d) { while (!D.diaUtil(d)) d = D.diaMais(d, 1); return d; }
   function tpSalvar(f) {
     var p = eu(), tipo = f.getAttribute('data-tipo').split(':'), v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); };
-    if (tipo[0] === 'ajuste') {
-      if (!v('entrada') || !v('saida') || !v('motivo')) return 'Preencha os campos obrigatórios.';
-      if (v('saida') <= v('entrada')) return 'A saída precisa ser depois da entrada.';
-      p.solicitacoes.push({ tipo: 'ajuste', inicio: tipo[1], fim: tipo[1], dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: [v('entrada'), v('saida')] });
-      return '';
-    }
+    if (tipo[0] === 'ajuste') return tpSalvarAjuste(p, v);
     var t = v('tipo'), ini = v('inicio'), fim = v('fim');
     if (!ini || !fim) return 'Informe as datas.';
     if (fim < ini) return 'O fim precisa ser depois do início.';
@@ -1576,13 +1571,92 @@
     p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
     return '';
   }
+  /* ---------- escolher semana e mês direto, sem andar um a um ---------- */
+  var TP_ESC = { modo: 'semana', ano: 0, mes: 0 };
+  function tpNav(acao, n1, n2, rotulo, antes, depois, escolher, dicaEscolha) {
+    return '<span class="tp-nav"><button type="button" class="pf-mais" data-acao="' + acao + '" data-id="' + n1 + '" aria-label="' + antes + '">‹</button>' +
+      '<button type="button" class="tp-periodo" data-acao="' + escolher + '" data-dica="' + dicaEscolha + '">' + rotulo + ' <small aria-hidden="true">▾</small></button>' +
+      '<button type="button" class="pf-mais" data-acao="' + acao + '" data-id="' + n2 + '" aria-label="' + depois + '">›</button></span>';
+  }
+  function tpEscolher() {
+    var p = eu(), de = Number(p.admissao.slice(0, 4)), ate = Number(D.HOJE.slice(0, 4)) + 1, anos = [];
+    for (var a = ate; a >= de; a--) anos.push([String(a), String(a)]);
+    var mm = ('0' + TP_ESC.mes).slice(-2), corpo;
+    var seletorAno = '<div><label for="esc-ano">Ano</label>' + escolha('esc-ano', anos, String(TP_ESC.ano)) + '</div>';
+    if (TP_ESC.modo === 'mes') {
+      var atual = TP.mes || D.HOJE.slice(0, 7);
+      corpo = '<div class="campos">' + seletorAno + '</div><div class="tp-meses">' + TP_MESES.map(function (n, i) {
+        var v = TP_ESC.ano + '-' + ('0' + (i + 1)).slice(-2);
+        return '<button type="button" class="sec mini" data-acao="tp-ir-mes" data-id="' + v + '" aria-pressed="' + (v === atual) + '">' + n + '</button>';
+      }).join('') + '</div>';
+    } else {
+      var semanas = [], s = tpSegunda(TP_ESC.ano + '-' + mm + '-01'), atualS = TP.semana || tpSegunda(D.HOJE);
+      while (s.slice(0, 7) <= TP_ESC.ano + '-' + mm) { semanas.push(s); s = D.diaMais(s, 7); }
+      corpo = '<div class="campos">' + seletorAno + '<div><label for="esc-mes">Mês</label>' + escolha('esc-mes', TP_MESES.map(function (n, i) { return [String(i + 1), n]; }), String(TP_ESC.mes)) + '</div></div>' +
+        '<ul class="tp-semanas">' + semanas.map(function (x, i) {
+          return '<li><button type="button" class="sec" data-acao="tp-ir-semana" data-id="' + x + '" aria-pressed="' + (x === atualS) + '"><b>Semana ' + (i + 1) + '</b><span>' + data(x).slice(0, 5) + ' a ' + data(D.diaMais(x, 6)).slice(0, 5) + '</span></button></li>';
+        }).join('') + '</ul>';
+    }
+    abrirJanela(TP_ESC.modo === 'mes' ? 'Escolher mês' : 'Escolher semana', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo, 'pf-janela');
+  }
+  function tpAbrirEscolha(modo) {
+    var base = modo === 'mes' ? (TP.mes || D.HOJE.slice(0, 7)) : D.diaMais(TP.semana || tpSegunda(D.HOJE), 3).slice(0, 7);
+    TP_ESC = { modo: modo, ano: Number(base.slice(0, 4)), mes: Number(base.slice(5, 7)) };
+    tpEscolher();
+  }
+  document.addEventListener('change', function (ev) {
+    if (ev.target.id === 'esc-ano') { TP_ESC.ano = Number(ev.target.value); tpEscolher(); }
+    if (ev.target.id === 'esc-mes') { TP_ESC.mes = Number(ev.target.value); tpEscolher(); }
+  });
+
+  /* ---------- lançamento manual de horas: vale depois que o líder aprova ---------- */
+  var TP_CAMPOS = [['entrada', 'Entrada'], ['intervalo', 'Saída para o intervalo'], ['volta', 'Volta'], ['saida', 'Saída']];
+  function tpMarcasTexto(m) {
+    var par = function (a, b) { return a ? a + ' às ' + (b || '…') : ''; };
+    return [par(m[0], m[1]), par(m[2], m[3])].filter(Boolean).join(' e ') || 'sem marcações';
+  }
+  function tpLancar(d) {
+    var p = eu(), m = (d && p.pontos[d]) || [];
+    tpForm('Lançar ou corrigir horas', 'ajuste', '<div class="largo"><label for="dia">Dia *</label><input id="dia" name="dia" type="date" max="' + D.diaMais(D.HOJE, -1) + '" value="' + (d || '') + '"></div>' +
+      TP_CAMPOS.map(function (c, i) { return campo(c[1], c[0], entradaTexto(c[0], 'time', m[i] || '')); }).join('') +
+      '<p class="largo pequeno">Para excluir um período, apague os dois horários dele. Com os quatro vazios, o dia fica sem marcações.</p>' +
+      '<div class="largo"><label for="motivo">Justificativa *</label><textarea id="motivo" name="motivo" rows="2" maxlength="200"></textarea></div>', 'Enviar ao líder');
+  }
+  document.addEventListener('change', function (ev) {
+    if (ev.target.id !== 'dia' || !ev.target.closest('#f-tp')) return;
+    var m = eu().pontos[ev.target.value] || [], f = ev.target.form;
+    TP_CAMPOS.forEach(function (c, i) { f.elements[c[0]].value = m[i] || ''; });
+  });
+  function tpSalvarAjuste(p, v) {
+    var d = v('dia'), m = TP_CAMPOS.map(function (c) { return v(c[0]) || null; });
+    if (!d) return 'Informe o dia.';
+    if (d >= D.HOJE) return 'Só dias que já passaram podem ser lançados ou corrigidos.';
+    if (!v('motivo')) return 'Escreva a justificativa.';
+    if (!m[0] !== !m[1]) return 'Preencha a entrada e a saída para o intervalo, ou apague as duas.';
+    if (!m[2] !== !m[3]) return 'Preencha a volta e a saída, ou apague as duas.';
+    var h = m.filter(Boolean);
+    if (h.some(function (x, i) { return i && x <= h[i - 1]; })) return 'Os horários precisam estar em ordem.';
+    if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
+    if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
+    p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
+    return '';
+  }
+  function tpAplicarAjuste(p, s) {
+    // pedidos antigos traziam só entrada e saída
+    if (s.marcas.length === 2) { p.pontos[s.inicio][0] = s.marcas[0]; p.pontos[s.inicio][3] = s.marcas[1]; return; }
+    if (s.marcas.some(Boolean)) p.pontos[s.inicio] = s.marcas.slice(); else delete p.pontos[s.inicio];
+  }
   var TP_ACOES = {
+    'tp-escolher-semana': function () { tpAbrirEscolha('semana'); },
+    'tp-escolher-mes': function () { tpAbrirEscolha('mes'); },
+    'tp-ir-semana': function (d) { TP.semana = d; fecharJanela(); desenhar(); },
+    'tp-ir-mes': function (m) { TP.mes = m; fecharJanela(); desenhar(); },
     'tp-semana': function (n) { TP.semana = D.diaMais(TP.semana || tpSegunda(D.HOJE), Number(n)); desenhar(); },
     'tp-mes': function (n) { var m = TP.mes || D.HOJE.slice(0, 7), x = new Date(m + '-15T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() + Number(n)); TP.mes = x.toISOString().slice(0, 7); desenhar(); },
     'tp-dia': function (d) { tpJanelaDia(d); },
     'tp-nova': function () { tpNova(); },
-    'tp-ajuste': function (d) { var m = eu().pontos[d]; tpForm('Pedir ajuste de ' + data(d), 'ajuste:' + d, campo('Entrada *', 'entrada', entradaTexto('entrada', 'time', m[0])) + campo('Saída *', 'saida', entradaTexto('saida', 'time', m[3])) + '<div class="largo"><label for="motivo">Justificativa *</label><textarea id="motivo" name="motivo" rows="2" maxlength="200"></textarea></div>', 'Enviar ao líder'); },
-    'tp-ok': function (i) { var p = eu(), s = p.solicitacoes[i]; s.status = 'aprovada'; if (s.tipo === 'ajuste') { p.pontos[s.inicio][0] = s.marcas[0]; p.pontos[s.inicio][3] = s.marcas[1]; } salvar(); desenhar(); avisar('Solicitação aprovada.'); },
+    'tp-ajuste': function (d) { tpLancar(d); },
+    'tp-ok': function (i) { var p = eu(), s = p.solicitacoes[i]; s.status = 'aprovada'; if (s.tipo === 'ajuste') tpAplicarAjuste(p, s); salvar(); desenhar(); avisar('Solicitação aprovada.'); },
     'tp-nao': function (i) { eu().solicitacoes[i].status = 'recusada'; salvar(); desenhar(); avisar('Solicitação recusada.'); },
     'tp-cancelar': function (i) { eu().solicitacoes.splice(Number(i), 1); salvar(); desenhar(); avisar('Solicitação cancelada.'); }
   };
@@ -1600,10 +1674,16 @@
   /* ---------- Central de Ajuda ---------- */
   var AJ = { q: '', mod: '', tour: null, timer: null, util: {}, duvida: '' };
   var AJ_TELA = { 'c-inicio': 'o-que-e', 'c-vagas': 'nota-vaga', 'c-perfil': 'quem-ve', 'c-dev': 'avaliacao', 'c-tempo': 'horas', 'c-pessoas': 'organograma' };
+  var AJ_IR = { inicio: ['c-inicio'], vagas: ['c-vagas'], cand: ['c-vagas', '[data-acao="v-aba"][data-id="cand"]'], salvas: ['c-vagas', '[data-acao="v-aba"][data-id="salvas"]'], int: ['c-vagas', '[data-acao="v-aba"][data-id="int"]'], perfil: ['c-perfil', '[data-id="perfil:visao"]'], dados: ['c-perfil', '[data-id="perfil:dados"]'], comp: ['c-dev', '[data-id="dev:comp"]'], pdi: ['c-dev', '[data-id="dev:pdi"]'], metas: ['c-dev', '[data-id="dev:metas"]'], desempenho: ['c-dev', '[data-id="dev:desempenho"]'], tempo: ['c-tempo'], org: ['c-pessoas'], ajuda: ['c-ajuda'] };
+  function ajLink(x) { return x.replace(/\[\[(\w+)\|([^\]]+)\]\]/g, function (_, k, r) { return '<a class="aj-ir" href="#' + AJ_IR[k][0] + '" data-acao="aj-ir" data-id="' + k + '">' + r + '&nbsp;→</a>'; }); }
+  function ajIr(k) {
+    var d = AJ_IR[k]; location.hash = d[0];
+    setTimeout(function () { var b = d[1] && app.querySelector(d[1]); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); window.scrollTo(0, 0); }, 120);
+  }
   function ajArtigo(id) { return AJUDA.filter(function (a) { return a.id === id; })[0]; }
   function ajModulo(id) { return AJUDA_MODULOS.filter(function (m) { return m.id === id; })[0]; }
   function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.passos, (a.regras || []).map(function (r) { return r.join(' '); })).join(' ')); }
+  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); })).join(' ')); }
   function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
   function ajResultados() {
     var q = ajSem(AJ.q.trim()), termos = q.split(/\s+/).filter(function (x) { return x.length > 1; });
@@ -1633,10 +1713,13 @@
       var m = ajModulo(a.m), irmaos = AJUDA.filter(function (x) { return x.m === a.m && x.id !== a.id; });
       corpo = '<p class="aj-voltar"><a class="botao sec mini" href="#c-ajuda">← Voltar à Central de Ajuda</a></p><div class="aj-duas"><article class="painel aj-artigo"><h1 tabindex="-1">' + a.t + '</h1><p class="aj-resumo">' + a.resumo + '</p>' +
         (a.demo ? '<div class="aj-demo"><button type="button" data-acao="aj-tour" data-id="' + a.id + '">▶ Mostrar na tela</button></div>' : '') +
-        (a.antes ? '<h2>Antes de começar</h2><ul>' + a.antes.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
-        '<h2>Passo a passo</h2><ol class="aj-passos">' + a.passos.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
-        (a.regras ? '<h2>Regras e critérios</h2><table class="aj-tabela"><tbody>' + a.regras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
-        (a.exemplo ? '<h2>Exemplo com os seus dados</h2><div class="aj-exemplo">' + ajExemplo(a.exemplo) + '</div>' : '') +
+        (a.oque ? '<h2>O que é</h2>' + a.oque.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '') +
+        ajPainel(a) +
+        (a.antes ? '<h2>Antes de começar</h2><ul>' + a.antes.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ul>' : '') +
+        '<h2>Passo a passo</h2><ol class="aj-passos">' + a.passos.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ol>' +
+        (a.palavras ? '<h2>Palavras que você vai ver</h2><table class="aj-tabela"><tbody>' + a.palavras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        (a.regras ? '<h2>Regras e critérios</h2><table class="aj-tabela"><tbody>' + a.regras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + ajLink(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        (a.exemplo && a.id !== 'metas' ? '<h2>Exemplo com os seus dados</h2><div class="aj-exemplo">' + ajExemplo(a.exemplo) + '</div>' : '') +
         '<div class="aj-util">' + (AJ.util[a.id] ? '<span>Obrigado pela resposta.</span>' : AJ.duvida === a.id ? '<form id="f-aj" data-id="' + a.id + '"><label for="aj-texto">Quer enviar uma dúvida ou registrar uma reclamação? (opcional)</label><textarea id="aj-texto" rows="3" maxlength="600"></textarea><button type="submit" class="mini">Enviar</button></form>' : '<span>Isso respondeu sua dúvida?</span><button type="button" class="sec mini" data-acao="aj-util" data-id="' + a.id + '">Sim</button><button type="button" class="sec mini" data-acao="aj-nao" data-id="' + a.id + '">Não</button>') + '</div></article>' +
         '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
     } else {
@@ -1651,7 +1734,7 @@
   }
   /* demonstração guiada: destaca o elemento na tela de verdade */
   function ajFim() {
-    clearTimeout(AJ.timer); var v = document.getElementById('aj-tour'); if (v) v.remove(); AJ.tour = null;
+    clearTimeout(AJ.timer); var v = document.getElementById('aj-tour'); if (v) v.remove(); if (AJ.tour) fecharJanela(); AJ.tour = null;
   }
   function ajPasso(n) {
     var t = AJ.tour; if (!t) return;
@@ -1668,13 +1751,12 @@
     if (location.hash !== '#' + rota) location.hash = rota;
     setTimeout(function () {
       if (AJ.tour !== t) return;
-      if (p[3]) { var c = app.querySelector(p[3]); if (c && c.getAttribute('aria-pressed') !== 'true') c.click(); }
+      fecharJanela(); if (p[3]) { var c = app.querySelector(p[3] === 'lider' ? '#o-' + eu().lider + ' .o-corpo' : p[3]); if (c && c.getAttribute('aria-pressed') !== 'true') c.click(); }
       setTimeout(function () {
         if (AJ.tour !== t) return;
         var alvo = null;
         p[1].split(',').some(function (s) {
-          var e = document.querySelector(s.trim()), c = e && e.getBoundingClientRect();
-          if (c && c.width > 40 && c.right > 0 && c.left < window.innerWidth) alvo = e;
+          alvo = [].filter.call(document.querySelectorAll(s.trim()), function (e) { var c = e.getBoundingClientRect(); return c.width > 20 && c.height > 0 && c.right > 0 && c.left < window.innerWidth; })[0] || null;
           return !!alvo;
         });
         if (!alvo) alvo = app.querySelector('main');
@@ -1702,15 +1784,23 @@
     if (AJ.tour !== t) return;
     var v = document.getElementById('aj-tour');
     if (!v) { v = document.createElement('div'); v.id = 'aj-tour'; document.body.appendChild(v); }
-    var r = alvo.getBoundingClientRect(), topo = Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
+    var r = alvo.getBoundingClientRect(), topo = r.bottom <= 56 ? Math.max(2, r.top - 4) : Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
     v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
       '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração"><small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><i class="aj-tempo"></i><div><button type="button" class="texto" data-acao="aj-sair">Sair</button><span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
       '<button type="button" class="sec mini aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button>' +
       '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? 'Concluir' : 'Avançar') + '</button></div></div>';
     var balao = v.querySelector('.aj-balao'), h = balao.offsetHeight;
-    var y = base + 12 + h < window.innerHeight ? base + 12 : topo - h - 12 > 56 ? topo - h - 12 : window.innerHeight - h - 12;
+    // o balão nunca cobre o destaque: tenta abaixo, acima, à direita e à esquerda;
+    // se o trecho for alto demais, o destaque encurta para sobrar lugar
+    var w = balao.offsetWidth, W = window.innerWidth, H = window.innerHeight;
+    var esq = Math.max(4, r.left - 6), dir = Math.min(W - 4, r.right + 6), y, x = Math.max(8, Math.min(W - w - 8, r.left));
+    if (base + 12 + h < H) y = base + 12;
+    else if (topo - h - 12 > 56) y = topo - h - 12;
+    else if (dir + 12 + w < W) { x = dir + 12; y = Math.max(60, Math.min(H - h - 8, topo)); }
+    else if (esq - 12 - w > 0) { x = esq - 12 - w; y = Math.max(60, Math.min(H - h - 8, topo)); }
+    else { y = H - h - 8; v.querySelector('.aj-foco').style.height = Math.max(30, y - 10 - topo) + 'px'; }
     balao.style.top = y + 'px';
-    balao.style.left = Math.max(8, Math.min(window.innerWidth - balao.offsetWidth - 8, r.left)) + 'px';
+    balao.style.left = x + 'px';
     t.resta = AJ_TEMPO; t.desde = Date.now();
     if (!t.pausado) AJ.timer = setTimeout(function () { ajPasso(t.n + 1); }, t.resta);
   }
@@ -1719,7 +1809,7 @@
     'aj-util': function (id) { AJ.util[id] = true; AJ.duvida = ''; desenhar(); },
     'aj-nao': function (id) { AJ.duvida = id; desenhar(); var c = document.getElementById('aj-texto'); if (c) c.focus(); },
     'aj-tour': function (id) { AJ.tour = { a: ajArtigo(id), n: 0, pausado: false }; ajPasso(0); },
-    'aj-pausa': ajPausa,
+    'aj-pausa': ajPausa, 'aj-ir': ajIr,
     'aj-avancar': function () { ajPasso(AJ.tour.n + 1); },
     'aj-voltar': function () { ajPasso(AJ.tour.n - 1); },
     'aj-sair': function () { ajFim(); }
@@ -1735,6 +1825,118 @@
   }, true);
   document.addEventListener('input', function (ev) { if (ev.target.id === 'aj-busca') { AJ.q = ev.target.value; document.getElementById('aj-resultados').innerHTML = ajResultados(); } });
 
+  /* ---------- "?" ao lado de cada seção: leva ao artigo que a explica ---------- */
+  var AJ_SECOES = [
+    ['.cab-painel > h2', 'candidatar', 'c-inicio'], ['.v-titulo > h2', 'interesses', 'c-inicio'], ['.v-barra .v-linha:last-child', 'quais-vagas'],
+    ['#pf-sobre h2, #pf-experiencia h2, #pf-formacao h2, #pf-certificacao h2, #pf-idioma h2, #pf-contato h2, #pf-competencias h2', 'partes-perfil'],
+    ['.pf-forca h2', 'completar'], ['#pf-pessoais h2, #pf-pessoais h3.pf-sub, #pf-profissionais h2', 'meus-dados'], ['#pf-privacidade h2', 'quem-ve'],
+    ['#pf-dv-comportamental h2, #pf-dv-tecnica h2', 'avaliacao'], ['.dv-topo .pf-filtros, #pf-sugestoes h2', 'pdi'], ['.dv-placar-num > small', 'metas'],
+    ['.dv-kpis .dv-kpi:first-child > small, #pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
+    ['.tp-kpis .tp-kpi:nth-child(3) > small, #pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['.tp-kpis .tp-kpi:nth-child(4) > small, #pf-tp-pedidos h2', 'ferias'],
+    ['.o-barra', 'organograma']
+  ];
+  function ajSecoes() {
+    if (location.hash.indexOf('#c-ajuda') === 0) return;
+    var por = function (el, id) {
+      if (el.querySelector(':scope > .aj-q')) return;
+      var a = ajArtigo(id), l = document.createElement('a');
+      l.className = 'aj-q'; l.href = '#c-ajuda-' + id;
+      l.setAttribute('aria-label', 'Ajuda: ' + a.t);
+      l.setAttribute('data-dica', 'Ajuda: ' + a.t);
+      l.innerHTML = icone('ajuda');
+      el.appendChild(l);
+    };
+    AJ_SECOES.forEach(function (r) { if (r[2] && location.hash !== '#' + r[2]) return; app.querySelectorAll(r[0]).forEach(function (el) { por(el, r[1]); }); });
+    // seções do detalhe da vaga
+    app.querySelectorAll('main h3.titulo-grupo').forEach(function (el) {
+      var t = el.textContent;
+      if (/Desafios/.test(t)) return;
+      por(el, /Hist/.test(t) ? 'candidatar' : /Compet|Forma/.test(t) ? 'nota-vaga' : 'quais-vagas');
+    });
+  }
+  new MutationObserver(ajSecoes).observe(app, { childList: true, subtree: true });
+  setTimeout(ajSecoes, 0);
+  /* ---------- a informação dentro do artigo: só se sai da Central para editar na tela ---------- */
+  function ajTabela(cab, linhas) {
+    return '<div class="aj-rola"><table class="aj-dados"><thead><tr>' + cab.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      linhas.map(function (l) { return '<tr>' + l.map(function (x, i) { return i ? '<td data-r="' + cab[i] + '">' + x + '</td>' : '<th scope="row">' + x + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function ajBotao(acao, id, texto) { return '<p class="aj-acao"><button type="button" class="sec mini" data-acao="' + acao + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + texto + '</button></p>'; }
+  function ajVazio(t) { return '<p class="pequeno">' + t + '</p>'; }
+  var AJ_PAINEL = {
+    quemve: ['Quem vê cada informação', function () {
+      var cols = ['Você', 'Liderança', 'Colegas', 'RH', 'Nota da vaga'];
+      var marca = function (v) { return v ? '<span class="pf-sim" aria-label="Sim">✓</span>' : '<span class="pf-nao" aria-label="Não">—</span>'; };
+      return '<p class="pf-legenda-prot"><i aria-hidden="true"></i>Dados protegidos por lei</p>' + '<table class="pf-quem-ve"><thead><tr><th>Dado</th>' + cols.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + PF_QUEM.map(function (l) { return '<tr' + (l[6] ? ' class="protegido"' : '') + '><th scope="row">' + l[0] + '</th>' + cols.map(function (x, i) { return '<td data-r="' + x + '">' + marca(l[i + 1]) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+        '<ul class="pf-leis"><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD</a>: os dados têm finalidade definida, só o necessário é usado e nunca para discriminar.</li><li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9029.htm" target="_blank" rel="noopener">Lei 9.029/1995</a>: proíbe discriminar no trabalho por sexo, estado civil, situação familiar ou idade, entre outros motivos.</li></ul>';
+    }],
+    holerite: ['Seu último holerite', function () {
+      var h = D.holerite(eu()), m = h.meses.filter(function (x) { return !x.previsto; }).pop() || h.meses[0];
+      return '<p><b>' + hlMes(m.ref) + '</b></p>' + hlCartoes([['Proventos', m.bruto], ['Descontos', m.total], ['Líquido', m.liquido]]) +
+        '<div class="hl-duas">' + hlLinhas('Proventos', m.ganhos, m.bruto) + hlLinhas('Descontos', m.descontos, m.total) + '</div>' + ajBotao('holerite', '', 'Ver outros meses e o histórico de salários');
+    }],
+    candidaturas: ['Suas candidaturas agora', function () {
+      var l = candidaturasMinhas().filter(ativa);
+      if (!l.length) return ajVazio('Você não tem candidatura em andamento.');
+      return ajTabela(['Vaga', 'Etapa atual'], l.map(function (c) { var v = vaga(c.vaga); return ['<a href="#c-vaga-' + v.id + '">' + esc(v.titulo) + '</a>', vStatus(c)]; }));
+    }],
+    alcance: ['Vagas ao seu alcance hoje', function () {
+      var l = vagasOrdenadas().filter(function (x) { return alcanceDe(x.v) === 'candidatura' && !minhaCandidatura(x.v.id); });
+      if (!l.length) return ajVazio('Nenhuma vaga ao seu alcance agora.');
+      return '<p>Você pode se candidatar a <b>' + l.length + '</b> vagas. As de maior nota:</p>' + ajTabela(['Vaga', 'Área', 'Sua nota'], l.slice(0, 5).map(function (x) { return ['<a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a>', D.areas[x.v.area], x.r.nota === null ? '–' : nota(x.r.nota)]; }));
+    }],
+    interesses: ['Seus interesses hoje', function () {
+      var r = eu().rumo;
+      return ajTabela(['O quê', 'Marcado'], [['Áreas', r.areas.map(function (a) { return D.areas[a]; }).join(', ') || 'Nenhuma'], ['Cargos', r.cargos.join(', ') || 'Todos'], ['Senioridade', r.niveis.join(', ') || 'Todas']]) + ajBotao('rumo', '', 'Editar interesses');
+    }],
+    completar: ['O que falta no seu perfil', function () {
+      var n = pfPendentes(eu()).length;
+      return n ? '<p>Faltam <b>' + n + (n > 1 ? ' itens' : ' item') + '</b>.</p>' + ajBotao('pf-completar', '', 'Completar agora') : '<p>Seu perfil está completo.</p>';
+    }],
+    editardados: ['Corrigir sem sair daqui', function () {
+      return ajBotao('pf-form', 'pessoais', 'Editar dados pessoais') + ajBotao('pf-form', 'rh', 'Pedir correção ao RH');
+    }],
+    comp: ['Suas competências hoje', function () {
+      var p = eu();
+      return ajTabela(['Competência', 'Sua nota', 'Nota do líder'], Object.keys(p.competencias).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); }).map(function (k) {
+        var c = p.competencias[k], lider = c.origem === 'avaliada' ? c.nota : '', eu_ = c.origem === 'avaliada' ? (c.auto || '') : c.nota;
+        return [comp(k), eu_ || '–', lider || 'Aguardando'];
+      }));
+    }],
+    pdi: ['Suas ações de PDI', function () {
+      var p = eu();
+      if (!p.pdi.length) return ajVazio('Você ainda não tem ações.');
+      return ajTabela(['Ação', 'Situação', 'Prazo', 'Feito'], p.pdi.map(function (t) { var a = dvInfo(p, t); return [esc(t), DV_PDI[dvStatusPdi(a)], data(a.fim), a.progresso + '%']; }));
+    }],
+    metas: ['Suas metas e OKRs', function () {
+      var p = eu();
+      var linhas = p.metas.map(function (m) { var v = D.atingimento(m); return [esc(m.objetivo), 'Meta · peso ' + m.peso + '%', v === null ? 'Sem lançamento' : v + '%']; })
+        .concat(p.okrs.map(function (o) { var r = D.okrEmpresa.filter(function (x) { return x.id === o.id; })[0]; return [esc(r.objetivo), 'OKR · ' + DV_META[o.status], o.status === 'validada' ? dvOkrAting(o) + '%' : '–']; }));
+      return linhas.length ? ajTabela(['Objetivo', 'Tipo', 'Alcançado'], linhas) : ajVazio('Nada cadastrado ainda.');
+    }],
+    desempenho: ['Seus resultados por ano', function () {
+      var p = eu(), anos = ['2026'].concat(p.ciclos.map(function (c) { return c.ciclo; }));
+      var ciclos = anos.map(function (a) { return dvDadosCiclo(p, a); }), ultimo = ciclos.filter(function (c) { return c.fechado; })[0];
+      return ajTabela(['Ano', 'Competências', 'Metas', 'OKRs', 'Resultado'], ciclos.map(function (c) { return [c.ano, c.comp ? nota(c.comp) + ' de 4' : '–', c.atingimento === null ? '–' : c.atingimento + '%', c.okr === null ? '–' : c.okr + '%', c.fechado ? c.resultado : 'Em andamento']; })) +
+        (ultimo ? '<p><b>Feedback do líder em ' + ultimo.ano + ':</b> ' + esc(ultimo.feedback) + '</p>' : '');
+    }],
+    ferias: ['Suas férias e solicitações', function () {
+      var p = eu(), f = tpFerias(p);
+      return '<p>Saldo de férias: <b>' + f.saldo + ' dias</b>' + (f.saldo ? ', para usar até <b>' + data(f.vence) + '</b>' : '') + '.</p>' +
+        (p.solicitacoes.length ? ajTabela(['Pedido', 'Dias', 'Situação'], p.solicitacoes.map(function (s) { return [TP_TIPOS[s.tipo], s.dias || '–', TP_STATUS[s.status]]; })) : ajVazio('Nenhuma solicitação ainda.')) +
+        ajBotao('tp-nova', '', '+ Nova solicitação');
+    }],
+    equipe: ['Sua posição na empresa', function () {
+      var p = eu(), l = pessoa(p.lider), time = E.pessoas.filter(function (x) { return x.lider === p.lider && x.id !== p.id; });
+      var nome = function (x) { return '<button type="button" class="texto" data-acao="ver-perfil" data-id="' + x.id + '">' + esc(x.nome) + '</button>'; };
+      return ajTabela(['Quem', 'Nome'], [['Seu líder direto', l ? nome(l) : '–'], ['Colegas de equipe', time.map(nome).join(' · ') || '–']]);
+    }]
+  };
+  var AJ_QUAL = { 'quem-ve': 'quemve', holerite: 'holerite', candidatar: 'candidaturas', 'quais-vagas': 'alcance', interesses: 'interesses', completar: 'completar', 'meus-dados': 'editardados', avaliacao: 'comp', pdi: 'pdi', metas: 'metas', desempenho: 'desempenho', ferias: 'ferias', organograma: 'equipe' };
+  function ajPainel(a) {
+    var x = AJ_PAINEL[AJ_QUAL[a.id]];
+    return x ? '<h2>' + x[0] + '</h2>' + x[1]() : '';
+  }
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
@@ -1830,7 +2032,7 @@
     if (b) b.focus({ preventScroll: true });
   }
   var ACOES = {
-    ajuda: function () { var rota = location.hash.replace('#', ''), id = AJ_TELA[rota] || (/^c-vaga/.test(rota) ? 'quais-vagas' : ''); location.hash = id ? 'c-ajuda-' + id : 'c-ajuda'; },
+    ajuda: function () { AJ.mod = ''; AJ.q = ''; if (location.hash === '#c-ajuda') desenhar(); else location.hash = 'c-ajuda'; },
     menu: function () {
       if (window.matchMedia('(max-width:900px)').matches) document.body.classList.toggle('menu-aberto');
       else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
@@ -2055,9 +2257,9 @@
   };
   var EX_ACAO = {
     'pf-completar': 'Preencher o que falta, um passo de cada vez', 'pf-imp': 'Trazer experiência, formação e idiomas do LinkedIn', 'pf-protege': 'Ver quem enxerga cada dado', 'ver-perfil': 'Ver o perfil profissional', 'holerite': 'Abrir holerite, 12 meses e histórico salarial', 'rumo': 'Escolher áreas, cargos e senioridade de interesse',
-    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Ajuda da tela em que você está', 'avisos': 'Convites e entrevistas', 'trocar': 'Voltar à escolha de perfil', 'menu': 'Abrir ou recolher o menu',
+    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Abrir a Central de Ajuda', 'avisos': 'Convites e entrevistas', 'trocar': 'Voltar à escolha de perfil', 'menu': 'Abrir ou recolher o menu',
     'dv-pdi': 'Criar ou editar uma ação de PDI', 'dv-andamento': 'Informar quanto da ação já foi feito', 'dv-pdi-ver': 'Ver descrição, datas e histórico', 'dv-pdi-ok': 'Aprovar a ação', 'dv-pdi-nao': 'Devolver a ação', 'dv-pdi-enviar': 'Mandar para aprovação do líder', 'dv-meta': 'Criar ou editar uma meta', 'dv-meta-ver': 'Ver indicador, previsto e regras', 'dv-lanc': 'Registrar e corrigir o realizado mês a mês', 'dv-meta-ok': 'Validar a meta', 'dv-meta-nao': 'Devolver a meta', 'dv-meta-enviar': 'Mandar para validação do líder', 'dv-avaliar': 'Dar a nota do líder para a meta', 'dv-okr-novo': 'Escolher um OKR da lista da empresa',
-    'tp-nova': 'Pedir férias, day off, licença ou registrar ausência', 'tp-ajuste': 'Corrigir as marcações deste dia', 'tp-ok': 'Aprovar o pedido', 'tp-nao': 'Recusar o pedido', 'tp-cancelar': 'Desistir do pedido', 'o-foco': 'Mostrar esta pessoa no organograma', 'o-eu': 'Mostrar só a estrutura da sua área', 'fechar': 'Fechar', 'v-salvar': 'Guardar a vaga para ver depois'
+    'tp-escolher-semana': 'Escolher ano, mês e semana', 'tp-escolher-mes': 'Escolher ano e mês', 'tp-nova': 'Pedir férias, day off, licença ou registrar ausência', 'tp-ajuste': 'Corrigir as marcações deste dia', 'tp-ok': 'Aprovar o pedido', 'tp-nao': 'Recusar o pedido', 'tp-cancelar': 'Desistir do pedido', 'o-foco': 'Mostrar esta pessoa no organograma', 'o-eu': 'Mostrar só a estrutura da sua área', 'fechar': 'Fechar', 'v-salvar': 'Guardar a vaga para ver depois'
   };
   var EX_ABA = { 'perfil:visao': 'Como seu perfil aparece', 'perfil:dados': 'Dados pessoais e profissionais', 'perfil:tempo': 'Horas, férias e ausências', 'dev:comp': 'Notas suas e do líder por competência', 'dev:pdi': 'Ações para desenvolver', 'dev:metas': 'Objetivos do ciclo e OKRs', 'dev:desempenho': 'Resultado por ano, apurado pela empresa', cand: 'Vagas em que você se candidatou', int: 'Vagas do que você marcou como interesse', per: 'Vagas do seu nível ou do próximo', todas: 'Todas as vagas abertas', salvas: 'Vagas que você guardou', 'f:todas': 'Mostrar tudo', 'f:avaliada': 'O líder já deu a nota', 'f:aguarda': 'O líder ainda não deu a nota', 'f:falta': 'Você ainda não se avaliou', 'f:desenvolver': 'Nota menor que 3, o esperado', metas: 'Suas metas do ciclo', okrs: 'Objetivos da empresa que você assumiu', mes: 'Um mês por vez', ano: 'Totais e mês a mês', hist: 'Mudanças de salário desde a admissão' };
   var EX_FILTRO = { area: 'Filtrar pela área da vaga', sen: 'Filtrar por Júnior, Pleno ou Sênior', tipo: 'Filtrar por presencial, híbrida ou remota', res: 'Filtrar pela sua nota na vaga', status: 'Filtrar pela etapa da sua candidatura' };
