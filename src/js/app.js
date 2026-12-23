@@ -3,12 +3,12 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v20';
+  var CHAVE = 'talentos-v21';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
   var avisoEl = document.getElementById('aviso');
-  var filtroGrupo = null, busca = '', editando = '', avisoTimer = null;
+  var filtroGrupo = null, editando = '', avisoTimer = null;
   var modoGestor = false, menuFechado = false, abertos = {};
 
   /* ---------- estado ---------- */
@@ -588,54 +588,204 @@
   function equipe(id) {
     return E.pessoas.filter(function (p) { return p.lider === id; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
   }
-  function no(p) {
-    return '<a class="no" href="#c-pessoa-' + p.id + '" style="view-transition-name:p-' + p.id + '">' + avatar(p) +
-      '<span><b>' + esc(p.nome) + (p.id === EU ? ' (você)' : '') + '</b><small>' + esc(p.cargo) + '</small></span></a>';
+  var OT = { eu: '', abertos: {}, areas: [], aberto: false, q: '', foco: '', zoom: 1 };
+  var NIVEIS = [['n1', 'Equipe', 1, 5], ['n2', 'Especialista e coordenação', 6, 6], ['n3', 'Gerência', 7, 7], ['n4', 'Head e diretoria', 8, 9], ['n5', 'Presidência e vice', 10, 11]];
+  function oNivel(p) { var d = M.degrau(p.cargo); return NIVEIS.filter(function (n) { return d >= n[2] && d <= n[3]; })[0] || NIVEIS[0]; }
+  function oTotal(id) { return equipe(id).reduce(function (s, p) { return s + 1 + oTotal(p.id); }, 0); }
+  function oCadeia(p) { var l = []; for (var a = p.lider && pessoa(p.lider); a; a = a.lider && pessoa(a.lider)) l.unshift(a); return l; }
+  function oFocar(id) {
+    var p = pessoa(id); if (!p) return;
+    OT.foco = id; OT.q = ''; OT.areas = []; OT.aberto = false; OT.minha = false;
+    OT.abertos = {};
+    oCadeia(p).forEach(function (a) { OT.abertos[a.id] = true; });
+    if (equipe(p.id).length) OT.abertos[p.id] = true;
   }
-  function resultadosBusca() {
-    var q = busca.trim().toLowerCase();
-    if (!q) return '';
-    var achadas = E.pessoas.filter(function (p) {
-      return [p.nome, p.cargo, D.areas[p.area]].concat(Object.keys(p.competencias).map(comp)).join(' ').toLowerCase().indexOf(q) > -1;
-    }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
-    return achadas.length ? '<p class="pequeno">' + achadas.length + (achadas.length > 1 ? ' pessoas' : ' pessoa') + (achadas.length > 30 ? ', mostrando 30. Digite mais para refinar.' : '') + '</p>' + achadas.slice(0, 30).map(no).join('').replace(/view-transition-name:p-[a-z0-9]+/g, '')
-      : '<p class="sub">Ninguém encontrado. Tente um nome, área, cargo ou competência.</p>';
+  function oVisivel(p) { return !OT.areas.length || OT.areas.indexOf(p.area) > -1 || equipe(p.id).some(oVisivel); }
+  function oEquipe(id) { return equipe(id).filter(oVisivel); }
+  function oChefesDeArea(a) { return E.pessoas.filter(function (p) { var l = p.lider && pessoa(p.lider); return p.area === a && (!l || l.area !== a); }); }
+  function oFiltrar() {
+    OT.abertos = {};
+    if (!OT.areas.length) { oFocar(EU); return; }
+    OT.areas.forEach(function (a) { oChefesDeArea(a).forEach(function (p) { OT.abertos[p.id] = true; oCadeia(p).forEach(function (c) { OT.abertos[c.id] = true; }); }); });
   }
-  function telaPessoas(id) {
-    var p = pessoa(id);
-    if (!p) return naoEncontrado();
-    var chefe = p.lider && pessoa(p.lider);
+  function oCartao(p) {
+    var n = oNivel(p), time = oEquipe(p.id).length, aberto = !!OT.abertos[p.id], apoio = OT.areas.length && OT.areas.indexOf(p.area) < 0;
+    return '<div class="o-cartao ' + n[0] + (p.id === OT.foco ? ' foco' : '') + (apoio ? ' apoio' : '') + '" id="o-' + p.id + '">' +
+      '<button type="button" class="o-corpo" data-acao="ver-perfil" data-id="' + p.id + '" aria-label="Ver perfil de ' + esc(p.nome) + '">' + avatar(p) +
+      '<span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + '</small><small class="o-area">' + D.areas[p.area] + '</small></span>' + (p.id === EU ? '<em>Você</em>' : '') + '</button>' +
+      (time ? '<button type="button" class="o-mais" data-acao="o-abre" data-id="' + p.id + '" aria-expanded="' + aberto + '"' + dica(time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ', ' + oTotal(p.id) + ' no total') + '>' + time + ' ' + (aberto ? '▴' : '▾') + '</button>' : '') + '</div>';
+  }
+  function oRamo(p) {
+    var time = OT.abertos[p.id] ? oEquipe(p.id) : [];
+    if (!time.length) return '<li>' + oCartao(p) + '</li>';
+    // quem não tem equipe fica em coluna, para o desenho caber na tela
+    var coluna = time.every(function (x) { return !oEquipe(x.id).length; });
+    var gestores = time.filter(function (x) { return oEquipe(x.id).length; }), demais = time.filter(function (x) { return !oEquipe(x.id).length; });
+    var filhos = coluna ? '<ul class="o-coluna">' + time.map(oRamo).join('') + '</ul>'
+      : '<ul>' + gestores.map(oRamo).join('') + (demais.length ? '<li class="o-grupo"><ul class="o-coluna solta">' + demais.map(oRamo).join('') + '</ul></li>' : '') + '</ul>';
+    return '<li>' + oCartao(p) + filhos + '</li>';
+  }
+  function oRaizes() { return E.pessoas.filter(function (p) { return !p.lider; }); }
+  function oFiltroArea(areas) {
+    return '<div class="v-pop"><button type="button" class="v-filtro' + (OT.areas.length ? ' on' : '') + '" data-acao="o-pop" aria-expanded="' + OT.aberto + '">' + (OT.areas.length ? 'Área (' + OT.areas.length + ')' : 'Toda a empresa') + ' ▾</button>' +
+      (OT.aberto ? '<ul>' + areas.map(function (a) {
+        var n = E.pessoas.filter(function (p) { return p.area === a; }).length;
+        return '<li><label><input type="checkbox" data-oa="' + a + '"' + (OT.areas.indexOf(a) > -1 ? ' checked' : '') + '>' + D.areas[a] + '<span>' + n + '</span></label></li>';
+      }).join('') + '</ul>' : '') + '</div>' + (OT.areas.length ? '<button type="button" class="texto" data-acao="o-limpar">Limpar</button>' : '');
+  }
+  function oSugestoes() {
+    var q = OT.q.trim().toLowerCase();
+    if (q.length < 2) return '';
+    var l = E.pessoas.filter(function (p) { return [p.nome, p.cargo, D.areas[p.area]].concat(Object.keys(p.competencias).map(comp)).join(' ').toLowerCase().indexOf(q) > -1; });
+    return '<div class="o-sugestoes" role="listbox">' + (l.length ? l.slice(0, 8).map(function (p) {
+      return '<button type="button" data-acao="o-foco" data-id="' + p.id + '">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</small></span></button>';
+    }).join('') + (l.length > 8 ? '<p>e mais ' + (l.length - 8) + '. Digite mais para refinar.</p>' : '') : '<p>Ninguém encontrado.</p>') + '</div>';
+  }
+  // celular: uma coluna, com a liderança acima e a equipe abaixo
+  function oLista() {
+    var item = function (x) {
+      var n = equipe(x.id).length;
+      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" data-acao="o-foco" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small></span>' + (n ? '<i>' + n + ' ▸</i>' : '') + '</button></div>';
+    };
+    // com áreas escolhidas, a liderança acima de cada uma vem antes
+    if (OT.areas.length && !OT.minha) return OT.areas.map(function (a) {
+      return '<h2>' + D.areas[a] + '</h2>' + oChefesDeArea(a).map(function (x) {
+        var acima = oCadeia(x);
+        return (acima.length ? '<div class="o-cadeia">' + acima.map(item).join('') + '</div>' : '') + item(x);
+      }).join('');
+    }).join('');
+    var p = pessoa(OT.foco), cadeia = oCadeia(p), chefe = p.lider && pessoa(p.lider);
     var pares = chefe ? equipe(chefe.id).filter(function (x) { return x.id !== p.id; }) : [];
     var time = equipe(p.id);
-    var meio = Math.ceil(pares.length / 2);
-    var trilha = [];
-    for (var acima = chefe && chefe.lider && pessoa(chefe.lider); acima; acima = acima.lider && pessoa(acima.lider)) {
-      trilha.unshift('<a href="#c-pessoa-' + acima.id + '">' + esc(acima.nome) + '</a>');
-    }
-    moldura('c-pessoas',
-      '<div class="cab-pagina"><h1 tabindex="-1">Central de Pessoas</h1>' + (id !== EU ? '<a class="botao sec mini" href="#c-pessoas">Voltar para mim</a>' : '') + '</div>' +
-      '<input id="busca" type="search" placeholder="Buscar por nome, área, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(busca) + '">' +
-      '<div id="resultado-pessoas" class="resultados">' + resultadosBusca() + '</div>' +
-      '<div class="organograma">' +
-      (trilha.length ? '<p class="pequeno acima">' + trilha.join(' › ') + ' ›</p>' : '') +
-      (chefe ? '<div class="nivel chefe">' + no(chefe) + '</div><div class="tronco" aria-hidden="true"></div>' : '') +
-      '<div class="meio">' + (pares.length ? '<p class="pequeno rotulo-pares">Pares (' + pares.length + ')</p>' : '') +
-      '<div class="pares esquerda">' + pares.slice(0, meio).map(no).join('') + '</div>' +
-      '<section class="cartao foco" style="view-transition-name:p-' + p.id + '">' + avatar(p, true) + '<h2>' + esc(p.nome) + '</h2>' +
-      '<p class="pequeno">' + esc(p.cargo) + '<br>' + D.areas[p.area] + ' · ' + tempoDeCasa(p) + '</p>' +
-      (p.id === EU ? '<a class="botao sec mini" href="#c-perfil">Meu perfil</a>' : '<button type="button" class="mini" data-acao="ver-perfil" data-id="' + p.id + '">Ver perfil</button>') + '</section>' +
-      '<div class="pares direita">' + pares.slice(meio).map(no).join('') + '</div></div>' +
-      (time.length ? '<div class="tronco" aria-hidden="true"></div><p class="pequeno rotulo">Equipe (' + time.length + ')</p><div class="nivel time">' + time.map(no).join('') + '</div>' : '') +
-      '</div>');
+    return (cadeia.length ? '<h2>Liderança</h2><div class="o-cadeia">' + cadeia.map(item).join('') + '</div>' : '') +
+      '<div class="o-atual">' + oCartao(p) + '</div>' +
+      (time.length ? '<h2>Equipe (' + time.length + ')</h2>' + time.map(item).join('') : '') +
+      (pares.length ? '<h2>Pares (' + pares.length + ')</h2>' + pares.map(item).join('') : '');
   }
+  function telaPessoas(id) {
+    if (!pessoa(id)) return naoEncontrado();
+    if (OT.eu !== EU) { OT.eu = EU; oFocar(id); }
+    var antes = app.querySelector('.o-tela'), sx = antes ? antes.scrollLeft : null, sy = antes ? antes.scrollTop : null;
+    var buscando = document.activeElement && document.activeElement.id === 'o-busca';
+    var areas = Object.keys(D.areas).filter(function (a) { return E.pessoas.some(function (p) { return p.area === a; }); });
+    moldura('c-pessoas',
+      '<div class="cab-pagina"><h1 tabindex="-1">Central de Pessoas</h1></div>' +
+      '<section class="o-barra"><div class="o-procura"><input id="o-busca" type="search" placeholder="Buscar por nome, área, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(OT.q) + '"><div id="o-resultado">' + oSugestoes() + '</div></div>' +
+      oFiltroArea(areas) +
+      '<button type="button" class="sec mini" data-acao="o-eu">Minha posição</button>' +
+      '<span class="o-zoom"><button type="button" class="sec mini" data-acao="o-zoom" data-id="-1" aria-label="Diminuir">−</button><b>' + Math.round(OT.zoom * 100) + '%</b><button type="button" class="sec mini" data-acao="o-zoom" data-id="1" aria-label="Aumentar">+</button><button type="button" class="sec mini" data-acao="o-zoom" data-id="0">Ajustar à tela</button></span></section>' +
+      '<ul class="o-legenda">' + NIVEIS.slice().reverse().map(function (n) { return '<li class="' + n[0] + '"><i></i>' + n[1] + '</li>'; }).join('') + '</ul>' +
+      '<div class="o-tela" tabindex="0" aria-label="Organograma"><div class="o-arvore" style="zoom:' + OT.zoom + '"><ul>' + oRaizes().map(oRamo).join('') + '</ul></div></div>' +
+      '<div class="o-lista">' + oLista() + '</div>');
+    var tela = app.querySelector('.o-tela');
+    if (sx !== null) { tela.scrollLeft = sx; tela.scrollTop = sy; } else oCentrar(OT.foco);
+    if (buscando) { var b = document.getElementById('o-busca'); b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); }
+  }
+  function oCentrar(id) {
+    var tela = app.querySelector('.o-tela'), no = tela && tela.querySelector('#o-' + id);
+    if (!no) return;
+    var a = no.getBoundingClientRect(), b = tela.getBoundingClientRect();
+    tela.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+    tela.scrollTop += a.top - b.top - (b.height - a.height) * 0.62;
+  }
+  // mede os cartões em 100% e escolhe o zoom que faz todos caberem
+  function oAjustar() {
+    var tela = app.querySelector('.o-tela');
+    tela.querySelector('.o-arvore').style.zoom = 1;
+    var caixas = [].map.call(tela.querySelectorAll('.o-arvore .o-cartao'), function (c) { return c.getBoundingClientRect(); });
+    var largura = Math.max.apply(null, caixas.map(function (c) { return c.right; })) - Math.min.apply(null, caixas.map(function (c) { return c.left; }));
+    var altura = Math.max.apply(null, caixas.map(function (c) { return c.bottom; })) - Math.min.apply(null, caixas.map(function (c) { return c.top; }));
+    OT.zoom = Math.max(0.5, Math.min(1, Math.floor(Math.min((tela.clientWidth - 40) / largura, (tela.clientHeight - 70) / altura) * 20) / 20));
+    desenhar();
+    tela = app.querySelector('.o-tela');
+    // sempre a partir do topo, para a liderança de cima aparecer
+    oCentrar(OT.areas.length ? oRaizes()[0].id : OT.foco);
+    tela.scrollTop = 0;
+  }
+  document.addEventListener('input', function (ev) { if (ev.target.id === 'o-busca') { OT.q = ev.target.value; document.getElementById('o-resultado').innerHTML = oSugestoes(); } });
+  document.addEventListener('change', function (ev) {
+    var a = ev.target.getAttribute && ev.target.getAttribute('data-oa');
+    if (!a) return;
+    var i = OT.areas.indexOf(a);
+    OT.minha = false;
+    if (i < 0) OT.areas.push(a); else OT.areas.splice(i, 1);
+    var abrir = OT.aberto; oFiltrar(); OT.aberto = abrir; desenhar(); oAjustar();
+  });
+  // Ctrl + rolagem dentro do quadro: aproxima ou afasta mantendo o ponto sob o cursor
+  document.addEventListener('wheel', function (ev) {
+    var tela = ev.ctrlKey && ev.target.closest && ev.target.closest('.o-tela');
+    if (!tela) return;
+    ev.preventDefault();
+    var antes = OT.zoom, depois = Math.max(0.5, Math.min(1.5, Math.round((antes + (ev.deltaY < 0 ? 0.05 : -0.05)) * 100) / 100));
+    if (depois === antes) return;
+    var caixa = tela.getBoundingClientRect(), x = ev.clientX - caixa.left, y = ev.clientY - caixa.top;
+    var px = tela.scrollLeft + x, py = tela.scrollTop + y;
+    OT.zoom = depois;
+    tela.querySelector('.o-arvore').style.zoom = depois;
+    tela.scrollLeft = px * depois / antes - x;
+    tela.scrollTop = py * depois / antes - y;
+    app.querySelector('.o-zoom b').textContent = Math.round(depois * 100) + '%';
+  }, { passive: false });
+  // lista de áreas e sugestões da busca também fecham ao clicar fora ou com Esc
+  function oFecharMenus(alvo) {
+    if (OT.aberto && !(alvo && alvo.closest('.v-pop'))) {
+      OT.aberto = false;
+      [].forEach.call(app.querySelectorAll('.o-barra .v-pop ul'), function (e) { e.remove(); });
+      [].forEach.call(app.querySelectorAll('.o-barra .v-pop [aria-expanded]'), function (e) { e.setAttribute('aria-expanded', 'false'); });
+    }
+    var res = document.getElementById('o-resultado');
+    if (res && !(alvo && alvo.closest('.o-procura'))) res.innerHTML = '';
+  }
+  document.addEventListener('click', function (ev) { oFecharMenus(ev.target); }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') oFecharMenus(null); });
+  document.addEventListener('focusin', function (ev) { if (ev.target.id === 'o-busca') document.getElementById('o-resultado').innerHTML = oSugestoes(); });
+  // arrastar o fundo para navegar
+  var arraste = null;
+  document.addEventListener('pointerdown', function (ev) {
+    var tela = ev.target.closest && ev.target.closest('.o-tela');
+    if (!tela || ev.target.closest('button') || ev.pointerType !== 'mouse') return;
+    arraste = { tela: tela, x: ev.clientX, y: ev.clientY, l: tela.scrollLeft, t: tela.scrollTop };
+    tela.classList.add('arrastando'); ev.preventDefault();
+  });
+  document.addEventListener('pointermove', function (ev) { if (arraste) { arraste.tela.scrollLeft = arraste.l - (ev.clientX - arraste.x); arraste.tela.scrollTop = arraste.t - (ev.clientY - arraste.y); } });
+  document.addEventListener('pointerup', function () { if (arraste) arraste.tela.classList.remove('arrastando'); arraste = null; });
+
+  function oSenioridade(p) {
+    var d = M.degrau(p.cargo);
+    if (d === 6) return /^Especialista/.test(p.cargo) ? 'Especialista' : 'Coordenação';
+    return ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', '', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'][d];
+  }
+  var OI = {
+    email: 'M3 6h18v12H3zM3 7l9 7 9-7', fone: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
+    linkedin: 'M5 9v10M5 5v.01M10 19V9M10 13c0-2 1.500-4 4-4s4 1.500 4 4v6'
+  };
+  function oIcone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + OI[n] + '"/></svg>'; }
   // Só o cartão profissional: sem dados protegidos, resultados, rumo ou candidaturas
   function verPerfil(id) {
-    var p = pessoa(id);
-    abrirJanela(p.nome, '<p class="pequeno">' + esc(p.cargo) + ' · ' + D.areas[p.area] + ' · ' + tempoDeCasa(p) + ' de empresa</p>' +
-      (p.sobre ? '<p>' + esc(p.sobre) + '</p>' : '') +
-      '<h3>Experiência</h3>' + listaHistorico(p) + '<h3>Formação</h3>' + listaFormacao(p) +
-      '<h3>Competências</h3><div class="linha">' + Object.keys(p.competencias).map(function (k) { return '<span class="selo">' + comp(k) + '</span>'; }).join('') + '</div>' +
-      '<div><button type="button" data-acao="fechar">Fechar</button></div>', 'lateral');
+    var p = pessoa(id), c = p.contato, chefe = p.lider && pessoa(p.lider), time = equipe(p.id).length;
+    var contato = function (icone_, rotulo, valor, abre) {
+      return '<li>' + abre + oIcone(icone_) + '<span><small>' + rotulo + '</small><b>' + esc(valor) + '</b></span>' + (abre.indexOf('<a') === 0 ? '</a>' : '</button>') + '</li>';
+    };
+    var grupo = function (titulo, tipo) {
+      var l = Object.keys(p.competencias).filter(function (k) { return D.tipoDe(k) === tipo; });
+      return l.length ? '<h3>' + titulo + '</h3><div class="pf-selos">' + l.map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>' : '';
+    };
+    abrirJanela(p.nome,
+      '<header class="pf-capa ' + oNivel(p)[0] + '"><button type="button" class="pf-x" data-acao="fechar" aria-label="Fechar">×</button></header>' +
+      '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + tempoDeCasa(p) + ' de empresa</p></div>' +
+      '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(p.cargo) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div><div><dt>Senioridade</dt><dd>' + oSenioridade(p) + '</dd></div></dl>' +
+      '<section><h3>Contato</h3><ul class="pf-contato">' +
+      contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') +
+      contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
+      contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
+      '<section><h3>Na organização</h3>' +
+      (chefe ? '<button type="button" class="pf-lider" data-acao="o-foco-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(chefe.cargo) + '</small></span></button>' : '') +
+      '<p class="pequeno">' + (time ? time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ' · ' + oTotal(p.id) + ' no total' : 'Sem equipe direta') + '</p>' +
+      '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
+      (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
+      '<section><h3>Experiência</h3><ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
+      '<section><h3>Formação</h3>' + listaFormacao(p) + '</section>' +
+      '<section>' + grupo('Competências comportamentais', 'comportamental') + grupo('Competências técnicas', 'tecnica') + '</section>', 'lateral perfil-p');
   }
   function acoesItem(tipo, i) {
     return '<span class="linha"><button type="button" class="texto" data-acao="editar" data-id="' + tipo + ':' + i + '">Editar</button>' +
@@ -824,7 +974,7 @@
   function desenhar() {
     var rota = location.hash.replace('#', '') || 'entrada';
     var mudou = rota !== rotaAtual;
-    if (mudou) { editando = ''; busca = ''; }
+    if (mudou) { editando = ''; }
     rotaAtual = rota;
     var m;
     if (rota === 'entrada') telaEntrada();
@@ -881,7 +1031,7 @@
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); busca = ''; abertos = {};
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {};
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -934,6 +1084,19 @@
     'v-limpar': function () { VT.q = ''; VT.f = { area: [], sen: [], tipo: [], res: [] }; VT.pag = 0; VT.aberto = ''; desenhar(); },
     'v-pg': function (id) { VT.pag += Number(id); desenhar(); app.querySelector('.v-itens').scrollTop = 0; },
     'v-salvar': function (id) { var i = E.salvas.indexOf(id); if (i < 0) E.salvas.push(id); else E.salvas.splice(i, 1); salvar(); var noPopup = janela.querySelector('.corpo-vaga'); desenhar(); if (noPopup) janelaVaga(id); avisar(i < 0 ? 'Vaga salva.' : 'Vaga removida das salvas.'); },
+    'o-abre': function (id) {
+      var no = app.querySelector('#o-' + id), antes = no && no.getBoundingClientRect();
+      OT.abertos[id] = !OT.abertos[id]; desenhar();
+      var tela = app.querySelector('.o-tela'), depois = app.querySelector('#o-' + id);
+      if (antes && depois) { var d = depois.getBoundingClientRect(); tela.scrollLeft += d.left - antes.left; tela.scrollTop += d.top - antes.top; }
+    },
+    'o-foco': function (id) { oFocar(id); if (location.hash !== '#c-pessoas') { location.hash = 'c-pessoas'; } else desenhar(); setTimeout(function () { oCentrar(id); }, 30); },
+    'o-eu': function () { oFocar(EU); OT.areas = [eu().area]; OT.minha = true; OT.zoom = 1; if (location.hash !== '#c-pessoas') location.hash = 'c-pessoas'; else desenhar(); setTimeout(function () { oCentrar(EU); }, 30); },
+    'o-zoom': function (id) { if (id === '0') return oAjustar(); OT.zoom = Math.max(0.5, Math.min(1.5, Math.round((OT.zoom + Number(id) * 0.1) * 10) / 10)); desenhar(); oCentrar(OT.foco); },
+    'o-pop': function () { OT.aberto = !OT.aberto; desenhar(); },
+    'o-limpar': function () { OT.areas = []; OT.aberto = false; oFocar(EU); OT.zoom = 1; desenhar(); oCentrar(EU); },
+    'o-linkedin': function () { avisar('Perfil fictício de demonstração: o link não abre.'); },
+    'o-foco-perfil': function (id) { fecharJanela(); ACOES['o-foco'](id); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
@@ -996,17 +1159,12 @@
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') fecharJanela();
-    if (ev.key === 'Enter' && ev.target.id === 'busca') {
-      var a = document.querySelector('#resultado-pessoas a');
-      if (a) a.click();
-    }
   });
   document.addEventListener('toggle', function (ev) {
     var chave = ev.target.getAttribute && ev.target.getAttribute('data-chave');
     if (chave) abertos[chave] = ev.target.open;
   }, true);
   document.addEventListener('input', function (ev) {
-    if (ev.target.id === 'busca') { busca = ev.target.value; document.getElementById('resultado-pessoas').innerHTML = resultadosBusca(); }
   });
   document.addEventListener('change', function (ev) {
     if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; abertos = {}; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
@@ -1060,6 +1218,7 @@
 
   window.addEventListener('hashchange', function () {
     if (!/^#c-vaga/.test(location.hash)) filtroGrupo = null;
+    if (/^#c-pessoa-/.test(location.hash)) oFocar(location.hash.slice(10));
     esconderDica(); fecharJanela();
     var noOrganograma = /^#c-pesso/.test(location.hash) && /^c-pesso/.test(rotaAtual);
     if (noOrganograma && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(desenhar);

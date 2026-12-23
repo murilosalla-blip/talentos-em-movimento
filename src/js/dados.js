@@ -705,6 +705,11 @@
   }
 
 
+  // contatos corporativos fictícios; o domínio .example é reservado e não existe
+  pessoas.forEach(function (p, i) {
+    var apelido = p.nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, '').trim().replace(/ +/g, '.');
+    p.contato = { email: apelido + '@empresa.example', celular: '(11) 90000-' + ('000' + (i + 1)).slice(-4), linkedin: 'linkedin.com/in/' + apelido.replace(/\./g, '-') + '-exemplo' };
+  });
   global.Dados = {
     base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
