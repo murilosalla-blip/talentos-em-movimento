@@ -22,7 +22,7 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 - **R13** A palavra "sigilo" não aparece em tela. Sem avisos com "Desfazer". Sem citar números de artigos de lei.
 - **R14** "Gestor" é quem abriu a vaga; "líder" é a liderança de quem se candidata.
 - **R15** Nada de dado fixo na tela: dados e textos ficam em `dados.js`. Só dados fictícios.
-- **R16** Sem nome de marca em botões.
+- **R16** Sem nome de marca em botões. Exceção autorizada pelo autor (23/12/2026): os botões do LinkedIn.
 - **R17** Gênero, idade, estado civil e filhos nunca entram no matching, e o produto mostra essa garantia e quem vê esses dados.
 
 ## Entrega e privacidade

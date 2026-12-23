@@ -81,7 +81,7 @@ Situação em 23/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | falta |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | parcial |
 | 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | parcial |
-| 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | falta |
+| 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | falta |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | parcial |

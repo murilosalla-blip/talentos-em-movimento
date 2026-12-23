@@ -1240,7 +1240,7 @@
     ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
     ['Contatos pessoais', 1, 0, 0, 1, 0], ['Endereço', 1, 0, 0, 1, 0], ['Contato de emergência', 1, 0, 0, 1, 0],
     ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0], ['Holerite e histórico salarial', 1, 0, 0, 1, 0],
-    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Objetivo de carreira', 1, 1, 0, 1, 0], ['Candidaturas (liderança: se você informar ou na entrevista)', 1, 1, 0, 1, 0], ['Ponto, horas extras e ausências', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0, 1]
+    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Objetivo de carreira', 1, 1, 0, 1, 0], ['Candidaturas (liderança: se você informar ou na entrevista)', 1, 1, 0, 1, 0], ['Ponto, horas extras e ausências (motivo e datas)', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0, 1]
   ];
   PF_QUEM.sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   // estado civil na forma do cadastro; o valor atual nunca some da lista
@@ -1826,7 +1826,7 @@
   function tpRegra(tipo, inicio) {
     inicio = inicio || D.HOJE;
     return { ferias: 'Até 3 períodos: um de 14 dias ou mais e os outros de 5 ou mais. Peça com 30 dias de antecedência e não comece nos 2 dias antes de feriado ou domingo.',
-      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '180 dias (120 da empresa + 60 da Empresa Cidadã)', paternidade: tpDiasFixos('paternidade', inicio) + ' dias (' + (tpDiasFixos('paternidade', inicio) - 15) + ' da empresa + 15 da Empresa Cidadã)', casamento: '3 dias consecutivos.', luto: '2 dias consecutivos.', sangue: '1 dia a cada 12 meses.', exame: 'Até 3 dias a cada 12 meses.', filho: '1 dia por ano, filho de até 6 anos.', outra: 'Seu líder avalia o pedido.' }[tipo];
+      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê o motivo e as datas, não o documento.', maternidade: '180 dias (120 da empresa + 60 da Empresa Cidadã)', paternidade: tpDiasFixos('paternidade', inicio) + ' dias (' + (tpDiasFixos('paternidade', inicio) - 15) + ' da empresa + 15 da Empresa Cidadã)', casamento: '3 dias consecutivos.', luto: '2 dias consecutivos.', sangue: '1 dia a cada 12 meses.', exame: 'Até 3 dias a cada 12 meses.', filho: '1 dia por ano, filho de até 6 anos.', outra: 'Seu líder avalia o pedido.' }[tipo];
   }
   function tpPrevia() {
     var f = document.getElementById('f-tp'); if (!f || f.getAttribute('data-tipo') !== 'pedido') return;
@@ -2466,7 +2466,7 @@
   }
   // código para abrir a plataforma no próprio celular
   function trQr() {
-    dialogo({ titulo: 'Abrir no meu aparelho', icone: 'trocar', corpo: '<div id="tr-qr" aria-live="polite">Gerando o código…</div><p class="dlg-intro">Aponte a câmera do seu aparelho para o código.</p><p class="dlg-intro">É preciso ter o Claude para abrir.</p><p class="tr-link">' + TR_LINK + '</p><div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Fechar</button></div>' });
+    dialogo({ titulo: 'Abrir no meu aparelho', icone: 'trocar', corpo: '<div id="tr-qr" aria-live="polite">Gerando o código…</div><p class="dlg-intro">Aponte a câmera do seu aparelho para o código.</p><p class="tr-link">' + TR_LINK + '</p><div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Fechar</button></div>' });
     var desenhaQr = function () {
       var caixa = document.getElementById('tr-qr'); if (!caixa) return;
       if (!window.qrcode) { caixa.textContent = 'Não foi possível gerar o código. Use o endereço abaixo.'; return; }

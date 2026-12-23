@@ -28,3 +28,11 @@ A pessoa vê a faixa de prontidão e "atende X de Y", sem percentual, ranking ou
 ## Regras em vez de IA ao vivo
 
 O link precisa abrir sem conta, e o matching precisa ser explicável e testável.
+
+## Ausências: a liderança vê o motivo
+
+A liderança direta vê o motivo e as datas de cada ausência, para planejar o trabalho. O documento (atestado, comprovante) fica com o RH.
+
+## Vaga congelada não traz justificativa
+
+Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reservado.
