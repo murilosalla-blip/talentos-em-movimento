@@ -36,6 +36,7 @@ $arquivos = git ls-files --cached --others --exclude-standard
 Pop-Location
 foreach ($a in $arquivos) {
   if ($a -match '\.(pdf|docx?|eml|msg|xlsx?|pptx?)$') { $erros.Add("arquivo que não pode subir: $a"); continue }
+  if (-not (Test-Path -LiteralPath (Join-Path $raiz $a))) { continue } # apagado e ainda não registrado
   if ($a -notmatch '\.(md|js|html|css|ps1|yml|json)$') { continue }
   $t = Ler (Join-Path $raiz $a)
   foreach ($m in [regex]::Matches($t, '[\w.+-]+@[\w-]+(\.[\w-]+)+')) { if ($m.Value -notmatch '\.(example|test)$') { $erros.Add("${a}: e-mail real") } }
