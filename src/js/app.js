@@ -69,6 +69,7 @@
   }
   // nota final no formato da Mereo
   function nota(n) { return n === null ? '–' : n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 }); }
+  var GARANTIA = 'Gênero, idade, estado civil e filhos não contam.';
   function anel(r, vg) {
     if (alcanceDe(vg) !== 'candidatura') {
       var fora = 'Sem nota: esta vaga não está disponível para candidatura no momento.';
@@ -76,7 +77,7 @@
     }
     var v = r.nota === null ? 0 : Math.round(r.nota / 4 * 100);
     var frase = r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' de 4';
-    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica(frase + '. Clique para ver.') + ' aria-label="' + frase + '. Ver competências">' +
+    return '<button type="button" class="anel ' + r.faixa.id + '" data-acao="requisitos" data-id="' + vg.id + '"' + dica(frase + '. ' + GARANTIA + ' Clique para ver.') + ' aria-label="' + frase + '. Ver competências">' +
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle class="valor" cx="18" cy="18" r="15.9" stroke-dasharray="' + v + ' 100"/></svg><b>' + nota(r.nota) + '</b></button>';
   }
   // a nota aparece só nas vagas que aceitam candidatura
@@ -512,7 +513,7 @@
     var grupo = function (titulo, itens) {
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' + itens.map(linha).join('') + '</ul>' : '';
     };
-    abrirJanela(v.titulo, '<p><b>' + (r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' · ' + r.faixa.nome) + '</b></p>' +
+    abrirJanela(v.titulo, '<p><b' + dica(GARANTIA, true) + '>' + (r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' · ' + r.faixa.nome) + '</b></p>' +
       grupo('A desenvolver', r.itens.filter(function (i) { return !i.atende && !i.semAvaliacao; })) +
       grupo('Não informadas', r.itens.filter(function (i) { return i.semAvaliacao; })) +
       grupo('Atende ou supera', r.itens.filter(function (i) { return i.atende; })) +
@@ -829,7 +830,7 @@
       pedacos.map(function (i) {
         return '<span class="pedaco ' + classeNota(i) + '"' + dica(nomeItem(i) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
       }).join('') +
-      '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. Competência não informada conta 0.', true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
+      '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. Competência não informada conta 0. ' + GARANTIA, true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
       contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '"><b>' + c.total + '</b> ' + (c.n ? ESCALA[c.n - 1] : 'Não informada') + '</li>'; }).join('') + '</ul></div>';
     // formação pedida: conta como mais um item da nota
     var formacao = '';
