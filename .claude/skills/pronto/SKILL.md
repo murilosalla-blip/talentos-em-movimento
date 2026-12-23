@@ -1,0 +1,15 @@
+---
+name: pronto
+description: Portão de qualidade antes de dizer que está pronto.
+disable-model-invocation: true
+---
+
+Responder com evidência, item por item. Um "não" significa que não está pronto.
+
+- [ ] Testes com `FALHAS: 0` e `pwsh tools/validar.ps1` sem erros
+- [ ] qa sem achado crítico ou alto, nas três larguras
+- [ ] revisor-ux feito depois do qa
+- [ ] guardiao-do-case aprovou os IDs
+- [ ] Sem repetição de informação, sem caminho sem saída, ida e volta conferidas
+- [ ] O que foi decidido sem pedido está listado para o autor
+- [ ] Data e hora registradas

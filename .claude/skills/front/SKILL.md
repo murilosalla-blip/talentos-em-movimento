@@ -1,0 +1,16 @@
+---
+name: front
+description: Padrões de front-end deste protótipo. Use ao criar ou alterar telas em src/.
+---
+
+# Front-end
+
+JavaScript puro, sem framework e sem etapa de build. `app.js` é um único módulo fechado; `index.html` carrega os scripts.
+
+- Telas por endereço (`#c-inicio`, `#c-vagas`, `#c-perfil`, `#c-dev`…). Abas internas não mudam o endereço: se um atalho levar a uma aba, o voltar precisa retornar à origem (R10).
+- Ações por `data-acao` com delegação de eventos. Não criar `onclick` no HTML.
+- Todo texto vindo de dado passa por `esc()`.
+- Reusar antes de criar: `icone()`, `avatar()`, `dica()` (texto ao passar o mouse), `avisar()` (retorno da ação), `abrirJanela()` / `fecharJanela()`, `salvar()`.
+- Cores pelas variáveis do CSS (`--coral` marca e navegação, `--acao` ação, `--texto`, `--texto2`). Não escrever cor solta quando houver variável.
+- Animação só ao entrar na tela, nunca a cada redesenho; respeitar `prefers-reduced-motion`.
+- Depois de mudar: conferir as três larguras e rodar os testes.

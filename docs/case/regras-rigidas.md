@@ -1,0 +1,31 @@
+# Regras rígidas
+
+Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre reprova a entrega.
+
+## Escopo e decisão
+- **R01** O case manda. Nada é "pronto" sem conferir `requisitos.md`.
+- **R02** Não decidir nem incluir o que não foi pedido (elemento, texto, critério, dado) sem aprovação. Na dúvida, perguntar. Declarar tudo que foi decidido.
+- **R03** Só sugerir com fonte consultada. O que não tiver fonte é declarado como sem fonte.
+- **R04** A Mereo é a base da verdade para termos e regras. Não afirmar sobre a Mereo o que não foi verificado.
+- **R05** Mudança de layout ou tela nova: mockup primeiro; aplicar só depois de aprovado. Correção pequena e direta pode ir direto.
+
+## Qualidade
+- **R06** Antes de dizer pronto: testes, QA e depois revisão de UX, em computador, tablet e celular.
+- **R07** Nenhuma informação repetida na mesma tela.
+- **R08** Cor sempre com legenda ou explicação ao passar o mouse; explicação é padrão, sem esperar pedido.
+- **R09** Mesmos cabeçalhos, espaçamentos e componentes em todos os menus. Botão não muda de lugar quando o conteúdo muda.
+- **R10** Nenhum caminho sem saída. Todo atalho volta para a tela, aba e seleção de origem. Lista e detalhe sempre coerentes, contagens iguais na origem e no destino.
+- **R11** Destaques temporários somem ao clicar fora ou com Esc. Janelas proporcionais ao conteúdo.
+- **R12** Autoexplicativo: textos curtos e gentis; toda ajuda dentro da plataforma (Central de Ajuda).
+
+## Textos e dados
+- **R13** A palavra "sigilo" não aparece em tela. Sem avisos com "Desfazer". Sem citar números de artigos de lei.
+- **R14** "Gestor" é quem abriu a vaga; "líder" é a liderança de quem se candidata.
+- **R15** Nada de dado fixo na tela: dados e textos ficam em `dados.js`. Só dados fictícios.
+- **R16** Sem nome de marca em botões.
+- **R17** Gênero, idade, estado civil e filhos nunca entram no matching, e o produto mostra essa garantia e quem vê esses dados.
+
+## Entrega e privacidade
+- **R18** Nunca subir para o repositório ou o link: materiais do processo seletivo, e-mails, anotações, dossiês, material de terceiros ou dados pessoais reais.
+- **R19** Publicar, compartilhar o link, convidar alguém ou enviar mensagem é ação do autor.
+- **R20** Todo registro de trabalho e de IA leva data e hora.

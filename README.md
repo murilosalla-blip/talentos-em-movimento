@@ -29,3 +29,9 @@ Dados fictícios e cálculo do matching prontos e testados; telas em construçã
 - [Decisões de produto](docs/decisoes.md)
 
 Desenvolvido com apoio de IA (Claude), a partir de especificação.
+
+## Como este projeto é construído
+
+- [Equipe de agentes](docs/agentes.md)
+- [Matriz de requisitos](docs/case/requisitos.md)
+- [Regras rígidas](docs/case/regras-rigidas.md)
