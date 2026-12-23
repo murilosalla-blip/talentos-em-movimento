@@ -970,8 +970,8 @@
     }).join('') + '</tbody></table>';
     abrirJanela('Como protegemos esses dados', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
       '<h3>Quem vê o quê</h3>' + tabela +
-      '<h3>Base legal</h3><ul class="pf-leis"><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD, art. 6º</a>: os dados têm finalidade definida, só o necessário é usado e nunca para discriminar.</li>' +
-      '<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9029.htm" target="_blank" rel="noopener">Lei 9.029/1995, art. 1º</a>: proíbe discriminar no trabalho por sexo, estado civil, situação familiar ou idade, entre outros motivos.</li></ul>', 'pf-janela');
+      '<h3>Base legal</h3><ul class="pf-leis"><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD</a>: os dados têm finalidade definida, só o necessário é usado e nunca para discriminar.</li>' +
+      '<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9029.htm" target="_blank" rel="noopener">Lei 9.029/1995</a>: proíbe discriminar no trabalho por sexo, estado civil, situação familiar ou idade, entre outros motivos.</li></ul>', 'pf-janela');
   }
   function pfReindexar(p, i) {
     ['destaques', 'usadas'].forEach(function (campo_) {
@@ -1525,7 +1525,7 @@
   }
   function tpRegra(tipo) {
     return { ferias: 'Até 3 períodos: um de 14 dias ou mais e os outros de 5 ou mais. Peça com 30 dias de antecedência e não comece nos 2 dias antes de feriado ou domingo.',
-      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '120 dias.', paternidade: '5 dias em 2026 e 10 dias a partir de 2027 (Lei 15.371/2026).', casamento: '3 dias consecutivos (CLT, art. 473).', luto: '2 dias consecutivos (CLT, art. 473).', sangue: '1 dia a cada 12 meses (CLT, art. 473).', exame: 'Até 3 dias a cada 12 meses (CLT, art. 473).', filho: '1 dia por ano, filho de até 6 anos (CLT, art. 473).', outra: 'Seu líder avalia o pedido.' }[tipo];
+      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '120 dias.', paternidade: '5 dias em 2026 e 10 dias a partir de 2027.', casamento: '3 dias consecutivos.', luto: '2 dias consecutivos.', sangue: '1 dia a cada 12 meses.', exame: 'Até 3 dias a cada 12 meses.', filho: '1 dia por ano, filho de até 6 anos.', outra: 'Seu líder avalia o pedido.' }[tipo];
   }
   function tpPrevia() {
     var f = document.getElementById('f-tp'); if (!f || f.getAttribute('data-tipo') !== 'pedido') return;
