@@ -945,6 +945,7 @@
     ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0], ['Holerite e histórico salarial', 1, 0, 0, 1, 0],
     ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Ponto, horas extras e ausências', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0, 1]
   ];
+  PF_QUEM.sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   // cargo é só a função: área e nível têm campo próprio
   function pfCargo(p) { return D.familiaDe(p.cargo); }
   function pfNivel(p) { return D.nivelVisivel(oSenioridade(p)); }
