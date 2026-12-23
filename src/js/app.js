@@ -3,7 +3,7 @@
   'use strict';
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v26';
+  var CHAVE = 'talentos-v27';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -943,7 +943,7 @@
     ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
     ['Contatos pessoais', 1, 0, 0, 1, 0], ['Endereço', 1, 0, 0, 1, 0], ['Contato de emergência', 1, 0, 0, 1, 0],
     ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0], ['Holerite e histórico salarial', 1, 0, 0, 1, 0],
-    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0]
+    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Ponto, horas extras e ausências', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0]
   ];
   // cargo é só a função: área e nível têm campo próprio
   function pfCargo(p) { return D.familiaDe(p.cargo); }
@@ -1290,7 +1290,7 @@
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
   function telaPerfil() {
-    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
+    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados'], ['tempo', 'Gestão do tempo']]) + (PF.perfil === 'dados' ? pfDados() : PF.perfil === 'tempo' ? pfTempo() : pfVisao()) + '</div>');
   }
   function telaDev() {
     moldura('c-dev', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Meu desenvolvimento</h1></div>' + pfAbas('dev', PF.dev, PF_DEV) + (PF.dev === 'pdi' ? pfPdi() : PF.dev === 'metas' ? pfMetas() : PF.dev === 'desempenho' ? pfDesempenho() : pfCompetencias()) + '</div>');
@@ -1411,6 +1411,187 @@
   }
   document.addEventListener('change', function (ev) { if (ev.target.id === 'hl-ref') { HL.ref = ev.target.value; janelaHolerite(); } });
 
+  /* ---------- gestão do tempo ---------- */
+  var TP = { semana: '', mes: '' };
+  var TP_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var TP_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  var TP_TIPOS = { ferias: 'Férias', dayoff: 'Day off de aniversário', atestado: 'Atestado ou consulta', maternidade: 'Licença-maternidade', paternidade: 'Licença-paternidade', casamento: 'Casamento', luto: 'Falecimento de familiar', sangue: 'Doação de sangue', exame: 'Exame preventivo', filho: 'Consulta de filho', outra: 'Outra ausência' };
+  var TP_STATUS = { lider: 'Em análise', aprovada: 'Aprovada', recusada: 'Recusada' };
+  function tpMin(h) { return Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); }
+  function tpBloco(classe, esq, larg, texto) { return '<i class="' + classe + '"' + dica(texto) + ' style="left:' + esq + '%;width:' + larg + '%"></i>'; }
+  function tpHoras(m) { var a = Math.abs(Math.round(m)); return (m < 0 ? '−' : '') + Math.floor(a / 60) + 'h' + ('0' + a % 60).slice(-2); }
+  // o dia: trabalhado, extra (acima de 10 min) e falta, sobre 8 horas
+  function tpDia(p, d) {
+    var m = p.pontos[d], previsto = D.diaUtil(d) ? 480 : 0;
+    if (!m) return { previsto: 0, feito: 0, saldo: 0 };
+    var feito = tpMin(m[1]) - tpMin(m[0]) + (m[3] ? tpMin(m[3]) - tpMin(m[2]) : 0);
+    if (!m[3]) return { previsto: previsto, feito: feito, saldo: 0, aberto: true, marcas: m };
+    var dif = feito - previsto;
+    return { previsto: previsto, feito: feito, saldo: Math.abs(dif) <= 10 ? 0 : dif, marcas: m };
+  }
+  function tpAusencia(p, d) { return p.solicitacoes.filter(function (s) { return s.status !== 'recusada' && s.tipo !== 'ajuste' && s.inicio <= d && s.fim >= d; })[0]; }
+  function tpSegunda(d) { return D.diaMais(d, -((D.diaSemana(d) + 6) % 7)); }
+  function tpFerias(p) {
+    var ano = Number(D.HOJE.slice(0, 4)), aniv = ano + p.admissao.slice(4);
+    if (aniv > D.HOJE) aniv = (ano - 1) + p.admissao.slice(4);
+    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada'; });
+    var tem = D.diaMais(p.admissao, 365) <= aniv;
+    return { saldo: tem ? Math.max(0, 30 - usados.reduce(function (t, s) { return t + s.dias; }, 0)) : 0, vence: D.diaMais((Number(aniv.slice(0, 4)) + 1) + aniv.slice(4), -1), usados: usados, direito: tem, adquire: (Number(aniv.slice(0, 4)) + 1) + aniv.slice(4) };
+  }
+  function tpCartao(rotulo, valor, extra) { return '<div class="painel tp-kpi"><small>' + rotulo + '</small><b>' + valor + '</b>' + extra + '</div>'; }
+  // o que aconteceu no dia e por que ele tem aquela cor
+  function tpExplica(p, d) {
+    var a = tpAusencia(p, d), x = tpDia(p, d), t = data(d) + ' · ';
+    if (a) return t + TP_TIPOS[a.tipo] + ' (' + TP_STATUS[a.status] + ')';
+    if (D.feriados[d]) return t + 'Feriado: ' + D.feriados[d];
+    if (x.marcas) {
+      var m = x.marcas, marcas = m[0] + ' às ' + m[1] + ' e ' + m[2] + ' às ' + (m[3] || '…');
+      return t + marcas + ' · ' + (x.aberto ? 'dia em aberto' : tpHoras(x.feito) + (x.saldo > 0 ? ', ' + tpHoras(x.saldo) + ' de hora extra' : x.saldo < 0 ? ', faltaram ' + tpHoras(-x.saldo) : ', jornada completa'));
+    }
+    return t + (D.diaSemana(d) % 6 ? (d > D.HOJE ? 'Dia útil ainda por vir' : 'Sem marcações') : 'Fim de semana');
+  }
+  function pfTempo() {
+    var p = eu(), mes = D.HOJE.slice(0, 7), feito = 0, previsto = 0, extra = 0, banco = 0;
+    // pedidos gravados antes com outro status voltam para análise; os cancelados saem
+    p.solicitacoes = p.solicitacoes.filter(function (s) { return s.status !== 'cancelada'; });
+    p.solicitacoes.forEach(function (s) { if (!TP_STATUS[s.status]) s.status = 'lider'; });
+    Object.keys(p.pontos).forEach(function (d) {
+      var x = tpDia(p, d); if (x.aberto) return;
+      banco += x.saldo;
+      if (d.slice(0, 7) === mes) { feito += x.feito; previsto += x.previsto; if (x.saldo > 0) extra += x.saldo; }
+    });
+    var f = tpFerias(p), dias = Math.round((new Date(f.vence) - new Date(D.HOJE)) / 864e5);
+    var kpis = '<div class="tp-kpis">' +
+      tpCartao('Trabalhadas em ' + TP_MESES[Number(mes.slice(5)) - 1].toLowerCase(), tpHoras(feito), '<div class="dv-barra"><i style="width:' + Math.min(100, previsto ? feito / previsto * 100 : 0) + '%"></i></div><span>de ' + tpHoras(previsto) + ' previstas até ontem</span>') +
+      tpCartao('Horas extras no mês', tpHoras(extra), '<span>até 2 horas por dia</span>') +
+      tpCartao('Banco de horas', '<em class="' + (banco < 0 ? 'neg' : 'pos') + '">' + (banco > 0 ? '+' : '') + tpHoras(banco) + '</em>', '<span>desde outubro</span>') +
+      tpCartao('Férias disponíveis', f.saldo + ' dias', '<span class="' + (f.saldo && dias < 120 ? 'alerta' : '') + '">' + (f.saldo ? 'Usar até ' + data(f.vence) : 'Novo período em ' + data(f.adquire)) + '</span>') + '</div>';
+    /* semana: cada dia é uma linha do tempo das 7h às 21h */
+    var seg = TP.semana || tpSegunda(D.HOJE), pos = function (h) { return (tpMin(h) - 420) / 840 * 100; };
+    var linhas = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return D.diaMais(seg, n); }).filter(function (d) { return D.diaSemana(d) % 6 || p.pontos[d]; }).map(function (d) {
+      var x = tpDia(p, d), a = tpAusencia(p, d), trilho = '';
+      if (x.marcas) {
+        var m = x.marcas, fim = m[3] || m[2], limite = m[3] && x.saldo > 0 ? pos(m[3]) - x.saldo / 840 * 100 : null;
+        trilho = tpBloco('bloco', pos(m[0]), pos(m[1]) - pos(m[0]), 'Manhã: ' + m[0] + ' às ' + m[1] + ' (' + tpHoras(tpMin(m[1]) - tpMin(m[0])) + ')') + (m[3] ? tpBloco('bloco', pos(m[2]), pos(fim) - pos(m[2]), 'Tarde: ' + m[2] + ' às ' + m[3] + ' (' + tpHoras(tpMin(m[3]) - tpMin(m[2])) + ')') : tpBloco('bloco aberto', pos(m[2]), 6, 'Em aberto desde ' + m[2])) +
+          (limite !== null ? tpBloco('bloco extra', limite, pos(m[3]) - limite, 'Hora extra: ' + tpHoras(x.saldo) + ', até ' + m[3]) : '');
+      } else if (a) trilho = '<span class="faixa ' + a.tipo + '"' + dica(TP_TIPOS[a.tipo] + ': ' + data(a.inicio) + ' a ' + data(a.fim) + ' · ' + TP_STATUS[a.status]) + '>' + TP_TIPOS[a.tipo] + (a.status !== 'aprovada' ? ' · ' + TP_STATUS[a.status] : '') + '</span>';
+      else if (D.feriados[d]) trilho = '<span class="faixa feriado"' + dica('Feriado nacional: ' + D.feriados[d]) + '>Feriado · ' + D.feriados[d] + '</span>';
+      var total = x.marcas ? (x.aberto ? '<b>Em aberto</b>' : '<b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? '<em class="' + (x.saldo < 0 ? 'neg' : 'pos') + '">' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</em>' : '')) : '';
+      return '<button type="button" class="tp-dia' + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '><span class="tp-rotulo">' + TP_DIAS[D.diaSemana(d)] + ' <small>' + d.slice(8) + '/' + d.slice(5, 7) + '</small></span><span class="tp-trilho">' + trilho + '</span><span class="tp-total">' + total + '</span></button>';
+    }).join('');
+    var semana = pfBloco('tp-semana', 'Minha semana', '<button type="button" class="pf-mais" data-acao="tp-semana" data-id="-7" aria-label="Semana anterior">‹</button><span class="tp-periodo">' + data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5) + '</span><button type="button" class="pf-mais" data-acao="tp-semana" data-id="7" aria-label="Próxima semana">›</button>',
+      '<div class="tp-escala"><span></span><span class="tp-horas">' + ['07h', '09h', '11h', '13h', '15h', '17h', '19h', '21h'].map(function (h) { return '<i>' + h + '</i>'; }).join('') + '</span><span></span></div>' + linhas +
+      '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
+    /* calendário do mês */
+    var cm = TP.mes || mes, primeiro = cm + '-01', inicio = D.diaMais(primeiro, -D.diaSemana(primeiro)), celulas = '';
+    for (var d = inicio, n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
+      if (n === 35 && d.slice(0, 7) !== cm) break;
+      var a = tpAusencia(p, d), x = tpDia(p, d), classe = d.slice(0, 7) !== cm ? 'fora' : a ? a.tipo + (a.status !== 'aprovada' ? ' pendente' : '') + ' ausente' : D.feriados[d] ? 'feriado' : x.saldo > 0 ? 'extra' : x.saldo < 0 ? 'falta' : x.marcas ? 'ok' : D.diaSemana(d) % 6 ? '' : 'folga';
+      celulas += '<button type="button" class="' + classe + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '>' + Number(d.slice(8)) + '</button>';
+    }
+    var calendario = pfBloco('tp-mes', TP_MESES[Number(cm.slice(5)) - 1] + ' ' + cm.slice(0, 4), '<button type="button" class="pf-mais" data-acao="tp-mes" data-id="-1" aria-label="Mês anterior">‹</button><button type="button" class="pf-mais" data-acao="tp-mes" data-id="1" aria-label="Próximo mês">›</button>', '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<small>' + s + '</small>'; }).join('') + celulas + '</div><ul class="tp-cores">' + [['ok', 'Jornada completa'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ausente', 'Ausência ou day off'], ['ferias', 'Férias'], ['feriado', 'Feriado'], ['pendente', 'Em análise'], ['hoje', 'Hoje']].map(function (c) { return '<li class="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul>');
+    /* solicitações e time */
+    var lista = p.solicitacoes.map(function (s, i) { return { s: s, i: i }; }).sort(function (a, b) { return a.s.inicio < b.s.inicio ? 1 : -1; }).map(function (o) {
+      var s = o.s, pendente = s.status === 'lider';
+      var botoes = modoGestor && s.status === 'lider' ? '<button type="button" class="mini" data-acao="tp-ok" data-id="' + o.i + '">Aprovar</button><button type="button" class="sec mini" data-acao="tp-nao" data-id="' + o.i + '">Recusar</button>' : !modoGestor && pendente ? '<button type="button" class="texto" data-acao="tp-cancelar" data-id="' + o.i + '">Cancelar</button>' : '';
+      return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + ' dias' : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
+    }).join('');
+    var pedidos = pfBloco('tp-pedidos', 'Minhas solicitações', modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-nova">+ Nova solicitação</button>', lista ? '<ul class="pf-lista tp-pedidos">' + lista + '</ul>' : '<p class="pequeno">Nenhuma solicitação ainda.</p>');
+    return kpis + semana + '<div class="pf-duas meio"><div>' + calendario + '</div><div>' + pedidos + '</div></div>' +
+      '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> agir como líder</span></label>';
+  }
+  function tpJanelaDia(d) {
+    var p = eu(), x = tpDia(p, d), a = tpAusencia(p, d), m = x.marcas;
+    var corpo = m ? '<dl class="dv-dl">' + [['Entrada', m[0]], ['Saída para o intervalo', m[1]], ['Volta', m[2]], ['Saída', m[3] || 'Em aberto']].map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl><p class="pequeno">Trabalhado: <b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? ' · saldo do dia: <b>' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</b>' : '') + '</p>' : '<p>' + (a ? TP_TIPOS[a.tipo] + ' · ' + TP_STATUS[a.status] : D.feriados[d] ? 'Feriado: ' + D.feriados[d] : 'Sem marcações neste dia.') + '</p>';
+    abrirJanela(TP_DIAS[D.diaSemana(d)] + ', ' + data(d), '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo + (m && !modoGestor && m[3] ? '<div class="linha"><button type="button" class="sec mini" data-acao="tp-ajuste" data-id="' + d + '">Pedir ajuste</button></div>' : ''), 'pf-janela');
+  }
+  function tpForm(titulo, tipo, campos, botao) {
+    abrirJanela(titulo, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><form id="f-tp" novalidate data-tipo="' + tipo + '"><div class="campos">' + campos + '</div><div id="tp-previa"></div><p class="erro" id="erro-tp" role="alert"></p><div class="pf-rodape"><span></span><button type="submit">' + botao + '</button></div></form>', 'pf-janela');
+  }
+  function tpNova() {
+    tpForm('Nova solicitação', 'pedido', '<div class="largo"><label for="tipo">Tipo *</label>' + escolha('tipo', Object.keys(TP_TIPOS).map(function (k) { return [k, TP_TIPOS[k]]; }), 'ferias') + '</div>' +
+      campo('Começa em *', 'inicio', entradaTexto('inicio', 'date', '')) + campo('Termina em *', 'fim', entradaTexto('fim', 'date', '')) +
+      '<div class="largo"><label for="obs">Observação</label><input id="obs" name="obs" type="text" maxlength="200"></div>' +
+      '<div class="largo" id="tp-anexo" hidden><label for="anexo">Comprovante (só você e o RH veem)</label><input id="anexo" name="anexo" type="file"></div>', 'Enviar ao líder');
+    tpPrevia();
+  }
+  // dias fixos por lei para cada tipo
+  function tpDiasFixos(tipo, inicio) {
+    if (tipo === 'paternidade') return inicio >= '2029-01-01' ? 20 : inicio >= '2028-01-01' ? 15 : inicio >= '2027-01-01' ? 10 : 5;
+    return { maternidade: 120, casamento: 3, luto: 2, sangue: 1, dayoff: 1, filho: 1 }[tipo] || 0;
+  }
+  function tpRegra(tipo) {
+    return { ferias: 'Até 3 períodos: um de 14 dias ou mais e os outros de 5 ou mais. Peça com 30 dias de antecedência e não comece nos 2 dias antes de feriado ou domingo.',
+      dayoff: 'Um dia por ano, no mês do seu aniversário.', atestado: 'O líder vê só as datas, não o documento.', maternidade: '120 dias.', paternidade: '5 dias em 2026 e 10 dias a partir de 2027 (Lei 15.371/2026).', casamento: '3 dias consecutivos (CLT, art. 473).', luto: '2 dias consecutivos (CLT, art. 473).', sangue: '1 dia a cada 12 meses (CLT, art. 473).', exame: 'Até 3 dias a cada 12 meses (CLT, art. 473).', filho: '1 dia por ano, filho de até 6 anos (CLT, art. 473).', outra: 'Seu líder avalia o pedido.' }[tipo];
+  }
+  function tpPrevia() {
+    var f = document.getElementById('f-tp'); if (!f || f.getAttribute('data-tipo') !== 'pedido') return;
+    var tipo = f.elements.tipo.value, ini = f.elements.inicio.value, fixos = tpDiasFixos(tipo, ini), p = eu();
+    if (fixos && ini) f.elements.fim.value = D.diaMais(ini, fixos - 1);
+    f.elements.fim.readOnly = !!fixos;
+    document.getElementById('tp-anexo').hidden = tipo === 'ferias' || tipo === 'dayoff' || tipo === 'outra';
+    var fim = f.elements.fim.value, html = '<p class="tp-regra">' + tpRegra(tipo) + '</p>';
+    if (ini && fim && fim >= ini) {
+      var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, saldo = tpFerias(p).saldo;
+      html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + ' dias</b></li>' : '') +
+        '</ul>';
+    }
+    document.getElementById('tp-previa').innerHTML = html;
+  }
+  function tpProximoUtil(d) { while (!D.diaUtil(d)) d = D.diaMais(d, 1); return d; }
+  function tpSalvar(f) {
+    var p = eu(), tipo = f.getAttribute('data-tipo').split(':'), v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); };
+    if (tipo[0] === 'ajuste') {
+      if (!v('entrada') || !v('saida') || !v('motivo')) return 'Preencha os campos obrigatórios.';
+      if (v('saida') <= v('entrada')) return 'A saída precisa ser depois da entrada.';
+      p.solicitacoes.push({ tipo: 'ajuste', inicio: tipo[1], fim: tipo[1], dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: [v('entrada'), v('saida')] });
+      return '';
+    }
+    var t = v('tipo'), ini = v('inicio'), fim = v('fim');
+    if (!ini || !fim) return 'Informe as datas.';
+    if (fim < ini) return 'O fim precisa ser depois do início.';
+    var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
+    if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
+    if (t === 'ferias') {
+      var fer = tpFerias(p);
+      if (!fer.direito) return 'Seu primeiro período de férias ainda não foi completado.';
+      if (ini < D.diaMais(D.HOJE, 30)) return 'Peça com pelo menos 30 dias de antecedência (a partir de ' + data(D.diaMais(D.HOJE, 30)) + ').';
+      if (dias > fer.saldo) return 'Seu saldo é de ' + fer.saldo + ' dias.';
+      if (fim > fer.vence) return 'Estas férias precisam terminar até ' + data(fer.vence) + '.';
+      if (dias < 5) return 'Cada período precisa ter pelo menos 5 dias.';
+      if (fer.usados.length >= 3) return 'As férias deste período já estão em 3 partes.';
+      var tem14 = dias >= 14 || fer.usados.some(function (s) { return s.dias >= 14; });
+      if (!tem14 && (fer.saldo - dias < 14 || fer.usados.length === 2)) return 'Um dos períodos precisa ter 14 dias ou mais.';
+      if ([1, 2].some(function (n) { var x = D.diaMais(ini, n); return D.diaSemana(x) === 0 || D.feriados[x]; })) return 'As férias não podem começar nos 2 dias antes de feriado ou domingo.';
+    }
+    if (t === 'dayoff') {
+      if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
+      if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
+    }
+    if (t === 'exame' && dias > 3) return 'São até 3 dias.';
+    p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
+    return '';
+  }
+  var TP_ACOES = {
+    'tp-semana': function (n) { TP.semana = D.diaMais(TP.semana || tpSegunda(D.HOJE), Number(n)); desenhar(); },
+    'tp-mes': function (n) { var m = TP.mes || D.HOJE.slice(0, 7), x = new Date(m + '-15T12:00:00Z'); x.setUTCMonth(x.getUTCMonth() + Number(n)); TP.mes = x.toISOString().slice(0, 7); desenhar(); },
+    'tp-dia': function (d) { tpJanelaDia(d); },
+    'tp-nova': function () { tpNova(); },
+    'tp-ajuste': function (d) { var m = eu().pontos[d]; tpForm('Pedir ajuste de ' + data(d), 'ajuste:' + d, campo('Entrada *', 'entrada', entradaTexto('entrada', 'time', m[0])) + campo('Saída *', 'saida', entradaTexto('saida', 'time', m[3])) + '<div class="largo"><label for="motivo">Justificativa *</label><textarea id="motivo" name="motivo" rows="2" maxlength="200"></textarea></div>', 'Enviar ao líder'); },
+    'tp-ok': function (i) { var p = eu(), s = p.solicitacoes[i]; s.status = 'aprovada'; if (s.tipo === 'ajuste') { p.pontos[s.inicio][0] = s.marcas[0]; p.pontos[s.inicio][3] = s.marcas[1]; } salvar(); desenhar(); avisar('Solicitação aprovada.'); },
+    'tp-nao': function (i) { eu().solicitacoes[i].status = 'recusada'; salvar(); desenhar(); avisar('Solicitação recusada.'); },
+    'tp-cancelar': function (i) { eu().solicitacoes.splice(Number(i), 1); salvar(); desenhar(); avisar('Solicitação cancelada.'); }
+  };
+  document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acao]'); if (b && TP_ACOES[b.getAttribute('data-acao')]) TP_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id')); });
+  document.addEventListener('change', function (ev) { if (ev.target.closest && ev.target.closest('#f-tp')) tpPrevia(); });
+  document.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'f-tp') return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var erro = tpSalvar(ev.target);
+    if (erro) { ev.target.querySelector('#erro-tp').textContent = erro; return; }
+    salvar(); fecharJanela(); desenhar(); avisar('Solicitação enviada.');
+  }, true);
+
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
@@ -1453,7 +1634,7 @@
       '<p><b>Vagas:</b> busque, filtre e salve vagas, e acompanhe suas candidaturas. O resultado (abaixo, dentro ou acima do esperado) vem da nota média nas competências e na formação pedidas.</p>' +
       '<p><b>Editar interesses:</b> o que você deseja. Organiza as vagas, sem mudar o resultado.</p>' +
       '<p><b>Desenvolvimento:</b> competências, PDI, metas, OKRs e desempenho.</p>' +
-      '<p><b>Perfil:</b> sua trajetória e seus dados.</p>' +
+      '<p><b>Perfil:</b> sua trajetória, seus dados e a gestão do tempo: horas, férias e ausências.</p>' +
       '<p><b>Central de Pessoas:</b> o organograma; toque em um nome para ver o perfil.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
       '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');

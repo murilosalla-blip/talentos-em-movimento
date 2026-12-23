@@ -988,3 +988,45 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .dv-comparar tr > th:first-child { text-align:left; font-weight:600; } .dv-comparar tbody th small { display:block; font-weight:400; font-size:.72rem; color:var(--texto2); }
 .dv-comparar .agora { background:#E5F1FB; }
 .dv-mudou { font-size:.76rem; white-space:nowrap; } .dv-mudou .sobe { color:#14703A; font-weight:700; } .dv-mudou .desce { color:#A32A2A; font-weight:700; }
+
+/* gestão do tempo */
+.tp-kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+.tp-kpi { margin:0; padding:14px 16px; display:flex; flex-direction:column; gap:6px; }
+.tp-kpi small { font-size:.72rem; font-weight:700; color:var(--texto2); } .tp-kpi > b { font-size:1.5rem; } .tp-kpi span { font-size:.74rem; color:var(--texto2); } .tp-kpi span.alerta { color:#A35200; font-weight:700; }
+.tp-kpi em, .tp-total em { font-style:normal; } .pos { color:#14703A; } .neg { color:#A32A2A; }
+.tp-periodo { font-size:.82rem; font-weight:700; min-width:96px; text-align:center; }
+.tp-escala, .tp-dia { display:grid; grid-template-columns:78px 1fr 112px; gap:12px; align-items:center; width:100%; }
+.tp-horas { display:flex; justify-content:space-between; font-size:.66rem; color:var(--texto2); } .tp-horas i { font-style:normal; }
+.tp-dia { background:none; border:0; border-top:1px solid var(--borda); border-radius:0; color:var(--texto); padding:8px 0; text-align:left; font-weight:400; min-height:0; }
+.tp-dia:hover { background:#F4F8FD; } .tp-dia.hoje .tp-rotulo { color:var(--acao); }
+.tp-rotulo { font-weight:700; font-size:.82rem; } .tp-rotulo small { display:block; font-weight:400; color:var(--texto2); }
+.tp-trilho { position:relative; height:22px; border-radius:6px; background:repeating-linear-gradient(90deg, #F1F2F5 0 calc(14.2857% - 1px), #E3E4E9 calc(14.2857% - 1px) 14.2857%); overflow:hidden; }
+.tp-trilho .bloco { position:absolute; top:3px; bottom:3px; background:var(--acao); border-radius:4px; }
+.tp-trilho .bloco.extra { background:#E8890C; } .tp-trilho .bloco.aberto { background:repeating-linear-gradient(45deg, var(--acao) 0 4px, #9CC7EE 4px 8px); }
+.tp-trilho .faixa { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:700; background:#EADCF8; color:#5B2A86; }
+.tp-trilho .faixa.ferias { background:#CDEBD8; color:#0F5B2E; } .tp-trilho .faixa.feriado { background:#ECECEF; color:var(--texto2); }
+.tp-total { text-align:right; font-size:.82rem; } .tp-total em { margin-left:8px; font-size:.74rem; font-weight:700; }
+.tp-legenda { list-style:none; margin:12px 0 0; padding:0; display:flex; gap:14px; flex-wrap:wrap; font-size:.72rem; color:var(--texto2); }
+.tp-legenda li::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; background:var(--c); }
+.l-bloco { --c:var(--acao); } .l-extra { --c:#E8890C; } .l-ferias { --c:#CDEBD8; } .l-ausencia { --c:#EADCF8; } .l-feriado { --c:#ECECEF; }
+.tp-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+.tp-cal small { font-size:.66rem; font-weight:700; color:var(--texto2); }
+.tp-cal button { height:34px; min-height:0; padding:0; border:1px solid transparent; border-radius:8px; background:#fff; color:var(--texto); font-weight:600; font-size:.8rem; }
+.tp-cal .fora { visibility:hidden; } .tp-cal .folga { color:#9a9ca5; }
+.tp-cal .ok { background:#E5F1FB; } .tp-cal .extra { background:#FCE6C8; } .tp-cal .falta { background:#FDE8E6; }
+.tp-cal .feriado { background:#ECECEF; color:var(--texto2); } .tp-cal .ausente { background:#EADCF8; color:#5B2A86; } .tp-cal .ferias { background:#CDEBD8; color:#0F5B2E; } .tp-cal .pendente { border:2px dashed #B97A00; }
+.tp-cal .hoje { border:2px solid var(--acao); }
+.tp-pedidos li { align-items:center; } .tp-pedidos .linha { margin-top:6px; }
+.tp-regra { font-size:.76rem; color:var(--texto2); margin:0; }
+.tp-previa { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.tp-previa li { background:var(--fundo); border-radius:8px; padding:8px 10px; } .tp-previa small { display:block; font-size:.68rem; font-weight:700; color:var(--texto2); } .tp-previa b { font-size:.82rem; }
+@media (max-width:900px) {
+  .tp-kpis, .tp-previa { grid-template-columns:1fr 1fr; }
+  .tp-escala, .tp-dia { grid-template-columns:46px 1fr 62px; gap:8px; }
+  .tp-horas i:nth-child(even) { display:none; }
+  .tp-total b { display:block; } .tp-total em { margin:0; display:block; }
+  .tp-trilho .faixa { font-size:.64rem; white-space:nowrap; }
+}
+.tp-cores { list-style:none; margin:12px 0 0; padding:12px 0 0; border-top:1px solid var(--borda); display:flex; gap:10px 16px; flex-wrap:wrap; font-size:.74rem; color:var(--texto2); }
+.tp-cores li::before { content:''; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px; vertical-align:-3px; background:var(--c, #fff); border:var(--b, 1px solid transparent); }
+.tp-cores .ok { --c:#E5F1FB; } .tp-cores .extra { --c:#FCE6C8; } .tp-cores .falta { --c:#FDE8E6; } .tp-cores .ausente { --c:#EADCF8; } .tp-cores .ferias { --c:#CDEBD8; } .tp-cores .feriado { --c:#ECECEF; } .tp-cores .pendente { --b:2px dashed #B97A00; } .tp-cores .hoje { --b:2px solid var(--acao); }

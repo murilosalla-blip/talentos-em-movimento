@@ -805,10 +805,10 @@
       var ref = FOLHA.ano + '-' + ('0' + mes).slice(-2), s = salarioEm(ref + '-28');
       if (!s || p.admissao.slice(0, 7) > ref) continue;
       var ganhos = [], descontos = [], ferias = mes === FOLHA.mesFerias && p.admissao < (FOLHA.ano - 1) + '-07-01';
-      if (ferias) ganhos.push(['Férias (30 dias)', s], ['1/3 de férias', centavos(s / 3)]);
+      if (ferias) ganhos.push(['Salário base', centavos(s / 2)], ['Férias (15 dias)', centavos(s / 2)], ['1/3 de férias', centavos(s / 6)]);
       else ganhos.push(['Salário base', s]);
       ganhos.push(['Auxílio home office', FOLHA.auxilio]);
-      var tributavel = ferias ? centavos(s + s / 3) : s, inss = calcInss(tributavel), irrf = calcIrrf(tributavel, inss, deps);
+      var tributavel = ferias ? centavos(s + s / 6) : s, inss = calcInss(tributavel), irrf = calcIrrf(tributavel, inss, deps);
       descontos.push(['INSS', inss]);
       if (irrf) descontos.push(['IRRF', irrf]);
       descontos.push(['Plano de saúde', FOLHA.descSaude], ['Vale-refeição', FOLHA.descRefeicao]);
@@ -916,7 +916,36 @@
     });
   });
 
+  // Gestão do tempo: marcações e solicitações fictícias; regras da CLT e da Lei 15.371/2026
+  var FERIADOS = { '2026-01-01': 'Confraternização', '2026-04-03': 'Sexta-feira Santa', '2026-04-21': 'Tiradentes', '2026-05-01': 'Dia do Trabalho', '2026-09-07': 'Independência', '2026-10-12': 'Nossa Senhora Aparecida', '2026-11-02': 'Finados', '2026-11-15': 'Proclamação da República', '2026-11-20': 'Consciência Negra', '2026-12-25': 'Natal',
+    '2027-01-01': 'Confraternização', '2027-03-26': 'Sexta-feira Santa', '2027-04-21': 'Tiradentes', '2027-05-01': 'Dia do Trabalho', '2027-09-07': 'Independência', '2027-10-12': 'Nossa Senhora Aparecida', '2027-11-02': 'Finados', '2027-11-15': 'Proclamação da República', '2027-11-20': 'Consciência Negra', '2027-12-25': 'Natal' };
+  function diaMais(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function diaSemana(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay(); }
+  function diaUtil(iso) { var s = diaSemana(iso); return s > 0 && s < 6 && !FERIADOS[iso]; }
+  function hhmm(min) { return ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2); }
+  var INICIO_PONTO = '2026-10-01';
+  pessoas.forEach(function (p, i) {
+    p.solicitacoes = [];
+    var pede = function (tipo, inicio, dias, status, criada) { p.solicitacoes.push({ tipo: tipo, inicio: inicio, fim: diaMais(inicio, dias - 1), dias: dias, status: status, criada: criada, obs: '' }); };
+    if (p.admissao < '2025-03-01') pede('ferias', i % 2 ? '2026-07-06' : '2026-09-14', 15, 'aprovada', '2026-05-20');
+    if (p.id === base.personaInicial) {
+      pede('dayoff', '2026-05-15', 1, 'aprovada', '2026-04-28');
+      pede('atestado', '2026-11-12', 1, 'aprovada', '2026-11-12');
+    } else if (i % 4 === 1) pede('ferias', diaMais('2027-01-11', (i % 5) * 7), 10, i % 8 === 1 ? 'lider' : 'aprovada', '2026-11-30');
+    var fora = {};
+    p.solicitacoes.forEach(function (s) { if (s.status === 'aprovada') for (var d = s.inicio; d <= s.fim; d = diaMais(d, 1)) fora[d] = true; });
+    p.pontos = {};
+    var n = 0;
+    for (var d = INICIO_PONTO; d <= HOJE; d = diaMais(d, 1)) {
+      if (!diaUtil(d) || fora[d]) continue;
+      var k = (n++ * 7 + i * 3) % 11;
+      var entra = 8 * 60 + [0, 12, 3, 25, 8, 45, 2, 15, 30, 5, 18][k], saida = entra + 540 + [0, 35, 4, 65, -20, 2, 110, 8, -5, 45, 3][k];
+      p.pontos[d] = d === HOJE ? [hhmm(entra), '12:00', '13:00', null] : [hhmm(entra), '12:00', '13:00', hhmm(saida)];
+    }
+  });
+
   global.Dados = {
+    feriados: FERIADOS, diaMais: diaMais, diaSemana: diaSemana, diaUtil: diaUtil,
     PRAZO: PRAZO_AVALIACAO, farol: faixaFarol, realizado: realizadoDe, atingimento: atingimentoDe, mediaMetas: mediaPonderada, resultado: resultadoDe, okrEmpresa: OKR_EMPRESA,
     holerite: holerite,
     base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
