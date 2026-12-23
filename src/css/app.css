@@ -707,3 +707,10 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 button.nome-link { display:inline; background:none; border:0; border-radius:2px; padding:0; margin:0; font:inherit; color:var(--acao); text-decoration:underline; text-align:left; }
 button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .o-linha button.o-pessoa { flex:1; justify-content:flex-start; min-width:0; }
+
+/* organograma: diretas, indiretas e total */
+.o-conta { display:grid; grid-template-columns:repeat(3,1fr); margin:0; padding:5px 6px 12px; border-top:1px solid var(--borda); text-align:center; }
+.o-conta dt { font-size:.62rem; color:var(--texto2); }
+.o-conta dd { margin:0; font-size:.82rem; font-weight:700; }
+.o-legenda .o-total { color:var(--texto); }
+.o-legenda li b { color:var(--texto); }

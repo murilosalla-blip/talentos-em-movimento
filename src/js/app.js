@@ -594,6 +594,19 @@
   var NIVEIS = [['n1', 'Equipe', 1, 5], ['n2', 'Especialista e coordenação', 6, 6], ['n3', 'Gerência', 7, 7], ['n4', 'Head e diretoria', 8, 9], ['n5', 'Presidência e vice', 10, 11]];
   function oNivel(p) { var d = M.degrau(p.cargo); return NIVEIS.filter(function (n) { return d >= n[2] && d <= n[3]; })[0] || NIVEIS[0]; }
   function oTotal(id) { return equipe(id).reduce(function (s, p) { return s + 1 + oTotal(p.id); }, 0); }
+  // camadas abaixo da pessoa e o resumo de quem responde a ela
+  function oCamadas(id) { return equipe(id).reduce(function (m, p) { return Math.max(m, 1 + oCamadas(p.id)); }, 0); }
+  function oContagem(id) { var d = equipe(id).length, t = oTotal(id); return { diretas: d, indiretas: t - d, total: t }; }
+  function oResumo() {
+    var lista = E.pessoas.filter(function (p) { return !OT.areas.length || OT.areas.indexOf(p.area) > -1; });
+    var camadas = E.pessoas.filter(function (p) { return !p.lider; }).reduce(function (m, p) { return Math.max(m, 1 + oCamadas(p.id)); }, 0);
+    var onde = OT.areas.length ? OT.areas.map(function (a) { return D.areas[a]; }).join(', ') : 'Toda a empresa';
+    return '<li class="o-total"><b>' + onde + ':</b> ' + lista.length + ' pessoas' + (OT.areas.length ? '' : ' em ' + camadas + ' camadas') + '</li>' +
+      NIVEIS.slice().reverse().map(function (n) {
+        var q = lista.filter(function (p) { return oNivel(p) === n; }).length;
+        return '<li class="' + n[0] + '"><i></i>' + n[1] + ' <b>' + q + '</b></li>';
+      }).join('');
+  }
   function oCadeia(p) { var l = []; for (var a = p.lider && pessoa(p.lider); a; a = a.lider && pessoa(a.lider)) l.unshift(a); return l; }
   function oFocar(id) {
     var p = pessoa(id); if (!p) return;
@@ -615,6 +628,7 @@
     return '<div class="o-cartao ' + n[0] + (p.id === OT.foco ? ' foco' : '') + (apoio ? ' apoio' : '') + '" id="o-' + p.id + '">' +
       '<button type="button" class="o-corpo" data-acao="ver-perfil" data-id="' + p.id + '" aria-label="Ver perfil de ' + esc(p.nome) + '">' + avatar(p) +
       '<span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + '</small><small class="o-area">' + D.areas[p.area] + '</small></span>' + (p.id === EU ? '<em>Você</em>' : '') + '</button>' +
+      (time ? (function (c) { return '<dl class="o-conta"><div><dt>Diretas</dt><dd>' + c.diretas + '</dd></div><div><dt>Indiretas</dt><dd>' + c.indiretas + '</dd></div><div><dt>Total</dt><dd>' + c.total + '</dd></div></dl>'; })(oContagem(p.id)) : '') +
       (time ? '<button type="button" class="o-mais" data-acao="o-abre" data-id="' + p.id + '" aria-expanded="' + aberto + '"' + dica(time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ', ' + oTotal(p.id) + ' no total') + '>' + time + ' ' + (aberto ? '▴' : '▾') + '</button>' : '') + '</div>';
   }
   function oRamo(p) {
@@ -647,7 +661,7 @@
   function oLista() {
     var item = function (x) {
       var n = equipe(x.id).length;
-      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small></span></button>' +
+      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small>' + (n ? '<small>' + n + (n > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(x.id) - n) + ' indiretas · ' + oTotal(x.id) + ' no total</small>' : '') + '</span></button>' +
         (n ? '<button type="button" class="o-ir" data-acao="o-foco" data-id="' + x.id + '" aria-label="Ver a equipe de ' + esc(x.nome) + '">' + n + ' ▸</button>' : '') + '</div>';
     };
     // com áreas escolhidas, a liderança acima de cada uma vem antes
@@ -677,7 +691,7 @@
       oFiltroArea(areas) +
       '<button type="button" class="sec mini" data-acao="o-eu">Minha posição</button>' +
       '<span class="o-zoom"><button type="button" class="sec mini" data-acao="o-zoom" data-id="-1" aria-label="Diminuir">−</button><b>' + Math.round(OT.zoom * 100) + '%</b><button type="button" class="sec mini" data-acao="o-zoom" data-id="1" aria-label="Aumentar">+</button><button type="button" class="sec mini" data-acao="o-zoom" data-id="0">Ajustar à tela</button></span></section>' +
-      '<ul class="o-legenda">' + NIVEIS.slice().reverse().map(function (n) { return '<li class="' + n[0] + '"><i></i>' + n[1] + '</li>'; }).join('') + '</ul>' +
+      '<ul class="o-legenda">' + oResumo() + '</ul>' +
       '<div class="o-tela" tabindex="0" aria-label="Organograma"><div class="o-arvore" style="zoom:' + OT.zoom + '"><ul>' + oRaizes().map(oRamo).join('') + '</ul></div></div>' +
       '<div class="o-lista">' + oLista() + '</div>');
     var tela = app.querySelector('.o-tela');
@@ -783,7 +797,7 @@
       contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
       '<section><h3>Na organização</h3>' +
       (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(chefe.cargo) + '</small></span></button>' : '') +
-      '<p class="pequeno">' + (time ? time + (time > 1 ? ' pessoas diretas' : ' pessoa direta') + ' · ' + oTotal(p.id) + ' no total' : 'Sem equipe direta') + '</p>' +
+      '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
       '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
       '<section><h3>Experiência</h3><ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
