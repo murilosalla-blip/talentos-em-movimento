@@ -154,29 +154,44 @@
 
   /* ---------- boas-vindas ---------- */
   var bvParar = null;
+  var BV_MARCA = '<svg class="bv-m" viewBox="0 0 48 32" aria-hidden="true">' +
+      '<defs><linearGradient id="bv-g" gradientUnits="userSpaceOnUse" x1="0" y1="32" x2="48" y2="0">' +
+      '<stop offset="0" stop-color="#FF4D2E"><animate attributeName="stop-color" values="#FF4D2E;#FF8A4C;#8B5CF6;#FF4D2E" dur="7s" repeatCount="indefinite"/></stop>' +
+      '<stop offset="1" stop-color="#FF9A62"><animate attributeName="stop-color" values="#FF9A62;#FF5C39;#FF5C39;#FF9A62" dur="7s" repeatCount="indefinite"/></stop></linearGradient></defs>' +
+      '<path class="fita" pathLength="100" fill="none" stroke="url(#bv-g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" d="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
+      '<animate attributeName="d" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"' +
+      'values="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 12 6 3 13 3C20 3 21 16 24 25C27 19 29 9 35 9C41 9 44 17 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 17 7 9 13 9C19 9 21 19 24 25C27 16 28 3 35 3C42 3 44 12 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
+      '</path>' +
+      '<path class="luz" pathLength="100" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="12 88" d="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27">' +
+      '<animate attributeName="stroke-dashoffset" from="12" to="-100" dur="2.4s" repeatCount="indefinite"/>' +
+      '<animate attributeName="d" dur="3.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1;.4 0 .6 1"' +
+      'values="M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 12 6 3 13 3C20 3 21 16 24 25C27 19 29 9 35 9C41 9 44 17 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27;M4 27C4 17 7 9 13 9C19 9 21 19 24 25C27 16 28 3 35 3C42 3 44 12 44 27;M4 27C4 14 7 5 14 5C21 5 22 17 24 25C26 17 27 5 34 5C41 5 44 14 44 27"/>' +
+      '</path>' +
+      '</svg>';
   function telaEntrada() {
-    var b = D.base.boasVindas, cores = ['var(--coral)', '#A78BFA'], tempos = [[4.6, -1], [5.4, -3], [6.2, -2], [5.8, -4], [4.9, 0], [6.6, -5]];
+    var b = D.base.boasVindas, cores = ['var(--coral)', '#A78BFA'];
     document.body.className = 'sem-menu bv-corpo';
     app.innerHTML = '<canvas class="bv-ceu" aria-hidden="true"></canvas><div class="bv-aura a" aria-hidden="true"></div><div class="bv-aura b" aria-hidden="true"></div>' +
-      '<div class="bv"><header class="bv-topo bv-surge"><div class="bv-marca"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="none" stroke="#FF5C39" stroke-width="2"/><path d="M10 22l7-7 3 3 5-6M20 12h5v5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Talentos em Movimento</div>' +
-      '<button type="button" class="bv-ajuda" data-acao="ajuda">? Ajuda</button></header>' +
+      '<div class="bv"><header class="bv-topo bv-surge"><div class="bv-marca">' + BV_MARCA + '<span>talentos <i>em</i> movimento</span></div></header>' +
       '<div class="bv-palco" role="main"><div class="bv-miolo"><h1 tabindex="-1" class="bv-surge" style="--a:.15s" aria-label="' + esc(b.titulo.join(' ') + ' ' + b.frases[0]) + '">' +
       b.titulo.map(function (l) { return '<span class="linha" aria-hidden="true">' + l + '</span>'; }).join('') +
       '<span class="troca" aria-hidden="true"><span class="bv-palavra">' + b.frases[0] + '</span><span class="cursor"></span></span></h1>' +
-      '<p class="bv-surge" style="--a:.3s">' + b.sub + '</p>' +
-      '<div class="bv-surge bv-acao" style="--a:.45s"><button type="button" class="bv-entrar" id="bv-entrar">Acessar <b aria-hidden="true">→</b></button></div></div>' +
+      '<div class="bv-surge bv-acao" style="--a:.4s"><button type="button" class="bv-entrar">Acessar <b aria-hidden="true">→</b></button></div>' +
+      '<p class="bv-legenda" aria-live="polite"></p></div>' +
       '<div class="bv-voos" aria-label="O que você encontra">' + b.menus.map(function (m, i) {
-        return '<div class="bv-voo v' + (i + 1) + '" style="--c:' + cores[(i % 2 + (i > 2 ? 1 : 0)) % 2] + '; --t:' + tempos[i][0] + 's; --d:' + tempos[i][1] + 's"><button type="button" aria-expanded="false"><span><i></i>' + m[0] + '</span><small><em>' + m[1] + '</em></small></button></div>';
-      }).join('') + '</div></div>' +
-      '<footer>Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div><div class="bv-cortina"></div>';
+        return '<div class="bv-voo" style="--c:' + cores[i % 2] + '"><button type="button" aria-expanded="false"><span><u></u>' + m[0] + '</span><small><em>' + m[1] + '</em></small></button></div>';
+      }).join('') + '</div></div></div>';
     bvLigar();
   }
   function bvLigar() {
     if (bvParar) bvParar.abort();
     var parar = bvParar = new AbortController(), sinal = { signal: parar.signal };
   var parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var tela = app.querySelector('.bv-ceu'), g = tela.getContext('2d'), L = 0, A = 0, estrelas = [], arco = [];
+  var tela = app.querySelector('.bv-ceu'), g = tela.getContext('2d'), L = 0, A = 0, estrelas = [], arco = [], erupcoes = [], proxima = 1;
   var rato = { x: -999, y: -999, ax: 0, ay: 0 }, ondas = [];
+  if (parado) { [].forEach.call(app.querySelectorAll('.bv-marca animate'), function (a) { a.remove(); }); app.querySelector('.bv-marca .luz').remove(); }
+  var bv = app.querySelector('.bv'), palco = app.querySelector('.bv-palco'), miolo = app.querySelector('.bv-miolo'), cartoes = [].slice.call(app.querySelectorAll('.bv-voo'));
+  var orbita = null, giro = 0, antes = 0, segura = false;
 
   function montar() {
     var d = Math.min(window.devicePixelRatio || 1, 2);
@@ -186,28 +201,136 @@
     estrelas = []; for (var i = 0; i < n; i++) estrelas.push({ x: Math.random() * L, y: Math.random() * A, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25, r: Math.random() * 1.6 + .4, cor: Math.random() < .3 ? '255,92,57' : Math.random() < .5 ? '167,139,250' : '255,255,255' });
     var m = L < 620 ? 700 : 1700;
     arco = []; for (var j = 0; j < m; j++) arco.push({ a: Math.random(), p: Math.pow(Math.random(), 2.4), r: Math.random() * 1.3 + .4, f: Math.random() * 6.28 });
+    medirOrbita();
   }
 
+  // a órbita só existe quando os cartões cabem em volta do texto sem encobrir nada
+  function medirOrbita() {
+    bv.classList.add('orbita'); cartoes.forEach(function (c) { c.style.transform = ''; });
+    var P = palco.getBoundingClientRect(), M = miolo.getBoundingClientRect(), meiaL = 110, meiaA = 24;
+    var rx = P.width / 2 - meiaL - 6, ry = P.height / 2 - meiaA - 6;
+    var minX = M.width / 2 + meiaL + 10, minY = M.height / 2 + meiaA + 16;
+    if (rx >= minX && ry >= minY) orbita = { rx: rx, ry: ry, A: minX, B: minY };
+    else { orbita = null; bv.classList.remove('orbita'); }
+    girar(0);
+  }
+  function girar(dt) {
+    if (!orbita) return;
+    if (!segura && !parado) giro += dt * 6.283 / 55;
+    cartoes.forEach(function (c, i) {
+      var a = giro - Math.PI / 2 - .6 + i * 6.283 / cartoes.length, x = orbita.rx * Math.cos(a), y = orbita.ry * Math.sin(a);
+      var f = Math.max(1, 1 / Math.max(Math.abs(x) / orbita.A, Math.abs(y) / orbita.B)); x *= f; y *= f;
+      // acima do texto o cartão abre para cima; abaixo, para baixo
+      c.style.transform = 'translate(' + x + 'px,' + y + 'px) translate(-50%,' + (y < -40 ? 'calc(-100% + 24px)' : '-24px') + ')';
+    });
+  }
+
+  // clicar na bola força uma explosão; cliques seguidos somam força
+  var bola = null, cliques = 0, ultimo = 0;
+  function naBola(ev) { return bola && !ev.target.closest('button, a, .bv-voo') && Math.hypot(ev.clientX - bola.cx, ev.clientY - bola.cy) <= bola.raio + 14; }
+  window.addEventListener('pointerdown', function (ev) {
+    if (parado || !naBola(ev)) return;
+    var s = performance.now() / 1000; cliques = s - ultimo < 1.1 ? Math.min(7, cliques + 1) : 1; ultimo = s;
+    erupcao(bola.abre, s, Math.atan2(ev.clientY - bola.cy, ev.clientX - bola.cx), 1 + (cliques - 1) * .17);
+    var e = erupcoes[erupcoes.length - 1]; e.dur = 4.4; e.t = s - e.dur * .09; proxima = Math.max(proxima, s + 2.5);
+  }, sinal);
+  window.addEventListener('pointermove', function (ev) { document.body.style.cursor = !parado && naBola(ev) ? 'pointer' : ''; }, sinal);
+  function sorte(a, b) { return a + Math.random() * (b - a); }
+  // protuberância solar: um feixe de arcos de plasma entre dois pés, que incha, se torce e se solta
+  // explosão que vem de dentro: o núcleo aquece, a superfície incha, o plasma rompe e parte dele volta a mergulhar
+  function erupcao(abre, s, onde, forca) {
+    forca = forca || 1;
+    var ang = onde === undefined ? -Math.PI / 2 + sorte(-.7, .7) * abre : onde, larg = sorte(55, 105) * (1 + (forca - 1) * .45), alto = sorte(95, 185) * (1 + (forca - 1) * .7), pende = sorte(-80, 80), veios = [], parts = [];
+    var n = Math.round(sorte(5, 8) * Math.min(1.4, forca)), total = Math.round((L < 620 ? 220 : 460) * Math.min(1.35, forca));
+    for (var i = 0; i < n; i++) {
+      var solta = Math.random() < .35, lado = Math.random() < .5 ? -1 : 1;
+      veios.push({
+        l0: sorte(-22, 22), d0: sorte(55, 105),                               // nasce um pouco para dentro da bola
+        a1: sorte(-70, 70), h1: alto * sorte(.5, 1.25),
+        a2: pende + lado * sorte(20, 130), h2: alto * sorte(.55, 1.45),
+        l1: solta ? pende + lado * sorte(80, 200) : lado * sorte(30, 110),
+        d1: solta ? -alto * sorte(.5, 1.1) : sorte(45, 110),                  // solta: segue para fora; senão volta para dentro
+        f: sorte(0, 6.28), vem: sorte(0, .14)
+      });
+    }
+    for (var j = 0; j < total; j++) parts.push({ v: j % n, nasce: Math.pow(Math.random(), 1.3) * .5, vida: sorte(.3, .46), jx: sorte(-1, 1), jy: sorte(-1, 1), r: Math.random() * 1.3 + .4, f: sorte(0, 6.28) });
+    erupcoes.push({ ang: ang, t: s, dur: sorte(5, 6.5), larg: larg, alto: alto, forca: forca, veios: veios, parts: parts });
+    if (erupcoes.length > 5) erupcoes.shift();
+  }
+  function suave(v) { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); }
+  // quanto a superfície está quente: sobe antes da explosão e esfria devagar
+  function inchaco(k) { return suave(k / .2) * (1 - suave((k - .38) / .55)); }
+  function desenharErupcoes(cx, cy, raio, s) {
+    erupcoes.forEach(function (e) {
+      var nx = Math.cos(e.ang), ny = Math.sin(e.ang), bx = cx + nx * raio, by = cy + ny * raio, k = (s - e.t) / e.dur;
+      if (k <= 0 || k >= 1) return;
+      var calor = inchaco(k) * Math.min(1.5, e.forca);
+      // o brilho vem de baixo da superfície
+      var gx = bx - nx * 55, gy = by - ny * 55, rg = e.larg * 1.7;
+      var luzN = g.createRadialGradient(gx, gy, 0, gx, gy, rg);
+      luzN.addColorStop(0, 'rgba(255,185,110,' + calor * .46 + ')'); luzN.addColorStop(.45, 'rgba(255,100,50,' + calor * .18 + ')'); luzN.addColorStop(1, 'rgba(255,70,35,0)');
+      g.fillStyle = luzN; g.fillRect(gx - rg, gy - rg, rg * 2, rg * 2);
+      e.parts.forEach(function (d) {
+        var v = e.veios[d.v], u = (k - .1 - v.vem - d.nasce * .8) / d.vida;
+        if (u <= 0 || u >= 1) return;
+        // cada ponto deixa um rastro curto, para o movimento parecer um fluxo
+        for (var c = 0, rastro = erupcoes.length > 3 ? 2 : 3; c < rastro; c++) {
+          var q = u - c * .028; if (q <= 0) break;
+          q = Math.pow(q, .85);
+          var m = 1 - q, abrir = Math.sin(Math.PI * Math.min(1, q * 1.1));
+          var lado = m * m * m * v.l0 + 3 * m * m * q * v.a1 + 3 * m * q * q * v.a2 + q * q * q * v.l1;
+          var alto = m * m * m * -v.d0 + 3 * m * m * q * v.h1 + 3 * m * q * q * v.h2 + q * q * q * -v.d1;
+          lado += d.jx * (3 + 13 * abrir * q) + Math.sin(q * 7 + v.f + s * 1.6) * 9 * q;
+          alto += d.jy * (3 + 9 * abrir * q) + Math.cos(q * 6 + v.f + s * 1.3) * 6 * q;
+          var px = bx - ny * lado + nx * alto, py = by + nx * lado + ny * alto;
+          if (py > A + 4) continue;
+          var perto = Math.max(0, 1 - Math.hypot(px - rato.x, py - rato.y) / 150);
+          var dentro = alto < 0 ? .55 + .45 * Math.max(0, 1 + alto / 140) : 1, quente = Math.max(0, 1 - Math.abs(alto) / 90);
+          var luz = dentro * Math.min(1, u * 7) * (1 - suave((q - .62) / .38)) * (.62 + .25 * Math.sin(s * 3 + d.f)) * (1 - c * .3) + perto * .5;
+          g.fillStyle = 'rgba(255,' + Math.round(112 + quente * 80 + perto * 80) + ',' + Math.round(70 + quente * 55 + perto * 100) + ',' + Math.min(1, luz) + ')';
+          g.beginPath(); g.arc(px, py - perto * 14, d.r * (1 - c * .22) + perto * 1.4, 0, 6.29); g.fill();
+        }
+      });
+    });
+  }
   function quadro(t) {
-    if (!tela.isConnected) { parar.abort(); return; }
+    var s = t / 1000, dt = antes ? Math.min(.05, s - antes) : 0; antes = s;
+    if (!tela.isConnected) { parar.abort(); document.body.style.cursor = ''; return; }
     g.clearRect(0, 0, L, A);
-    var s = t / 1000;
-    // horizonte de pontos, como um mundo girando no rodapé
     var raio = Math.max(L * .85, 620), cx = L / 2 + rato.ax * 18, cy = A + raio - A * .17 + rato.ay * 8;
     var brilho = g.createRadialGradient(cx, cy - raio, 0, cx, cy - raio, L * .55);
     brilho.addColorStop(0, 'rgba(255,92,57,.30)'); brilho.addColorStop(1, 'rgba(255,92,57,0)');
     g.fillStyle = brilho; g.fillRect(0, 0, L, A);
     var abre = Math.asin(Math.min(1, (L / 2 + 80) / raio));
+    bola = { cx: cx, cy: cy, raio: raio, abre: abre };
     for (var j = 0; j < arco.length; j++) {
-      var q = arco[j], ang = -Math.PI / 2 - abre + (((q.a + s * .008) % 1) * 2 * abre), rr = raio - q.p * 150;
+      var q = arco[j], ang = -Math.PI / 2 - abre + (((q.a + s * .028) % 1) * 2 * abre), rr = raio - q.p * 150, calor = 0;
+      var voo = 0, deriva = 0, rnd = (q.f * 7.31) % 1, rnd2 = (q.f * 3.77) % 1;
+      for (var w = 0; w < erupcoes.length; w++) {
+        var er = erupcoes[w], dist = (ang - er.ang) * raio / er.larg;
+        if (dist > -2.5 && dist < 2.5) {
+          var kk = (s - er.t) / er.dur, forca = Math.exp(-dist * dist) * inchaco(kk) * er.forca;
+          calor += forca; rr += forca * (30 + 7 * Math.sin(q.f + s * 4)) * (1 - q.p * .5);
+          var u = (kk - .12 - rnd2 * .1) / .66;
+          if (u > 0 && u < 1) {
+            var salto = Math.sin(Math.PI * Math.pow(u, .72)) * Math.exp(-dist * dist * .8);
+            voo += salto * Math.pow(rnd, 2) * 135 * er.forca; deriva += salto * ((rnd2 - .5) * 110 + dist * 26) * er.forca; calor += salto * rnd * .5;
+          }
+        }
+      }
+      // vários cliques somam, mas com teto: os pontos não podem virar bolas nem sumir da tela
+      calor = Math.min(calor, 1.6); voo = Math.min(voo, 210); deriva = Math.max(-170, Math.min(170, deriva)); rr += voo; ang += deriva / raio;
       var x = cx + Math.cos(ang) * rr, y = cy + Math.sin(ang) * rr;
       if (y > A + 4) continue;
       var perto = Math.max(0, 1 - Math.hypot(x - rato.x, y - rato.y) / 150);
-      var luz = (1 - q.p) * (.35 + .25 * Math.sin(s * 2 + q.f)) + perto;
-      g.fillStyle = 'rgba(255,' + Math.round(120 + perto * 110) + ',' + Math.round(80 + perto * 130) + ',' + Math.min(1, luz) + ')';
-      g.beginPath(); g.arc(x, y - perto * 14, q.r + perto * 1.6, 0, 6.29); g.fill();
+      var luz = (1 - q.p) * (.35 + .25 * Math.sin(s * 2 + q.f)) + perto + calor * .7;
+      g.fillStyle = 'rgba(255,' + Math.round(120 + perto * 110 + Math.min(1, calor) * 80) + ',' + Math.round(80 + perto * 130 + Math.min(1, calor) * 45) + ',' + Math.min(1, luz) + ')';
+      g.beginPath(); g.arc(x, y - perto * 14, q.r + perto * 1.6 + calor * .5, 0, 6.29); g.fill();
     }
-    // pontos que se ligam perto do ponteiro: pessoas se conectando
+    // explosões solares: de tempos em tempos, filamentos saltam do horizonte
+    if (!parado && s > proxima) { erupcao(abre, s); proxima = s + sorte(2.2, 4); }
+    erupcoes = erupcoes.filter(function (e) { return s - e.t < e.dur; });
+    desenharErupcoes(cx, cy, raio, s);
     var ligados = [];
     for (var i = 0; i < estrelas.length; i++) {
       var e = estrelas[i];
@@ -224,35 +347,59 @@
       for (var z = k + 1; z < ligados.length; z++) { var o = ligados[z]; if (Math.hypot(p[0] - o[0], p[1] - o[1]) < 110) { g.strokeStyle = 'rgba(167,139,250,' + Math.min(p[2], o[2]) * .7 + ')'; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(o[0], o[1]); g.stroke(); } }
     });
     ondas = ondas.filter(function (o) { var r = (s - o.t) * 420; if (r < 0 || r > 320) return r < 0; g.strokeStyle = 'rgba(255,255,255,' + (1 - r / 320) * .35 + ')'; g.beginPath(); g.arc(o.x, o.y, r, 0, 6.29); g.stroke(); return true; });
+    girar(dt);
     if (!parado) requestAnimationFrame(quadro);
   }
 
-  var auras = document.querySelectorAll('.bv-aura'), botao = document.getElementById('bv-entrar');
+  var auras = app.querySelectorAll('.bv-aura'), botao = app.querySelector('.bv-entrar');
   function mover(ev) {
     rato.x = ev.clientX; rato.y = ev.clientY; rato.ax = ev.clientX / L - .5; rato.ay = ev.clientY / A - .5;
     if (parado || ev.pointerType === 'touch') return;
     auras[0].style.transform = 'translate(' + rato.ax * 80 + 'px,' + rato.ay * 60 + 'px)';
     auras[1].style.transform = 'translate(' + rato.ax * -90 + 'px,' + rato.ay * -50 + 'px)';
-    // o botão é puxado de leve pelo ponteiro
     var b = botao.getBoundingClientRect(), dx = ev.clientX - (b.x + b.width / 2), dy = ev.clientY - (b.y + b.height / 2), perto = Math.hypot(dx, dy) < 160;
     botao.style.transform = perto ? 'translate(' + dx * .16 + 'px,' + dy * .24 + 'px) scale(1.04)' : '';
+    cartoes.forEach(puxar.bind(null, ev));
+  }
+  // os cartões são puxados pelo ponteiro, como o botão; o limite evita que encostem no texto
+  function puxar(ev, v) {
+    var r = v.getBoundingClientRect(), c = v.firstChild, dx = ev.clientX - (r.x + r.width / 2), dy = ev.clientY - (r.y + r.height / 2);
+    var perto = Math.hypot(Math.max(0, Math.abs(dx) - r.width / 2), Math.max(0, Math.abs(dy) - r.height / 2)) < 110;
+    var mx = perto ? Math.max(-18, Math.min(18, dx * .16)) : 0, my = perto ? Math.max(-13, Math.min(13, dy * .24)) : 0;
+    // o puxão nunca leva o cartão para cima do texto: se levar, fica só o lado que não encosta
+    var M = miolo.getBoundingClientRect(), h = c.offsetHeight;
+    var bate = function (a, b) { return r.left + a - 6 < M.right && r.right + a + 6 > M.left && r.top + b - 4 < M.bottom && r.top + b + h + 4 > M.top; };
+    if (orbita && bate(mx, my)) { if (!bate(mx, 0)) my = 0; else if (!bate(0, my)) mx = 0; else mx = my = 0; }
+    c.style.setProperty('--mx', mx + 'px');
+    c.style.setProperty('--my', my + 'px');
+    c.style.setProperty('--s', perto ? '1.04' : '1');
   }
   window.addEventListener('pointermove', mover, sinal);
   window.addEventListener('pointerdown', function (ev) { mover(ev); ondas.push({ x: ev.clientX, y: ev.clientY, t: performance.now() / 1000 }); }, sinal);
-  document.documentElement.addEventListener('pointerleave', function () { rato.x = rato.y = -999; botao.style.transform = ''; }, sinal);
+  document.documentElement.addEventListener('pointerleave', function () { rato.x = rato.y = -999; botao.style.transform = ''; cartoes.forEach(function (v) { ['--mx', '--my', '--s'].forEach(function (n) { v.firstChild.style.removeProperty(n); }); }); }, sinal);
 
-  // cartões inclinam conforme o ponteiro
-  [].forEach.call(document.querySelectorAll('.bv-voo button'), function (c) {
+  var legenda = app.querySelector('.bv-legenda');
+  function explicar(v) { if (v) legenda.textContent = v.querySelector('em').textContent; legenda.classList.toggle('ver', !!v); }
+  cartoes.forEach(function (v) {
+    var c = v.firstChild;
+    v.addEventListener('pointerenter', function () { explicar(v); });
+    v.addEventListener('pointerleave', function () { explicar(null); });
+    c.addEventListener('focus', function () { explicar(v); });
+    c.addEventListener('blur', function () { explicar(null); });
+    // a órbita para enquanto a pessoa lê um cartão
+    v.addEventListener('pointerenter', function () { segura = true; });
+    v.addEventListener('pointerleave', function () { segura = false; });
+    c.addEventListener('focus', function () { segura = true; });
+    c.addEventListener('blur', function () { segura = false; });
     c.addEventListener('pointermove', function (ev) {
       if (parado || ev.pointerType === 'touch') return;
       var r = c.getBoundingClientRect(), x = (ev.clientX - r.x) / r.width - .5, y = (ev.clientY - r.y) / r.height - .5;
       c.style.setProperty('--ry', x * 14 + 'deg'); c.style.setProperty('--rx', y * -14 + 'deg');
     });
     c.addEventListener('pointerleave', function () { c.style.setProperty('--ry', '0deg'); c.style.setProperty('--rx', '0deg'); });
-    // no toque, um clique abre e outro fecha
     c.addEventListener('click', function () {
-      var v = c.parentNode, abrir = !v.classList.contains('aberto');
-      [].forEach.call(document.querySelectorAll('.bv-voo'), function (o) { o.classList.remove('aberto'); o.firstChild.setAttribute('aria-expanded', 'false'); });
+      var abrir = !v.classList.contains('aberto');
+      cartoes.forEach(function (o) { o.classList.remove('aberto'); o.firstChild.setAttribute('aria-expanded', 'false'); });
       v.classList.toggle('aberto', abrir); c.setAttribute('aria-expanded', abrir);
     });
   });
@@ -269,10 +416,18 @@
     setTimeout(digitar, espera);
   }
   if (!parado) setTimeout(digitar, 2600);
+
+  // o coral abre a partir do botão, a plataforma é desenhada por baixo e ele se fecha revelando a tela pronta
   botao.addEventListener('click', function () {
-    var b = botao.getBoundingClientRect(), c = app.querySelector('.bv-cortina');
-    c.style.left = (b.x + b.width / 2) + 'px'; c.style.top = (b.y + b.height / 2) + 'px'; c.classList.add('abre');
-    setTimeout(function () { location.hash = 'c-inicio'; }, parado ? 0 : 650);
+    var b = botao.getBoundingClientRect(), c = document.createElement('div');
+    c.className = 'bv-cortina'; c.style.left = (b.x + b.width / 2) + 'px'; c.style.top = (b.y + b.height / 2) + 'px';
+    document.body.appendChild(c);
+    if (parado) { c.remove(); location.hash = 'c-inicio'; return; }
+    c.getBoundingClientRect(); c.classList.add('abre');
+    setTimeout(function () {
+      location.hash = 'c-inicio';
+      setTimeout(function () { c.classList.remove('abre'); setTimeout(function () { c.remove(); }, 760); }, 260);
+    }, 720);
   });
   window.addEventListener('resize', function () { if (!tela.isConnected) return; montar(); if (parado) quadro(0); }, sinal);
   montar(); requestAnimationFrame(quadro);

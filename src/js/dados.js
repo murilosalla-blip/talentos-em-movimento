@@ -547,14 +547,12 @@
       boasVindas: {
       titulo: ['O seu próximo passo', 'começa com'],
       frases: ['uma vaga interna', 'um perfil completo', 'um plano de desenvolvimento', 'uma conversa com a sua liderança'],
-      sub: 'Vagas internas, desenvolvimento e rotina de trabalho em um só lugar.',
       menus: [
-        ['Vagas', 'Veja as vagas internas e acompanhe cada etapa da sua candidatura.'],
-        ['Perfil', 'Conte a sua experiência, a sua formação e para onde quer ir.'],
+        ['Vagas internas', 'Veja as vagas internas e acompanhe cada etapa da sua candidatura.'],
+        ['Perfis de acesso', 'Colaborador, líder e administrador, cada um com a sua visão. Líder e administrador chegam em breve.'],
         ['Desenvolvimento', 'Avalie as suas competências e acompanhe metas e o seu plano.'],
         ['Gestão do tempo', 'Consulte as suas horas, férias e ausências.'],
-        ['Organograma', 'Conheça as equipes e quem lidera cada uma.'],
-        ['Central de Ajuda', 'Entenda cada parte com demonstrações na própria tela.']
+        ['Organograma', 'Conheça as equipes e quem lidera cada uma.']
       ]
     },
     periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
