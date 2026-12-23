@@ -1510,3 +1510,29 @@ main .cab-painel button, main .cab-painel .botao { white-space:nowrap; }
   .dv-tabela tr.om-comp th { display:flex; flex-direction:column; align-items:flex-start; }
   .dv-tabela tr.om-comp th > a, .dv-tabela tr.om-comp th > button { order:2; } .dv-tabela tr.om-comp th::after { order:3; }
 }
+
+/* uma só marcação de menu em todos os formatos: coral */
+.abas-baixo a[aria-current="page"], .abas-baixo button.om-botao-mais[aria-current="page"] { color:#B3240C; border-top-color:var(--coral); }
+.om-mais a[aria-current="page"] { color:#B3240C; background:#FFEFEB; box-shadow:inset 4px 0 0 var(--coral); padding-left:12px; }
+.gaveta a:focus-visible, .gaveta button:focus-visible, .abas-baixo a:focus-visible, .abas-baixo button:focus-visible, .om-mais a:focus-visible { outline-color:#B3240C; }
+@media (min-width:600px) and (max-width:900px) {
+  .abas-baixo a[aria-current="page"] { border-left-color:var(--coral); border-top-color:transparent; background:#FFEFEB; }
+  .om-periodo-lado { margin-top:0; padding:4px 6px 10px; margin-bottom:6px; border-bottom:1px solid var(--borda); }
+}
+/* tablet em pé: competências em tabela, como no computador */
+@media (min-width:600px) and (max-width:900px) {
+  table.dv-tabela { display:table; width:100% !important; table-layout:fixed; }
+  table.dv-tabela thead { display:table-header-group; } table.dv-tabela tbody { display:table-row-group; }
+  table.dv-tabela tr { display:table-row; padding:0; }
+  table.dv-tabela th, table.dv-tabela td { display:table-cell; border-bottom:1px solid var(--borda); padding:10px 6px; }
+  table.dv-tabela th:first-child { width:24% !important; } table.dv-tabela th:nth-child(2), table.dv-tabela td:nth-child(2) { width:36% !important; }
+  table.dv-tabela td::before { content:none; }
+  table.dv-tabela .dv-escala button { min-width:40px; }
+}/* dobrável aberto estreito: a mesma tabela, com os botões de nota mais juntos */
+@media (min-width:600px) and (max-width:759px) {
+  table.dv-tabela { font-size:.78rem; }
+  table.dv-tabela th, table.dv-tabela td { padding:8px 3px; }
+  table.dv-tabela th:first-child { width:22% !important; } table.dv-tabela th:nth-child(2), table.dv-tabela td:nth-child(2) { width:36% !important; }
+  table.dv-tabela .dv-nota { gap:3px; flex-wrap:nowrap; }
+  table.dv-tabela .dv-nota button { min-width:0; width:34px; padding:0; }
+}

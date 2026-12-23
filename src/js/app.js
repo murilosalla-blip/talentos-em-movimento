@@ -788,7 +788,7 @@
   }
   function oRaizes() { return E.pessoas.filter(function (p) { return !p.lider; }); }
   function oFiltroArea(areas) {
-    return '<div class="v-pop"><button type="button" class="v-filtro' + (OT.areas.length ? ' on' : '') + '" data-acao="o-pop" aria-expanded="' + OT.aberto + '">' + (OT.areas.length ? 'Área (' + OT.areas.length + ')' : 'Toda a empresa') + ' ▾</button>' +
+    return '<div class="v-pop"><button type="button" class="v-filtro' + (OT.areas.length ? ' on' : '') + '" data-acao="o-pop" aria-expanded="' + OT.aberto + '">' + 'Área: ' + (OT.areas.length ? (OT.areas.length === 1 ? D.areas[OT.areas[0]] : OT.areas.length + ' escolhidas') : 'todas') + ' ▾</button>' +
       (OT.aberto ? '<ul>' + areas.map(function (a) {
         var n = E.pessoas.filter(function (p) { return p.area === a; }).length;
         return '<li><label><input type="checkbox" data-oa="' + a + '"' + (OT.areas.indexOf(a) > -1 ? ' checked' : '') + '>' + D.areas[a] + '<span>' + n + '</span></label></li>';
@@ -2501,7 +2501,7 @@
   function omMais() {
     var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
-      return '<a href="#' + x[0] + '">' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
+      return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
     }).join('') + '</nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
   }
 
@@ -2515,7 +2515,7 @@
   }
   function omBarra() {
     var nav = app.querySelector('.abas-baixo'); if (!nav || nav.querySelector('.om-botao-mais, .om-periodo-lado')) return;
-    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a><span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
+    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
     OM_MAIS.forEach(function (r) { var a = nav.querySelector('a[href="#' + r + '"]'); if (a) a.remove(); });
     var rota = location.hash.replace('#', ''), b = document.createElement('button');
     b.type = 'button'; b.className = 'om-botao-mais'; b.setAttribute('data-acao', 'om-mais');
@@ -2535,7 +2535,7 @@
     app.querySelectorAll('section.pf-bloco').forEach(function (s) {
       var cab = s.querySelector('.cab-painel'); if (!cab || s.classList.contains('om-dobra')) return;
       s.classList.add('om-dobra');
-      var aberta = s.id in OM.secoes ? OM.secoes[s.id] : !!OM_ABERTAS[s.id];
+      var aberta = s.id in OM.secoes ? OM.secoes[s.id] : OM_LADO.matches || !!OM_ABERTAS[s.id];
       // na demonstração guiada tudo fica à vista
       s.classList.toggle('om-fechada', !aberta && !AJ.tour);
       cab.setAttribute('aria-expanded', !s.classList.contains('om-fechada'));
@@ -2596,7 +2596,7 @@
     document.documentElement.classList.toggle('toque', OM_TOQUE);
     var topo = app.querySelector('.topo'); if (topo) document.documentElement.style.setProperty('--om-topo', topo.offsetHeight + 'px');
     if (OM_MQ.matches) {
-      omBarra(); omSecoes(); omCompetencias(); omVagas(); omLetras(app); omLetras(janela); omMostrarEscolhido(); omOrg(); omVoltar(); omIndicadores(app);
+      omBarra(); omSecoes(); if (!OM_LADO.matches) omCompetencias(); omVagas(); omLetras(app); omLetras(janela); omMostrarEscolhido(); omOrg(); omVoltar(); omIndicadores(app);
     }
     omFazendo = false;
   }
