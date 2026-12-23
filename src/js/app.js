@@ -1724,6 +1724,129 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') esconderDica(); });
   window.addEventListener('scroll', esconderDica, { passive: true, capture: true });
 
+  /* ---------- explicação ao passar o mouse, em todas as telas ---------- */
+  var EX_MENU = { 'c-inicio': 'Suas candidaturas e as vagas para você', 'c-vagas': 'Vagas internas abertas e suas candidaturas', 'c-perfil': 'Sua trajetória, seus dados e seu tempo', 'c-dev': 'Competências, PDI, metas, OKRs e desempenho', 'c-pessoas': 'Organograma e perfis dos colegas' };
+  var EX_TERMO = {
+    'Área': 'Parte da empresa em que o cargo fica', 'Cargo': 'A função, sem o nível', 'Senioridade': 'Nível no cargo: Júnior, Pleno ou Sênior', 'Tipo de vaga': 'Onde o trabalho é feito', 'Gestor da vaga': 'Quem contrata e decide o processo',
+    'Líder direto': 'A quem você responde hoje', 'Admissão': 'Data de entrada na empresa', 'Tempo de empresa': 'Contado desde a admissão', 'Salário': 'Salário mensal bruto', 'E-mail corporativo': 'E-mail de trabalho', 'Celular corporativo': 'Telefone de trabalho',
+    'Nome': 'Nome completo', 'Gênero': 'Dado protegido: não entra na nota das vagas', 'Data de nascimento': 'Dado protegido: não entra na nota das vagas', 'Idade': 'Dado protegido: calculada pela data de nascimento', 'Estado civil': 'Dado protegido: não entra na nota das vagas', 'Filhos': 'Dado protegido: não entra na nota das vagas',
+    'E-mail pessoal': 'Contato fora do trabalho', 'Celular pessoal': 'Contato fora do trabalho', 'Telefone fixo': 'Contato fora do trabalho', 'Rua': 'Endereço residencial', 'Número': 'Número do endereço', 'Complemento': 'Apartamento, bloco ou casa', 'Bairro': 'Bairro do endereço', 'Cidade': 'Cidade do endereço', 'CEP': 'Código postal', 'Parentesco ou relação': 'O que essa pessoa é sua', 'Celular': 'Número para avisar em emergência',
+    'Competência': 'Conhecimento ou comportamento avaliado', 'Sua autoavaliação': 'A nota que você se dá, de 1 a 4', 'Autoavaliação do colaborador': 'A nota que a pessoa se deu, de 1 a 4', 'Avaliação do líder': 'A nota dada pelo líder, de 1 a 4', 'Situação': 'Em que ponto a avaliação está', 'Mudança': 'Diferença entre os dois ciclos',
+    'Ciclo': 'Ano da avaliação', 'Competências': 'Média das competências avaliadas pelo líder, de 1 a 4', 'Metas': 'Atingimento das metas, ponderado pelo peso', 'OKRs': 'Média dos resultados-chave', 'Resultado': 'Conclusão do ciclo, liberada pela empresa', 'PDI concluído': 'Ações de desenvolvimento encerradas no ciclo', 'Resultado do ciclo': 'Sai dos números de competências e metas',
+    'Previsto': 'Valor que a meta quer alcançar', 'Realizado': 'O que foi lançado até agora', 'Atingimento': 'Realizado dividido pelo previsto', 'Peso': 'Quanto pesa na nota final', 'Indicador': 'Como a meta é medida', 'Unidade': 'Em que o valor é medido', 'Como acumular': 'Como os lançamentos viram o realizado', 'Sentido': 'Se é melhor subir ou descer', 'Período': 'Datas de início e fim', 'Descrição': 'O que será feito', 'Como': 'De que jeito será feito', 'Evidências': 'O que comprova a ação', 'Justificativa': 'Motivo do cancelamento',
+    'Proventos': 'Tudo o que você recebe no mês', 'Descontos': 'O que é retirado do pagamento', 'Líquido': 'O que cai na conta: proventos menos descontos', 'Total': 'Soma das linhas acima', 'Salário base': 'Salário do mês, sem adicionais', 'Auxílio home office': 'Ajuda de custo do trabalho remoto', 'INSS': 'Contribuição para a previdência, por faixas', 'IRRF': 'Imposto de renda retido na fonte', 'Plano de saúde': 'Sua parte no plano', 'Vale-refeição': 'Benefício para refeições', 'Vale-alimentação': 'Benefício para mercado', 'FGTS': 'Depositado pela empresa, não sai do seu salário', 'PLR': 'Participação nos lucros ou resultados', '1/3 de férias': 'Adicional de um terço sobre as férias', '13º salário, 1ª parcela': 'Metade do 13º, adiantada em novembro', 'Férias (15 dias)': 'Pagamento dos dias de férias', '1ª parcela do 13º, já paga': 'Adiantamento descontado agora', 'INSS sobre 13º': 'Previdência sobre o 13º', 'IRRF sobre 13º': 'Imposto de renda sobre o 13º', 'IRRF sobre PLR': 'Imposto de renda da PLR', 'Banco de horas': 'Horas a compensar', 'Férias': 'Pagamento e folga anual', '13º salário': 'Salário extra de fim de ano', 'Salários': 'Soma dos salários do período', 'Vales e auxílio': 'Soma de vales e auxílios',
+    'Entrada': 'Primeira marcação do dia', 'Saída para o intervalo': 'Início do almoço', 'Volta': 'Fim do almoço', 'Saída': 'Última marcação do dia', 'Duração': 'Dias corridos do pedido', 'Volta ao trabalho': 'Primeiro dia útil depois do período', 'Saldo depois': 'Férias que sobram se aprovado', 'Do time fora no período': 'Colegas que também estarão ausentes'
+  };
+  var EX_ACAO = {
+    'pf-completar': 'Preencher o que falta, um passo de cada vez', 'pf-imp': 'Trazer experiência, formação e idiomas do LinkedIn', 'pf-protege': 'Ver quem enxerga cada dado', 'ver-perfil': 'Ver o perfil profissional', 'holerite': 'Abrir holerite, 12 meses e histórico salarial', 'rumo': 'Escolher áreas, cargos e senioridade de interesse',
+    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Como usar o protótipo', 'avisos': 'Convites e entrevistas', 'trocar': 'Voltar à escolha de perfil', 'menu': 'Abrir ou recolher o menu',
+    'dv-pdi': 'Criar ou editar uma ação de PDI', 'dv-andamento': 'Informar quanto da ação já foi feito', 'dv-pdi-ver': 'Ver descrição, datas e histórico', 'dv-pdi-ok': 'Aprovar a ação', 'dv-pdi-nao': 'Devolver a ação', 'dv-pdi-enviar': 'Mandar para aprovação do líder', 'dv-meta': 'Criar ou editar uma meta', 'dv-meta-ver': 'Ver indicador, previsto e regras', 'dv-lanc': 'Registrar e corrigir o realizado mês a mês', 'dv-meta-ok': 'Validar a meta', 'dv-meta-nao': 'Devolver a meta', 'dv-meta-enviar': 'Mandar para validação do líder', 'dv-avaliar': 'Dar a nota do líder para a meta', 'dv-okr-novo': 'Escolher um OKR da lista da empresa',
+    'tp-nova': 'Pedir férias, day off, licença ou registrar ausência', 'tp-ajuste': 'Corrigir as marcações deste dia', 'tp-ok': 'Aprovar o pedido', 'tp-nao': 'Recusar o pedido', 'tp-cancelar': 'Desistir do pedido', 'o-foco': 'Mostrar esta pessoa no organograma', 'o-eu': 'Mostrar só a estrutura da sua área', 'fechar': 'Fechar', 'v-salvar': 'Guardar a vaga para ver depois'
+  };
+  var EX_ABA = { 'perfil:visao': 'Como seu perfil aparece', 'perfil:dados': 'Dados pessoais e profissionais', 'perfil:tempo': 'Horas, férias e ausências', 'dev:comp': 'Notas suas e do líder por competência', 'dev:pdi': 'Ações para desenvolver', 'dev:metas': 'Objetivos do ciclo e OKRs', 'dev:desempenho': 'Resultado por ano, apurado pela empresa', cand: 'Vagas em que você se candidatou', int: 'Vagas do que você marcou como interesse', per: 'Vagas do seu nível ou do próximo', todas: 'Todas as vagas abertas', salvas: 'Vagas que você guardou', 'f:todas': 'Mostrar tudo', 'f:avaliada': 'O líder já deu a nota', 'f:aguarda': 'O líder ainda não deu a nota', 'f:falta': 'Você ainda não se avaliou', 'f:desenvolver': 'Nota menor que 3, o esperado', metas: 'Suas metas do ciclo', okrs: 'Objetivos da empresa que você assumiu', mes: 'Um mês por vez', ano: 'Totais e mês a mês', hist: 'Mudanças de salário desde a admissão' };
+  var EX_FILTRO = { area: 'Filtrar pela área da vaga', sen: 'Filtrar por Júnior, Pleno ou Sênior', tipo: 'Filtrar por presencial, híbrida ou remota', res: 'Filtrar pela sua nota na vaga', status: 'Filtrar pela etapa da sua candidatura' };
+  var EX_CHIP = { 'Aguardando líder': 'Enviado, à espera do líder', 'Em andamento': 'Aprovada e sendo feita', 'Atrasada': 'Passou do prazo sem chegar a 100%', 'Concluída': 'Chegou a 100%', 'Rascunho': 'Salva só para você, ainda não enviada', 'Recusada': 'O líder devolveu', 'Cancelada': 'Encerrada com justificativa', 'Validada': 'O líder confirmou a meta', 'Aguardando validação': 'À espera do líder', 'Avaliada': 'Já tem a nota do líder', 'Falta autoavaliação': 'Você ainda não se avaliou', 'Aprovada': 'Pedido aceito', 'Em conferência no RH': 'O RH confere o comprovante', 'Liberado pela empresa': 'Resultado publicado', 'Protegido': 'Não entra na nota' };
+  function exTexto(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function exTermo(el) { var t = exTexto(el).replace(/ \*$/, ''); return EX_TERMO[t] || ''; }
+  var EX_REGRAS = [
+    ['.gaveta a, .abas-baixo a', function (e) { return EX_MENU[(e.getAttribute('href') || '').slice(1)]; }],
+    ['[data-acao="pf-aba"], [data-acao="v-aba"], [data-acao="dv-sub"], [data-acao="hl-aba"]', function (e) { return EX_ABA[e.getAttribute('data-id')]; }],
+    ['[data-acao="pf-filtro"], [data-acao="dv-filtro"]', function (e) { return EX_ABA['f:' + e.getAttribute('data-id')]; }],
+    ['[data-acao="dv-fpdi"]', function (e) { return { todas: 'Mostrar todas as ações', aprovacao: 'Enviadas e ainda sem resposta', andamento: 'Aprovadas e sendo feitas', atrasada: 'Passaram do prazo', concluida: 'Chegaram a 100%' }[e.getAttribute('data-id')]; }],
+    ['[data-acao="dv-ciclo"]', function (e) { return 'Ver o ciclo de ' + e.getAttribute('data-id'); }],
+    ['.v-filtro', function (e) { return EX_FILTRO[e.getAttribute('data-id')]; }],
+    ['.dv-chip, .selo', function (e) { return EX_CHIP[exTexto(e)] || 'Situação: ' + exTexto(e); }],
+    ['.etapas li', function (e) { var t = exTexto(e), x = D.base.etapas.filter(function (y) { return t.indexOf(y[0]) === 0; })[0]; return x ? x[1] : 'Etapa do processo: ' + t; }],
+    ['.processo li', function (e) { return 'Registro do processo: ' + exTexto(e); }],
+    ['.id-vaga', function () { return 'Código único da vaga, usado na busca'; }],
+    ['dt, th, .dv-kpi > small, .tp-kpi > small, .hl-cartoes small, .tp-previa small, .dv-numeros small, .hl-bloco li > span:first-child, .hl-tabela td', function (e) { return exTermo(e) || EX_TERMO[e.getAttribute('data-r')] || (e.tagName === 'TH' && e.scope === 'row' ? '' : ''); }],
+    ['.dv-comparar tbody th, .dv-tabela tbody th, .dv-comps li > span', function (e) { var k = Object.keys(D.competencias).filter(function (c) { return exTexto(e).indexOf(D.competencias[c]) === 0; })[0]; return k ? 'Competência ' + (D.tipoDe(k) === 'tecnica' ? 'técnica' : 'comportamental') : ''; }],
+    ['.pf-selos span', function (e) { return 'Competência declarada no perfil: ' + exTexto(e); }],
+    ['.dv-comparar td', function (e) { var t = exTexto(e), ano = e.closest('table').querySelectorAll('thead th')[e.cellIndex]; return (ano ? exTexto(ano) + ': ' : '') + (t || 'sem nota'); }],
+    ['.pf-anel', function (e) { return 'Quanto está preenchido ou atingido: ' + exTexto(e); }],
+    ['.pf-pontos', function (e) { return 'Nível do idioma, de Básico a Nativo'; }],
+    ['.pf-nota > *', function (e) { return 'Escala de 1 a 4; a linha marca o esperado'; }],
+    ['.dv-barra', function (e) { var i = e.querySelector('i'); return i ? 'Preenchido: ' + Math.round(parseFloat(i.style.width) || 0) + '%' : ''; }],
+    ['.dv-faixas > i.vermelho', function () { return 'Vermelho: até 49% do previsto'; }], ['.dv-faixas > i.amarelo', function () { return 'Amarelo: de 50% a 79%'; }], ['.dv-faixas > i.azul', function () { return 'Azul: de 80% a 99%'; }], ['.dv-faixas > i.verde', function () { return 'Verde: 100% ou mais'; }],
+    ['.dv-marca', function (e) { var p = e.closest('.dv-regua'), n = p && p.closest('li, article, .dv-kpi, .dv-placar'), t = n && n.querySelector('.dv-pct'); return 'Você está em ' + (t ? exTexto(t) : Math.round(parseFloat(e.style.left) * 1.2) + '%'); }],
+    ['.dv-escala-rotulos span', function (e) { return 'Limite de faixa: ' + exTexto(e) + (exTexto(e).indexOf('%') < 0 ? '%' : ''); }],
+    ['.dv-legenda li', function (e) { return 'Faixa de atingimento: ' + exTexto(e); }],
+    ['.dv-pct', function () { return 'Atingimento: realizado em relação ao previsto'; }],
+    ['.dv-conceito', function (e) { return exTexto(e) || 'Nota de 1 a 4'; }],
+    ['.dv-prazo', function () { return 'Data limite da avaliação; na demonstração, a edição segue livre'; }],
+    ['.farol', function (e) { return exTexto(e) + ': sua nota frente ao que a vaga pede'; }],
+    ['.hist b, .dv-hist b', function () { return 'Quanto estava feito nesta data'; }],
+    ['.tp-legenda li', function (e) { return 'Cor usada na semana e no calendário: ' + exTexto(e); }],
+    ['.o-area', function () { return 'Área da pessoa'; }],
+    ['.o-pessoa, .o-no button', function (e) { var b = e.querySelector('b'); return b ? 'Ver o perfil de ' + exTexto(b) : ''; }],
+    ['.nome-link', function (e) { return 'Ver o perfil de ' + exTexto(e); }],
+    ['main b', function (e) { return /^\d+%$/.test(exTexto(e)) && e.parentElement.querySelector('[data-acao="o-zoom"]') ? 'Aproximação atual do organograma' : ''; }],
+    ['.avatar', function (e) { var n = e.parentElement.querySelector('b, h1, h2'); return n ? exTexto(n) : ''; }],
+    ['.periodo', function () { return 'Período de avaliação e metas em vigor'; }],
+    ['.trilha a', function () { return 'Voltar ao Início'; }],
+    ['.marca', function () { return 'Voltar à escolha de perfil'; }],
+    ['a[href^="#c-vaga-"]', function () { return 'Abrir os detalhes desta vaga'; }],
+    ['.titulo-vaga h3, .cand-vaga h3, .v-item h3, .cand h3', function () { return 'Abrir os detalhes desta vaga'; }],
+    ['[data-acao="aba-cand"]', function (e) { return /Finalizadas/.test(exTexto(e)) ? 'Processos já encerrados' : 'Processos que ainda estão correndo'; }],
+    ['[data-acao="aba-vagas"]', function (e) { var t = exTexto(e); return /interesse/i.test(t) ? 'Vagas do que você marcou como interesse' : /perfil/i.test(t) ? 'Vagas do seu nível ou do próximo' : 'Vagas que você guardou'; }],
+    ['[data-acao="ver-todas"]', function () { return 'Abrir a lista completa na tela Vagas'; }],
+    ['.seg button em, .pf-filtros em, .dv-sub em', function (e) { return exTexto(e) + ' itens nesta opção'; }],
+    ['.titulo-grupo', function (e) { return { 'Histórico do processo': 'Cada etapa já registrada nesta vaga', 'Sobre a vaga': 'Resumo da posição', 'Desafios': 'O que a pessoa vai enfrentar', 'Formação': 'Área de formação pedida', 'Competências comportamentais': 'Comportamentos que a vaga pede', 'Competências técnicas': 'Conhecimentos que a vaga pede' }[exTexto(e)] || 'Seção: ' + exTexto(e); }],
+    ['.comps li > i', function (e) { return e.getAttribute('aria-label') || 'Situação desta competência'; }],
+    ['.comps .nome', function () { return 'O que a vaga pede'; }],
+    ['.comps .quem', function (e) { return 'Origem da nota: ' + exTexto(e); }],
+    ['.placar li b', function (e) { return exTexto(e) + ' competências com esse conceito'; }],
+    ['[data-acao="o-pop"]', function () { return 'Escolher quais áreas aparecem'; }],
+    ['[data-acao="o-zoom"]', function () { return 'Aproximar, afastar ou ajustar o organograma'; }],
+    ['.o-resumo b, .o-legenda b, [class*="o-"] dl dt, [class*="o-"] dl dd, main dl dt', function (e) { var t = exTexto(e); return { Diretas: 'Quem responde direto a essa pessoa', Indiretas: 'Quem responde por meio de outros líderes', Total: 'Diretas mais indiretas' }[t] || EX_TERMO[t] || 'Pessoas neste grupo: ' + t; }],
+    ['.o-legenda i, [class*="o-"] li > i', function () { return 'Cor do nível de cargo no organograma'; }],
+    ['.pf-li-marca', function () { return 'LinkedIn'; }],
+    ['.pf-marca', function (e) { var b = e.closest('.pf-bloco'), h = b && b.querySelector('h2'); return h ? 'Item de ' + exTexto(h) : ''; }],
+    ['.pf-lista h3', function (e) { var b = e.closest('.pf-bloco'), h = b && b.querySelector('h2'); return h ? exTexto(h) + ': ' + exTexto(e) : ''; }],
+    ['.pf-contato a, .pf-contato button', function (e) { var sm = e.querySelector('small'), t = sm ? exTexto(sm) : ''; return t === 'LinkedIn' ? 'Perfil no LinkedIn (fictício, não abre)' : /Celular/.test(t) ? 'Ligar para este número' : 'Enviar e-mail'; }],
+    ['.pf-add, button[data-acao="pf-form"]', function (e) { return exTexto(e) || e.getAttribute('aria-label'); }],
+    ['.pf-sub', function () { return 'Quem avisar em uma emergência'; }],
+    ['.tp-kpi > small', function (e) { var t = exTexto(e); return /Trabalhadas/.test(t) ? 'Soma das horas registradas no mês' : /extras/.test(t) ? 'Tempo além das 8 horas do dia' : /Banco/.test(t) ? 'Saldo de horas a compensar' : 'Dias de férias que você ainda pode pedir'; }],
+    ['.tp-kpi > b, .tp-kpi em', function (e) { var k = e.closest('.tp-kpi').querySelector('small'); return exTexto(k) + ': ' + exTexto(e); }],
+    ['.tp-horas i', function (e) { return 'Horário: ' + exTexto(e); }],
+    ['#pf-tp-time h3', function () { return 'Colega com o mesmo líder que estará ausente'; }],
+    ['.tp-pedidos h3', function (e) { return 'Seu pedido: ' + exTexto(e); }],
+    ['.tp-cores li', function (e) { return 'Significado desta cor no calendário: ' + exTexto(e); }],
+    ['.dv-escala b', function (e) { return { 1: 'Distante do esperado', 2: 'Atende parcialmente', 3: 'Atende o esperado', 4: 'Supera o esperado' }[exTexto(e)]; }],
+    ['.dv-tabela td', function (e) { return e.cellIndex === 3 ? 'Situação da avaliação' : (e.getAttribute('data-r') || 'Nota') + ': de 1 (distante) a 4 (supera o esperado)'; }],
+    ['.dv-tabela td small', function () { return 'Nota escolhida e o que ela significa'; }],
+    ['.dv-kpi', function (e) { var k = e.querySelector('small'); return k ? EX_TERMO[exTexto(k)] : ''; }],
+    ['.dv-evolucao tbody th', function (e) { return 'Ciclo de ' + exTexto(e); }],
+    ['.dv-evolucao td', function (e) { var k = e.getAttribute('data-r'); return (EX_TERMO[k] || k) + ': ' + exTexto(e); }],
+    ['.dv-comparar thead th, .dv-comparar tbody th', function (e) { return /^\d{4}$/.test(exTexto(e)) ? 'Notas do ciclo de ' + exTexto(e) : EX_TERMO[exTexto(e)] || ''; }],
+    ['.dv-linha-pdi > span', function () { return 'Ação de desenvolvimento e sua situação'; }],
+    ['.dv-item-topo small', function (e) { return /Prazo/.test(exTexto(e)) ? 'Data para concluir a ação' : /Peso/.test(exTexto(e)) ? 'Quanto esta meta pesa no resultado' : 'Objetivo definido pela empresa'; }],
+    ['.dv-item h3', function (e) { return e.closest('article').querySelector('.dv-andamento') ? 'Ação de desenvolvimento' : 'Objetivo do ciclo'; }],
+    ['.dv-andamento b', function (e) { return exTexto(e) + ' da ação concluído'; }],
+    ['.dv-placar-num small', function () { return 'Média das metas validadas, pelo peso'; }],
+    ['.dv-placar-info b', function () { return 'Quanto dos 100% já foi distribuído entre as metas'; }],
+    ['.tp-cal > small', function (e) { return { Dom: 'Domingo', Seg: 'Segunda', Ter: 'Terça', Qua: 'Quarta', Qui: 'Quinta', Sex: 'Sexta', 'Sáb': 'Sábado' }[exTexto(e)]; }],
+    ['.pf-demo b', function () { return 'Só para testar: mostra o que o líder veria'; }],
+    ['a[href="#c-dev"]', function () { return 'Abrir a avaliação em Desenvolvimento'; }],
+    ['.o-zoom b, [class*="zoom"] b', function () { return 'Aproximação atual do organograma'; }],
+    ['button[data-acao]', function (e) { return EX_ACAO[e.getAttribute('data-acao')] || e.getAttribute('aria-label'); }],
+    ['button[aria-label], a[aria-label]', function (e) { return e.getAttribute('aria-label'); }]
+  ];
+  function explicarTudo() {
+    [app, janela].forEach(function (raiz) {
+      EX_REGRAS.forEach(function (r) {
+        [].forEach.call(raiz.querySelectorAll(r[0]), function (e) {
+          if (e.hasAttribute('data-dica')) return;
+          var t = r[1](e);
+          if (t) e.setAttribute('data-dica', t);
+        });
+      });
+    });
+  }
+  new MutationObserver(explicarTudo).observe(app, { childList: true, subtree: true });
+  new MutationObserver(explicarTudo).observe(janela, { childList: true, subtree: true });
+  setTimeout(explicarTudo, 0);
+
   window.addEventListener('hashchange', function () {
     if (!/^#c-vaga/.test(location.hash)) filtroGrupo = null;
     if (/^#c-pessoa-/.test(location.hash)) oFocar(location.hash.slice(10));
