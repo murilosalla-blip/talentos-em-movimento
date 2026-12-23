@@ -7,7 +7,7 @@ flowchart LR
   P[Pedido] --> O[orquestrador]
   O -. falta agente ou skill .-> N[cria e avisa o autor]
   O --> G1[guardiao-do-case]
-  G1 --> S[pesquisador]
+  G1 --> S[referencias e pesquisador]
   S --> D[designer-ux: mockup]
   D --> A{Autor aprova?}
   A -- não --> D
@@ -28,7 +28,7 @@ flowchart LR
 |---|---|---|
 | Coordenação | orquestrador | agentes e skills |
 | Governança | guardiao-do-case, auditor-da-ajuda | não |
-| Descoberta | pesquisador | não |
+| Descoberta | referencias, pesquisador | referências |
 | Arquitetura | arquiteto | não |
 | Desenho | designer-ux | mockups |
 | Construção | construtor-colaborador, construtor-lider, construtor-admin, especialista-matching, inteligencia-e-valor | sim |

@@ -1,6 +1,6 @@
 ---
 name: pesquisador
-description: Use quando faltar fonte para um termo, regra ou padrão: pesquisa Mereo, mercado, lei e boas práticas e devolve cada afirmação com a fonte. Somente leitura.
+description: Use quando faltar fonte para um fato, termo ou regra: confere Mereo, lei e documentação oficial e devolve cada afirmação com a fonte. Somente leitura. Comparação de soluções de mercado é do agente referencias.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: inherit
 color: cyan
