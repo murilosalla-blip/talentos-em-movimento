@@ -141,7 +141,7 @@
       '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + (semMenu ? '<span class="so-largo">Ajuda</span>' : '') + '</button>' +
       (semMenu ? '' :
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: convites e entrevistas">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
-        '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: Colaborador)" data-dica="Trocar perfil e forma de ver">' + icone('trocar') + '<span class="so-largo">Colaborador</span></button>' +
+        (window.name.indexOf('tm-celular') === 0 ? '' : '<button type="button" class="tr-ver" data-acao="tr-celular" aria-label="Ver no celular ou tablet" data-dica="Ver a plataforma no celular ou no tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg><span class="so-largo">Celular/Tablet</span></button>') + '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: Colaborador)" data-dica="Trocar perfil e pessoa">' + icone('trocar') + '<span class="so-largo">Colaborador</span></button>' +
         '<button type="button" class="icone" data-acao="meu-perfil" aria-label="Meu perfil" data-dica="Meu perfil"><span class="avatar">' + iniciais(eu().nome) + '</span></button>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
@@ -1941,7 +1941,8 @@
   }
   /* ---------- trocar perfil, pessoa e forma de ver, sem sair da plataforma ---------- */
   var NO_CELULAR = window.name.indexOf('tm-celular') === 0; // a plataforma rodando dentro do aparelho simulado
-  var TR = { vista: 'web', modelo: 'celular', aberto: false, deitado: false, movendo: false };
+  var TR = { vista: 'web', ap: [], comparar: false, movendo: false, pronto: false, zoom: 1 };
+  var TR_LINK = D.base.endereco;
   var TR_PERFIS = [
     ['colaborador', 'Colaborador', 'Seu perfil, vagas e rotina', 'pessoa', true],
     ['lider', 'Líder', 'Sua equipe e suas vagas', 'pessoas', false],
@@ -1952,7 +1953,9 @@
     celular: 'M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
     fold: 'M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zM12 5v14',
     tablet: 'M5 2h14a2 2 0 012 2v16a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2zM11 19h2',
-    ultra: 'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM12 3v18'
+    ultra: 'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zM12 3v18',
+    comparar: 'M3 6h7v12H3zM14 4h7v16h-7z',
+    qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v.010M20 20v.010M17 20v.010'
   };
   var TR_VISTAS = [['web', 'Computador'], ['celular', 'Celular/Tablet']];
   var TR_MODELOS = [['celular', 'Celular'], ['fold', 'Celular fold'], ['ultra', 'Celular fold ultra'], ['tablet', 'Tablet']];
@@ -1968,7 +1971,6 @@
   };
   function trSvg(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   function trAbrir() {
-    TR.vista = NO_CELULAR ? 'celular' : 'web';
     var perfis = TR_PERFIS.map(function (x) {
       return '<button type="button" class="tr-perfil" aria-pressed="' + x[4] + '"' + (x[4] ? '' : ' disabled') + '><i aria-hidden="true">' + icone(x[3]) + '</i>' +
         '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '✓' : 'Em breve') + '</em></button>';
@@ -1976,95 +1978,166 @@
     var pessoas = '<label for="tr-pessoa">Pessoa da demonstração</label><select id="tr-pessoa">' + PERSONAS.map(function (id) {
       var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>';
     }).join('') + '</select>';
-    // num celular de verdade não há o que escolher; dentro do aparelho, é por aqui que se volta
-    var vistas = !NO_CELULAR && window.innerWidth <= 500 ? '' : '<p class="tr-rotulo">Como visualizar</p><div class="tr-vistas">' + TR_VISTAS.map(function (x) {
-      return '<button type="button" data-acao="tr-vista" data-id="' + x[0] + '" aria-pressed="' + (TR.vista === x[0]) + '">' + trSvg(TR_DESENHOS[x[0]]) + x[1] + '</button>';
-    }).join('') + '</div>';
-    dialogo({ titulo: 'Trocar perfil', icone: 'trocar', corpo: '<div class="tr-perfis">' + perfis + '</div>' + pessoas + vistas +
+    dialogo({ titulo: 'Trocar perfil', icone: 'trocar', corpo: '<div class="tr-perfis">' + perfis + '</div>' + pessoas +
       '<div class="dlg-botoes"><button type="button" data-acao="tr-aplicar">Aplicar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
   }
   function trMarcar(seletor, valor) { [].forEach.call(document.querySelectorAll(seletor), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === valor); }); }
   function trAplicar() {
     var nova = (document.getElementById('tr-pessoa') || {}).value || EU, mudou = nova !== EU;
     if (mudou) { EU = E.eu = nova; abertos = {}; modoGestor = false; salvar(); }
-    var temVista = !!document.querySelector('.tr-vistas');
     fecharJanela();
-    if (NO_CELULAR && temVista && TR.vista === 'web') { window.parent.postMessage({ tm: 'web' }, '*'); return; }
-    if (!NO_CELULAR && temVista && TR.vista === 'celular') { trCelular(); return; }
     desenhar(); if (mudou) avisar('Agora você vê como ' + nomeDe(EU) + '.');
   }
-  // o aparelho: moldura, barra de status, barra do navegador, a plataforma e a barra de gesto
-  function trCelular() {
-    var v = document.createElement('div'); v.id = 'tr-celular';
+
+  /* os aparelhos: moldura, barra de status, barra do navegador, a plataforma e a barra de gesto */
+  function trCriar(i) {
+    var u = document.createElement('div'); u.className = 'tr-caixa'; u.setAttribute('data-n', i);
     var agora = new Date(), hora = ('0' + agora.getHours()).slice(-2) + ':' + ('0' + agora.getMinutes()).slice(-2);
-    TR.modelo = 'celular'; TR.aberto = false; TR.deitado = false; TR.movendo = false;
-    v.innerHTML = '<aside class="tr-lado" aria-label="Modelo do aparelho"></aside><div class="tr-caixa"><div class="tr-aparelho"><i class="tr-botao um" aria-hidden="true"></i><i class="tr-botao dois" aria-hidden="true"></i><div class="tr-tela">' +
+    u.innerHTML = '<div class="tr-aparelho"><i class="tr-botao um" aria-hidden="true"></i><i class="tr-botao dois" aria-hidden="true"></i><div class="tr-tela">' +
       '<div class="tr-status" aria-hidden="true"><b>' + hora + '</b><span>' + trSvg('M3 20v-3M9 20v-7M15 20V9M21 20V4') + trSvg('M2 9a15 15 0 0120 0M5 13a10 10 0 0114 0M8.500 16.500a5 5 0 017 0M12 20h.010') + trSvg('M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2') + '</span></div>' +
       '<div class="tr-navegador" aria-hidden="true">' + trSvg('M4 11l8-7 8 7v9h-5v-6H9v6H4z') + '<span>' + trSvg('M8 11V8a4 4 0 018 0v3M6 11h12v9H6z') + 'talentos.empresa.example</span><em>1</em>' + trSvg('M12 5h.010M12 12h.010M12 19h.010') + '</div>' +
-      '<iframe name="tm-celular" title="Plataforma no tamanho do aparelho"></iframe>' +
-      '<div class="tr-gesto" aria-hidden="true"><i></i></div></div><i class="tr-camera" aria-hidden="true"></i></div></div><aside class="tr-acoes" aria-label="Abrir e girar"></aside>';
-    TR.pronto = false;
+      '<iframe name="tm-celular' + i + '" title="Plataforma no tamanho do aparelho ' + (i + 1) + '"></iframe>' +
+      '<div class="tr-gesto" aria-hidden="true"><i></i></div></div><i class="tr-camera" aria-hidden="true"></i></div>';
+    return u;
+  }
+  function trColuna(i) {
+    var c = document.createElement('section'); c.className = 'tr-col n' + i; c.setAttribute('aria-label', 'Aparelho ' + (i + 1));
+    c.innerHTML = '<div class="tr-barra"></div><div class="tr-area"></div>';
+    c.querySelector('.tr-area').appendChild(trCriar(i));
+    return c;
+  }
+  // Ctrl + rolagem aproxima e afasta os aparelhos
+  function trZoom(delta) {
+    if (TR.movendo) return;
+    TR.zoom = delta ? Math.min(3, Math.max(0.5, Math.round(TR.zoom * (delta < 0 ? 1.12 : 1 / 1.12) * 100) / 100)) : 1;
+    if (Math.abs(TR.zoom - 1) < 0.06) TR.zoom = 1;
+    trAjustar(); trAviso();
+  }
+  function trAviso() {
+    var b = document.querySelector('#tr-celular .tr-zoom'); if (!b) return;
+    b.textContent = Math.round(TR.zoom * 100) + '% ▾';
+  }
+  document.addEventListener('click', function (ev) { var m = document.querySelector('.tr-zoommenu'); if (m && !ev.target.closest('.tr-zoomcaixa')) m.hidden = true; });
+  function trCaixa(i) { return document.querySelector('#tr-celular .tr-caixa[data-n="' + i + '"]'); }
+  function trCarregar(i) { trCaixa(i).querySelector('iframe').src = location.href.split('#')[0] + (location.hash || '#c-inicio'); }
+  function trCelular() {
+    var v = document.createElement('div'); v.id = 'tr-celular';
+    v.innerHTML = '<div class="tr-topo"></div><div class="tr-palco"></div>';
+    TR.ap = [{ modelo: 'celular', aberto: false, deitado: false }]; TR.comparar = false; TR.movendo = false; TR.pronto = false; TR.zoom = 1;
     // se o aparelho não carregar, ninguém fica preso nele
     setTimeout(function () { if (document.getElementById('tr-celular') === v && !TR.pronto) { trWeb(); avisar('Não foi possível abrir a visão celular.'); } }, 6000);
     document.body.appendChild(v); document.documentElement.style.overflow = 'hidden';
-    trLado(); trAjustar();
-    v.querySelector('iframe').src = location.href.split('#')[0] + (location.hash || '#c-inicio');
+    v.querySelector('.tr-palco').appendChild(trColuna(0));
+    trLado(); trAjustar(); trCarregar(0);
+    v.addEventListener('wheel', function (ev) { if (ev.ctrlKey) { ev.preventDefault(); trZoom(ev.deltaY); } }, { passive: false });
   }
-  // as opções ficam ao lado do aparelho; o fold abre e fecha pelo botão em destaque
-  function trLado() {
-    var l = document.querySelector('#tr-celular .tr-lado'); if (!l) return;
-    l.innerHTML = '<p>Modelo</p>' + TR_MODELOS.map(function (x) {
-      return '<button type="button" class="tr-modelo" data-acao="tr-modelo" data-id="' + x[0] + '" aria-pressed="' + (TR.modelo === x[0]) + '">' + trSvg(TR_DESENHOS[x[0]]) + x[1] + '</button>';
+  // o que não vale para o modelo fica apagado, em vez de sumir: nenhum botão muda de lugar
+  function trBotoes(i) {
+    var x = TR.ap[i], fold = x.modelo === 'fold' || x.modelo === 'ultra';
+    var dobra = x.aberto && fold;
+    return '<button type="button" class="tr-acao" data-acao="tr-dobra" data-id="' + i + '"' + (fold ? '' : ' disabled') + ' data-dica="' + (fold ? 'Abrir ou fechar o aparelho' : 'Só os modelos fold abrem') + '">' + trSvg(dobra ? 'M9 5l3 7-3 7M15 5l-3 7 3 7' : 'M10 5L5 12l5 7M14 5l5 7-5 7') + (dobra ? 'Fechar' : 'Abrir') + '</button>' +
+      '<button type="button" class="tr-acao" data-acao="tr-girar" data-id="' + i + '"' + ' data-dica="Girar o aparelho">' + trSvg('M20 12a8 8 0 11-3-6.2M20 3v4h-4') + 'Girar</button>';
+  }
+  // ficha de cada aparelho, para quem desenha as telas consultar
+  var TR_FICHAS = {
+    celular: { base: 'Samsung Galaxy S26 Ultra', telas: [['Tela', '6,9"', '1440 × 3120', 'celular']] },
+    fold: { base: 'Samsung Galaxy Z Fold8', telas: [['Fechado', '5,5"', '1248 × 1972', 'fold-fechado'], ['Aberto', '7,6"', '2448 × 1848', 'fold-aberto']] },
+    ultra: { base: 'Samsung Galaxy Z Fold8 Ultra', telas: [['Fechado', '6,5"', '1080 × 2520', 'ultra-fechado'], ['Aberto', '8"', '2256 × 2504', 'ultra-aberto']] },
+    tablet: { base: 'Samsung Galaxy Tab S11', telas: [['Tela', '11"', '1600 × 2560', 'tablet-empe']] }
+  };
+  function trFicha(m) {
+    var f = TR_FICHAS[m], layout = function (w) { return w > 900 ? 'computador, com menu lateral' : 'celular, com menu embaixo'; };
+    return 'Inspirado no ' + f.base + '\n' + f.telas.map(function (x) {
+      var t = TR_TELAS[x[3]];
+      // 98 px são da barra de status, do navegador e do gesto
+      return '\n' + x[0] + ' · ' + x[1] + '\nResolução física: ' + x[2] + '\nLargura no navegador: ' + t.w + ' × ' + t.h + ' (estimativa)\nÁrea útil da plataforma: ' + t.w + ' × ' + (t.h - 98) +
+        '\nLayout em pé: ' + layout(t.w) + '\nDeitado: ' + layout(t.h);
+    }).join('\n');
+  }
+  function trOpcoes(i) {
+    return TR_MODELOS.map(function (x) {
+      return '<button type="button" class="tr-modelo" data-acao="tr-modelo" data-id="' + i + ':' + x[0] + '" aria-pressed="' + (TR.ap[i].modelo === x[0]) + '" data-dica="' + esc(trFicha(x[0])) + '">' + trSvg(TR_DESENHOS[x[0]]) + x[1] + '</button>';
     }).join('');
-    var d = document.querySelector('#tr-celular .tr-acoes');
-    d.innerHTML = (TR.modelo === 'celular' ? '' : '<p>Aparelho</p>') + (TR.modelo === 'celular' ? '' : (TR.modelo === 'tablet' ? '' : '<button type="button" class="tr-abrir" data-acao="tr-dobra">' + trSvg(TR.aberto ? 'M9 5l3 7-3 7M15 5l-3 7 3 7' : 'M10 5L5 12l5 7M14 5l5 7-5 7') + (TR.aberto ? 'Fechar aparelho' : 'Abrir aparelho') + '</button>') +
-      '<button type="button" class="tr-abrir' + (TR.modelo === 'tablet' ? '' : ' sec') + '" data-acao="tr-girar">' + trSvg('M20 12a8 8 0 11-3-6.2M20 3v4h-4') + 'Girar aparelho</button>');
+  }
+  function trMarca(i) { return '<b class="tr-num n' + i + '">' + (i + 1) + '</b>'; }
+  function trLado() {
+    var v = document.getElementById('tr-celular'); if (!v) return;
+    v.classList.toggle('comparando', TR.comparar);
+    v.querySelector('.tr-topo').innerHTML = '<button type="button" class="tr-extra tr-voltar" data-acao="tr-web">' + trSvg(TR_DESENHOS.web) + 'Voltar ao computador</button>' +
+      '<button type="button" class="tr-extra" data-acao="tr-comparar" aria-pressed="' + TR.comparar + '">' + trSvg(TR_DESENHOS.comparar) + (TR.comparar ? 'Parar de comparar' : 'Comparar') + '</button>' +
+      '<button type="button" class="tr-extra" data-acao="tr-qr">' + trSvg(TR_DESENHOS.qr) + 'Abrir no meu aparelho</button>' +
+      '<span class="tr-zoomcaixa"><button type="button" class="tr-extra tr-zoom" data-acao="tr-zoom-menu" aria-haspopup="true" aria-expanded="false" data-dica="Aproximar ou afastar. Atalho: Ctrl e a rolagem do mouse">' + Math.round(TR.zoom * 100) + '% ▾</button>' +
+      '<span class="tr-zoommenu" hidden><button type="button" data-acao="tr-zoom-menos" aria-label="Diminuir">−</button><button type="button" data-acao="tr-zoom-1">100%</button><button type="button" data-acao="tr-zoom-mais" aria-label="Aumentar">+</button></span></span>';
+    TR.ap.forEach(function (x, i) {
+      var barra = trCaixa(i).closest('.tr-col').querySelector('.tr-barra');
+      barra.innerHTML = '<div class="tr-linha">' + (TR.comparar ? trMarca(i) : '') + '<div class="tr-grupo" role="group" aria-label="Modelo">' + trOpcoes(i) + '</div></div><div class="tr-grupo" role="group" aria-label="Aparelho">' + trBotoes(i) + '</div>';
+    });
+  }
+  function trComparar() {
+    if (TR.movendo) return;
+    var v = document.getElementById('tr-celular');
+    TR.comparar = !TR.comparar;
+    if (TR.comparar) {
+      TR.ap[1] = { modelo: TR.ap[0].modelo === 'fold' ? 'celular' : 'fold', aberto: false, deitado: false };
+      v.querySelector('.tr-palco').appendChild(trColuna(1));
+      trLado(); trAjustar(); trCarregar(1);
+    } else { TR.ap.length = 1; trCaixa(1).closest('.tr-col').remove(); trLado(); trAjustar(); }
   }
   function trMedida(chave, deitado) {
     var t = TR_TELAS[chave];
     // deitado, a câmera vai para a lateral e a tela reserva esse espaço, como no aparelho
     return deitado ? { w: t.h, h: t.w, borda: t.borda, raio: t.raio, camera: t.camera === 'canto' ? 'lateral-alta' : 'lateral' } : t;
   }
-  function trTela() {
-    if (TR.modelo === 'celular') return TR_TELAS.celular;
-    if (TR.modelo === 'tablet') return TR_TELAS['tablet-' + (TR.deitado ? 'deitado' : 'empe')];
-    return trMedida(TR.modelo + (TR.aberto ? '-aberto' : '-fechado'), TR.deitado);
+  function trTela(x) {
+    if (x.modelo === 'celular') return trMedida('celular', x.deitado);
+    if (x.modelo === 'tablet') return TR_TELAS['tablet-' + (x.deitado ? 'deitado' : 'empe')];
+    return trMedida(x.modelo + (x.aberto ? '-aberto' : '-fechado'), x.deitado);
   }
-  function trEscala(t) {
-    var W = window.innerWidth, lado = W > 900 ? 480 : W > 560 ? 332 : 0, alto = lado ? 32 : 260;
-    return Math.min(1, (window.innerHeight - alto) / (t.h + t.borda * 2), (window.innerWidth - 40 - lado) / (t.w + t.borda * 2));
+  // uma escala só para todos, medida no espaço abaixo das barras
+  function trEscala(telas) {
+    var areas = [].slice.call(document.querySelectorAll('#tr-celular .tr-area'));
+    return TR.zoom * Math.min.apply(null, telas.map(function (t, i) {
+      var a = areas[i] || areas[0];
+      return Math.min(1, a.clientWidth / (t.w + t.borda * 2), a.clientHeight / (t.h + t.borda * 2));
+    }));
   }
-  // tamanho real do aparelho escolhido; só encolhe se não couber na janela
   function trAjustar() {
     var v = document.getElementById('tr-celular'); if (!v) return;
-    var t = trTela(), a = v.querySelector('.tr-aparelho'), c = v.querySelector('.tr-caixa'), e = trEscala(t);
-    a.style.width = t.w + 'px'; a.style.height = t.h + 'px'; a.style.borderWidth = t.borda + 'px'; a.style.borderRadius = t.raio + 'px';
-    a.querySelector('.tr-tela').style.borderRadius = (t.raio - t.borda) + 'px';
-    a.style.transform = 'scale(' + e + ')'; c.style.width = (t.w + t.borda * 2) * e + 'px'; c.style.height = (t.h + t.borda * 2) * e + 'px';
-    a.setAttribute('data-camera', t.camera);
+    v.classList.toggle('aproximado', TR.zoom > 1);
+    var telas = TR.ap.map(trTela), e = trEscala(telas);
+    telas.forEach(function (t, i) {
+      var c = trCaixa(i), a = c.querySelector('.tr-aparelho');
+      a.style.width = t.w + 'px'; a.style.height = t.h + 'px'; a.style.borderWidth = t.borda + 'px'; a.style.borderRadius = t.raio + 'px';
+      a.querySelector('.tr-tela').style.borderRadius = (t.raio - t.borda) + 'px';
+      a.style.transform = 'scale(' + e + ')'; c.style.width = (t.w + t.borda * 2) * e + 'px'; c.style.height = (t.h + t.borda * 2) * e + 'px';
+      a.setAttribute('data-camera', t.camera);
+    });
   }
   window.addEventListener('resize', trAjustar);
-  // o tablet gira um quarto de volta e a tela se ajusta
-  function trGirar() {
-    var v = document.getElementById('tr-celular'); if (!v || TR.movendo) return;
-    TR.deitado = !TR.deitado; trAjustar(); trLado();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+  function trSemMovimento() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate; }
+  // o aparelho gira um quarto de volta e a tela se ajusta
+  function trGirar(n) {
+    var i = Number(n), x = TR.ap[i]; if (!x || TR.movendo) return;
+    x.deitado = !x.deitado; trAjustar(); trLado();
+    if (trSemMovimento()) return;
     TR.movendo = true;
-    v.querySelector('.tr-caixa').animate([{ transform: 'rotate(' + (TR.deitado ? 90 : -90) + 'deg)' }, { transform: 'rotate(0deg)' }], { duration: 700, easing: 'cubic-bezier(.45,.05,.25,1)' }).onfinish = function () { TR.movendo = false; };
+    trCaixa(i).animate([{ transform: 'rotate(' + (x.deitado ? 90 : -90) + 'deg)' }, { transform: 'rotate(0deg)' }], { duration: 700, easing: 'cubic-bezier(.45,.05,.25,1)' }).onfinish = function () { TR.movendo = false; };
   }
   // a metade da esquerda gira na dobradiça, como um livro abrindo ou fechando
-  function trDobrar() {
-    var v = document.getElementById('tr-celular'); if (!v || TR.movendo) return;
-    var abrindo = !TR.aberto;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) { TR.aberto = abrindo; trAjustar(); trLado(); return; }
+  function trDobrar(n) {
+    var i = Number(n), x = TR.ap[i]; if (!x || TR.movendo) return;
+    var abrindo = !x.aberto;
+    if (trSemMovimento()) { x.aberto = abrindo; trAjustar(); trLado(); return; }
     TR.movendo = true;
-    var deitado = TR.deitado, fechada = trMedida(TR.modelo + '-fechado', deitado), eFechada = trEscala(fechada);
-    if (abrindo) { TR.aberto = true; trAjustar(); }
-    var t = trMedida(TR.modelo + '-aberto', deitado), a = v.querySelector('.tr-aparelho'), c = v.querySelector('.tr-caixa'), e = trEscala(t);
+    var deitado = x.deitado, fechada = trMedida(x.modelo + '-fechado', deitado);
+    var com = function (tela) { return TR.ap.map(function (y, j) { return j === i ? tela : trTela(y); }); };
+    var eFechada = trEscala(com(fechada));
+    if (abrindo) { x.aberto = true; trAjustar(); }
+    var t = trMedida(x.modelo + '-aberto', deitado), a = trCaixa(i).querySelector('.tr-aparelho'), e = trEscala(com(t));
     var vao = document.createElement('i'), folha = document.createElement('i');
     vao.className = 'tr-vao'; folha.className = 'tr-folha';
     folha.innerHTML = '<span class="frente"><b></b><u></u><u></u><u></u></span><span class="verso"><b></b><u></u><u></u><u></u></span>';
-    [vao, folha].forEach(function (x) { a.appendChild(x); });
+    a.appendChild(vao); a.appendChild(folha);
     var b = t.borda, sobra = -(b + 24) + 'px', borda = -b + 'px', metade = 'calc(50% + ' + b + 'px)';
     if (deitado) {
       folha.classList.add('deitada');
@@ -2085,13 +2158,29 @@
     if (!abrindo) vao.style.opacity = '1';
     movimento.onfinish = function () {
       var fim = function () {
-        a.getAnimations().forEach(function (x) { x.cancel(); });
+        a.getAnimations().forEach(function (y) { y.cancel(); });
         folha.remove(); vao.remove();
-        if (!abrindo) { TR.aberto = false; trAjustar(); }
+        if (!abrindo) { x.aberto = false; trAjustar(); }
         TR.movendo = false; trLado();
       };
       if (abrindo) { vao.remove(); folha.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = fim; } else fim();
     };
+  }
+  // código para abrir a plataforma no próprio celular
+  function trQr() {
+    dialogo({ titulo: 'Abrir no meu aparelho', icone: 'trocar', corpo: '<div id="tr-qr" aria-live="polite">Gerando o código…</div><p class="dlg-intro">Aponte a câmera do seu aparelho para o código.</p><p class="dlg-intro">É preciso ter o Claude para abrir.</p><p class="tr-link">' + TR_LINK + '</p><div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Fechar</button></div>' });
+    var desenhaQr = function () {
+      var caixa = document.getElementById('tr-qr'); if (!caixa) return;
+      if (!window.qrcode) { caixa.textContent = 'Não foi possível gerar o código. Use o endereço abaixo.'; return; }
+      var q = window.qrcode(0, 'M'); q.addData(TR_LINK); q.make();
+      caixa.innerHTML = q.createSvgTag({ cellSize: 5, margin: 8, scalable: true });
+      caixa.querySelector('svg').setAttribute('aria-label', 'QR code do endereço da plataforma');
+    };
+    if (window.qrcode) { desenhaQr(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+    s.onload = s.onerror = desenhaQr;
+    document.head.appendChild(s);
   }
   function trWeb() {
     var v = document.getElementById('tr-celular'); if (!v) return;
@@ -2099,25 +2188,320 @@
     try { rota = v.querySelector('iframe').contentWindow.location.hash; } catch (e) { /* moldura sem acesso */ }
     v.remove(); document.documentElement.style.overflow = '';
     // o que foi feito no celular continua valendo no computador
-    try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; } } catch (e) { /* segue com o que já está na tela */ }
+    trReler();
     if (rota && rota !== location.hash) location.hash = rota; else desenhar();
   }
-  // o aparelho avisa que carregou, troca de modelo ou pede para voltar
+  function trReler() { try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; } } catch (e) { /* segue com o que já está na tela */ } }
+  // o aparelho avisa que carregou ou pede para voltar
   window.addEventListener('message', function (ev) {
-    var f = document.querySelector('#tr-celular iframe');
-    if (!f || ev.source !== f.contentWindow || !ev.data) return;
+    var nosso = [].some.call(document.querySelectorAll('#tr-celular iframe'), function (f) { return f.contentWindow === ev.source; });
+    if (!nosso || !ev.data) return;
     if (ev.data.tm === 'pronto') TR.pronto = true;
     if (ev.data.tm === 'web') trWeb();
+    if (ev.data.tm === 'zoom') trZoom(ev.data.d);
+    if (ev.data.tm === 'rolar') [].forEach.call(document.querySelectorAll('#tr-celular iframe'), function (f) { if (f.contentWindow === ev.source) f.closest('.tr-aparelho').classList.toggle('sem-nav', !!ev.data.desce); });
   });
-  if (NO_CELULAR) { document.documentElement.classList.add('no-aparelho'); window.parent.postMessage({ tm: 'pronto' }, '*'); }
+  if (NO_CELULAR) {
+    document.documentElement.classList.add('no-aparelho'); window.parent.postMessage({ tm: 'pronto' }, '*');
+    // o que muda em um aparelho aparece no outro
+    window.addEventListener('storage', function (ev) { if (ev.key === CHAVE) { trReler(); if (!janela.firstElementChild) desenhar(); } });
+    trToque(); trTeclado();
+    document.addEventListener('wheel', function (ev) { if (ev.ctrlKey) { ev.preventDefault(); window.parent.postMessage({ tm: 'zoom', d: ev.deltaY }, '*'); } }, { passive: false });
+    // como no navegador do celular, a barra de endereço some ao descer e volta ao subir
+    var antes = 0, escondida = false;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, dif = y - antes; if (Math.abs(dif) < 8) return; antes = y;
+      var desce = dif > 0 && y > 60; if (desce === escondida) return; escondida = desce;
+      window.parent.postMessage({ tm: 'rolar', desce: desce }, '*');
+    }, { passive: true });
+  }
+  /* toque: o cursor vira um dedo, o toque deixa marca e arrastar rola a tela */
+  function trToque() {
+    var ini = null, arrastou = false;
+    var rolavel = function (el) {
+      for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        var s = getComputedStyle(el);
+        if ((el.scrollHeight > el.clientHeight && /auto|scroll/.test(s.overflowY)) || (el.scrollWidth > el.clientWidth && /auto|scroll/.test(s.overflowX))) return el;
+      }
+      return document.scrollingElement;
+    };
+    document.addEventListener('pointerdown', function (ev) {
+      if (ev.button) return;
+      var m = document.createElement('i'); m.className = 'tr-toque'; m.style.left = ev.clientX + 'px'; m.style.top = ev.clientY + 'px';
+      document.body.appendChild(m); setTimeout(function () { m.remove(); }, 450);
+      arrastou = false;
+      if (ev.target.closest('input, textarea, select, .tr-teclado, .o-tela')) return;
+      var alvo = rolavel(ev.target);
+      ini = { x: ev.clientX, y: ev.clientY, el: alvo, l: alvo.scrollLeft, t: alvo.scrollTop };
+    });
+    document.addEventListener('pointermove', function (ev) {
+      if (!ini || !(ev.buttons & 1)) return;
+      var dx = ev.clientX - ini.x, dy = ev.clientY - ini.y;
+      if (!arrastou && Math.abs(dx) + Math.abs(dy) < 8) return;
+      arrastou = true; ini.el.scrollLeft = ini.l - dx; ini.el.scrollTop = ini.t - dy;
+    });
+    document.addEventListener('pointerup', function () { ini = null; });
+    // quem arrastou não queria tocar no que ficou embaixo do dedo
+    document.addEventListener('click', function (ev) { if (arrastou) { arrastou = false; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
+    document.addEventListener('dragstart', function (ev) { ev.preventDefault(); });
+  }
+  /* teclado: sobe ao escrever, como no celular */
+  function trTeclado() {
+    var campo = null, caixa = null;
+    var escreve = function (el) { return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|number|email|tel|password|url)?$/.test(el.getAttribute('type') || ''))); };
+    var tecla = function (t, rotulo, classe) { return '<button type="button" tabindex="-1" data-t="' + t + '"' + (classe ? ' class="' + classe + '"' : '') + '>' + (rotulo || t) + '</button>'; };
+    var fechar = function () { if (caixa) caixa.remove(); caixa = null; document.documentElement.classList.remove('teclado'); };
+    var abrir = function (el) {
+      campo = el; if (caixa) caixa.remove();
+      var numero = el.type === 'number' || el.type === 'tel';
+      var linhas = numero ? ['123', '456', '789', ',0.'] : ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+      caixa = document.createElement('div'); caixa.className = 'tr-teclado' + (numero ? ' num' : '');
+      caixa.setAttribute('aria-hidden', 'true');
+      caixa.innerHTML = linhas.map(function (l, i) { return '<div>' + l.split('').map(function (c) { return tecla(c); }).join('') + (i === 2 && !numero ? tecla('apagar', trSvg('M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6'), 'larga') : '') + '</div>'; }).join('') +
+        '<div>' + (numero ? tecla('apagar', trSvg('M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6')) : tecla(' ', 'espaço', 'espaco') + tecla(',') + tecla('.')) + tecla('ok', 'Concluir', 'ok') + '</div>';
+      document.body.appendChild(caixa);
+      document.documentElement.classList.add('teclado');
+      document.documentElement.style.setProperty('--tecl', caixa.offsetHeight + 'px');
+      setTimeout(function () { el.scrollIntoView({ block: 'center' }); }, 60);
+    };
+    document.addEventListener('focusin', function (ev) { if (escreve(ev.target) && !ev.target.readOnly) abrir(ev.target); });
+    // tocar no campo também abre, caso o foco já esteja nele
+    document.addEventListener('click', function (ev) { if (escreve(ev.target) && !ev.target.readOnly && (!caixa || campo !== ev.target)) abrir(ev.target); });
+    document.addEventListener('focusout', function (ev) { setTimeout(function () { if (!escreve(document.activeElement)) fechar(); }, 80); });
+    // tocar na tecla não pode tirar o foco do campo
+    document.addEventListener('mousedown', function (ev) { if (ev.target.closest('.tr-teclado')) ev.preventDefault(); }, true);
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.tr-teclado button'); if (!b || !campo) return;
+      var t = b.getAttribute('data-t');
+      if (t === 'ok') { campo.blur(); fechar(); return; }
+      var v = campo.value;
+      campo.value = t === 'apagar' ? v.slice(0, -1) : (campo.maxLength > 0 && v.length >= campo.maxLength ? v : v + t);
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      // a tela pode ter se redesenhado: segue no mesmo campo
+      if (!campo.isConnected && campo.id) { campo = document.getElementById(campo.id); if (campo) campo.focus(); }
+    }, true);
+    window.addEventListener('hashchange', fechar);
+  }
   var TR_ACOES = {
     'tr-vista': function (id) { TR.vista = id; trMarcar('.tr-vistas button', id); },
-    'tr-modelo': function (id) { if (TR.movendo) return; TR.modelo = id; TR.aberto = false; TR.deitado = false; trAjustar(); trLado(); },
+    'tr-modelo': function (id) {
+      if (TR.movendo) return;
+      var p = id.split(':'), x = TR.ap[Number(p[0])];
+      x.modelo = p[1]; x.aberto = false; x.deitado = false; trAjustar(); trLado();
+    },
     'tr-girar': trGirar,
     'tr-dobra': trDobrar,
-    'tr-aplicar': trAplicar
+    'tr-comparar': trComparar,
+    'tr-qr': trQr,
+    'tr-zoom-1': function () { trZoom(0); },
+    'tr-zoom-mais': function () { trZoom(-1); },
+    'tr-zoom-menos': function () { trZoom(1); },
+    'tr-zoom-menu': function () { var m = document.querySelector('.tr-zoommenu'); m.hidden = !m.hidden; document.querySelector('.tr-zoom').setAttribute('aria-expanded', !m.hidden); },
+    'tr-aplicar': trAplicar,
+    'tr-celular': trCelular,
+    'tr-web': trWeb
   };
   document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acao]'); if (b && TR_ACOES[b.getAttribute('data-acao')]) TR_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id')); });
+
+  /* ---------- celular: desenhado para a mão, não o computador empilhado ---------- */
+  var OM_MQ = window.matchMedia('(max-width:900px)');
+  // tablet em pé e dobrável aberto: o menu vai para a lateral
+  var OM_LADO = window.matchMedia('(min-width:600px) and (max-width:900px)');
+  var OM_TOQUE = window.matchMedia('(pointer:coarse)').matches || window.name.indexOf('tm-celular') === 0;
+  var OM = { aba: 'equipe', abertas: {}, secoes: {}, rota: '' };
+  var OM_ABERTAS = { 'pf-sobre': 1, 'pf-experiencia': 1, 'pf-pessoais': 1, 'pf-tp-semana': 1, 'pf-dv-comportamental': 1, 'pf-dv-tecnica': 1, 'pf-evolucao': 1 };
+  var OM_MAIS = ['c-tempo', 'c-pessoas', 'c-ajuda'];
+
+  /* organograma centrado em uma pessoa: líderes no alto, a pessoa no meio, equipe e pares embaixo */
+  function omPessoa(x) {
+    var n = equipe(x.id).length;
+    return '<div class="om-linha ' + oNivel(x)[0] + '"><button type="button" class="om-ir" data-acao="om-foco" data-id="' + x.id + '">' + avatar(x) +
+      '<span><b>' + esc(x.nome) + '</b><small>' + esc([pfCargo(x), pfNivel(x)].filter(Boolean).join(' · ')) + '</small>' + (n ? '<em>Lidera ' + n + (n > 1 ? ' pessoas' : ' pessoa') + '</em>' : '') + '</span><i aria-hidden="true">›</i></button></div>';
+  }
+  oLista = function () {
+    if (OT.areas.length && !OT.minha) return OT.areas.map(function (a) {
+      return '<h2>' + D.areas[a] + '</h2>' + oChefesDeArea(a).map(omPessoa).join('');
+    }).join('');
+    var p = pessoa(OT.foco || EU), cadeia = oCadeia(p), chefe = p.lider && pessoa(p.lider);
+    var pares = chefe ? equipe(chefe.id).filter(function (x) { return x.id !== p.id; }) : [], time = equipe(p.id);
+    var aba = OM.aba === 'equipe' && !time.length ? 'pares' : OM.aba === 'pares' && !pares.length ? 'equipe' : OM.aba;
+    var lista = aba === 'equipe' ? time : pares;
+    var direto = cadeia[cadeia.length - 1], acima = cadeia.slice(0, -1), meu = p.id === EU;
+    var bloco = '';
+    if (acima.length) bloco += '<button type="button" class="om-acima" data-acao="om-acima" aria-expanded="' + !!OM.acima + '">' + (OM.acima ? '▾ Ocultar' : '▸ Ver') + ' níveis acima (' + acima.length + ')</button>' +
+      (OM.acima ? acima.map(omPessoa).join('<i class="om-fio" aria-hidden="true"></i>') + '<i class="om-fio" aria-hidden="true"></i>' : '');
+    if (direto) bloco += '<p class="om-titulo">' + (meu ? 'Seu líder direto' : 'Líder direto de ' + esc(p.nome.split(' ')[0])) + '</p>' + omPessoa(direto) + '<i class="om-fio" aria-hidden="true"></i>';
+    return bloco +
+      '<div class="om-foco ' + oNivel(p)[0] + '" id="om-foco">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + esc(pfLinha(p)) + '</p>' +
+      '<div><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + p.id + '">Ver ficha</button>' + (p.id === EU ? '' : '<button type="button" class="sec" data-acao="om-foco" data-id="' + EU + '">Voltar para mim</button>') + '</div></div>' +
+      (time.length || pares.length ? '<div class="om-abas" role="group" aria-label="Quem mostrar">' + [['equipe', 'Equipe', time.length], ['pares', 'Pares', pares.length]].map(function (x) {
+        return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' (' + x[2] + ')</button>';
+      }).join('') + '</div>' + lista.map(omPessoa).join('') : '');
+  };
+
+  /* filtros de vagas em uma folha, aplicados de uma vez */
+  function omEscolhidos() { return Object.keys(V_FILTROS).reduce(function (l, k) { return l.concat(VT.f[k].map(function (o) { return [k, o]; })); }, []); }
+  function omFiltros() {
+    var todas = vTodas(), grupos = Object.keys(V_FILTROS).map(function (k) {
+      var ops = [];
+      vBase(todas).forEach(function (x) { var o = V_FILTROS[k][1](x); if (o && ops.indexOf(o) < 0) ops.push(o); });
+      if (k === 'sen') ops = D.senioridades.filter(function (n) { return ops.indexOf(n) > -1; }); else ops.sort();
+      return ops.length ? '<fieldset><legend>' + V_FILTROS[k][0] + '</legend>' + ops.map(function (o) {
+        return '<label><input type="checkbox" data-om-f="' + k + '" value="' + esc(o) + '"' + (VT.f[k].indexOf(o) > -1 ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
+      }).join('') + '</fieldset>' : '';
+    }).join('');
+    abrirJanela('Filtros', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><div class="om-grupos">' + grupos + '</div>' +
+      '<div class="om-rodape"><button type="button" class="sec" data-acao="om-limpar">Limpar</button><button type="button" data-acao="om-aplicar">Aplicar</button></div>', 'om-folha');
+  }
+  function omArea() {
+    var areas = Object.keys(D.areas).filter(function (a) { return E.pessoas.some(function (p) { return p.area === a; }); });
+    abrirJanela('Filtrar por área', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><div class="om-grupos"><fieldset><legend>Áreas</legend>' + areas.map(function (a) {
+      return '<label><input type="checkbox" data-om-a value="' + a + '"' + (OT.areas.indexOf(a) > -1 ? ' checked' : '') + '><span>' + D.areas[a] + '</span></label>';
+    }).join('') + '</fieldset></div><p class="om-periodo">Sem nenhuma marcada, aparece a empresa toda.</p><div class="om-rodape"><button type="button" class="sec" data-acao="om-limpar">Limpar</button><button type="button" data-acao="om-area-ok">Aplicar</button></div>', 'om-folha');
+  }
+  function omOrg() {
+    var barra = app.querySelector('.o-barra'); if (!barra || barra.querySelector('.om-area')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sec om-area'; b.setAttribute('data-acao', 'om-area');
+    b.textContent = 'Área: ' + (OT.areas.length ? (OT.areas.length === 1 ? D.areas[OT.areas[0]] : OT.areas.length + ' escolhidas') : 'todas');
+    var eu_ = barra.querySelector('[data-acao=o-eu]'); barra.insertBefore(b, eu_);
+  }
+  function omMais() {
+    var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
+    abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
+      return '<a href="#' + x[0] + '">' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
+    }).join('') + '</nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
+  }
+
+  /* ajustes aplicados depois que cada tela é desenhada */
+  function omLetras(raiz) {
+    [].forEach.call(raiz.querySelectorAll('*'), function (e) {
+      if (e.closest('svg, .abas-baixo, .avatar, .tp-horas, .dv-escala-rotulos, .tr-teclado, .topo')) return;
+      var texto = [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim().length > 1; });
+      if (texto && parseFloat(getComputedStyle(e).fontSize) < 13) e.style.fontSize = '13px';
+    });
+  }
+  function omBarra() {
+    var nav = app.querySelector('.abas-baixo'); if (!nav || nav.querySelector('.om-botao-mais, .om-periodo-lado')) return;
+    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a><span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
+    OM_MAIS.forEach(function (r) { var a = nav.querySelector('a[href="#' + r + '"]'); if (a) a.remove(); });
+    var rota = location.hash.replace('#', ''), b = document.createElement('button');
+    b.type = 'button'; b.className = 'om-botao-mais'; b.setAttribute('data-acao', 'om-mais');
+    if (OM_MAIS.some(function (r) { return rota.indexOf(r) === 0; }) || rota.indexOf('c-pessoa') === 0) b.setAttribute('aria-current', 'page');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.010M12 12h.010M19 12h.010"/></svg><span>Mais</span>';
+    nav.appendChild(b);
+  }
+  // sem a trilha, uma tela de dentro precisa de um caminho de volta
+  function omVoltar() {
+    var main = app.querySelector('main'), links = app.querySelectorAll('main > .trilha a');
+    if (!main || main.querySelector('.om-voltar') || main.querySelector('.so-celular') || links.length < 2) return;
+    var u = links[links.length - 1], a = document.createElement('a');
+    a.className = 'om-voltar'; a.href = u.getAttribute('href'); a.textContent = '‹ ' + u.textContent.trim();
+    main.insertBefore(a, main.firstChild);
+  }
+  function omSecoes() {
+    app.querySelectorAll('section.pf-bloco').forEach(function (s) {
+      var cab = s.querySelector('.cab-painel'); if (!cab || s.classList.contains('om-dobra')) return;
+      s.classList.add('om-dobra');
+      var aberta = s.id in OM.secoes ? OM.secoes[s.id] : !!OM_ABERTAS[s.id];
+      // na demonstração guiada tudo fica à vista
+      s.classList.toggle('om-fechada', !aberta && !AJ.tour);
+      cab.setAttribute('aria-expanded', !s.classList.contains('om-fechada'));
+    });
+  }
+  function omCompetencias() {
+    app.querySelectorAll('.dv-tabela tbody tr').forEach(function (tr) {
+      var th = tr.querySelector('th'); if (!th || th.querySelector('.om-resumo')) return;
+      var nome = (th.firstChild ? th.firstChild.textContent : th.textContent).trim(), tds = tr.querySelectorAll('td');
+      var marcada = tds[0] && tds[0].querySelector('[aria-pressed=true]'), lider = tds[1] ? (tds[1].textContent.match(/\d/) || [])[0] : '', sit = tds[2] ? tds[2].textContent.trim() : '';
+      var r = document.createElement('span'); r.className = 'om-resumo';
+      r.innerHTML = 'Você ' + (marcada ? marcada.textContent.trim() : '–') + ' · Líder ' + (lider || '–') + (sit ? ' · ' + esc(sit) : '');
+      th.appendChild(r); tr.classList.add('om-comp'); tr.setAttribute('data-om', nome);
+      th.setAttribute('tabindex', '0'); th.setAttribute('role', 'button');
+      tr.classList.toggle('om-aberta', !!OM.abertas[nome] || !!AJ.tour);
+    });
+  }
+  function omVagas() {
+    var barra = app.querySelector('.v-barra'); if (!barra || barra.querySelector('.om-filtrar')) return;
+    var esc_ = omEscolhidos(), linha = barra.querySelector('.v-linha');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'sec om-filtrar'; b.setAttribute('data-acao', 'om-filtros');
+    b.textContent = 'Filtros' + (esc_.length ? ' (' + esc_.length + ')' : '');
+    linha.appendChild(b);
+    var q = barra.querySelector('.v-linha:last-child > .aj-q'); if (q) linha.appendChild(q);
+    if (esc_.length) {
+      var c = document.createElement('div'); c.className = 'om-chips';
+      c.innerHTML = esc_.map(function (x) { return '<button type="button" data-acao="om-tirar" data-id="' + x[0] + '|' + esc(x[1]) + '" aria-label="Tirar o filtro ' + esc(x[1]) + '">' + esc(x[1]) + ' ×</button>'; }).join('');
+      barra.appendChild(c);
+    }
+  }
+  // a aba escolhida e o líder direto ficam à vista nas faixas que deslizam
+  function omMostrarEscolhido() {
+    app.querySelectorAll('.seg, .pf-filtros').forEach(function (f) {
+      var a = f.querySelector('[aria-pressed=true]');
+      if (a && f.scrollWidth > f.clientWidth) f.scrollLeft = Math.max(0, a.offsetLeft - f.offsetLeft - (f.clientWidth - a.offsetWidth) / 2);
+    });
+    var t = app.querySelector('.om-trilha'); if (t) t.scrollLeft = t.scrollWidth;
+  }
+  // barrinha embaixo de tudo que desliza para o lado: quanto aparece e em que ponto está
+  var OM_DESLIZA = '.seg, .pf-filtros, .om-trilha, .om-chips, .aj-papeis';
+  function omPosicao(f) {
+    var barra = f.nextElementSibling; if (!barra || !barra.classList.contains('om-pos')) return;
+    barra.hidden = f.scrollWidth <= f.clientWidth + 2;
+    var i = barra.firstChild; i.style.width = (f.clientWidth / f.scrollWidth * 100) + '%'; i.style.marginLeft = (f.scrollLeft / f.scrollWidth * 100) + '%';
+  }
+  function omIndicadores(raiz) {
+    raiz.querySelectorAll(OM_DESLIZA).forEach(function (f) {
+      if (!f.nextElementSibling || !f.nextElementSibling.classList.contains('om-pos')) f.insertAdjacentHTML('afterend', '<div class="om-pos" aria-hidden="true"><i></i></div>');
+      omPosicao(f);
+    });
+  }
+  document.addEventListener('scroll', function (ev) { if (ev.target.matches && ev.target.matches(OM_DESLIZA)) omPosicao(ev.target); }, true);
+  window.addEventListener('resize', function () { if (OM_MQ.matches) omIndicadores(app); });
+  var omFazendo = false;
+  function omDecorar() {
+    if (omFazendo) return; omFazendo = true;
+    document.documentElement.classList.toggle('om', OM_MQ.matches);
+    document.documentElement.classList.toggle('toque', OM_TOQUE);
+    var topo = app.querySelector('.topo'); if (topo) document.documentElement.style.setProperty('--om-topo', topo.offsetHeight + 'px');
+    if (OM_MQ.matches) {
+      omBarra(); omSecoes(); omCompetencias(); omVagas(); omLetras(app); omLetras(janela); omMostrarEscolhido(); omOrg(); omVoltar(); omIndicadores(app);
+    }
+    omFazendo = false;
+  }
+  var omFila = 0, omObs = new MutationObserver(function () { if (!omFila) omFila = setTimeout(function () { omFila = 0; omDecorar(); }, 0); });
+  omObs.observe(app, { childList: true, subtree: true }); omObs.observe(janela, { childList: true, subtree: true });
+  OM_MQ.addEventListener('change', function () { desenhar(); });
+  OM_LADO.addEventListener('change', function () { desenhar(); });
+  setTimeout(omDecorar, 0);
+
+  var OM_ACOES = {
+    'om-acima': function () { OM.acima = !OM.acima; desenhar(); },
+    'om-area': omArea,
+    'om-area-ok': function () { OT.areas = [].map.call(janela.querySelectorAll('[data-om-a]:checked'), function (c) { return c.value; }); OT.minha = false; OT.aberto = false; oFiltrar(); fecharJanela(); desenhar(); },
+    'om-foco': function (id) { OM.acima = false; fecharJanela(); oFocar(id); desenhar(); var f = document.getElementById('om-foco'); if (f) f.scrollIntoView({ block: 'center' }); },
+    'om-aba': function (id) { OM.aba = id; desenhar(); },
+    'om-filtros': omFiltros,
+    'om-mais': omMais,
+    'om-limpar': function () { janela.querySelectorAll('[data-om-f], [data-om-a]').forEach(function (c) { c.checked = false; }); },
+    'om-aplicar': function () {
+      var f = { area: [], sen: [], tipo: [], res: [], status: [] };
+      janela.querySelectorAll('[data-om-f]:checked').forEach(function (c) { f[c.getAttribute('data-om-f')].push(c.value); });
+      VT.f = f; VT.pag = 0; VT.aberto = ''; fecharJanela(); desenhar();
+    },
+    'om-tirar': function (id) { var x = id.split('|'); VT.f[x[0]] = VT.f[x[0]].filter(function (o) { return o !== x[1]; }); VT.pag = 0; desenhar(); }
+  };
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-acao]');
+    if (b && OM_ACOES[b.getAttribute('data-acao')]) { OM_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id')); return; }
+    if (ev.target.closest('.om-mais a')) { fecharJanela(); return; }
+    if (!OM_MQ.matches) return;
+    var cab = ev.target.closest('.om-dobra > .cab-painel');
+    if (cab && !ev.target.closest('button, a, input, label')) {
+      var s = cab.parentNode; s.classList.toggle('om-fechada'); OM.secoes[s.id] = !s.classList.contains('om-fechada'); cab.setAttribute('aria-expanded', OM.secoes[s.id]);
+      return;
+    }
+    var th = ev.target.closest('.om-comp > th');
+    if (th) { var tr = th.parentNode; tr.classList.toggle('om-aberta'); OM.abertas[tr.getAttribute('data-om')] = tr.classList.contains('om-aberta'); }
+  });
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
@@ -2438,7 +2822,7 @@
   };
   var EX_ACAO = {
     'pf-completar': 'Preencher o que falta, um passo de cada vez', 'pf-imp': 'Trazer experiência, formação e idiomas do LinkedIn', 'pf-protege': 'Ver quem enxerga cada dado', 'ver-perfil': 'Ver o perfil profissional', 'holerite': 'Abrir holerite, 12 meses e histórico salarial', 'rumo': 'Escolher áreas, cargos e senioridade de interesse',
-    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Abrir a Central de Ajuda', 'avisos': 'Convites e entrevistas', 'trocar': 'Trocar perfil e forma de ver', 'menu': 'Abrir ou recolher o menu',
+    'candidatar': 'Enviar sua candidatura', 'abrir-vaga': 'Ver detalhes da vaga', 'v-limpar': 'Tirar a busca e os filtros', 'retirar': 'Sair deste processo', 'alinhei': 'Enviar um aviso à sua liderança direta', 'pdi': 'Criar uma ação para desenvolver esta competência', 'remover-pdi': 'Apagar a ação desta competência', 'ajuda': 'Abrir a Central de Ajuda', 'avisos': 'Convites e entrevistas', 'trocar': 'Trocar perfil e pessoa', 'menu': 'Abrir ou recolher o menu',
     'dv-pdi': 'Criar ou editar uma ação de PDI', 'dv-andamento': 'Informar quanto da ação já foi feito', 'dv-pdi-ver': 'Ver descrição, datas e histórico', 'dv-pdi-ok': 'Aprovar a ação', 'dv-pdi-nao': 'Devolver a ação', 'dv-pdi-enviar': 'Mandar para aprovação do líder', 'dv-meta': 'Criar ou editar uma meta', 'dv-meta-ver': 'Ver indicador, previsto e regras', 'dv-lanc': 'Registrar e corrigir o realizado mês a mês', 'dv-meta-ok': 'Validar a meta', 'dv-meta-nao': 'Devolver a meta', 'dv-meta-enviar': 'Mandar para validação do líder', 'dv-avaliar': 'Dar a nota do líder para a meta', 'dv-okr-novo': 'Escolher um OKR da lista da empresa',
     'tp-escolher-semana': 'Escolher ano, mês e semana', 'tp-escolher-mes': 'Escolher ano e mês', 'tp-nova': 'Pedir férias, day off, licença ou registrar ausência', 'tp-ajuste': 'Corrigir as marcações deste dia', 'tp-ok': 'Aprovar o pedido', 'tp-nao': 'Recusar o pedido', 'tp-cancelar': 'Desistir do pedido', 'o-foco': 'Mostrar esta pessoa no organograma', 'o-eu': 'Mostrar só a estrutura da sua área', 'fechar': 'Fechar', 'v-salvar': 'Guardar a vaga para ver depois'
   };

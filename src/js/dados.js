@@ -543,7 +543,8 @@
   var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
   var base = {
     personaInicial: 'marina',
-    periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
+    endereco: 'https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ',
+      periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
     candidaturasExemplo: [
       { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },
@@ -957,7 +958,7 @@
   var AJUDA = [
     { id: 'o-que-e', m: 'comeco', t: 'O que dá para fazer na plataforma?', resumo: 'Um só lugar para você cuidar da sua carreira e da sua rotina na empresa.',
       oque: ['A plataforma reúne o que você precisa no dia a dia como colaborador: as vagas internas, o seu perfil, o seu desenvolvimento, as suas horas e o organograma da empresa.',
-        'Cada item do menu trata de um assunto. No computador, o menu fica à esquerda; no celular, na barra de baixo e no botão de três linhas, no topo.'],
+        'Cada item do menu trata de um assunto. No computador, o menu fica à esquerda. No celular, fica na barra de baixo; em "Mais" estão Gestão do tempo, Organograma e Central de Ajuda. No tablet em pé, todos os itens ficam numa coluna à esquerda.'],
       passos: ['Na primeira tela, escolha "Entrar como colaborador". Nesta demonstração, você também pode escolher qual pessoa fictícia quer ser.', 'Comece pelo [[inicio|Início]]: ele mostra as suas candidaturas e as vagas sugeridas para você.', 'Abra o seu [[perfil|Perfil]] e confira se os seus dados e a sua experiência estão corretos.', 'Sempre que não entender um número, uma cor ou uma etiqueta, passe o mouse sobre ela (no celular, toque).', 'Para ler a explicação da tela em que está, toque no "?" ao lado do título da seção. O "?" do topo abre a Central inteira.'],
       palavras: [['Colaborador', 'Qualquer pessoa que trabalha na empresa.'], ['Líder direto', 'A pessoa a quem você responde no dia a dia.'], ['Gestor da vaga', 'A pessoa que vai contratar e decide o processo daquela vaga.'], ['RH', 'A área de Recursos Humanos, que cuida dos cadastros e dos processos de pessoas.']],
       regras: [['Dados', 'São todos fictícios e ficam guardados apenas neste navegador.'], ['Recomeçar do zero', 'No fim da [[ajuda|Central de Ajuda]], use "Reiniciar demonstração". Tudo o que você alterou é apagado.']],
@@ -1067,7 +1068,7 @@
       passos: ['Abra o [[org|Organograma]].', 'Busque por nome, área, cargo ou competência.', 'Toque no número abaixo de uma pessoa para abrir a equipe dela.', 'Toque no nome de uma pessoa para abrir a ficha dela. Para fechar, use o X no alto da ficha.', 'Para voltar à sua área, toque em "Minha posição".'],
       palavras: [['Diretas', 'Pessoas que respondem direto a alguém.'], ['Indiretas', 'Pessoas que respondem por meio de outros líderes.']],
       regras: [['A ficha mostra', 'Cargo, área, senioridade, tempo de empresa, contatos de trabalho, líder direto, equipe, apresentação, experiência, formação e competências (sem as notas).'], ['A ficha não mostra', 'Dados pessoais, salário, resultados, interesses e candidaturas.'], ['Aproximar e afastar', 'Use os botões de zoom, ou a tecla Ctrl com a rolagem do mouse.']],
-      demo: [['c-pessoas', '.o-procura', 'Este é o campo de busca. Digite um nome, uma área, um cargo ou uma competência.'], ['c-pessoas', '[data-acao="o-pop"]', 'Aqui você escolhe ver a empresa toda ou apenas uma área.'], ['c-pessoas', '.o-corpo, .o-pessoa', 'Cada cartão é uma pessoa. Toque no nome para abrir a ficha dela.'], ['c-pessoas', '.perfil-p .pf-blocos', 'A ficha abre ao lado. No alto estão o nome, o tempo de empresa, o cargo, a área e a senioridade.', 'lider'], ['c-pessoas', '.perfil-p .pf-contato', 'Aqui estão os contatos de trabalho: e-mail, celular corporativo e LinkedIn.', 'lider'], ['c-pessoas', '.perfil-p .pf-lider, .perfil-p .pf-blocos', 'Em "Na organização" você vê quem é o líder da pessoa e o tamanho da equipe dela.', 'lider'], ['c-pessoas', '.perfil-p .pf-linha', 'Abaixo vêm a experiência, a formação e as competências, sem as notas.', 'lider'], ['c-pessoas', '[data-acao="o-eu"]', 'Este botão mostra a parte do organograma em que você está.']] }
+      demo: [['c-pessoas', '.o-procura', 'Este é o campo de busca. Digite um nome, uma área, um cargo ou uma competência.'], ['c-pessoas', '[data-acao="o-pop"], .om-area', 'Aqui você escolhe ver a empresa toda ou apenas uma área.'], ['c-pessoas', '.o-corpo, .o-pessoa', 'Cada cartão é uma pessoa. Toque no nome para abrir a ficha dela.'], ['c-pessoas', '.perfil-p .pf-blocos', 'A ficha abre ao lado. No alto estão o nome, o tempo de empresa, o cargo, a área e a senioridade.', 'lider'], ['c-pessoas', '.perfil-p .pf-contato', 'Aqui estão os contatos de trabalho: e-mail, celular corporativo e LinkedIn.', 'lider'], ['c-pessoas', '.perfil-p .pf-lider, .perfil-p .pf-blocos', 'Em "Na organização" você vê quem é o líder da pessoa e o tamanho da equipe dela.', 'lider'], ['c-pessoas', '.perfil-p .pf-linha', 'Abaixo vêm a experiência, a formação e as competências, sem as notas.', 'lider'], ['c-pessoas', '[data-acao="o-eu"]', 'Este botão mostra a parte do organograma em que você está.']] }
   ];
 
   global.Dados = {
