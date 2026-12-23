@@ -439,7 +439,7 @@
     var c = minhaCandidatura(v.id), salva = E.salvas.indexOf(v.id) > -1;
     var acao = c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
       : v.situacao !== 'aberta' || barrada(v) ? '' : '<button type="button" data-acao="candidatar" data-id="' + v.id + '">Candidatar-se</button>';
-    return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2><div class="v-acoes"><button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>' + acao + '</div></div>' +
+    return '<div class="v-topo"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><div><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p></div><div class="v-acoes"><button type="button" class="sec" data-acao="v-salvar" data-id="' + v.id + '">' + (salva ? '✓ Salva' : 'Salvar') + '</button>' + acao + '</div></div>' +
       (c ? '' : avisoElegibilidade(v)) + detalheVaga(v, true);
   }
   // menu aberto fecha ao clicar fora dele ou com Esc, sem redesenhar a tela
@@ -533,8 +533,8 @@
         (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
     });
     var ficha = [['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', v.senioridade], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider), true]];
-    return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2>') +
-      '<div class="status-vaga">' + selo(v, r) + idVaga(v) + (convidado ? '<span class="selo agora">' + nomeLink(v.lider) + ' convidou você</span>' : '') + '</div>' +
+    return (emJanela ? '<article class="ficha-vaga">' : '<article class="cartao ficha-vaga"><a class="so-celular" href="#c-vagas">← Voltar às vagas</a><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p>') +
+      '<div class="status-vaga">' + selo(v, r) + (convidado ? '<span class="selo agora">' + nomeLink(v.lider) + ' convidou você</span>' : '') + '</div>' +
       (compara ? placar : '') +
       '<dl class="ficha">' + ficha.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + (f[2] ? f[1] : esc(f[1])) + '</dd></div>'; }).join('') + '</dl>' +
       (emJanela ? '' : '<div class="linha">' + (c ? (SITUACOES[c.situacao] ? '' : '<a class="botao sec" href="#c-inicio">Acompanhar candidatura</a>')
@@ -580,7 +580,7 @@
     var v = vaga(id), c = minhaCandidatura(id);
     var antes = vagaAberta === id && janela.querySelector('.corpo-vaga');
     var posicao = antes ? antes.scrollTop : 0;
-    abrirJanela(v.titulo, '<div class="v-janela-acoes"><button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button></div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
+    abrirJanela(v.titulo, '<div class="v-janela-acoes"><p class="v-id">' + idVaga(v) + '</p><button type="button" class="sec mini" data-acao="v-salvar" data-id="' + id + '">' + (E.salvas.indexOf(id) > -1 ? '✓ Salva' : 'Salvar') + '</button></div><div class="corpo-vaga" tabindex="0">' + detalheVaga(v, true) + '</div><div class="rodape-vaga">' +
       (c || v.situacao !== 'aberta' ? '' : perguntaEnvio(v)) +
       '</div><button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>', 'da-vaga');
     vagaAberta = id;

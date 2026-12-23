@@ -588,7 +588,10 @@ em.peso { font-style:normal; font-weight:400; font-size:.68rem; color:var(--text
 }
 .titulo-vaga > div { flex:1; min-width:0; }
 .titulo-vaga > .v-marca { flex:none; }
-.v-janela-acoes { display:flex; justify-content:flex-end; padding:0 0 8px; }
+.v-janela-acoes { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:0 0 8px; }
+.v-id { margin:2px 0 0; font-size:.78rem; color:var(--texto2); }
+.v-janela-acoes .v-id { margin-top:-6px; }
+.ficha-vaga .status-vaga:empty { display:none; }
 .v-titulo { display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; }
 
 /* ---------- Central de Pessoas: organograma e perfil ---------- */
