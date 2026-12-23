@@ -1288,7 +1288,6 @@
   var DV_UN = [['pct', 'Percentual (%)'], ['reais', 'Reais (R$)'], ['numero', 'Número'], ['horas', 'Horas'], ['dias', 'Dias']];
   var DV_MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   function dvChip(classe, texto) { return '<span class="dv-chip ' + classe + '">' + texto + '</span>'; }
-  function dvDemo() { return '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> agir como líder</span></label>'; }
   function dvPrazo() { return '<span class="dv-prazo">Prazo da avaliação: <b>' + data(D.PRAZO) + '</b></span>'; }
   function dvNum(v) { return v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }); }
   function dvValor(v, u) {
@@ -1336,7 +1335,7 @@
     };
     return '<div class="dv-topo">' + dvPrazo() + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>') + '</div>' + filtros +
       '<p class="pequeno dv-escala">' + ESCALA.map(function (e, n) { return '<b>' + (n + 1) + '</b> ' + e; }).join(' · ') + '. O esperado para o cargo é 3.</p>' +
-      (grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica') || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>') + dvDemo();
+      (grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica') || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>');
   }
   /* PDI */
   function dvInfo(p, t) {
@@ -1364,7 +1363,7 @@
     var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
     return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
       (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
-      (sugerir.length && !modoGestor ? pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '') + dvDemo();
+      (sugerir.length && !modoGestor ? pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '');
   }
   function dvDetalhePdi(i) {
     var p = eu(), t = p.pdi[i], a = dvInfo(p, t), s = dvStatusPdi(a), k = a.competencia || competenciaDe(t);
@@ -1409,7 +1408,7 @@
       '<ul class="dv-legenda"><li class="vermelho">Até 49%</li><li class="amarelo">50 a 79%</li><li class="azul">80 a 99%</li><li class="verde">100% ou mais</li></ul></div><div class="dv-placar-info">' + (okr ? '' : '<span>Peso distribuído: <b>' + soma + '%</b></span>') + dvPrazo() + '</div></section>';
     var botao = modoGestor ? '' : '<button type="button" data-acao="' + (okr ? 'dv-okr-novo' : 'dv-meta') + '" data-id="-1">' + (okr ? '+ Adicionar OKR' : '+ Nova meta') + '</button>';
     var lista = okr ? p.okrs.map(dvCartaoOkr) : p.metas.map(dvCartaoMeta);
-    return '<div class="dv-topo">' + sub + botao + '</div>' + placar + (lista.length ? '<div class="dv-grade' + (okr ? ' larga' : '') + '">' + lista.join('') + '</div>' : '<div class="painel pf-vazio"><p>Nada cadastrado ainda.</p></div>') + dvDemo();
+    return '<div class="dv-topo">' + sub + botao + '</div>' + placar + (lista.length ? '<div class="dv-grade' + (okr ? ' larga' : '') + '">' + lista.join('') + '</div>' : '<div class="painel pf-vazio"><p>Nada cadastrado ainda.</p></div>');
   }
   function dvAlvo(ref) { var x = ref.split(':'), p = eu(); return x[0] === 'm' ? p.metas[x[1]] : p.okrs[x[1]].krs[x[2]]; }
   function dvJanelaLanc(ref) {
@@ -1799,8 +1798,7 @@
       return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + ' dias' : '') + (s.tipo === 'ajuste' && s.marcas.length === 4 ? ' · ' + tpMarcasTexto(s.marcas) : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
     }).join('');
     var pedidos = pfBloco('tp-pedidos', 'Minhas solicitações', modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-nova">+ Nova solicitação</button>', lista ? '<ul class="pf-lista tp-pedidos">' + lista + '</ul>' : '<p class="pequeno">Nenhuma solicitação ainda.</p>');
-    return kpis + semana + '<div class="pf-duas meio"><div>' + calendario + '</div><div>' + pedidos + '</div></div>' +
-      '<label class="modo pf-demo"><input type="checkbox" id="sim-gestor"' + (modoGestor ? ' checked' : '') + '><span><b>Demonstração:</b> agir como líder</span></label>';
+    return kpis + semana + '<div class="pf-duas meio"><div>' + calendario + '</div><div>' + pedidos + '</div></div>';
   }
   function tpJanelaDia(d) {
     var p = eu(), x = tpDia(p, d), a = tpAusencia(p, d), m = x.marcas;
@@ -3439,7 +3437,6 @@
   });
   document.addEventListener('change', function (ev) {
     if (ev.target.id === 'persona') { EU = E.eu = ev.target.value; abertos = {}; modoGestor = false; salvar(); desenhar(); avisar('Agora você vê como ' + nomeDe(EU) + '.'); }
-    if (ev.target.id === 'sim-gestor') { modoGestor = ev.target.checked; desenhar(); }
     var pref = ev.target.getAttribute('data-pref');
     if (pref) { eu()[pref] = ev.target.checked; salvar(); avisar('Preferência salva.'); }
   });
@@ -3580,7 +3577,6 @@
     ['.dv-placar-num small', function () { return 'Média das metas validadas, pelo peso'; }],
     ['.dv-placar-info b', function () { return 'Quanto dos 100% já foi distribuído entre as metas'; }],
     ['.tp-cal > small', function (e) { return { Dom: 'Domingo', Seg: 'Segunda', Ter: 'Terça', Qua: 'Quarta', Qui: 'Quinta', Sex: 'Sexta', 'Sáb': 'Sábado' }[exTexto(e)]; }],
-    ['.pf-demo b', function () { return 'Só para testar: mostra o que o líder veria'; }],
     ['a[href="#c-dev"]', function () { return 'Abrir a avaliação em Desenvolvimento'; }],
     ['.o-zoom b, [class*="zoom"] b', function () { return 'Aproximação atual do organograma'; }],
     ['button[data-acao]', function (e) { return EX_ACAO[e.getAttribute('data-acao')] || e.getAttribute('aria-label'); }],

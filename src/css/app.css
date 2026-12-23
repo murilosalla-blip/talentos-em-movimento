@@ -820,7 +820,6 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .pf-nota button:hover { outline:2px solid var(--acao); }
 .pf-conceito { margin:0; font-weight:700; font-size:.82rem; }
 .pf-comp p { margin:0; }
-.pf-demo { display:flex; gap:8px; align-items:center; border:1px dashed #9a9ca5; border-radius:10px; padding:10px 14px; font-size:.8rem; margin-top:16px; }
 .pf-kanban { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
 .pf-coluna { background:#ECEDF1; border-radius:12px; padding:12px; }
 .pf-coluna h2 { font-size:.84rem; margin:0 0 10px; }
