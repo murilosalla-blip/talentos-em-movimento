@@ -86,13 +86,13 @@
     if (/^Coordena/.test(cargo)) return 'Coordenação';
     if (/^Supervis/.test(cargo)) return 'Supervisão';
     if (/^Gerente/.test(cargo)) return 'Gerência';
-    if (/^Diretor/.test(cargo)) return 'Direção';
+    if (/^Diretor(?!-presidente)/.test(cargo)) return 'Direção';
     return cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
   }
   // 1 estagiário · 2 assistente · 3 júnior · 4 pleno · 5 sênior · 6 especialista ou coordenação (duas trilhas)
   // 7 gerência · 8 head · 9 diretoria · 10 vice-presidência · 11 presidência
   function degrau(cargo) {
-    if (/^Presidente/.test(cargo)) return 11;
+    if (/^(Presidente|Diretor-presidente)/.test(cargo)) return 11;
     if (/^Vice/.test(cargo)) return 10;
     if (/^Diretor/.test(cargo)) return 9;
     if (/^Head/.test(cargo)) return 8;

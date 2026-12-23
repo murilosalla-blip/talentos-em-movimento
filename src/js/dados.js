@@ -57,7 +57,7 @@
   };
 
   var areas = {
-    cs: 'Customer Success', com: 'Comercial', ops: 'Operações', tec: 'Tecnologia', rh: 'Gente e Gestão', dir: 'Diretoria', mkt: 'Marketing', fin: 'Financeiro'
+    cs: 'Customer Success', com: 'Comercial', ops: 'Operações', tec: 'Tecnologia', rh: 'Gente e Gestão', dir: 'Diretoria Executiva', mkt: 'Marketing', fin: 'Financeiro'
   };
 
   // "com:4 pes:2 dad:5*"  (* = autodeclarada, ainda não validada)
@@ -75,7 +75,7 @@
   // Degraus: 1 estagiário · 2 assistente · 3 júnior · 4 pleno · 5 sênior · 6 especialista ou coordenação
   // 7 gerência · 8 head · 9 diretoria · 10 vice-presidência · 11 presidência
   function degrauDe(cargo) {
-    if (/^Presidente/.test(cargo)) return 11;
+    if (/^(Presidente|Diretor-presidente)/.test(cargo)) return 11;
     if (/^Vice/.test(cargo)) return 10;
     if (/^Diretor/.test(cargo)) return 9;
     if (/^Head/.test(cargo)) return 8;
@@ -109,7 +109,7 @@
     if (/^Coordena/.test(cargo)) return 'Coordenação';
     if (/^Supervis/.test(cargo)) return 'Supervisão';
     if (/^Gerente/.test(cargo)) return 'Gerência';
-    if (/^Diretor/.test(cargo)) return 'Direção';
+    if (/^Diretor(?!-presidente)/.test(cargo)) return 'Direção';
     return cargo.replace(/ (Júnior|Pleno|Sênior)$/, '');
   }
   function niveisDaArea(nomes, nome, artigo) {
@@ -163,7 +163,7 @@
   }
 
   var pessoas = [
-    pessoa('helena', 'Helena Monteiro', 'Presidente', 'dir', null, '2016-01-11',
+    pessoa('helena', 'Helena Monteiro', 'Diretor-presidente', 'dir', null, '2016-01-11',
       ['Feminino', '1976-04-18', 'Casada', 2], 'com:5 pes:5 pla:5 fin:5 neg:4'),
     pessoa('marina', 'Marina Costa', 'Analista Comercial Pleno', 'com', 'paula', '2023-03-06',
       ['Feminino', '1996-05-14', 'Solteira', 0], 'com:4 pes:2 dad:5* pla:3 neg:1 cli:4* ven:3 prj:3* ino:3* res:4* col:4* crm:3* cam:3* mid:3* ret:2*', {
