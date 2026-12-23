@@ -1480,26 +1480,23 @@ body.bv-corpo { --noite:#06070A; --roxo:#6227EA; --lilas:#A78BFA; --cinza:#A6A8B
 .bv button.bv-entrar { background:#FF5C39; min-height:60px; }
 .bv button.bv-ajuda:hover { background:rgba(255,255,255,.1); }
 
-/* computador e tablet deitado: menu no topo, tudo dentro de uma faixa central */
+/* menu lateral claro, aberto e fechado pelo botão de três linhas */
+.gaveta { background:#fff; color:var(--texto); border-right:1px solid var(--borda); }
+.gaveta .periodo { color:var(--texto2); border-bottom-color:var(--borda); }
+.gaveta a, .gaveta button { color:var(--texto2); }
+.gaveta a:hover, .gaveta button:hover { background:#F1F2F5; color:var(--texto); }
+.gaveta a[aria-current="page"] { background:#FFEFEB; color:#B3240C; border-left-color:var(--coral); }
+.gaveta a:focus-visible, .gaveta button:focus-visible { outline-color:var(--acao); }
+/* no computador, barra do topo, menu e conteúdo ficam em uma faixa central */
 @media (min-width:901px) {
-  html:not(.toque) { --faixa:1200px; --sobra:max(0px, calc((100% - var(--faixa)) / 2)); }
+  html:not(.toque) { --sobra:max(0px, calc((100% - 1412px) / 2)); }
   html:not(.toque) .topo { padding-left:calc(var(--sobra) + 10px); padding-right:calc(var(--sobra) + 10px); }
-  html:not(.toque) .topo [data-acao=menu] { display:none; }
-  html:not(.toque) .gaveta, html:not(.toque) .menu-fechado .gaveta { display:flex; align-items:stretch; top:52px; bottom:auto; left:0; right:0; width:auto; height:52px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:0 var(--sobra); background:#fff; border-bottom:1px solid var(--borda); }
-  html:not(.toque) .gaveta a { width:auto; flex:none; white-space:nowrap; color:var(--texto2); border-left:0; border-bottom:3px solid transparent; padding:0 14px; }
-  html:not(.toque) .gaveta a svg { width:18px; height:18px; }
-  html:not(.toque) .gaveta a:hover { background:#F1F2F5; color:var(--texto); }
-  html:not(.toque) .gaveta a[aria-current="page"] { background:none; color:var(--texto); border-bottom-color:var(--coral); }
-  html:not(.toque) .gaveta .periodo { order:9; margin:0 0 0 auto; padding:0 14px; border:0; color:var(--texto2); align-self:center; white-space:nowrap; flex:none; font-size:.72rem; text-align:right; }
-  html:not(.toque) .gaveta a:focus-visible { outline-color:var(--acao); }
-  html:not(.toque) .conteudo, html:not(.toque) .menu-fechado .conteudo { margin:104px var(--sobra) 0; min-height:calc(100vh - 104px); }
-  html:not(.toque) .sem-menu .conteudo { margin-top:52px; }
+  html:not(.toque) .gaveta { left:var(--sobra); }
+  html:not(.toque) .conteudo { margin-left:calc(var(--sobra) + 232px); margin-right:var(--sobra); }
+  html:not(.toque) .menu-fechado .conteudo { margin-left:var(--sobra); }
+  html:not(.toque) .sem-menu .conteudo { margin-left:0; margin-right:0; }
   html:not(.toque) main, html:not(.toque) .rodape { margin-left:auto; margin-right:auto; }
-  html:not(.toque) .pf-pagina > p.aj-voltar { top:104px; }
-  html:not(.toque) .v-duas { height:max(520px, calc(100vh - 342px)); }
-  html:not(.toque) .o-tela { height:max(440px, calc(100vh - 342px)); }
 }
-@media (min-width:901px) and (max-width:1199px) { html:not(.toque) .gaveta a svg, html:not(.toque) .gaveta .periodo { display:none; } html:not(.toque) .gaveta a { padding:0 10px; font-size:.82rem; } }
 
 /* setas de data com a mesma folga dos dois lados também no computador */
 .tp-nav .pf-mais { box-sizing:border-box; width:36px; height:36px; min-width:0; padding:0; justify-self:center; }
