@@ -126,18 +126,10 @@
   function link(i, atual) {
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
-  function avisosPendentes() {
-    var lista = E.convites.filter(function (c) { return c.pessoa === EU && vaga(c.vaga) && !minhaCandidatura(c.vaga); })
-      .map(function (c) { return ['c-vaga-' + c.vaga, 'Convite para ' + vaga(c.vaga).titulo]; });
-    candidaturasMinhas().forEach(function (c) {
-      if (c.situacao === 'entrevista') lista.push(['c-inicio', 'Entrevista: ' + vaga(c.vaga).titulo]);
-    });
-    return lista;
-  }
   var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma', 'c-ajuda': 'Central de Ajuda' };
   function moldura(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
-    var n = semMenu ? 0 : avisosPendentes().length;
+    var n = semMenu ? 0 : snTotal();
     app.innerHTML =
       '<header class="topo">' + (semMenu ? '' : '<button type="button" data-acao="menu" aria-label="Abrir ou recolher o menu">' + icone('menu') + '</button>') +
       '<a class="marca" href="#entrada">' + marcaTopo() + '<span>talentos <i>em</i> movimento</span></a>' +
@@ -1141,7 +1133,7 @@
   }
   function statusAcao(p, acao) { return D.base.statusPdi[(p.pdiAndamento || []).indexOf(acao) > -1 ? 'andamento' : 'pendente']; }
   function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
-  var PF = { perfil: 'visao', dev: 'comp', filtro: 'todas' };
+  var PF = { perfil: 'visao', dev: 'passos', filtro: 'todas' };
   var PF_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   var PF_DEV = [['passos', 'Próximos passos'], ['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho']];
   var PF_NIVEL_IDIOMA = ['Básico', 'Intermediário', 'Avançado', 'Fluente', 'Nativo'];
@@ -1239,7 +1231,7 @@
       pfBloco('idioma', 'Idiomas', pfMais('idioma', 'Adicionar idioma'), idiomas ? '<ul class="pf-lista pf-dupla">' + idiomas + '</ul>' : pfVazio('Informe os idiomas que você usa.', 'idioma', 'Adicionar idioma')) +
       '</div><div class="pf-lado">' +
       pfBloco('contato', 'Contato', '', '<ul class="pf-contato">' + linha('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">', '</a>') + linha('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">', '</a>') + linha('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">', '</button>') + '</ul>') +
-      pfBloco('competencias', 'Competências', '<a href="#c-dev">Ver avaliação</a>', '<div class="pf-selos">' + Object.keys(p.competencias).map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>') +
+      pfBloco('competencias', 'Competências', '<a href="#c-dev" data-acao="ver-avaliacao">Ver avaliação</a>', '<div class="pf-selos">' + Object.keys(p.competencias).map(function (k) { return '<span>' + comp(k) + '</span>'; }).join('') + '</div>') +
       '</div></div>';
   }
   function pfFichas(lista) { return '<dl class="pf-ficha">' + lista.filter(function (x) { return x[1] !== ''; }).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
@@ -1516,15 +1508,15 @@
     'dv-pdi': function (i) { dvJanelaPdi(Number(i)); },
     'dv-pdi-ver': function (i) { dvDetalhePdi(Number(i)); },
     'dv-andamento': function (i) { var a = dvInfo(eu(), eu().pdi[i]); dvForm('Atualizar andamento', 'andamento', i, dvLargo('<label for="pct">Quanto foi feito: <b id="dv-pct">' + a.progresso + '%</b></label><input id="pct" name="pct" type="range" min="0" max="100" step="5" value="' + a.progresso + '">') + dvArea('obs', 'Comentário', '', 200), dvSalvarBtn); },
-    'dv-pdi-ok': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'andamento'; dvMuda('Ação aprovada.'); },
+    'dv-pdi-ok': function (i) { snEvento('pdi', 'lista', 'Seu líder aprovou uma ação do PDI', eu().pdi[i], eu().pdi[i]); dvInfo(eu(), eu().pdi[i]).status = 'andamento'; dvMuda('Ação aprovada.'); },
     'dv-pdi-nao': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'recusada'; dvMuda('Ação recusada.'); },
     'dv-pdi-enviar': function (i) { dvInfo(eu(), eu().pdi[i]).status = 'aprovacao'; dvMuda('Enviada ao líder.'); },
     'dv-pdi-excluir': function (i) { delete eu().pdiInfo[eu().pdi[i]]; eu().pdi.splice(Number(i), 1); dvMuda('Ação excluída.'); },
     'dv-pdi-cancelar': function (i) { dvForm('Cancelar ação', 'cancelar', i, dvArea('justificativa', 'Justificativa *', '', 300), '<span></span><button type="submit">Cancelar ação</button>'); },
     'dv-meta': function (i) { dvJanelaMeta(Number(i)); },
     'dv-meta-ver': function (i) { dvDetalheMeta(Number(i)); },
-    'dv-meta-ok': function (i) { eu().metas[i].status = 'validada'; dvMuda('Meta validada.'); },
-    'dv-meta-nao': function (i) { eu().metas[i].status = 'recusada'; dvMuda('Meta recusada.'); },
+    'dv-meta-ok': function (i) { snEvento('meta', 'vaga', 'Seu líder validou uma meta', eu().metas[i].objetivo, i); eu().metas[i].status = 'validada'; dvMuda('Meta validada.'); },
+    'dv-meta-nao': function (i) { snEvento('meta', 'vaga', 'Seu líder recusou uma meta', eu().metas[i].objetivo, i); eu().metas[i].status = 'recusada'; dvMuda('Meta recusada.'); },
     'dv-meta-enviar': function (i) { eu().metas[i].status = 'aprovacao'; dvMuda('Enviada ao líder.'); },
     'dv-meta-excluir': function (i) { eu().metas.splice(Number(i), 1); dvMuda('Meta excluída.'); },
     'dv-avaliar': function (i) { dvForm('Avaliar meta', 'avaliar', i, dvLargo('<label for="nota">Avaliação *</label>' + escolha('nota', [['', 'Selecione']].concat(ESCALA.map(function (e, n) { return [n + 1, (n + 1) + ' · ' + e]; })), '')) + dvArea('comentario', 'Comentário', '', 300), dvSalvarBtn); },
@@ -1964,8 +1956,8 @@
     'tp-dia': function (d) { tpJanelaDia(d); },
     'tp-nova': function () { tpNova(); },
     'tp-ajuste': function (d) { tpLancar(d); },
-    'tp-ok': function (i) { var p = eu(), s = p.solicitacoes[i]; s.status = 'aprovada'; if (s.tipo === 'ajuste') tpAplicarAjuste(p, s); salvar(); desenhar(); avisar('Solicitação aprovada.'); },
-    'tp-nao': function (i) { eu().solicitacoes[i].status = 'recusada'; salvar(); desenhar(); avisar('Solicitação recusada.'); },
+    'tp-ok': function (i) { var p = eu(), s = p.solicitacoes[i]; s.status = 'aprovada'; if (s.inicio < D.HOJE) snEvento('tempo', 'relogio', TP_TIPOS[s.tipo] || 'Ajuste de horas', 'Pedido aprovado, de ' + data(s.inicio), 0); if (s.tipo === 'ajuste') tpAplicarAjuste(p, s); salvar(); desenhar(); avisar('Solicitação aprovada.'); },
+    'tp-nao': function (i) { var s = eu().solicitacoes[i]; s.status = 'recusada'; if (s.inicio < D.HOJE) snEvento('tempo', 'relogio', TP_TIPOS[s.tipo] || 'Ajuste de horas', 'Pedido recusado, de ' + data(s.inicio), 0); salvar(); desenhar(); avisar('Solicitação recusada.'); },
     'tp-cancelar': function (i) { eu().solicitacoes.splice(Number(i), 1); salvar(); desenhar(); avisar('Solicitação cancelada.'); }
   };
   document.addEventListener('click', function (ev) { var b = ev.target.closest('[data-acao]'); if (b && TP_ACOES[b.getAttribute('data-acao')]) TP_ACOES[b.getAttribute('data-acao')](b.getAttribute('data-id')); });
@@ -2852,16 +2844,17 @@
     abrirJanela(titulos[id], '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + (id === 'auto' && corpo ? '<p class="pequeno">' + ESCALA.map(function (e, n) { return (n + 1) + ' ' + e; }).join(' · ') + '</p>' : '') + (corpo ? '<ul class="vv-lista">' + corpo + '</ul>' : '<div class="vv-pronto"><span>✓</span><h3>Marco alcançado!</h3><p>Tudo em dia por aqui.</p><button type="button" data-acao="fechar">Continuar</button></div>'), 'pf-janela');
   }
   function vvConclui(msg) { salvar(); desenhar(); vvJanela(vvAberta); avisar(msg); }
-  document.addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-vv-marco], [data-vv-auto], [data-vv-plano], [data-vv-prazo], [data-vv-meta]'); if (!b) return;
-    var p = eu();
-    if (b.hasAttribute('data-vv-marco')) {
-      var x = vvJornada().filter(function (y) { return y.id === b.getAttribute('data-vv-marco'); })[0];
+  function vvAbrirMarco(id) {
+      var x = vvJornada().filter(function (y) { return y.id === id; })[0];
       if (x.id === 'passo') { vpAbrirPassos(); return; }
       if (!x.falta) { if (x.ver[0] === 'c-dev') PF.dev = x.ver[1]; else PF.perfil = 'visao'; location.hash = x.ver[0]; return; }
       if (x.id === 'perfil') { ACOES['pf-completar'](); return; }
       vvJanela(x.id); return;
-    }
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-vv-marco], [data-vv-auto], [data-vv-plano], [data-vv-prazo], [data-vv-meta]'); if (!b) return;
+    var p = eu();
+    if (b.hasAttribute('data-vv-marco')) { vvAbrirMarco(b.getAttribute('data-vv-marco')); return; }
     if (b.hasAttribute('data-vv-auto')) { var v = b.getAttribute('data-vv-auto').split(':'), k = p.competencias[v[0]]; k.auto = Number(v[1]); if (k.origem !== 'avaliada') k.nota = k.auto; vvConclui('Autoavaliação registrada.'); }
     if (b.hasAttribute('data-vv-plano')) { var acao = D.acoes[b.getAttribute('data-vv-plano')]; if (p.pdi.indexOf(acao) < 0) p.pdi.push(acao); else dvInfo(p, acao).status = 'aprovacao'; vvConclui('Ação adicionada ao plano.'); }
     if (b.hasAttribute('data-vv-prazo')) { var i = Number(b.getAttribute('data-vv-prazo')), a = dvInfo(p, p.pdi[i]), pct = Number(b.parentNode.querySelector('input').value); a.progresso = pct; a.status = pct === 100 ? 'concluida' : 'andamento'; (a.hist = a.hist || []).push({ data: D.HOJE, pct: pct, obs: '' }); vvConclui(pct < 100 && a.fim < D.HOJE ? 'Andamento atualizado. O prazo continua o mesmo.' : 'Andamento atualizado.'); }
@@ -2890,7 +2883,7 @@
   var VP = { sel: null, dono: null, volta: null, chave: null, ant: [0, 0] }, vpCurta = false, vpUltima = null;
   try { var vpGuardado = JSON.parse(sessionStorage.getItem('vp-passos')); if (vpGuardado) { VP.sel = vpGuardado.sel; VP.dono = vpGuardado.dono; if (vpGuardado.aba) PF.dev = 'passos'; } } catch (e) {}
   // destino e aba são de cada pessoa; recarregar a página mantém os dois
-  function vpDono() { if (VP.dono === EU) return; if (VP.dono !== null) { VP.sel = null; VP.volta = null; VP.chave = null; VT.destino = null; if (PF.dev === 'passos') PF.dev = 'comp'; } VP.dono = EU; }
+  function vpDono() { if (VP.dono === EU) return; if (VP.dono !== null) { VP.sel = null; VP.volta = null; VP.chave = null; VT.destino = null; PF.dev = 'passos'; } VP.dono = EU; }
   function vpGuardar() { try { sessionStorage.setItem('vp-passos', JSON.stringify({ aba: PF.dev === 'passos', sel: VP.sel, dono: VP.dono })); } catch (e) {} }
   function vpEsquecer() { try { sessionStorage.removeItem('vp-passos'); } catch (e) {} }
   function vpAbrirPassos() { PF.dev = 'passos'; VP.sel = null; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); }
@@ -3096,6 +3089,86 @@
     if (x === 'limpar') { VT.destino = null; VT.pag = 0; desenhar(); }
     if (x === 'verpdi') { var kk = t.getAttribute('data-k'), item = VP.sel && vpCompleto(VP.sel) ? vpRequisitos(VP.sel).filter(function (q) { return q.k === kk; })[0] : null; vpIrPdi(kk, item && item.formacao ? vpAcao(item) : D.acoes[kk]); }
   });
+  /* ---------- o sino ---------- */
+  var SN = { todas: false, volta: null };
+  function snVoltaAqui() { if (location.hash !== '#c-dev') return; SN.volta = PF.dev; history.pushState({ sn: 1 }, '', location.href); }
+  window.addEventListener('popstate', function () { if (!SN.volta || (history.state && history.state.sn)) return; PF.dev = SN.volta; SN.volta = null; if (location.hash === '#c-dev') desenhar(); });
+  function snData(d) { var n = Math.round((new Date(D.HOJE) - new Date(d)) / 86400000); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : n < 7 ? 'há ' + n + ' dias' : d.slice(8, 10) + '/' + d.slice(5, 7); }
+  var SN_IC = { passo: 'seguir', perfil: 'pessoa', auto: 'lista', plano: 'retomar', prazo: 'relogio', metas: 'vaga' };
+  var SN_TXT = { passo: ['Diga para onde quer ir', 'Escolher o próximo passo'], perfil: ['Complete o seu perfil', 'Completar'], auto: ['Faça a sua autoavaliação', 'Avaliar'], plano: ['Crie o plano para o que está abaixo', 'Criar ação'], prazo: ['Há ação do PDI atrasada', 'Atualizar'], metas: ['Lance as metas do mês', 'Lançar'] };
+  // o que precisa da pessoa: a mesma lista dos marcos da jornada, mais o que tem pessoa esperando
+  function snPendencias() {
+    var l = [];
+    candidaturasMinhas().forEach(function (c) {
+      var v = vaga(c.vaga);
+      if (v && c.situacao === 'entrevista' && !c.avisoFechado) l.push({ id: 'conversa:' + v.id, ic: 'conversa', t: 'Converse com o seu líder direto sobre a entrevista', d: v.titulo, acao: 'Ver candidatura', tipo: 'cand', alvo: v.id, urgente: true });
+    });
+    E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) l.push({ id: 'convite:' + x.vaga, ic: 'enviar', t: 'Você foi convidado para uma vaga', d: vaga(x.vaga).titulo, acao: 'Ver a vaga', tipo: 'vaga', alvo: x.vaga }); });
+    vvJornada().filter(function (x) { return x.falta; }).forEach(function (x) {
+      var extra = x.id === 'auto' ? ' · fecha em 31/01/2027' : '';
+      l.push({ id: 'marco:' + x.id, ic: SN_IC[x.id], t: SN_TXT[x.id][0], d: x.id === 'passo' ? 'Monte o seu plano de carreira' : x.id === 'metas' ? (x.falta === 1 ? '1 esperando o valor' : x.falta + ' esperando o valor') : x.id === 'plano' ? (x.falta === 1 ? '1 competência sem ação' : x.falta + ' competências sem ação') : x.info + extra, acao: SN_TXT[x.id][1], tipo: 'marco', alvo: x.id, urgente: x.id === 'prazo' });
+    });
+    return l.sort(function (a, b) { return (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0); });
+  }
+  // o que aconteceu: só informa, sai quando é lido
+  function snNovidades() {
+    var l = [];
+    var frases = { analise: 'Sua candidatura está em avaliação', entrevista: 'Sua candidatura avançou para entrevista', alinhamento: 'Sua candidatura está em calibragem', aprovada: 'Você foi aprovado na vaga', recusada: 'Candidatura não aprovada', encerrada: 'A vaga foi encerrada', congelada: 'A vaga foi congelada' };
+    candidaturasMinhas().forEach(function (c) {
+      var v = vaga(c.vaga); if (!v || !frases[c.situacao]) return;
+      l.push({ id: 'cand:' + v.id + ':' + c.situacao, ic: c.situacao === 'aprovada' ? 'seguir' : 'vaga', t: frases[c.situacao], d: v.titulo, quando: c.movimento || c.data, tipo: 'cand', alvo: v.id, fim: !ativa(c) });
+    });
+    var p = eu();
+    p.pdi.forEach(function (t) { var a = dvInfo(p, t); if (a.status === 'recusada') l.push({ id: 'pdi:' + t + ':recusada', ic: 'lista', t: 'Seu líder recusou uma ação do PDI', d: t, quando: D.HOJE, tipo: 'pdi', alvo: t }); });
+    (p.solicitacoes || []).forEach(function (s, i) { if ((s.status === 'aprovada' || s.status === 'recusada') && s.inicio >= D.HOJE) l.push({ id: 'tp:' + i + ':' + s.status, ic: 'relogio', t: TP_TIPOS[s.tipo] + (s.status === 'aprovada' ? ': pedido aprovado' : ': pedido recusado'), d: 'A partir de ' + data(s.inicio), quando: s.pedido || s.data || D.HOJE, tipo: 'tempo' }); });
+    (E.eventos || []).forEach(function (e) { if (e.pessoa === EU) l.push(e); });
+    return l.sort(function (a, b) { return (b.quando || '').localeCompare(a.quando || ''); });
+  }
+  function snLido(id) { return (E.lidos || []).indexOf(EU + '|' + id) > -1; }
+  function snMarcar(id) { E.lidos = E.lidos || []; if (!snLido(id)) E.lidos.push(EU + '|' + id); salvar(); }
+  function snTotal() { return snPendencias().length + snNovidades().filter(function (x) { return !snLido(x.id); }).length; }
+  function snItem(x, nova) {
+    return '<li><button type="button" class="sn-item' + (nova ? ' nova' : '') + (x.urgente ? ' urgente' : '') + '" data-sn="' + esc(x.id) + '"><i aria-hidden="true">' + icone(x.ic) + '</i><span><b>' + x.t + '</b><small>' + esc(x.d) + '</small>' + (x.acao ? '<em>' + x.acao + '</em>' : '<em class="quando">' + snData(x.quando) + '</em>') + '</span><u aria-hidden="true">›</u></button></li>';
+  }
+  function snAbrir() {
+    var p = snPendencias(), n = snNovidades(), novas = n.filter(function (x) { return !snLido(x.id); }).length, mostra = SN.todas ? n : n.slice(0, 5);
+    var antes = janela.querySelector('.sn-rolagem'), onde = antes ? antes.scrollTop : 0;
+    abrirJanela('Avisos', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><div class="sn-rolagem">' +
+      '<a class="texto sn-ajuda" href="#c-ajuda-avisos" data-acao="fechar">Como funcionam os avisos?</a>' +
+      '<h3 class="sn-grupo">Precisa de você (' + p.length + ')</h3>' + (p.length ? '<ul class="sn-lista">' + p.map(function (x) { return snItem(x); }).join('') + '</ul>' : '<p class="sn-vazio">✓ Tudo em dia por aqui.</p>') +
+      '<div class="sn-cab"><h3 class="sn-grupo">Novidades (' + n.length + ')</h3>' + (novas ? '<button type="button" class="texto" data-sn-lidas="1">Marcar como lidas</button>' : '') + '</div>' +
+      (n.length ? '<ul class="sn-lista">' + mostra.map(function (x) { return snItem(x, !snLido(x.id)); }).join('') + '</ul>' + (n.length > 5 ? '<button type="button" class="texto sn-mais" data-sn-todas="1">' + (SN.todas ? 'Ver menos' : 'Ver todas as ' + n.length) + '</button>' : '') : '<p class="sn-vazio">Nada novo. Aqui aparece o andamento das candidaturas, do PDI e dos pedidos.</p>') + '</div>', 'sino-janela');
+    var depois = janela.querySelector('.sn-rolagem'); if (depois) depois.scrollTop = onde;
+  }
+  function snDestaque(seletor, achar) {
+    setTimeout(function () {
+      var e = [].filter.call(app.querySelectorAll(seletor), achar)[0]; if (!e) return;
+      e.classList.add('sn-alvo'); e.setAttribute('tabindex', '-1'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'center' });
+    }, 250);
+  }
+  function snIr(x) {
+    if (x.tipo === 'marco') { vvAbrirMarco(x.alvo); return; }
+    if (x.tipo === 'alinhar') { ACOES.alinhei(x.alvo); return; }
+    if (x.tipo === 'vaga') { location.hash = 'c-vaga-' + x.alvo; return; }
+    if (x.tipo === 'cand') { abertos.sit = x.fim ? 'fim' : 'and'; abertos.mais = true; if (location.hash !== '#c-inicio') location.hash = 'c-inicio'; else desenhar(); snDestaque('.cand', function (e) { return !!e.querySelector('a[href="#c-vaga-' + x.alvo + '"]'); }); return; }
+    if (x.tipo === 'pdi') { snVoltaAqui(); PF.dev = 'pdi'; DV.pdi = 'todas'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); snDestaque('.dv-item', function (e) { return e.querySelector('h3').textContent === x.alvo; }); return; }
+    if (x.tipo === 'meta') { snVoltaAqui(); PF.dev = 'metas'; DV.meta = 'metas'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); snDestaque('.dv-item', function (e) { return e.textContent.indexOf(x.d) > -1; }); return; }
+    if (x.tipo === 'tempo') { if (location.hash !== '#c-tempo') location.hash = 'c-tempo'; else desenhar(); snDestaque('#pf-tp-pedidos', function () { return true; }); }
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') [].forEach.call(app.querySelectorAll('.sn-alvo'), function (e) { e.classList.remove('sn-alvo'); }); });
+  function snAtualizaContador() { var b = app.querySelector('[data-acao=avisos]'); if (!b) return; var c = b.querySelector('.contador'), n = snTotal(); if (!n) { if (c) c.remove(); return; } if (!c) { c = document.createElement('span'); c.className = 'contador'; b.appendChild(c); } c.textContent = n; }
+  document.addEventListener('click', function (ev) {
+    [].forEach.call(app.querySelectorAll('.sn-alvo'), function (e) { if (!e.contains(ev.target)) e.classList.remove('sn-alvo'); });
+    var t = ev.target.closest('[data-sn], [data-sn-lidas], [data-sn-todas]'); if (!t) return;
+    if (t.hasAttribute('data-sn-lidas')) { snNovidades().forEach(function (x) { snMarcar(x.id); }); snAbrir(); snAtualizaContador(); return; }
+    if (t.hasAttribute('data-sn-todas')) { SN.todas = !SN.todas; snAbrir(); return; }
+    var id = t.getAttribute('data-sn'), x = snPendencias().concat(snNovidades()).filter(function (y) { return y.id === id; })[0]; if (!x) return;
+    if (x.quando) snMarcar(id);
+    fecharJanela(); snAtualizaContador(); snIr(x);
+  });
+
+  // o que o líder faz (no modo de demonstração) vira novidade com data
+  function snEvento(tipo, ic, t, d, alvo) { E.eventos = E.eventos || []; E.eventos.push({ id: tipo + ':' + t + ':' + d + ':' + E.eventos.length, pessoa: EU, ic: ic, t: t, d: d, quando: D.HOJE, tipo: tipo, alvo: alvo }); }
   /* ---------- janelas ---------- */
   var focoAnterior = null;
   function abrirJanela(titulo, corpo, classe) {
@@ -3201,18 +3274,14 @@
       if (window.matchMedia('(max-width:599px)').matches) document.body.classList.toggle('menu-aberto');
       else { menuFechado = !menuFechado; document.body.classList.toggle('menu-fechado', menuFechado); }
     },
-    avisos: function () {
-      var lista = avisosPendentes();
-      abrirJanela('Avisos', (lista.length ? '<ul class="limpa">' + lista.map(function (a) { return '<li class="item"><a href="#' + a[0] + '">' + esc(a[1]) + '</a></li>'; }).join('') + '</ul>'
-        : '<p class="sub">Nenhum aviso por enquanto. Convites e entrevistas aparecem aqui.</p>') + '<div><button type="button" data-acao="fechar">Fechar</button></div>');
-    },
+    avisos: function () { SN.todas = false; snAbrir(); },
     fechar: function (id, b) { if (b && b.closest('.perfil-p.sobre')) fecharPerfilAoLado(); else fecharJanela(); },
     trocar: trAbrir,
     reiniciar: function () {
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {}; VP.dono = null; VP.sel = null; VP.volta = null; VT.destino = null; PF.dev = 'comp'; vpEsquecer();
+      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {}; VP.dono = null; VP.sel = null; VP.volta = null; VT.destino = null; PF.dev = 'passos'; vpEsquecer();
       fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
     },
     rumo: janelaRumo,
@@ -3278,6 +3347,7 @@
     'o-limpar': function () { OT.areas = []; OT.aberto = false; oFocar(EU); OT.zoom = 1; desenhar(); oCentrar(EU); },
     'o-linkedin': function () { avisar('Perfil fictício de demonstração: o link não abre.'); },
     'o-foco-perfil': function (id) { fecharJanela(); ACOES['o-foco'](id); },
+    'ver-avaliacao': function () { PF.dev = 'comp'; },
     'pf-aba': function (id) { var x = id.split(':'); PF[x[0]] = x[1]; desenhar(); },
     'pf-filtro': function (id) { PF.filtro = id; desenhar(); },
     'pf-protege': function () { pfProtege(); },

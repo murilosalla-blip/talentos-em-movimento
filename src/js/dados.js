@@ -985,6 +985,13 @@
     { id: 'org', nome: 'Organograma', icone: 'pessoas', texto: 'O desenho das equipes da empresa. Descubra quem lidera quem e encontre colegas.' }
   ];
   var AJUDA = [
+    { id: 'avisos', m: 'comeco', t: 'Para que serve o sino?', resumo: 'Mostra o que precisa de você e o que aconteceu desde a última vez.',
+      oque: ['O sino, no alto da tela, junta os seus avisos. Ele tem dois grupos: "Precisa de você", com o que pede uma ação sua, e "Novidades", com o que só informa.',
+        'As pendências são as da jornada do Início, mais o que tem alguém esperando por você, como a conversa com o seu líder direto sobre a entrevista. Resolveu em um lugar, sai do outro.'],
+      passos: ['Toque no sino, no alto à direita.', 'Toque em um aviso para ir direto ao item, destacado, ou abrir a janela para resolver ali mesmo.', 'Em "Novidades", toque em "Marcar como lidas" para zerar as novas, ou em "Ver todas" para o histórico.', 'Para voltar de onde você veio, use o voltar do navegador.'],
+      palavras: [['Pendência', 'Algo que só você pode fazer.'], ['Novidade', 'Algo que aconteceu, como a sua candidatura mudar de etapa.']],
+      regras: [['Número no sino', 'Pendências mais novidades não lidas.'], ['Conversa sobre a entrevista', 'O lembrete sai quando você fecha a mensagem da candidatura no Início.'], ['Quando um aviso sai', 'A pendência sai quando você faz a ação. A novidade deixa de contar quando você abre.'], ['Cores', 'Coral: precisa de você; a borda coral forte é o mais urgente. Fundo azul com ponto: novidade não lida.'], ['O que entra em "Novidades"', 'Etapa e resultado das candidaturas, PDI e metas aprovados ou recusados e pedidos de ausência respondidos.'], ['Nesta demonstração', 'Não há e-mail nem aviso no celular: os avisos ficam na plataforma.']],
+      demo: [['c-inicio', '[data-acao="avisos"]', 'Este é o sino. O número mostra quanto há para ver.'], ['c-inicio', '.vv-jornada', 'As pendências do sino são as mesmas desta jornada.']] },
     { id: 'jornada', m: 'comeco', t: 'O que é a jornada no Início?', resumo: 'Um resumo do que já está em dia e do que ainda falta você fazer.',
       oque: ['A jornada é o quadro no alto do Início. Ela junta seis marcos seus. Marco com número quer dizer que falta fazer algo; marco com ✓ está em dia.',
         'É só para você se organizar: não compara você com colegas e não muda a sua nota em nenhuma vaga.'],
