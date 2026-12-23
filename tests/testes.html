@@ -53,6 +53,8 @@
     t('Cargo ao lado da senioridade não repete o nível', D.pessoas.every(function (p) { var c = D.familiaDe(p.cargo), a = D.areas[p.area]; return !/(Júnior|Pleno|Sênior)$/.test(c) && c.indexOf(a) < 0 || /^(Vice|Diretor-presidente)/.test(c) || c === 'Analista de Inteligência Comercial'; }));
     t('Endereço fictício completo para todos', D.pessoas.every(function (p) { var e = p.pessoais; return e.rua && e.numero && e.bairro && e.cidade === 'Cidade Exemplo' && /^00000-\d{3}$/.test(e.cep); }));
     t('Contato de emergência fictício, com relação e telefone, para todos', D.pessoas.every(function (p) { var e = p.pessoais.emergencia; return e && e.nome && e.relacao && /^\(11\) 92000-\d{4}$/.test(e.celular); }));
+    t('Holerite de todos: líquido positivo e igual a proventos menos descontos', D.pessoas.every(function (p) { var h = D.holerite(p); return h.meses.length > 0 && h.meses.every(function (m) { return m.liquido > 0 && Math.abs(m.bruto - m.total - m.liquido) < 0.01; }) && h.historico[0].valor === p.salario; }));
+    t('Holerite: INSS e IRRF de um salário de R$ 5.500 pelas tabelas de 2026', (function () { var m = D.holerite(pessoa('marina')).meses[9]; var v = function (n) { return m.descontos.filter(function (x) { return x[0] === n; })[0][1]; }; return v('INSS') === 571.51 && v('IRRF') === 190.47; })());
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
     t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);

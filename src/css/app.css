@@ -873,3 +873,35 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 }
 .pf-bloco .pf-sub { margin:18px 0 12px; padding-top:14px; border-top:1px solid var(--borda); font-size:.9rem; }
 .pf-janela .campos .pf-sub { margin:6px 0 0; }
+
+/* holerite */
+.hl-abrir { display:block; font-size:.76rem; font-weight:700; padding:0; min-height:0; }
+.hl-janela .caixa { max-width:720px; }
+.hl-janela .seg { align-self:flex-start; flex-wrap:wrap; }
+.hl-janela select { max-width:260px; }
+.hl-cartoes { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.hl-cartoes > div { background:var(--fundo); border-radius:10px; padding:10px 12px; }
+.hl-cartoes small { display:block; color:var(--texto2); font-size:.7rem; font-weight:700; }
+.hl-cartoes b { font-size:.98rem; }
+.hl-duas { display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:stretch; }
+.hl-bloco { border:1px solid var(--borda); border-radius:10px; padding:10px 14px; }
+.hl-janela .hl-bloco h3 { font-size:.84rem; margin:0 0 6px; }
+.hl-bloco ul, .hl-linha { list-style:none; margin:0; padding:0; }
+.hl-bloco li { display:flex; justify-content:space-between; gap:10px; padding:4px 0; font-size:.82rem; }
+.hl-bloco li b { white-space:nowrap; }
+.hl-bloco li.hl-total { border-top:1px solid var(--borda); margin-top:4px; padding-top:7px; font-weight:700; }
+.hl-tabela { width:100%; border-collapse:collapse; font-size:.82rem; }
+.hl-tabela th, .hl-tabela td { padding:7px 6px; border-bottom:1px solid var(--borda); text-align:right; white-space:nowrap; }
+.hl-tabela tr > th:first-child { text-align:left; }
+.hl-tabela em { font-style:normal; font-size:.66rem; font-weight:700; background:var(--fundo); border-radius:8px; padding:1px 6px; }
+.hl-linha li { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-bottom:1px solid var(--borda); }
+.hl-linha small { display:block; color:var(--texto2); }
+@media (max-width:600px) {
+  .hl-duas { grid-template-columns:1fr; }
+  .hl-tabela thead { display:none; }
+  .hl-tabela, .hl-tabela tbody, .hl-tabela tr, .hl-tabela th, .hl-tabela td { display:block; }
+  .hl-tabela tr { border:1px solid var(--borda); border-radius:10px; padding:8px 12px; margin-bottom:8px; }
+  .hl-tabela th, .hl-tabela td { border:0; padding:2px 0; }
+  .hl-tabela td { display:flex; justify-content:space-between; }
+  .hl-tabela td::before { content:attr(data-r); color:var(--texto2); }
+}

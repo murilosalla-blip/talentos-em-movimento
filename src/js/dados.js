@@ -757,7 +757,85 @@
     }
   });
   function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  // Holerite de demonstração: valores fictícios; INSS, IRRF e PLR pelas tabelas oficiais de 2026
+  var FOLHA = {
+    ano: 2026, reajuste: 0.05, mesReajuste: 5, mesFerias: 7, mesPlr: 4, plr: 0.8,
+    inss: [[1621, 0.075], [2902.84, 0.09], [4354.27, 0.12], [8475.55, 0.14]],
+    irrf: [[2428.8, 0, 0], [2826.65, 0.075, 182.16], [3751.05, 0.15, 394.16], [4664.68, 0.225, 675.49], [Infinity, 0.275, 908.73]],
+    irrfPlr: [[8214.4, 0, 0], [9922.28, 0.075, 616.08], [13167, 0.15, 1360.25], [16380.38, 0.225, 2347.78], [Infinity, 0.275, 3166.8]],
+    dependente: 189.59, simplificado: 607.2, fgts: 0.08,
+    auxilio: 150, refeicao: 880, alimentacao: 400, descSaude: 120, descRefeicao: 40
+  };
+  function centavos(v) { return Math.round(v * 100) / 100; }
+  function calcInss(base) {
+    var ant = 0, soma = 0;
+    FOLHA.inss.forEach(function (f) { if (base > ant) soma += (Math.min(base, f[0]) - ant) * f[1]; ant = f[0]; });
+    return centavos(soma);
+  }
+  function naTabela(tabela, base) {
+    var f = tabela.filter(function (x) { return base <= x[0]; })[0];
+    return Math.max(0, base * f[1] - f[2]);
+  }
+  function calcIrrf(bruto, inss, dependentes) {
+    var base = bruto - Math.max(FOLHA.simplificado, inss + dependentes * FOLHA.dependente);
+    var imposto = naTabela(FOLHA.irrf, base);
+    var reducao = bruto <= 5000 ? imposto : bruto < 7350 ? 978.62 - 0.133145 * bruto : 0;
+    return centavos(Math.max(0, imposto - reducao));
+  }
+  // cada mudança de salário, da admissão até hoje
+  function historicoSalarial(p) {
+    var marcos = p.historico.map(function (h, i) { return { data: h[1], motivo: i ? 'Promoção' : 'Admissão', cargo: h[0] }; });
+    for (var a = Number(p.admissao.slice(0, 4)); a <= FOLHA.ano; a++) {
+      var d = a + '-0' + FOLHA.mesReajuste + '-01';
+      if (d > p.admissao) marcos.push({ data: d, motivo: 'Reajuste anual' });
+    }
+    marcos.sort(function (x, y) { return x.data < y.data ? -1 : 1; });
+    var valor = p.salario, cargo = '';
+    marcos.forEach(function (m) { if (m.cargo) cargo = m.cargo; else m.cargo = cargo; });
+    for (var k = marcos.length - 1; k >= 0; k--) {
+      marcos[k].valor = centavos(valor);
+      valor /= marcos[k].motivo === 'Promoção' ? 1.25 : marcos[k].motivo === 'Reajuste anual' ? 1 + FOLHA.reajuste : 1;
+    }
+    return marcos.reverse();
+  }
+  function holerite(p) {
+    var marcos = historicoSalarial(p), deps = Number(p.pessoais.filhos) || 0, meses = [];
+    var salarioEm = function (data) { var m = marcos.filter(function (x) { return x.data <= data; })[0]; return m ? m.valor : 0; };
+    for (var mes = 1; mes <= 12; mes++) {
+      var ref = FOLHA.ano + '-' + ('0' + mes).slice(-2), s = salarioEm(ref + '-28');
+      if (!s || p.admissao.slice(0, 7) > ref) continue;
+      var ganhos = [], descontos = [], ferias = mes === FOLHA.mesFerias && p.admissao < (FOLHA.ano - 1) + '-07-01';
+      if (ferias) ganhos.push(['Férias (30 dias)', s], ['1/3 de férias', centavos(s / 3)]);
+      else ganhos.push(['Salário base', s]);
+      ganhos.push(['Auxílio home office', FOLHA.auxilio]);
+      var tributavel = ferias ? centavos(s + s / 3) : s, inss = calcInss(tributavel), irrf = calcIrrf(tributavel, inss, deps);
+      descontos.push(['INSS', inss]);
+      if (irrf) descontos.push(['IRRF', irrf]);
+      descontos.push(['Plano de saúde', FOLHA.descSaude], ['Vale-refeição', FOLHA.descRefeicao]);
+      var fgts = tributavel * FOLHA.fgts;
+      if (mes === FOLHA.mesPlr && p.admissao < FOLHA.ano + '-01-01') {
+        var plr = Math.round(s * FOLHA.plr), irPlr = centavos(naTabela(FOLHA.irrfPlr, plr));
+        ganhos.push(['PLR', plr]);
+        if (irPlr) descontos.push(['IRRF sobre PLR', irPlr]);
+      }
+      if (mes === 11) { ganhos.push(['13º salário, 1ª parcela', centavos(s / 2)]); fgts += s / 2 * FOLHA.fgts; }
+      if (mes === 12) {
+        var inss13 = calcInss(s), irrf13 = calcIrrf(s, inss13, deps);
+        ganhos.push(['13º salário', s]);
+        descontos.push(['1ª parcela do 13º, já paga', centavos(s / 2)], ['INSS sobre 13º', inss13]);
+        if (irrf13) descontos.push(['IRRF sobre 13º', irrf13]);
+        fgts += s / 2 * FOLHA.fgts;
+      }
+      var soma = function (l) { return centavos(l.reduce(function (t, x) { return t + x[1]; }, 0)); };
+      meses.push({ ref: ref, previsto: ref + '-28' > HOJE, ferias: ferias, ganhos: ganhos, descontos: descontos,
+        bruto: soma(ganhos), total: soma(descontos), liquido: centavos(soma(ganhos) - soma(descontos)), fgts: centavos(fgts),
+        beneficios: [['Vale-refeição', FOLHA.refeicao], ['Vale-alimentação', FOLHA.alimentacao]] });
+    }
+    return { meses: meses, historico: marcos };
+  }
+
   global.Dados = {
+    holerite: holerite,
     base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,

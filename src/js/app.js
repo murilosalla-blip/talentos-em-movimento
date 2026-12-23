@@ -942,7 +942,7 @@
   var PF_QUEM = [
     ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
     ['Contatos pessoais', 1, 0, 0, 1, 0], ['Endereço', 1, 0, 0, 1, 0], ['Contato de emergência', 1, 0, 0, 1, 0],
-    ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0],
+    ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0], ['Holerite e histórico salarial', 1, 0, 0, 1, 0],
     ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0]
   ];
   // cargo é só a função: área e nível têm campo próprio
@@ -955,7 +955,7 @@
     var pessoais = pfFichas([['Nome', esc(p.nome)], ['Gênero', esc(s.genero)], ['Data de nascimento', data(s.nascimento)], ['Idade', idade(p) + ' anos'], ['Estado civil', esc(s.estadoCivil)], ['Filhos', esc(s.filhos)], ['E-mail pessoal', esc(s.email || '—')], ['Celular pessoal', esc(s.celular || '—')], ['Telefone fixo', esc(s.fixo || '—')], ['Rua', esc(s.rua || '—')], ['Número', esc(s.numero || '—')], ['Complemento', esc(s.complemento || '—')], ['Bairro', esc(s.bairro || '—')], ['Cidade', esc(s.cidade || '—')], ['CEP', esc(s.cep || '—')]]);
     var e = s.emergencia || {};
     pessoais += '<h3 class="pf-sub">Contato de emergência</h3>' + pfFichas([['Nome', esc(e.nome || '—')], ['Parentesco ou relação', esc(e.relacao || '—')], ['Celular', esc(e.celular || '—')], ['Telefone fixo', esc(e.fixo || '—')]]);
-    var profissionais = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', pfNivel(p)], ['Líder direto', nomeLink(p.lider)], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', 'R$ ' + p.salario.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '']]);
+    var profissionais = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', pfNivel(p)], ['Líder direto', nomeLink(p.lider)], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', reais(p.salario) + '<button type="button" class="texto hl-abrir" data-acao="holerite">Ver holerite</button>']]);
     return '<div class="pf-duas meio">' + pfBloco('pessoais', 'Dados pessoais', pfLapis('pessoais', 'Editar dados pessoais'),
         '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-protege">Como protegemos esses dados</button></p>' + pessoais) +
       pfBloco('profissionais', 'Dados profissionais', '', '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-form" data-id="rh">Para corrigir, fale com o RH.</button></p>' + profissionais) + '</div>' +
@@ -1115,6 +1115,41 @@
   }, true);
   document.addEventListener('input', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-conta')) ev.target.parentNode.querySelector('.pf-conta').textContent = ev.target.value.length + ' de ' + ev.target.maxLength; });
   document.addEventListener('change', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-atual')) ev.target.form.querySelector('.pf-fim').hidden = ev.target.checked; });
+
+  /* ---------- holerite ---------- */
+  var HL = { aba: 'mes', ref: '' };
+  var HL_MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  function reais(v) { return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function hlMes(ref) { return HL_MESES[Number(ref.slice(5)) - 1] + '/' + ref.slice(0, 4); }
+  function hlLinhas(titulo, itens, total) {
+    return '<section class="hl-bloco"><h3>' + titulo + '</h3><ul>' + itens.map(function (x) { return '<li><span>' + x[0] + '</span><b>' + reais(x[1]) + '</b></li>'; }).join('') +
+      (total === undefined ? '' : '<li class="hl-total"><span>Total</span><b>' + reais(total) + '</b></li>') + '</ul></section>';
+  }
+  function hlCartoes(lista) { return '<div class="hl-cartoes">' + lista.map(function (x) { return '<div><small>' + x[0] + '</small><b>' + reais(x[1]) + '</b></div>'; }).join('') + '</div>'; }
+  function janelaHolerite() {
+    var h = D.holerite(eu()), m = h.meses.filter(function (x) { return x.ref === HL.ref; })[0] || h.meses.filter(function (x) { return !x.previsto; }).pop() || h.meses[0];
+    var corpo = '';
+    if (HL.aba === 'mes') {
+      corpo = '<label for="hl-ref">Mês</label><select id="hl-ref">' + h.meses.slice().reverse().map(function (x) { return '<option value="' + x.ref + '"' + (x === m ? ' selected' : '') + '>' + hlMes(x.ref) + (x.previsto ? ' (previsto)' : '') + '</option>'; }).join('') + '</select>' +
+        hlCartoes([['Proventos', m.bruto], ['Descontos', m.total], ['Líquido', m.liquido]]) +
+        '<div class="hl-duas">' + hlLinhas('Proventos', m.ganhos, m.bruto) + hlLinhas('Descontos', m.descontos, m.total) + '</div>' +
+        '<div class="hl-duas">' + hlLinhas('Benefícios no cartão', m.beneficios) + hlLinhas('Depósito pela empresa', [['FGTS', m.fgts]]) + '</div>';
+    } else if (HL.aba === 'ano') {
+      var soma = function (teste) { return h.meses.reduce(function (t, x) { return t + x.ganhos.concat(x.beneficios).filter(function (i) { return teste(i[0]); }).reduce(function (s, i) { return s + i[1]; }, 0); }, 0); };
+      var total = function (campo_) { return h.meses.reduce(function (t, x) { return t + x[campo_]; }, 0); };
+      corpo = hlCartoes([['Salários', soma(function (n) { return n === 'Salário base'; })], ['Férias', soma(function (n) { return /férias|Férias/.test(n); })], ['13º salário', soma(function (n) { return n === '13º salário'; })], ['PLR', soma(function (n) { return n === 'PLR'; })],
+          ['Vales e auxílio', soma(function (n) { return /^(Vale|Auxílio)/.test(n); })], ['Descontos', total('total')], ['FGTS', total('fgts')], ['Líquido', total('liquido')]]) +
+        '<table class="hl-tabela"><thead><tr><th>Mês</th><th>Proventos</th><th>Descontos</th><th>Líquido</th></tr></thead><tbody>' + h.meses.slice().reverse().map(function (x) {
+          return '<tr><th scope="row"><button type="button" class="texto" data-acao="hl-mes" data-id="' + x.ref + '">' + hlMes(x.ref) + '</button>' + (x.ferias ? ' <em>Férias</em>' : '') + (x.previsto ? ' <em>Previsto</em>' : '') + '</th><td data-r="Proventos">' + reais(x.bruto) + '</td><td data-r="Descontos">' + reais(x.total) + '</td><td data-r="Líquido">' + reais(x.liquido) + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    } else {
+      corpo = '<ol class="hl-linha">' + h.historico.map(function (x) { return '<li><div><b>' + x.motivo + '</b><small>' + data(x.data) + ' · ' + esc(x.cargo) + '</small></div><b>' + reais(x.valor) + '</b></li>'; }).join('') + '</ol>';
+    }
+    abrirJanela('Holerite', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
+      '<div class="seg" role="group" aria-label="Seções">' + [['mes', 'Holerite'], ['ano', 'Últimos 12 meses'], ['hist', 'Histórico salarial']].map(function (a) { return '<button type="button" data-acao="hl-aba" data-id="' + a[0] + '" aria-pressed="' + (HL.aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>' +
+      corpo + '<p class="pequeno">Valores de demonstração, com cálculo simplificado.</p>', 'pf-janela hl-janela');
+  }
+  document.addEventListener('change', function (ev) { if (ev.target.id === 'hl-ref') { HL.ref = ev.target.value; janelaHolerite(); } });
 
   /* ---------- janelas ---------- */
   var focoAnterior = null;
@@ -1310,6 +1345,9 @@
     'pf-imp': function (id) { pfImportar(id); },
     'pf-imp-ok': function () { pfImportarOk(); },
     'pf-li-fechar': function () { eu().semLinkedin = true; salvar(); desenhar(); avisar('A importação continua no quadro de progresso do perfil.'); },
+    holerite: function () { HL.aba = 'mes'; HL.ref = ''; janelaHolerite(); },
+    'hl-aba': function (id) { HL.aba = id; janelaHolerite(); },
+    'hl-mes': function (id) { HL.aba = 'mes'; HL.ref = id; janelaHolerite(); },
     'aba-cand': function (id) { abertos.sit = id; desenhar(); },
     'aba-vagas': function (id) { abertos.grupo = Number(id); desenhar(); },
     'mais-cand': function () { abertos.mais = !abertos.mais; desenhar(); },
