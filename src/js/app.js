@@ -1149,10 +1149,12 @@
   }
 
   function ajuda() {
-    abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e o que há de novo para você.</p>' +
-      '<p><b>Farol:</b> abaixo, dentro ou acima do esperado, pela nota média nas competências da vaga.</p>' +
-      '<p><b>Interesse e disponibilidade de mudança:</b> o que você deseja. Organiza as vagas, sem mudar o farol.</p>' +
-      '<p><b>Pessoas:</b> toque em um nome para mover o organograma.</p>' +
+    abrirJanela('Como usar', '<p><b>Início:</b> suas candidaturas e vagas para você.</p>' +
+      '<p><b>Vagas:</b> busque, filtre e salve vagas, e acompanhe suas candidaturas. O resultado (abaixo, dentro ou acima do esperado) vem da nota média nas competências e na formação pedidas.</p>' +
+      '<p><b>Editar interesses:</b> o que você deseja. Organiza as vagas, sem mudar o resultado.</p>' +
+      '<p><b>Desenvolvimento:</b> competências, PDI, desempenho e metas.</p>' +
+      '<p><b>Perfil:</b> sua trajetória e seus dados.</p>' +
+      '<p><b>Central de Pessoas:</b> o organograma; toque em um nome para ver o perfil.</p>' +
       '<p class="pequeno">Dados fictícios, guardados só neste navegador.</p>' +
       '<div class="linha"><button type="button" data-acao="fechar">Entendi</button><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></div>');
   }
