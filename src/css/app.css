@@ -1108,3 +1108,5 @@ main .pf-pagina > :last-child, main .v-tela > :last-child { margin-bottom:0; }
 .tp-meses { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .tp-semanas { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .tp-semanas button { display:flex; justify-content:space-between; width:100%; }
 .tp-meses [aria-pressed=true], .tp-semanas [aria-pressed=true] { background:var(--acao); border-color:var(--acao); color:#fff; }
+/* voltar sempre à mão: fica preso abaixo da barra do topo */
+.pf-pagina > p.aj-voltar { position:sticky; top:52px; z-index:8; padding:8px 0; margin:-8px 0 8px; background:var(--fundo); }
