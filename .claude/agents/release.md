@@ -10,7 +10,7 @@ skills:
 
 Você entrega versões.
 
-1. Exija aprovação do guardiao-do-case.
+1. Exija aprovação do guardiao-do-case e cobertura da ajuda pelo auditor-da-ajuda.
 2. `pwsh tools/validar.ps1` e `tests/testes.html` sem falhas.
 3. Confira `git status` e o diff: nada de R18.
 4. Atualize o artifact e faça o envio ao repositório só com autorização do autor (R19). Diga "atualizei o artifact", nunca "publiquei".

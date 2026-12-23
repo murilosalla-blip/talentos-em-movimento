@@ -13,11 +13,11 @@ Três públicos: colaboradores que testam **sem explicação**, avaliadores e o 
 - `tests/testes.html`: testes das regras; o resultado precisa ser `FALHAS: 0`
 - `tools/validar.ps1`: confere agentes, matriz e o que não pode subir
 - `.claude/agents/`: equipe (mapa em `docs/agentes.md`)
-- `.claude/skills/`: `/ciclo`, `/pronto`, `/cobertura`
+- `.claude/skills/`: `/orquestrar`, `/ciclo`, `/pronto`, `/cobertura`
 
 ## Verificação
     pwsh tools/validar.ps1
 Testes: abrir `tests/testes.html` no navegador (a CI faz o mesmo sem janela).
 
 ## Como delegar
-A conversa principal orquestra; subagentes fazem um trabalho e devolvem um relatório. Quem constrói não aprova o próprio trabalho: QA, revisão de UX e guardião são agentes diferentes e não editam código.
+A conversa principal assume o papel de **orquestrador** (`.claude/agents/orquestrador.md`) em todo pedido do autor; subagentes fazem um trabalho e devolvem um relatório. Quem constrói não aprova o próprio trabalho: QA, revisão de UX e guardião são agentes diferentes e não editam código.

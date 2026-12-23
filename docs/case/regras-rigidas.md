@@ -29,3 +29,7 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 - **R18** Nunca subir para o repositório ou o link: materiais do processo seletivo, e-mails, anotações, dossiês, material de terceiros ou dados pessoais reais.
 - **R19** Publicar, compartilhar o link, convidar alguém ou enviar mensagem é ação do autor.
 - **R20** Todo registro de trabalho e de IA leva data e hora.
+
+## Ajuda e coordenação
+- **R21** Toda tela, função, etapa, fluxo, regra, cálculo, cor e status visível tem artigo na Central de Ajuda, com o fluxo demonstrado, que um estagiário leia e entenda. Mudou a tela, muda a ajuda na mesma entrega.
+- **R22** Todo pedido passa pela coordenação: ligar ao case, delegar, conferir e dizer o que falta para 100%. Faltando agente ou skill, criar e avisar o autor.

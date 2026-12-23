@@ -1,10 +1,12 @@
 # Equipe de agentes
 
-A conversa principal orquestra. Quem constrói não confere.
+A conversa principal assume o papel de orquestrador. Quem constrói não confere.
 
 ```mermaid
 flowchart LR
-  P[Pedido] --> G1[guardiao-do-case]
+  P[Pedido] --> O[orquestrador]
+  O -. falta agente ou skill .-> N[cria e avisa o autor]
+  O --> G1[guardiao-do-case]
   G1 --> S[pesquisador]
   S --> D[designer-ux: mockup]
   D --> A{Autor aprova?}
@@ -15,14 +17,17 @@ flowchart LR
   U --> V[privacidade-vies]
   V -- achado --> C
   V --> T[teste-usuario-novo]
-  T --> G2[guardiao-do-case]
+  T --> H[auditor-da-ajuda]
+  H -- falta artigo --> C
+  H --> G2[guardiao-do-case]
   G2 --> R[release]
   G2 --> E[documentador e apresentacao]
 ```
 
 | Camada | Agente | Edita? |
 |---|---|---|
-| Governança | guardiao-do-case | não |
+| Coordenação | orquestrador | agentes e skills |
+| Governança | guardiao-do-case, auditor-da-ajuda | não |
 | Descoberta | pesquisador | não |
 | Arquitetura | arquiteto | não |
 | Desenho | designer-ux | mockups |
@@ -43,11 +48,13 @@ flowchart LR
 | fluxo | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | jornadas | apresentacao, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, qa |
 | ux | designer-ux, revisor-ux |
+| ajuda | auditor-da-ajuda |
 | qa | construtor-admin, construtor-colaborador, construtor-lider, qa |
 
 UX e QA são também agentes próprios. As skills também podem ser chamadas na conversa principal.
 
 ## Como usar
+- `/orquestrar <pedido>` para qualquer tarefa, ou `claude --agent orquestrador`.
 - `/cobertura` para ver o que falta.
 - `/ciclo <pedido>` para levar uma mudança até a entrega.
 - `/pronto` antes de afirmar que terminou.

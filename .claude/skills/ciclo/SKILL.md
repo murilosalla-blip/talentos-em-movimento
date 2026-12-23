@@ -12,5 +12,6 @@ Pedido: $ARGUMENTS
 4. Construtor da jornada (ou especialista-matching, inteligencia-e-valor).
 5. Testes das regras: `FALHAS: 0`.
 6. **qa**, depois **revisor-ux** (e **privacidade-vies** se tocar em dado pessoal). Corrigir e repetir até não haver crítico ou alto, no máximo três voltas; depois disso, levar ao autor.
-7. **guardiao-do-case**: veredito. Atualizar a situação em `docs/case/requisitos.md`.
-8. **release**, só com autorização.
+7. **auditor-da-ajuda**: cobertura da Central de Ajuda (R21). Falta é corrigida antes de seguir.
+8. **guardiao-do-case**: veredito. Atualizar a situação em `docs/case/requisitos.md`.
+9. **release**, só com autorização.
