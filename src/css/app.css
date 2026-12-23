@@ -1791,3 +1791,6 @@ main .sn-alvo { outline:3px solid var(--coral) !important; outline-offset:2px; b
 .sino-janela .sn-item.nova b::after { content:none; }
 .sn-item.nova > i { position:relative; } .sn-item.nova > i::after { content:''; position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:var(--acao); border:2px solid #fff; }
 @media (max-width:600px) { .sn-ajuda { min-height:44px; } }
+
+/* alvos de toque no celular */
+@media (max-width:600px) { main .vp-card button.texto, main .vp-gente button.texto, main .vp-ok button.texto { min-height:44px; } }

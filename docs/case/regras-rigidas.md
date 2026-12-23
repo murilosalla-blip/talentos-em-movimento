@@ -33,3 +33,4 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 ## Ajuda e coordenação
 - **R21** Toda tela, função, etapa, fluxo, regra, cálculo, cor e status visível tem artigo na Central de Ajuda, com o fluxo demonstrado, que um estagiário leia e entenda. Mudou a tela, muda a ajuda na mesma entrega.
 - **R22** Todo pedido passa pela coordenação: ligar ao case, delegar, conferir e dizer o que falta para 100%. Faltando agente ou skill, criar e avisar o autor.
+- **R23** Erro identificado por quem constrói ou pelos agentes é corrigido sem esperar aprovação, e relatado depois. Função nova, mudança de desenho, regra nova e compartilhar o link continuam pedindo aprovação.

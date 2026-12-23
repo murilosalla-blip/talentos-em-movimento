@@ -1983,7 +1983,7 @@
   function ajArtigo(id) { return AJUDA.filter(function (a) { return a.id === id; })[0]; }
   function ajModulo(id) { return AJUDA_MODULOS.filter(function (m) { return m.id === id; })[0]; }
   function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); })).join(' ')); }
+  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
   function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
   function ajResultados() {
     var q = ajSem(AJ.q.trim()), termos = q.split(/\s+/).filter(function (x) { return x.length > 1; });
@@ -2948,7 +2948,7 @@
     for (var g = meu + (n > 0 ? 1 : -1); n && g !== alvo; g += n > 0 ? 1 : -1) nos.push([nome(g), '', '']);
     nos.push([s.nivel, 'Seu destino', 'alvo']);
     var quantos = Math.abs(n) === 1 ? '1 nível' : Math.abs(n) + ' níveis';
-    var texto = n > 0 ? quantos + ' acima do seu. ' + (fora ? 'É um objetivo de longo prazo: o seu próximo degrau é <b>' + nome(meu + 1) + '</b>.' : 'Está ao seu alcance.')
+    var texto = n > 0 ? quantos + ' acima do seu. ' + (fora ? 'É um objetivo de longo prazo: o seu próximo degrau é <b>' + nome(meu + 1) + '</b>.' + (n <= 2 ? ' Coordenação e Supervisão pedem nível Sênior.' : '') : 'Está ao seu alcance.')
       : n < 0 ? quantos + ' abaixo do seu.' : 'Mesmo nível que o seu: é um movimento lateral.';
     return { fora: fora, html: '<ol class="vp-trilha">' + nos.map(function (x) { return '<li class="' + x[2] + '"><i></i><b>' + x[0] + '</b><small>' + x[1] + '</small></li>'; }).join('') + '</ol><p class="vp-nivel longe">' + texto + '</p>' };
   }
@@ -2995,7 +2995,7 @@
       (antigas.length ? '<p class="vp-antes">Suas candidaturas anteriores neste cargo: ' + antigas.map(function (k) { return '<span>' + v.antigas[k] + ' · ' + k + '</span>'; }).join('') + '</p>' : '') + '</section>';
     var m = vpApoio(s, req);
     html += '<section class="painel vp-apoio"><h3>Quem pode apoiar você</h3>' + (m.length ? '<div class="vp-gente">' + m.map(function (x) { return '<article>' + avatar(x.p) + '<button type="button" class="texto" data-acao="ver-perfil" data-id="' + x.p.id + '">' + esc(x.p.nome) + '</button><small>' + esc(x.p.cargo) + '</small>' + (x.apoia.length ? '<p>Pode apoiar em: ' + x.apoia.slice(0, 3).map(comp).join(', ') + '</p>' : '') + '</article>'; }).join('') + '</div>' : '<p class="pequeno">Ainda não há ninguém para sugerir neste destino.</p>') + '</section>';
-    return html + '<p class="pequeno vp-nota">O objetivo salvo fica nas suas preferências: o RH e o seu líder direto podem encontrar você ao buscar quem quer seguir esse caminho.</p></aside></div>';
+    return html + '<p class="pequeno vp-nota">O objetivo salvo fica nas suas preferências: o RH e o seu líder direto podem encontrar você ao buscar quem quer seguir esse caminho. Nesta demonstração, essa busca ainda não existe.</p></aside></div>';
   }
   // a barra anda do valor anterior até o novo
   function vpAnima() { setTimeout(function () { [].forEach.call(app.querySelectorAll('.vp-barra [data-w]'), function (e) { e.style.width = e.getAttribute('data-w') + '%'; }); var m = app.querySelector('.vp-barra em'); if (m) m.style.left = m.getAttribute('data-l') + '%'; }, 40); }  // "Tenho": a pessoa informa a nota; vale como autodeclarada, como no botão de declarar competência
@@ -3026,6 +3026,7 @@
     if (!/^c-vaga/.test(rota)) { vpUltima = null; VT.destino = null; }
     if (rota !== 'c-dev') { VP.chave = null; VP.volta = null; }
     vvMenu(); vvConta();
+    if (rota === 'c-dev' && VP.y) { var y = VP.y; VP.y = null; setTimeout(function () { window.scrollTo(0, y); }, 60); } else if (!/^c-vaga|^c-dev/.test(rota)) VP.y = null;
     if (rota === 'c-dev') { vpGuardar(); if (PF.dev === 'passos') vpAnima(); }
     var marcada = app.querySelector('.v-item.on'), lista = marcada && marcada.closest('.v-itens');
     if (lista && (marcada.offsetTop < lista.scrollTop || marcada.offsetTop + marcada.offsetHeight > lista.scrollTop + lista.clientHeight)) lista.scrollTop += marcada.getBoundingClientRect().top - lista.getBoundingClientRect().top;
@@ -3056,7 +3057,7 @@
   document.addEventListener('click', function (ev) {
     vpTiraDestaque(ev.target);
     if (ev.target.closest('[data-vp-voltar]')) history.back();
-    if (ev.target.closest('[data-vp-vaga]')) { VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); vpUltima = null; }
+    if (ev.target.closest('[data-vp-vaga]')) { VP.y = window.scrollY; VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); vpUltima = null; }
   }, true);
   document.addEventListener('change', function (ev) {
     var t = ev.target, k = t.getAttribute && t.getAttribute('data-vp-sel'); if (!k) return;
@@ -3080,12 +3081,12 @@
       abrirJanela('Remover do PDI?', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><p><b>' + esc(vpAcao(rr)) + '</b></p><p class="pequeno">A ação sai do seu plano de desenvolvimento.</p><div class="linha"><button type="button" class="sec" data-acao="fechar">Manter</button><button type="button" data-vp-tirar-ok="' + i + '">Remover</button></div>', 'pf-janela vp-confirma'); return;
     }
     if (t.hasAttribute('data-vp-tirar-ok')) { var n2 = Number(t.getAttribute('data-vp-tirar-ok')); delete p.pdiInfo[p.pdi[n2]]; p.pdi.splice(n2, 1); salvar(); fecharJanela(); desenhar(); avisar('Removida do seu PDI.'); return; }
-    if (t.hasAttribute('data-vp-nota')) { var n = t.getAttribute('data-vp-nota').split(':'), v = Number(n[1]); p.competencias[n[0]] = { nota: v, origem: 'autodeclarada', auto: v }; salvar(); fecharJanela(); desenhar(); avisar('Competência registrada.'); return; }
+    if (t.hasAttribute('data-vp-nota')) { var n = t.getAttribute('data-vp-nota').split(':'), v = Number(n[1]); p.competencias[n[0]] = { nota: v, origem: 'autodeclarada', auto: v }; salvar(); fecharJanela(); desenhar(); avisar('Competência registrada.'); setTimeout(function () { var f = app.querySelector('[data-vp-tenho="' + n[0] + '"], [data-vp-dev]'); if (f) f.focus({ preventScroll: true }); }, 60); return; }
     var x = t.getAttribute('data-vp');
     if (x === 'ir') vpAbrirPassos();
-    if (x === 'salvar') { p.proximoPasso = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; salvar(); vpRedesenha(); avisar('Salvo no seu perfil e nas vagas do seu interesse.'); }
+    if (x === 'salvar') { var tinha = !!p.proximoPasso; p.proximoPasso = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; salvar(); vpRedesenha(); avisar(tinha ? 'Objetivo atualizado. O anterior foi substituído.' : 'Salvo no seu perfil e nas vagas do seu interesse.'); }
     if (x === 'remover') { p.proximoPasso = null; salvar(); vpRedesenha(); avisar('Objetivo removido.'); }
-    if (x === 'vagas') { VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); location.hash = 'c-vagas'; }
+    if (x === 'vagas') { VP.y = window.scrollY; VT.destino = { area: VP.sel.area, familia: VP.sel.familia, nivel: VP.sel.nivel }; vpLimparFiltros(); location.hash = 'c-vagas'; }
     if (x === 'limpar') { VT.destino = null; VT.pag = 0; desenhar(); }
     if (x === 'verpdi') { var kk = t.getAttribute('data-k'), item = VP.sel && vpCompleto(VP.sel) ? vpRequisitos(VP.sel).filter(function (q) { return q.k === kk; })[0] : null; vpIrPdi(kk, item && item.formacao ? vpAcao(item) : D.acoes[kk]); }
   });
