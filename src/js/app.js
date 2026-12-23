@@ -943,7 +943,7 @@
     ['Gênero', 1, 0, 0, 1, 0, 1], ['Nascimento e idade', 1, 0, 0, 1, 0, 1], ['Estado civil', 1, 0, 0, 1, 0, 1], ['Filhos', 1, 0, 0, 1, 0, 1],
     ['Contatos pessoais', 1, 0, 0, 1, 0], ['Endereço', 1, 0, 0, 1, 0], ['Contato de emergência', 1, 0, 0, 1, 0],
     ['Nome, cargo, área e líder', 1, 1, 1, 1, 0], ['Tempo de empresa', 1, 1, 1, 1, 0], ['Contatos corporativos', 1, 1, 1, 1, 0], ['Salário', 1, 1, 0, 1, 0], ['Holerite e histórico salarial', 1, 0, 0, 1, 0],
-    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Ponto, horas extras e ausências', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0]
+    ['Sobre, experiência e destaques', 1, 1, 1, 1, 0], ['Certificações e idiomas', 1, 1, 1, 1, 0], ['Formação', 1, 1, 1, 1, 1], ['Competências (nomes)', 1, 1, 1, 1, 1], ['Notas das competências', 1, 1, 0, 1, 1], ['PDI e metas', 1, 1, 0, 1, 0], ['Interesses de carreira', 1, 0, 0, 0, 0], ['Ponto, horas extras e ausências', 1, 1, 0, 1, 0], ['Comprovantes e atestados', 1, 0, 0, 1, 0, 1]
   ];
   // cargo é só a função: área e nível têm campo próprio
   function pfCargo(p) { return D.familiaDe(p.cargo); }
@@ -966,7 +966,7 @@
     var marca = function (v) { return v ? '<span class="pf-sim" aria-label="Sim">✓</span>' : '<span class="pf-nao" aria-label="Não">—</span>'; };
     var cols = ['Você', 'Liderança', 'Colegas', 'RH', 'Entra na nota da vaga'];
     var tabela = '<table class="pf-quem-ve"><thead><tr><th>Dado</th>' + cols.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + PF_QUEM.map(function (l) {
-      return '<tr class="protegido"><th scope="row">' + l[0] + '</th>' + cols.map(function (x, i) { return '<td data-r="' + x + '">' + marca(l[i + 1]) + '</td>'; }).join('') + '</tr>';
+      return '<tr' + (l[6] ? ' class="protegido"' : '') + '><th scope="row">' + l[0] + '</th>' + cols.map(function (x, i) { return '<td data-r="' + x + '">' + marca(l[i + 1]) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
     abrirJanela('Como protegemos esses dados', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
       '<h3>Quem vê o quê</h3>' + '<p class="pf-legenda-prot"><i aria-hidden="true"></i>Dados protegidos por lei</p>' + tabela +
