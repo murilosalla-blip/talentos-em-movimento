@@ -969,7 +969,7 @@
       return '<tr' + (l[6] ? ' class="protegido"' : '') + '><th scope="row">' + l[0] + '</th>' + cols.map(function (x, i) { return '<td data-r="' + x + '">' + marca(l[i + 1]) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
     abrirJanela('Como protegemos esses dados', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
-      '<h3>Quem vê o quê</h3>' + tabela +
+      '<h3>Quem vê o quê</h3>' + '<p class="pf-legenda-prot"><i aria-hidden="true"></i>Faixa amarela: a lei proíbe usar para discriminar. Não entra na nota das vagas.</p>' + tabela +
       '<h3>Base legal</h3><ul class="pf-leis"><li><a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm" target="_blank" rel="noopener">LGPD</a>: os dados têm finalidade definida, só o necessário é usado e nunca para discriminar.</li>' +
       '<li><a href="https://www.planalto.gov.br/ccivil_03/leis/l9029.htm" target="_blank" rel="noopener">Lei 9.029/1995</a>: proíbe discriminar no trabalho por sexo, estado civil, situação familiar ou idade, entre outros motivos.</li></ul>', 'pf-janela');
   }
