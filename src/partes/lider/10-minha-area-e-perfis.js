@@ -72,15 +72,16 @@
   }
   new MutationObserver(ltSemCaixaDeAviso).observe(app, { childList: true, subtree: true });
   /* ---------- trocar de perfil: cada perfil leva a uma pessoa da demonstração ---------- */
-  var _trAbrir50 = trAbrir;
-  trAbrir = function () {
-    _trAbrir50();
+  // marca só o perfil da pessoa que está na tela; a janela é criada pela base, então observa quando ela aparece
+  new MutationObserver(function () {
+    var cx = janela.querySelector('.tr-perfis'); if (!cx || cx.getAttribute('data-marcado')) return;
+    cx.setAttribute('data-marcado', '1');
     var atual = temTime() ? 'Líder' : 'Colaborador';
-    document.querySelectorAll('.tr-perfil').forEach(function (b) {
+    cx.querySelectorAll('.tr-perfil').forEach(function (b) {
       var nome = b.querySelector('b').textContent; if (b.disabled) return;
       b.setAttribute('aria-pressed', nome === atual); b.querySelector('em').textContent = nome === atual ? '✓' : '';
     });
-  };
+  }).observe(janela, { childList: true, subtree: true });
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.tr-perfil'); if (!b || b.disabled) return;
     var sel = document.getElementById('tr-pessoa'); if (!sel) return;
