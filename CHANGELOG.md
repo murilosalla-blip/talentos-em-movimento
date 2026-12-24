@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time igual às telas do colaborador (mockup)
+- Competências, PDI, Metas, Desempenho e Gestão do tempo do time usam as telas do colaborador, por pessoa.
+- Etapas em ordem, com recusa em qualquer uma; a proposta é aceita por quem se candidatou; histórico para a liderança.
+- Convite entre lideranças com alinhamento; idiomas na vaga; PDI e OKR para várias pessoas; mais respiro nas duas visões.
+
 ## 24/12/2026 · Meu time: fluxo, etapas e coerência (mockup)
 - Vagas com régua de etapas e calibragem; congelar e encerrar com motivo; reabrir ou copiar; híbrida com dias configuráveis.
 - Análise de horas extras por pessoa, motivo e dia; motivo informado pelo colaborador.

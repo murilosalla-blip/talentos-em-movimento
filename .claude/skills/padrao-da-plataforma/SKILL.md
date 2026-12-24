@@ -125,3 +125,21 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 **Processo com pessoas**
 - Ação entre áreas avisa a **liderança direta** de quem é envolvido.
 - Parar um processo pede **motivo visível a quem participa**; o que terminou em contratação não reabre, copia.
+
+**Time = a mesma tela do colaborador**
+- Menu que existe para os dois **reaproveita a tela do colaborador**, com escolha de pessoa e as ações que só a liderança tem. Menu exclusivo do líder é criado à parte.
+- Cada lado vê o registro do outro e **não o altera**.
+
+**Voz do texto**
+- Todo texto, dica e rótulo fala com **quem está lendo**: gestor da vaga, liderança de quem se candidata ou a própria pessoa. Reaproveitou tela, adapta o texto (nada de "Minha semana" sobre outra pessoa).
+
+**Processo seletivo**
+- Etapas **em ordem, sem pular**, com uma ação por etapa e **recusar sempre disponível**, com motivo.
+- Aprovar só em Resultado; a vaga encerra quando a pessoa **aceita** a proposta.
+- Convite a alguém de outra liderança exige alinhamento confirmado.
+- O histórico mostra só o que aconteceu, com quem registrou.
+
+**Forma**
+- Há **respiro** entre blocos, linhas e filtros; espaço sobrando na tela não justifica conteúdo espremido.
+- Bolinha laranja pede ação; laranja clara só desperta atenção.
+- Ação em grupo: a plataforma sugere, a liderança escolhe **uma, várias ou todas** as pessoas.

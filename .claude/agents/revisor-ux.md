@@ -39,8 +39,10 @@ Mockup ou tela nova, e mudança de layout.
 6. Abrir cada tela nas larguras e reprovar vazio grande, cartões desalinhados e subaba colada na aba.
 7. Somar as bolinhas: o menu tem de ser igual ao que há dentro e ao que a tela pede.
 8. Agir e conferir que a tela não pisca, a rolagem fica e a janela volta ao cartão de origem.
-9. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
-10. Dar veredito.
+9. Ler cada texto e dica na pele de cada perfil; texto na voz errada reprova.
+10. Percorrer as etapas de um processo até o fim e conferir que o histórico não inventa passos.
+11. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
+12. Dar veredito.
 
 ## Critérios de aceite
 

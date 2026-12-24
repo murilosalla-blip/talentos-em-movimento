@@ -50,3 +50,6 @@ O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede out
 
 ## Etapas, encerramento de vaga e calibragem (24/12/2026)
 Congelar e encerrar exigem motivo, visível aos candidatos. Vaga encerrada sem contratação pode ser reaberta; encerrada por contratação só pode ser copiada, com novo ID. O convite avisa a liderança direta da pessoa. Calibragem lista quem já passou pela entrevista. Visão em mockup.
+
+## Etapas obrigatórias e aceite da proposta (24/12/2026)
+Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qualquer etapa, com motivo. A vaga só encerra quando a pessoa aceita a proposta. Convite a alguém de outra liderança exige alinhamento confirmado. Idioma da vaga é informativo e não entra na nota. Visão em mockup.
