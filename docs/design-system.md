@@ -4,16 +4,21 @@ Padrão obrigatório de interface. A referência é a visão colaborador: antes 
 
 ## Fontes
 
-| Uso | Tamanho | Peso |
-|---|---|---|
-| Título da tela (`h1`) | 1.6rem (1.2rem no celular) | 400 |
-| Nome no cabeçalho de perfil | 1.4rem (1.15rem no celular) | 700 |
-| Número de indicador | 1.5rem (1.35rem no celular) | 700 |
-| Texto e campos | 14px | 400 |
-| Listas suspensas, abertas ou fechadas | 14px | 400 (700 no seletor de pessoa) |
-| Apoio e legenda | 0.72 a 0.82rem | 400 ou 700 |
+Sete tamanhos, nas três visões (colaborador, líder e administrador). Nenhum outro.
 
-Nenhuma lista suspensa passa de 16px.
+| Tamanho | Uso |
+|---|---|
+| 24px | título da tela e número de indicador |
+| 20px | nome no cabeçalho de perfil e nos cartões de pessoa |
+| 16px | título de bloco |
+| 14px | texto, campos, listas suspensas, título de um item |
+| 13px | botões, abas e apoio |
+| 12px | data, situação e próximo passo de um item |
+| 11px | etiqueta |
+
+## Item de lista (pendência, pedido, aviso)
+
+Uma coluna, 6px entre linhas, 16px de respiro: etiqueta e nome; o quê (14px); data e situação (12px, cinza; vermelho só se atrasado); próximo passo (12px, em frase comum, sem caixa alta). Botão centrado à direita.
 
 ## Espaçamento
 
@@ -55,6 +60,9 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - Blocos lado a lado que se comparam têm título cada um, no mesmo estilo ("A vaga" e "Sobre Renata").
 - **Voltar é sempre uma tela atrás**, exatamente de onde a pessoa saiu: mesma aba, mesmo item aberto, mesmas seções abertas e mesma altura da página. Conferência: `tools/conferir-voltar.js`, três níveis de profundidade.
 - **Depois de uma ação, a tela fica como a pessoa deixou:** o que estava aberto continua aberto e a página fica na mesma altura.
+- Filtros, prazo e botões de uma tela ficam em **uma linha**: filtros à esquerda, ações à direita.
+- Nada fica preso enquanto a página rola, a não ser as abas.
+- Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
 - O que não abre nada não parece botão.
 - Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
 - Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.

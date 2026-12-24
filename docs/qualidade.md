@@ -33,6 +33,7 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | 24/12 | auditor de governança (layout do colaborador) | **não passou**: 9 atendidos, 4 parciais, 6 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
 | 24/12 | auditor de governança e UX (20 pedidos) | **não passou**: tela quebrada em Competências, processo duplicado na vaga, desalinhamentos e textos | principais corrigidos e conferidos por quem construiu; sem nova auditoria |
 | 24/12 | auditor de governança e UX (segunda rodada) | **não passou**: metas em coluna estreita, calibragem sem ação no detalhe, rótulos e alinhamentos | principais corrigidos e conferidos por quem construiu |
+| 24/12 | auditor de design system | **não passou**: texto ilegível no organograma do celular, rolagem dentro de rolagem, linhas desperdiçadas, itens desalinhados | principais corrigidos e conferidos por quem construiu |
 
 ## O que aprendemos
 

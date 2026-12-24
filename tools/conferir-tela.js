@@ -120,5 +120,11 @@
   document.querySelectorAll('.lt-vaga-duas').forEach((g) => { [...g.children].forEach((c) => { const p = c.querySelector('section'); if (p && visivel(p) && !p.querySelector(':scope > .lt-tit:first-child, :scope > h2:first-child, :scope > h3:first-child')) achados.push('bloco sem título numa comparação: ' + p.textContent.trim().slice(0, 40)); }); });
   // 32. o perfil do time usa o mesmo cabeçalho, com o time todo ou com uma pessoa
   if (document.querySelector('[data-id="time:pessoas"][aria-pressed="true"]') && document.querySelector('.lt-vista-txt select') && !document.querySelector('main .lt-voltar') && !document.querySelector('main .pf-topo .lt-vista-txt select')) achados.push('perfil do time fora do cabeçalho padrão');
+  // 33. só os tamanhos de letra da escala (docs/design-system.md)
+  const escala = [11, 12, 13, 14, 16, 20, 24]; document.querySelectorAll('main *').forEach((e) => { if (!visivel(e) || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return; const f = parseFloat(getComputedStyle(e).fontSize); if (f >= 1 && f < 30 && !escala.some((v) => Math.abs(v - f) < 0.25)) achados.push('letra fora da escala: ' + Math.round(f * 100) / 100 + 'px em ' + (e.className || e.tagName)); });
+  // 34. duas linhas de ferramentas que cabem em uma
+  const ferr = [...document.querySelectorAll('main .lt-barra, main .lt-botoes.lt-acoes-pessoa, main .lt-botoes.lt-filtro, main .lt-ferramentas, main .dv-topo')].filter((e) => visivel(e) && !e.parentElement.closest('section, article, .painel, .lt-ferramentas, .lt-barra')); if (ferr.length > 1 && document.documentElement.clientWidth > 900) achados.push('ferramentas em mais de uma linha');
+  // 35. nada fica preso enquanto o resto da página rola
+  document.querySelectorAll('main .painel, main aside').forEach((e) => { if (visivel(e) && getComputedStyle(e).position === 'sticky' && e.getBoundingClientRect().height > 150) achados.push('bloco preso na rolagem: ' + e.textContent.trim().slice(0, 30)); });
   return [...new Set(achados)];
 })();
