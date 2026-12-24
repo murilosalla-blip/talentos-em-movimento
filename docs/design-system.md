@@ -61,8 +61,11 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Voltar é sempre uma tela atrás**, exatamente de onde a pessoa saiu: mesma aba, mesmo item aberto, mesmas seções abertas e mesma altura da página. Conferência: `tools/conferir-voltar.js`, três níveis de profundidade.
 - **Depois de uma ação, a tela fica como a pessoa deixou:** o que estava aberto continua aberto e a página fica na mesma altura.
 - Filtros, prazo e botões de uma tela ficam em **uma linha**: filtros à esquerda, ações à direita.
+- A mesma ação não aparece no aviso e na barra: o aviso leva ao lugar da tela onde o assunto está.
+- O cabeçalho alto (com faixa e foto) é só do Perfil, como na visão colaborador; nas outras abas, o seletor compacto.
 - Nada fica preso enquanto a página rola, a não ser as abas.
 - Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
+- Controles que cabem na mesma linha ficam na mesma linha; filtro ou botão sozinho tem a largura do que mostra, nunca a linha inteira.
 - O que não abre nada não parece botão.
 - Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
 - Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.

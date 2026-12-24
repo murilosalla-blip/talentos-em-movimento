@@ -126,5 +126,20 @@
   const ferr = [...document.querySelectorAll('main .lt-barra, main .lt-botoes.lt-acoes-pessoa, main .lt-botoes.lt-filtro, main .lt-ferramentas, main .dv-topo')].filter((e) => visivel(e) && !e.parentElement.closest('section, article, .painel, .lt-ferramentas, .lt-barra')); if (ferr.length > 1 && document.documentElement.clientWidth > 900) achados.push('ferramentas em mais de uma linha');
   // 35. nada fica preso enquanto o resto da página rola
   document.querySelectorAll('main .painel, main aside').forEach((e) => { if (visivel(e) && getComputedStyle(e).position === 'sticky' && e.getBoundingClientRect().height > 150) achados.push('bloco preso na rolagem: ' + e.textContent.trim().slice(0, 30)); });
+  // 36. o aviso não repete um botão que já está na barra
+  const naBarra = new Set([...document.querySelectorAll('.lt-ferramentas button[data-lt]')].map((b) => b.dataset.lt)); document.querySelectorAll('.lt-leitura li > button[data-lt]').forEach((b) => { if (visivel(b) && naBarra.has(b.dataset.lt) && /^(avaliar|novo-pdi)$/.test(b.dataset.lt)) achados.push('ação repetida no aviso e na barra: ' + b.textContent.trim()); });
+  // 37. a barra de ferramentas não quebra em duas linhas no computador
+  document.querySelectorAll('.lt-ferramentas').forEach((b) => { if (visivel(b) && document.documentElement.clientWidth > 1100 && b.getBoundingClientRect().height > 70) achados.push('barra de ferramentas em duas linhas'); });
+  // 38. duas linhas seguidas só de controles que caberiam em uma (vale para qualquer tela)
+  const ctl = 'button.mini, button.sec, select, input[type=text], input[type=search], label.lt-f, .seg, .pf-filtros, .dv-prazo';
+  const soControles = (e) => {
+    if (!visivel(e) || e.matches('.pf-abas, .lt-partes, .lt-fixo, .cab-pagina, .v-barra, .v-linha, table, ul, ol, li, article, section, aside') || e.closest('.tp-cal, .tp-semana, article, li, table, .v-barra') || e.getBoundingClientRect().height > 80) return false;
+    if (e.matches(ctl)) return true;
+    return !!e.querySelector(ctl) && [...e.childNodes].every((n) => n.nodeType === 3 ? !n.textContent.trim() : n.nodeType !== 1 || !visivel(n) || n.matches(ctl + ', a.aj-q, label') || soControles(n));
+  };
+  const largura = (e) => e.matches(ctl) ? e.getBoundingClientRect().width : [...e.children].filter(visivel).reduce((s, c) => s + c.getBoundingClientRect().width + 8, 0);
+  if (document.documentElement.clientWidth > 1100) document.querySelectorAll('main *').forEach((a) => { const b = a.nextElementSibling; if (!b || !soControles(a) || !soControles(b)) return; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (y.top >= x.bottom - 2 && y.top - x.bottom < 60 && largura(a) + largura(b) + 24 < a.parentElement.getBoundingClientRect().width) achados.push('duas linhas de controles que cabem em uma: ' + a.textContent.trim().slice(0, 24) + ' / ' + b.textContent.trim().slice(0, 24)); });
+  // 39. filtro ou botão não ocupa a linha inteira no computador
+  if (document.documentElement.clientWidth > 900) document.querySelectorAll('main select, main button.mini, main button.sec').forEach((e) => { if (!visivel(e) || e.closest('.tp-cal, .seg, ul, table, li, .lt-pick-l, .v-lista')) return; const w = e.getBoundingClientRect().width; if (w > 480) achados.push('filtro ou botão esticado na linha: ' + (e.textContent.trim().slice(0, 30) || e.tagName)); });
   return [...new Set(achados)];
 })();
