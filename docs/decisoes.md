@@ -39,4 +39,4 @@ Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reser
 
 ## Escolha de perfil na tela inicial e dentro do portal
 
-O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a mostrar Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha (decisão do autor, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.
+O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do autor, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.

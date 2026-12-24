@@ -3,7 +3,7 @@
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Escolha de perfil na tela inicial
-- As boas-vindas mostram os três perfis e liberam o acesso após a escolha.
+- As boas-vindas têm uma lista suspensa com os três perfis e liberam o acesso após a escolha.
 - Regra R26: todo ajuste deixa o repositório em dia; skill `publicar`.
 
 ## 24/12/2026 · Preparação do repositório

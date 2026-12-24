@@ -189,11 +189,13 @@
       }).join('') + '</div></div></div>';
     bvLigar();
   }
-  // os mesmos perfis, símbolos e textos da troca de perfil dentro da plataforma
+  // os mesmos perfis, símbolos e textos da troca de perfil, em uma lista suspensa
+  function bvPerfil(x) { return '<i aria-hidden="true">' + icone(x[3]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span>'; }
   function bvPerfis() {
-    return '<div class="bv-surge bv-perfis" role="radiogroup" aria-label="Escolha o seu perfil" style="--a:.35s"><p aria-hidden="true">Escolha o seu perfil</p>' + TR_PERFIS.map(function (x) {
-      return '<button type="button" class="bv-perfil" role="radio" aria-checked="false" data-bv="' + x[0] + '"' + (x[4] ? '' : ' disabled') + '><i aria-hidden="true">' + icone(x[3]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '' : 'Em breve') + '</em></button>';
-    }).join('') + '</div>';
+    return '<div class="bv-surge bv-perfis" style="--a:.35s"><button type="button" class="bv-campo" aria-haspopup="listbox" aria-expanded="false" aria-controls="bv-lista"><span class="bv-escolhido">Escolha o seu perfil</span><b aria-hidden="true">▾</b></button>' +
+      '<div class="bv-lista" id="bv-lista" role="listbox" aria-label="Perfil de acesso" hidden>' + TR_PERFIS.map(function (x) {
+        return '<button type="button" class="bv-perfil" role="option" aria-selected="false" data-bv="' + x[0] + '"' + (x[4] ? '' : ' disabled') + '>' + bvPerfil(x) + '<em>' + (x[4] ? '' : 'Em breve') + '</em></button>';
+      }).join('') + '</div></div>';
   }
   function bvLigar() {
     if (bvParar) bvParar.abort();
@@ -429,13 +431,29 @@
   }
   if (!parado) setTimeout(digitar, 2600);
 
-  // escolher o perfil libera o acesso
-  [].forEach.call(app.querySelectorAll('.bv-perfil'), function (p) {
+  // lista suspensa de perfis: escolher libera o acesso; fecha com Esc ou clique fora
+  var campo = app.querySelector('.bv-campo'), lista = app.querySelector('.bv-lista');
+  function abrirPerfis(abrir) {
+    lista.hidden = !abrir; campo.setAttribute('aria-expanded', abrir);
+    if (abrir) (lista.querySelector('[aria-selected="true"]') || lista.querySelector('.bv-perfil:not(:disabled)')).focus({ preventScroll: true });
+  }
+  campo.addEventListener('click', function () { abrirPerfis(lista.hidden); }, sinal);
+  [].forEach.call(lista.querySelectorAll('.bv-perfil'), function (p) {
     p.addEventListener('click', function () {
-      [].forEach.call(app.querySelectorAll('.bv-perfil'), function (o) { o.setAttribute('aria-checked', o === p); });
-      botao.disabled = false;
+      [].forEach.call(lista.querySelectorAll('.bv-perfil'), function (o) { o.setAttribute('aria-selected', o === p); });
+      var x = TR_PERFIS.filter(function (y) { return y[0] === p.getAttribute('data-bv'); })[0];
+      campo.querySelector('.bv-escolhido').innerHTML = bvPerfil(x);
+      campo.classList.add('cheio'); botao.disabled = false; abrirPerfis(false); botao.focus({ preventScroll: true });
     }, sinal);
   });
+  document.addEventListener('click', function (ev) { if (!ev.target.closest('.bv-perfis')) abrirPerfis(false); }, sinal);
+  document.addEventListener('keydown', function (ev) {
+    if (lista.hidden) return;
+    if (ev.key === 'Escape') { abrirPerfis(false); campo.focus(); return; }
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    var l = [].slice.call(lista.querySelectorAll('.bv-perfil:not(:disabled)')), i = l.indexOf(document.activeElement);
+    ev.preventDefault(); l[(i + (ev.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus();
+  }, sinal);
   // o coral abre a partir do botão, a plataforma é desenhada por baixo e ele se fecha revelando a tela pronta
   botao.addEventListener('click', function () {
     var b = botao.getBoundingClientRect(), c = document.createElement('div');
