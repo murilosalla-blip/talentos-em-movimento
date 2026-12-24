@@ -22,6 +22,8 @@ Situação: a visão colaborador está no produto (`src/`). A visão líder est�
 
 Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM` em `src/js/app.js`). No mockup do líder, a lista foi ampliada a pedido do autor (aniversário e nascimento, contato de emergência, holerite); no produto ela ainda não mudou.
 
+**Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. Regra aprovada pelo autor em 24/12/2026 (as notas fora do time aparecem só como "atende" ou "ainda não").
+
 ## Regras de coerência
 
 1. Toda ação de um lado tem o reflexo do outro: situação, aviso e histórico.

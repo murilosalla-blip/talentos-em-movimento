@@ -31,3 +31,12 @@ Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
 |---|---|
 | LGPD, princípio da necessidade | Só o dado necessário à finalidade, para quem precisa dele |
 | Sem fonte específica | A escolha de liberar aniversário (dia e mês) e contato de emergência é deste projeto, pedida pelo autor |
+## Perfis da área e mapa de competências (24/12/2026)
+
+| Fonte | O que veio |
+|---|---|
+| Vector Solutions, ClickUp, Workhuman (skills matrix) | Matriz pessoas x competências; competência com um só nome é ponto único de falha |
+| HR Brew, MangoApps (build, buy, borrow) | Depois de ver a lacuna, decidir entre desenvolver, contratar ou tomar emprestado |
+| Sem fonte | Cortes usados (nota 3 atende; metade ou mais é coberta) e a escolha da ação sugerida: critérios de exemplo deste projeto |
+
+As fontes são páginas de fornecedores, sem validação independente. Links: https://www.vectorsolutions.com/resources/blogs/skills-matrix/ · https://clickup.com/learn/topic/operations/people/skills-matrix/ · https://www.workhuman.com/blog/skills-matrix/ · https://www.hr-brew.com/stories/build-buy-or-borrow-how-to-choose-the-right-strategy-for-your-organization

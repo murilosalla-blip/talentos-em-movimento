@@ -67,6 +67,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - Nada fica preso enquanto a página rola, a não ser as abas.
 - Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
 - Controles que cabem na mesma linha ficam na mesma linha; filtro ou botão sozinho tem a largura do que mostra, nunca a linha inteira.
+- **Alerta em três níveis:** a bolinha do menu soma as subabas; a bolinha da subaba conta os itens; dentro dela, o bloco "Esperam você" lista exatamente esses itens, com o botão para resolver, e cada um leva o ponto laranja no conteúdo.
 - O que não abre nada não parece botão.
 - Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
 - Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.
