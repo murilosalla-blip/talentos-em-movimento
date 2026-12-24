@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time: fluxo, etapas e coerência (mockup)
+- Vagas com régua de etapas e calibragem; congelar e encerrar com motivo; reabrir ou copiar; híbrida com dias configuráveis.
+- Análise de horas extras por pessoa, motivo e dia; motivo informado pelo colaborador.
+- PDI e metas por etapa; categorias coloridas; janelas voltam ao cartão; ações sem recarregar a tela; pendências somam nos menus.
+- Convite avisa a liderança direta da pessoa.
+
 ## 24/12/2026 · Meu time: decidir com contexto (mockup)
 - "Ver" abre o resumo para decidir e "Detalhar" a tela completa; entrevista com calendário.
 - O líder cria e edita a vaga com os mesmos campos que o colaborador lê; o que propõe fica aguardando aceite.

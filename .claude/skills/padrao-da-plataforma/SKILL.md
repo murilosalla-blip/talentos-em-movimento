@@ -107,3 +107,21 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Pendência é **bolinha laranja com número** no canto superior direito do menu ou aba; total informativo é texto cinza.
 - Grade com cartões de alturas diferentes vira **lista**; cartão largo com metade vazia é defeito.
 - Subaba fica em linha própria, com desenho diferente da aba.
+
+**Comportamento**
+- Agir **não recarrega a tela**: sem repetir animação, mantendo a rolagem da página e das listas.
+- Janela aberta a partir de um cartão **volta para o cartão** ao fechar, com "← Voltar" visível.
+- O que já foi preenchido continua visível e editável (ex.: notas dadas).
+- Lista longa ganha **barra de rolagem**, sem "Ver mais".
+
+**Clareza**
+- Cada detalhe mostra **só o assunto aberto**; o retrato completo da pessoa fica em Pessoas.
+- Sempre dizer **de quem é a vez** e a etapa (régua de etapas também para o gestor da vaga).
+- O número do menu é **a soma do que há dentro**, e a tela mostra onde agir.
+- Categorias em etiquetas coloridas com nome.
+- Análise diz **quem, por quê, quando e o que fazer**; o motivo é informado por quem fez.
+- Alteração de valor mostra **de quanto para quanto**.
+
+**Processo com pessoas**
+- Ação entre áreas avisa a **liderança direta** de quem é envolvido.
+- Parar um processo pede **motivo visível a quem participa**; o que terminou em contratação não reabre, copia.

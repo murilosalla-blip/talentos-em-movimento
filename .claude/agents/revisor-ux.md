@@ -37,8 +37,10 @@ Mockup ou tela nova, e mudança de layout.
 4. Conferir cada linha das lições do autor na skill e reprovar o que descumprir.
 5. Conferir paridade: campo lido pelo colaborador sem onde preencher, ou envio do líder sem resposta possível, reprova.
 6. Abrir cada tela nas larguras e reprovar vazio grande, cartões desalinhados e subaba colada na aba.
-7. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
-8. Dar veredito.
+7. Somar as bolinhas: o menu tem de ser igual ao que há dentro e ao que a tela pede.
+8. Agir e conferir que a tela não pisca, a rolagem fica e a janela volta ao cartão de origem.
+9. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
+10. Dar veredito.
 
 ## Critérios de aceite
 

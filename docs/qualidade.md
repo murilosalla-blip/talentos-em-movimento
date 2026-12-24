@@ -26,6 +26,7 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | 24/12 | revisor de UX (criação e decisões do líder) | **não passou**; 8 erros e 2 sugestões | erros corrigidos no mockup |
 | 24/12 | revisor de UX (Meu time reescrito) | **não passou**; 10 achados | corrigidos no mockup; sem nova rodada independente |
 | 24/12 | revisor de UX (Meu time: ver, detalhar, paridade) | **não passou**; 10 achados | corrigidos no mockup, menos recusar proposta (decisão do autor) |
+| 24/12 | revisor de UX (17 pedidos do autor) | **não passou**; 8 defeitos | corrigidos e testados por quem construiu; sem nova rodada independente |
 
 ## O que aprendemos
 
