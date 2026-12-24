@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time no layout do colaborador (mockup)
+- Perfil, abas e calendário do time passam a usar os componentes da visão colaborador.
+- Convite identificado dentro da vaga, com etapas e registro de alinhamento.
+- Mérito salarial e promoção separados, com hoje, recomendado e indicadores.
+- Liderança passa a ver aniversário (sem o ano) e contato de emergência.
+
 ## 24/12/2026 · Meu time: PDI, jornada, remuneração e mérito (mockup)
 - PDI em duas colunas; jornada do time numa visão só; horas extras por mês; remuneração em abas; mérito e promoção; histórico dos pedidos com antecedência.
 - Alinhamento entre lideranças no histórico do processo, com correção.

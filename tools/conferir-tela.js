@@ -59,5 +59,15 @@
   if (escolha && escolha.value) { const nome = escolha.selectedOptions[0].textContent.split(' · ')[0].trim(); const y = escolha.getBoundingClientRect().top; document.querySelectorAll('main h2, main h3').forEach((h) => { if (visivel(h) && h.textContent.trim() === nome && h.getBoundingClientRect().top - y < 420) achados.push('título repetido: ' + nome); }); }
   // 13. um bloco por cima do outro
   document.querySelectorAll('main .painel').forEach((p) => { const n = p.nextElementSibling; if (n && visivel(p) && visivel(n) && getComputedStyle(n).position === 'static') { const a = p.getBoundingClientRect(), b = n.getBoundingClientRect(); if (b.top < a.bottom - 6 && b.left < a.right - 6 && b.right > a.left + 6) achados.push('bloco sobreposto: ' + n.textContent.trim().slice(0, 40)); } });
+  // 14. abas de qualquer nível têm a mesma aparência (o layout oficial é o do colaborador)
+  const trilhos = [...document.querySelectorAll('main .seg.pf-abas, main .seg.lt-partes')].filter(visivel).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderRadius, c.borderBottomWidth].join(' '); });
+  if (new Set(trilhos).size > 1) achados.push('abas com aparências diferentes na mesma tela');
+  // 15. rótulo de filtro alinhado à esquerda do próprio campo
+  document.querySelectorAll('.lt-barra .lt-f').forEach((f) => { const r = f.querySelector('span'), s = f.querySelector('select'); if (r && s && visivel(s) && Math.abs(r.getBoundingClientRect().left - s.getBoundingClientRect().left) > 4) achados.push('rótulo de filtro desalinhado: ' + r.textContent.trim()); });
+  // 16. um único item não deixa o cartão quase todo vazio
+  document.querySelectorAll('main section.painel').forEach((s) => { const itens = s.querySelectorAll('ul.lt-decs > li'); if (itens.length === 1 && visivel(s) && itens[0].getBoundingClientRect().width < s.getBoundingClientRect().width * 0.55) achados.push('cartão grande para pouco conteúdo: ' + (s.querySelector('h2, h3')?.textContent || '').trim()); });
+  // 17. pessoa do time escolhida usa o cabeçalho de perfil do colaborador
+  const quem = document.querySelector('.lt-vista-txt select');
+  if (quem && quem.value && document.querySelector('[data-id="time:pessoas"][aria-pressed="true"]') && !document.querySelector('.pf-topo')) achados.push('perfil da pessoa fora do componente do colaborador');
   return [...new Set(achados)];
 })();

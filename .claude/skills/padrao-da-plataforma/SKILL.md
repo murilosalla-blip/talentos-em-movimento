@@ -175,3 +175,16 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 **Referência antes de desenhar (R29)**
 - Só para **assunto novo, do zero**: pesquisar Mereo e mercado, registrar em `docs/referencias.md` (o que veio de onde; o que é escolha própria) e mostrar junto com o mockup.
 - Refinamento: ler o registro que já existe; não pesquisar de novo.
+
+## Lições do autor: o layout oficial é o do colaborador (R31)
+
+- Antes de desenhar na visão do líder, abrir a tela equivalente do colaborador e usar a **mesma função de componente** (cabeçalho de perfil, abas, fichas, calendário). Só mudam o sujeito e as ações permitidas.
+- Abas de qualquer nível têm a mesma aparência. Não criar um segundo estilo para submenu.
+- Rótulos de filtros lado a lado ficam alinhados à esquerda.
+- Um item sozinho não ganha um cartão da largura da tela: vai para a coluna lateral.
+- Recomendação se lê em "hoje" e "recomendado", com o detalhe dos indicadores a um clique, e cobre o time inteiro, inclusive quem ainda não atende e o que falta.
+- Registro de convite fica dentro da vaga, com o convite identificado, as etapas e a ação.
+
+## Resumo final (R30)
+
+Listar item a item, curto: o que o autor pediu, o que foi feito e a situação (atendido, parcial ou não).

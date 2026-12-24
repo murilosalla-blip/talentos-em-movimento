@@ -30,6 +30,7 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | 24/12 | revisor de UX (etapas e telas do colaborador no time) | **não passou**; 8 defeitos | corrigidos e testados por quem construiu; sem nova rodada independente |
 | 24/12 | auditor de governança (32 pedidos e reauditoria) | **não passou** nas duas rodadas | defeitos corrigidos e conferidos por quem construiu; sem terceira rodada |
 | 24/12 | auditor de governança (23 pedidos) | **não passou**: 16 atendidos, 8 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
+| 24/12 | auditor de governança (layout do colaborador) | **não passou**: 9 atendidos, 4 parciais, 6 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
 
 ## O que aprendemos
 
