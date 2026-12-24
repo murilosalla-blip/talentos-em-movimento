@@ -37,5 +37,7 @@
   });
   // 7. número entre parênteses em aba: o padrão é a bolinha em cima do nome
   document.querySelectorAll('.seg button').forEach((b) => { if (visivel(b) && /\(\d+\)/.test(b.textContent)) achados.push('aba com número entre parênteses: ' + b.textContent.trim()); });
+  // 8. nome de aba espremido, um por cima do outro
+  document.querySelectorAll('.seg button > span').forEach((s) => { const b = s.parentElement; if (visivel(b) && s.getBoundingClientRect().width > b.getBoundingClientRect().width + 1) achados.push('nome de aba não cabe no botão: ' + s.textContent.trim()); });
   return [...new Set(achados)];
 })();
