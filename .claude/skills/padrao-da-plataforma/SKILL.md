@@ -199,3 +199,7 @@ Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botõ
 ## Simples antes de tudo (lição do autor)
 
 Use o menor sinal que resolve: para abrir e fechar, uma seta ao lado do nome, não um botão. O controle fica junto daquilo que ele controla.
+
+## Voltar (lição do autor)
+
+Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes de entregar qualquer tela de detalhe, rodar `tools/conferir-voltar.js` com três níveis; uma falha reprova.
