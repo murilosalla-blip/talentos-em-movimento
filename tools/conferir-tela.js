@@ -78,5 +78,9 @@
   blocos.forEach((e) => { const n = e.nextElementSibling; if (!n || !blocos.includes(n)) return; const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (b.top >= a.bottom - 30 && b.top - a.bottom < 10) achados.push('blocos grudados: ' + (n.textContent || '').trim().slice(0, 30)); });
   // 21. lista suspensa no tamanho do padrão (docs/design-system.md)
   document.querySelectorAll('select').forEach((s) => { if (visivel(s) && parseFloat(getComputedStyle(s).fontSize) > 16) achados.push('lista suspensa com letra grande: ' + onde(s)); });
+  // 22. bolinha de aba não pode ser cortada pelo componente que a envolve
+  document.querySelectorAll('.lt-bola, .lt-ponto, .contador').forEach((b) => { if (!visivel(b)) return; const r = b.getBoundingClientRect(); for (let p = b.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowY === 'visible' && s.overflowX === 'visible') continue; const q = p.getBoundingClientRect(); if (r.top < q.top - 0.5 && r.bottom > q.top) { achados.push('bolinha cortada: ' + onde(b)); } break; } });
+  // 23. botões irmãos ficam lado a lado quando há largura
+  document.querySelectorAll('main .lt-botoes').forEach((g) => { const b = [...g.querySelectorAll(':scope > button')].filter(visivel); if (b.length === 2 && g.getBoundingClientRect().width > 500) { const x = b[0].getBoundingClientRect(), y = b[1].getBoundingClientRect(); if (y.top >= x.bottom - 2) achados.push('botões empilhados com espaço sobrando: ' + b[0].textContent.trim()); } });
   return [...new Set(achados)];
 })();
