@@ -40,7 +40,9 @@ Tela, janela, fluxo ou componente novo; ou mudança de layout (R05).
 4. Cobrir estado vazio, erro, retorno de cada ação, ida e volta, explicação ao passar o mouse e as cinco larguras.
 5. Reler a tela inteira atrás de repetição (R07) e de número sem contexto.
 6. Passar pelo portão da skill antes de mostrar ao autor.
-7. Conferir a seção de lições do autor, linha por linha (R27).
+7. Antes de desenhar, listar o que o outro perfil vê naquela área e garantir o campo correspondente.
+8. Para cada indicador, definir a próxima ação que a tela oferece.
+9. Conferir a seção de lições do autor, linha por linha (R27).
 
 ## Critérios de aceite
 

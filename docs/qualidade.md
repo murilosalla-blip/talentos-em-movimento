@@ -25,6 +25,7 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | 24/12 | avaliador externo do repositório (agente sem participação na construção) | 49/100 pelo que existe hoje; 15 achados | erros factuais corrigidos; o que falta está no README |
 | 24/12 | revisor de UX (criação e decisões do líder) | **não passou**; 8 erros e 2 sugestões | erros corrigidos no mockup |
 | 24/12 | revisor de UX (Meu time reescrito) | **não passou**; 10 achados | corrigidos no mockup; sem nova rodada independente |
+| 24/12 | revisor de UX (Meu time: ver, detalhar, paridade) | **não passou**; 10 achados | corrigidos no mockup, menos recusar proposta (decisão do autor) |
 
 ## O que aprendemos
 

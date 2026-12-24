@@ -35,8 +35,10 @@ Mockup ou tela nova, e mudança de layout.
 2. Olhar cada aba e janela nas larguras; desligar animação se a captura sair esmaecida.
 3. Procurar: tela sem vida, texto vazando, redundância, número contraditório, promessa não cumprida, cor sem legenda.
 4. Conferir cada linha das lições do autor na skill e reprovar o que descumprir.
-5. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
-6. Dar veredito.
+5. Conferir paridade: campo lido pelo colaborador sem onde preencher, ou envio do líder sem resposta possível, reprova.
+6. Abrir cada tela nas larguras e reprovar vazio grande, cartões desalinhados e subaba colada na aba.
+7. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
+8. Dar veredito.
 
 ## Critérios de aceite
 

@@ -90,3 +90,20 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Quem é responsável **cria a partir do próprio painel**, sem trocar de visão.
 - Decisão irreversível **pede confirmação**, aceita motivo ao recusar e fica no histórico. Nada some.
 - Aprovar um candidato encerra a vaga.
+
+**Paridade entre visões**
+- **Tudo o que o colaborador lê, alguém preenche**: a visão de quem lidera ou administra tem o campo correspondente, com a mesma estrutura (ex.: a vaga).
+- Tudo o que o líder envia chega ao colaborador, que responde; o líder vê a situação ("Aguardando o time").
+- Melhoria de usabilidade vale para **todas as visões** onde couber.
+- Os menus de "Meu time" espelham os do colaborador, com o acréscimo de enxergar o time e cada pessoa (ex.: Gestão do tempo com agenda coletiva, individual e custo de hora extra).
+
+**Decisão**
+- Linha de decisão tem **"Ver"**: abre um resumo suficiente para decidir, com a decisão e **"Detalhar"**, que leva à tela completa e volta.
+- Número sozinho não ajuda: todo indicador vem com **o que fazer** (prática, com alguém, estudando) e um botão que começa.
+- Marcar horário usa calendário, com as indisponibilidades visíveis.
+- Só aparece quem a pessoa pode decidir: no líder, o time direto.
+
+**Forma**
+- Pendência é **bolinha laranja com número** no canto superior direito do menu ou aba; total informativo é texto cinza.
+- Grade com cartões de alturas diferentes vira **lista**; cartão largo com metade vazia é defeito.
+- Subaba fica em linha própria, com desenho diferente da aba.
