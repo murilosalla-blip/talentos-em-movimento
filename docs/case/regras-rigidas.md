@@ -35,3 +35,4 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 - **R22** Todo pedido passa pela coordenação: ligar ao case, delegar, conferir e dizer o que falta para 100%. Faltando agente ou skill, criar e avisar o autor.
 - **R23** Erro identificado por quem constrói ou pelos agentes é corrigido sem esperar aprovação, e relatado depois. Função nova, mudança de desenho, regra nova e compartilhar o link continuam pedindo aprovação.
 - **R24** Agente só é acionado quando a mudança toca a competência dele (ex.: privacidade se mudou quem vê um dado; ajuda se mudou tela, fluxo ou regra). Sem alteração na área, não roda.
+- **R25** Tela nova só começa depois de respondidas, por escrito, as cinco perguntas da skill `padrao-da-plataforma` (referência, decisão, cliques, componentes, dados); uma aba é aprovada antes das demais, e nada é mostrado ao autor sem passar pelo portão da skill.

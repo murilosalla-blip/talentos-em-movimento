@@ -1,4 +1,4 @@
-# Confere a equipe de agentes, a matriz do case e o que não pode subir. Sai com 1 se houver erro.
+﻿# Confere a equipe de agentes, a matriz do case e o que não pode subir. Sai com 1 se houver erro.
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $erros = New-Object System.Collections.Generic.List[string]
@@ -18,6 +18,11 @@ foreach ($f in Get-ChildItem (Join-Path $raiz '.claude/agents') -Filter *.md) {
   foreach ($s in [regex]::Matches($cab, '(?m)^  - ([\w-]+)')) { $k = $s.Groups[1].Value; if (-not (Test-Path (Join-Path $raiz ".claude/skills/$k/SKILL.md"))) { $erros.Add("$($f.Name): skill inexistente '$k'") } }
 }
 
+foreach ($f in Get-ChildItem (Join-Path $raiz '.claude/agents') -Filter *.md) {
+  $t = Ler $f.FullName
+  foreach ($sec in 'Missão','Quando acionar','Antes de agir','Processo','Critérios de aceite','Entrega','Limites') { if ($t -notmatch "(?m)^## $sec") { $erros.Add("$($f.Name): falta a seção '$sec'") } }
+}
+
 $ids = @{}; $usados = @{}
 foreach ($l in (Ler (Join-Path $raiz 'docs/case/requisitos.md')) -split "`n") {
   if ($l -notmatch '^\| (\d+\.\d+) \|') { continue }
@@ -28,8 +33,9 @@ foreach ($l in (Ler (Join-Path $raiz 'docs/case/requisitos.md')) -split "`n") {
   if ($c[3] -eq $c[4]) { $erros.Add("$($c[0]): quem constrói não pode conferir") }
   if (@('ok', 'parcial', 'falta', 'mockup', 'entrega') -notcontains $c[5]) { $erros.Add("$($c[0]): situação inválida '$($c[5])'") }
 }
-$secoes = @{ 1 = 4; 2 = 13; 3 = 9; 4 = 13; 5 = 9; 6 = 7; 7 = 10; 8 = 16; 10 = 5; 11 = 4 }
+$secoes = @{ 1 = 4; 2 = 13; 3 = 9; 4 = 13; 5 = 9; 6 = 7; 7 = 10; 8 = 14; 10 = 5 }
 foreach ($s in $secoes.Keys) { foreach ($i in 1..$secoes[$s]) { if (-not $ids.ContainsKey("$s.$i")) { $erros.Add("requisito sumiu da matriz: $s.$i") } } }
+if (-not $ids.ContainsKey('8.16')) { $erros.Add('requisito sumiu da matriz: 8.16') }
 
 Push-Location $raiz
 $arquivos = git ls-files --cached --others --exclude-standard
@@ -41,6 +47,15 @@ foreach ($a in $arquivos) {
   $t = Ler (Join-Path $raiz $a)
   foreach ($m in [regex]::Matches($t, '[\w.+-]+@[\w-]+(\.[\w-]+)+')) { if ($m.Value -notmatch '\.(example|test)$') { $erros.Add("${a}: e-mail real") } }
   if ($a -ne 'tools/validar.ps1' -and $t -match '[A-Z]:\\(Users|Documentos)\\') { $erros.Add("${a}: caminho do computador do autor") }
+}
+
+foreach ($a in $arquivos | Where-Object { $_ -match '\.md$' -and (Test-Path -LiteralPath (Join-Path $raiz $_)) }) {
+  $base = Split-Path -Parent (Join-Path $raiz $a)
+  foreach ($m in [regex]::Matches((Ler (Join-Path $raiz $a)), '\]\(([^)#\s]+)(#[^)]*)?\)|(?:src|href)="([^"#]+)"')) {
+    $alvo = if ($m.Groups[1].Value) { $m.Groups[1].Value } else { $m.Groups[3].Value }
+    if ($alvo -match '^(https?:|mailto:)') { continue }
+    if (-not (Test-Path -LiteralPath (Join-Path $base $alvo))) { $erros.Add("${a}: link quebrado '$alvo'") }
+  }
 }
 
 "agentes: $($agentes.Count) | requisitos: $($ids.Count) | agentes com requisito: $($usados.Count) | arquivos: $(@($arquivos).Count)"

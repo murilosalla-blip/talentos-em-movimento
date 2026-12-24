@@ -7,7 +7,8 @@ disable-model-invocation: true
 Responder com evidência, item por item. Um "não" significa que não está pronto.
 
 - [ ] Testes com `FALHAS: 0` e `pwsh tools/validar.ps1` sem erros
-- [ ] qa sem achado crítico ou alto, nas três larguras
+- [ ] qa sem achado crítico ou alto, nas larguras da skill qa
+- [ ] teste-usuario-novo, quando uma visão fecha
 - [ ] revisor-ux feito depois do qa
 - [ ] auditor-da-ajuda sem item faltando (R21)
 - [ ] guardiao-do-case aprovou os IDs

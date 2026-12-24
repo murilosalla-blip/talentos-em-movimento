@@ -21,9 +21,9 @@ Referências:
 
 Aparecem como contexto para quem decide. Desempenho mostra como a pessoa foi onde estava; competências mostram o quanto está pronta para onde quer ir. Referência: [Benson, Li e Shue, Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly).
 
-## Faixa em vez de percentual
+## Nota e faixa, na escala da Mereo
 
-A pessoa vê a faixa de prontidão e "atende X de Y", sem percentual, ranking ou quadrante.
+A pessoa vê a nota de 1 a 4, a faixa (abaixo, dentro ou acima do esperado), o peso de cada item e o que falta. Não há ranking entre colegas nem quadrante. A escala de 1 a 4 segue o material público da Mereo; a soma por peso e os limites das faixas são decisão deste projeto.
 
 ## Regras em vez de IA ao vivo
 

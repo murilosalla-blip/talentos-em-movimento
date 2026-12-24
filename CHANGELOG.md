@@ -1,0 +1,18 @@
+# Histórico de versões
+
+Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
+
+## 24/12/2026 · Preparação do repositório
+- Padrão da plataforma escrito (skill e regra R25) e 18 agentes reescritos num mesmo contrato.
+- README, arquitetura, regras de negócio, qualidade e registro de uso de IA.
+- Especificação antiga substituída pelas regras que o produto realmente executa.
+
+## 24/12/2026 · Visão do líder em mockup
+- Menu "Meu time": decisões, vagas, pessoas, competências e sucessão. Ainda não aplicado ao produto.
+
+## 23/12/2026 · Visão do colaborador concluída
+- Validação independente contra o case e correções.
+- Próximos passos de carreira, sino, Central de Ajuda e privacidade.
+
+## 22/12/2026 · Fundação
+- Dados fictícios, regras de matching com testes, primeira jornada do colaborador e publicação do protótipo.

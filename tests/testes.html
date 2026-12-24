@@ -70,10 +70,17 @@
       var quatro = lider.exigencias.filter(function (e) { return e.nivel === 4; })[0], tres = {}; tres[quatro.competencia] = { nota: 3, origem: 'avaliada' };
       t('Diretoria pede nota 4 em competências de gestão, e nota 3 não atende', !!quatro && !M.calcular(tres, [], { exigencias: [quatro] }).itens[0].atende);
     })();
+    var vitrine = function () { return JSON.stringify(D.pessoas.slice(0, 40).map(function (p) { return D.vagas.map(function (v) { return M.pontos(p, v); }); })); };
+    var antesVitrine = vitrine();
     var antes = resumo(), originais = copia(D.pessoas.map(function (p) { return p.pessoais; }));
     D.pessoas.forEach(function (p) { p.pessoais = { genero: 'Outro', nascimento: '1950-01-01', estadoCivil: 'Outro', filhos: 9 }; p.admissao = '2001-01-01'; });
-    t('Aceite 7: dados protegidos e tempo de casa não mudam faixa nem ordem', resumo() === antes);
+    t('Dados protegidos e tempo de casa não mudam faixa nem ordem de pessoas', resumo() === antes);
+    t('Dados protegidos não mudam a ordem das vagas sugeridas', vitrine() === antesVitrine);
     D.pessoas.forEach(function (p, i) { p.pessoais = originais[i]; });
+    var semExtras = vitrine() + resumo();
+    D.pessoas.forEach(function (p) { p.metas = []; p.ciclos = []; });
+    D.base.candidaturasExemplo.forEach(function (c) { c.alinhamento = 'sim'; });
+    t('Desempenho, metas e a resposta sobre o líder não mudam nota nem ordem', vitrine() + resumo() === semExtras);
 
     D.vagas.forEach(function (v) {
       var r = M.rankear(D.pessoas, v), n = { agora: 0, breve: 0, desenvolvimento: 0, sem: 0 };
@@ -98,16 +105,16 @@
       var r = M.rankear(D.pessoas, v);
       return r.every(function (l, i) { return !i || r[i - 1].resultado.faixa.ordem <= l.resultado.faixa.ordem; });
     });
-    t('R9: ordenação por faixa', ordenado);
+    t('Matching: ordenação por faixa', ordenado);
     t('Líder da vaga não aparece na própria vaga', D.vagas.every(function (v) { return !M.rankear(D.pessoas, v).some(function (l) { return l.pessoa.id === v.lider; }); }));
 
     var sug = M.sugeridos(D.pessoas, vaga('cs-coord'), [{ pessoa: 'marina', vaga: 'cs-coord' }]).map(function (l) { return l.pessoa.id; });
-    t('R10: quem se candidatou não é sugerido', sug.indexOf('marina') < 0, sug.join(', '));
-    t('R10: quem desativou não é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.aceitaSugestao; }); }));
+    t('Sugestão: quem se candidatou não é sugerido', sug.indexOf('marina') < 0, sug.join(', '));
+    t('Sugestão: quem desativou não é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.aceitaSugestao; }); }));
 
-    t('R10: ninguém de nível acima da vaga é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.nivel <= v.nivel; }); }));
+    t('Sugestão: ninguém de nível acima da vaga é sugerido', D.vagas.every(function (v) { return M.sugeridos(D.pessoas, v, []).every(function (l) { return l.pessoa.nivel <= v.nivel; }); }));
     D.vagas.forEach(function (v) { linhas.push('      sugeridos ' + v.id + ': ' + M.sugeridos(D.pessoas, v, []).map(function (l) { return l.pessoa.id; }).join(', ')); });
-    t('R10: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
+    t('Sugestão: quem está acima continua no matching completo do RH', M.rankear(D.pessoas, vaga('cs-coord')).some(function (l) { return l.pessoa.id === 'paula'; }));
     var sugeridas = D.vagas.filter(function (v) { return M.sugerivel(pessoa('marina'), v); });
     t('Combinam: nunca acima do próximo nível nem coordenação para pleno', sugeridas.length > 0 && sugeridas.every(function (v) { return v.degrau >= 4 && v.degrau <= 5 && !/^(Coordena|Supervis|Gerente|Head|Diretor)/.test(v.titulo); }), sugeridas.length + ' sugeridas');
     t('Combinam: só dentro ou acima do esperado', sugeridas.every(function (v) { return M.avaliar(pessoa('marina'), v).faixa.ordem <= 1; }));
@@ -180,10 +187,10 @@
     t('Integridade: competências e níveis válidos', D.pessoas.every(function (p) {
       return Object.keys(p.competencias).every(function (k) { var n = p.competencias[k].nota; return D.competencias[k] && n >= 1 && n <= 4; });
     }) && D.vagas.every(function (v) { return v.exigencias.every(function (e) { return D.competencias[e.competencia] && D.acoes[e.competencia] && e.peso > 0; }); }));
-    t('A4 e A5: todos têm os dados pedidos pelo case', D.pessoas.every(function (p) {
+    t('todos têm os dados pedidos pelo case', D.pessoas.every(function (p) {
       var s = p.pessoais; return s.genero && s.nascimento && s.estadoCivil && s.filhos !== undefined && p.cargo && p.admissao && p.formacao && p.historico;
     }));
-    t('E4: áreas agregadas com 5 pessoas ou mais', Object.keys(D.engajamento).every(function (a) { return D.pessoas.filter(function (p) { return p.area === a; }).length >= 5; }));
+    t('áreas agregadas com 5 pessoas ou mais', Object.keys(D.engajamento).every(function (a) { return D.pessoas.filter(function (p) { return p.area === a; }).length >= 5; }));
   } catch (erro) {
     falhas++; linhas.push('FALHA erro de execução: ' + erro.message);
   }

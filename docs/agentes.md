@@ -35,23 +35,28 @@ flowchart LR
 | Conferência | qa, revisor-ux, teste-usuario-novo, privacidade-vies | não |
 | Entrega | documentador, apresentacao, release | documentos e versão |
 
+## O contrato de cada agente
+
+Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · Quando acionar (e quando não) · Antes de agir · Processo · Critérios de aceite · Entrega · Limites**. Toda entrega termina dizendo o que não foi conferido, o que depende do autor e o próximo passo. Quem confere não recebe ferramentas de edição; os que precisam de terminal ou navegador para testar são instruídos a não alterar arquivos (ver Limites).
+
 ## Competências (skills)
 
 | Skill | Quem carrega |
 |---|---|
-| front | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, inteligencia-e-valor |
-| back | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, privacidade-vies |
-| dados | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, inteligencia-e-valor, privacidade-vies |
-| web | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
-| mobile | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
-| arquitetura | apresentacao, arquiteto, documentador, release |
-| fluxo | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
-| jornadas | apresentacao, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, qa |
-| ux | designer-ux, revisor-ux |
 | ajuda | auditor-da-ajuda |
-| qa | construtor-admin, construtor-colaborador, construtor-lider, qa |
-
-UX e QA são também agentes próprios. As skills também podem ser chamadas na conversa principal.
+| arquitetura | apresentacao, arquiteto, documentador, orquestrador, release |
+| back | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, privacidade-vies |
+| ciclo | orquestrador |
+| dados | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, inteligencia-e-valor, privacidade-vies |
+| fluxo | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
+| front | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, inteligencia-e-valor |
+| jornadas | apresentacao, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, orquestrador, pesquisador |
+| mobile | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
+| orquestrar | orquestrador |
+| padrao-da-plataforma | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
+| qa | construtor-admin, construtor-colaborador, construtor-lider, qa, release |
+| ux | designer-ux, revisor-ux, teste-usuario-novo |
+| web | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 
 ## Como usar
 - `/orquestrar <pedido>` para qualquer tarefa, ou `claude --agent orquestrador`.

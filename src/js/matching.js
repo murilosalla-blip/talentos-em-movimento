@@ -1,6 +1,6 @@
 /*
- * Matching por regras explicáveis (R1 a R11 da especificação).
- * R7: o cálculo recebe apenas competências, certificações e a vaga.
+ * Matching por regras explicáveis (docs/regras-de-negocio.md).
+ * O cálculo recebe apenas competências, formação e a vaga.
  * Gênero, idade, estado civil, filhos, tempo de casa, desempenho, metas
  * e a resposta sobre o líder não chegam até aqui.
  */
@@ -57,7 +57,7 @@
     return calcular(pessoa.competencias, pessoa.formacao, vaga);
   }
 
-  // R9: faixa, depois aderência, depois nome
+  // ordem: faixa, depois aderência, depois nome
   function ordenar(a, b) {
     return a.resultado.faixa.ordem - b.resultado.faixa.ordem ||
       b.resultado.aderencia - a.resultado.aderencia ||
@@ -71,7 +71,7 @@
       .sort(ordenar);
   }
 
-  // R10: sem candidatura, faixa "agora" ou "em breve", que aceita ser sugerida
+  // sugestão: sem candidatura, faixa "agora" ou "em breve", que aceita ser sugerida
   // e cujo cargo atual não está acima do nível da vaga
   function sugeridos(pessoas, vaga, candidaturas) {
     var jaSeCandidatou = {};

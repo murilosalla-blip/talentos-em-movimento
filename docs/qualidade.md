@@ -1,0 +1,39 @@
+# Qualidade: como é conferida e o que ela já encontrou
+
+Regra central: **quem constrói não aprova o próprio trabalho.** A conferência é feita por testes automáticos, por agentes independentes que não editam código e pelo uso do autor.
+
+## Camadas
+
+| Camada | O que garante | Quando |
+|---|---|---|
+| Testes das regras | matching, alcance, dados e a ausência de viés | a cada mudança e na CI |
+| `tools/validar.ps1` | agentes completos, matriz íntegra, links válidos, nada sensível | a cada mudança e na CI |
+| Agentes independentes | defeito, padrão visual, privacidade, ajuda, cobertura do case | quando a área do agente mudou (R24) |
+| Autor | decisão, gosto e prioridade | antes de aplicar qualquer desenho (R05) |
+
+## Rodadas independentes registradas
+
+| Data | Agente | Veredito e achados | O que aconteceu depois |
+|---|---|---|---|
+| 23/12 | guardião do case | **reprovou** a visão do colaborador; dois erros de cálculo e cadastro | erros corrigidos; lacunas levadas ao autor |
+| 23/12 | privacidade e viés | protegidos fora do cálculo; quatro problemas de exposição | tabela "Quem vê o quê" completada; demais decididos pelo autor |
+| 23/12 | usuário de primeira viagem | 7 tarefas cumpridas, 8 problemas | contradição na candidatura corrigida |
+| 23/12 | auditor da ajuda | 48% dos itens cobertos corretamente | artigos corrigidos e criados; cobertura não medida de novo |
+| 23/12 | QA | sem erro de console nem caminho sem saída; 3 defeitos | corrigidos |
+| 23/12 | revisor de UX | 10 erros e 2 sugestões | aplicados |
+| 24/12 | revisor de UX (mockup do líder) | **não passou**; 10 achados | corrigidos no mockup; regra R25 criada |
+| 24/12 | avaliador externo do repositório (agente sem participação na construção) | 49/100 pelo que existe hoje; 15 achados | erros factuais corrigidos; o que falta está no README |
+
+## O que aprendemos
+
+- Medida automática não vê tudo: texto "dentro da caixa" pode estar feio, sobreposto ou sem hierarquia. Cada tela precisa ser olhada.
+- A primeira versão do mockup do líder foi reprovada pelo autor por não seguir o padrão visual, que não estava escrito. Virou a skill [`padrao-da-plataforma`](../.claude/skills/padrao-da-plataforma/SKILL.md) e a regra R25.
+- Rodada completa de QA custa minutos e tokens; acionar só o agente cuja área mudou (R24).
+
+## Limites conhecidos
+
+- Os agentes orientam; quem garante são os testes, o validador e a aprovação do autor.
+- Não houve teste em aparelho físico com toque.
+- Depois das últimas correções do colaborador, nem toda rodada foi repetida.
+- Os agentes ainda não têm casos de avaliação versionados nem hook que imponha os portões antes do commit.
+- `src/js/app.js` ainda tem um ponto em que uma função é redefinida depois, contra a regra da skill `arquitetura`.
