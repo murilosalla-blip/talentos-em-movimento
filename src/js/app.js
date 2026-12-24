@@ -181,12 +181,19 @@
       '<div class="bv-palco" role="main"><div class="bv-miolo"><h1 tabindex="-1" class="bv-surge" style="--a:.15s" aria-label="' + esc(b.titulo.join(' ') + ' ' + b.frases[0]) + '">' +
       b.titulo.map(function (l) { return '<span class="linha" aria-hidden="true">' + l + '</span>'; }).join('') +
       '<span class="troca" aria-hidden="true"><span class="bv-palavra">' + b.frases[0] + '</span><span class="cursor"></span></span></h1>' +
-      '<div class="bv-surge bv-acao" style="--a:.4s"><button type="button" class="bv-entrar">Acessar <b aria-hidden="true">→</b></button></div>' +
+      bvPerfis() +
+      '<div class="bv-surge bv-acao" style="--a:.45s"><button type="button" class="bv-entrar" disabled>Acessar <b aria-hidden="true">→</b></button></div>' +
       '<p class="bv-legenda" aria-live="polite"></p></div>' +
       '<div class="bv-voos" aria-label="O que você encontra">' + b.menus.map(function (m, i) {
         return '<div class="bv-voo" style="--c:' + cores[i % 2] + '"><button type="button" aria-expanded="false"><span><u></u>' + m[0] + '</span><small><em>' + m[1] + '</em></small></button></div>';
       }).join('') + '</div></div></div>';
     bvLigar();
+  }
+  // os mesmos perfis, símbolos e textos da troca de perfil dentro da plataforma
+  function bvPerfis() {
+    return '<div class="bv-surge bv-perfis" role="radiogroup" aria-label="Escolha o seu perfil" style="--a:.35s"><p aria-hidden="true">Escolha o seu perfil</p>' + TR_PERFIS.map(function (x) {
+      return '<button type="button" class="bv-perfil" role="radio" aria-checked="false" data-bv="' + x[0] + '"' + (x[4] ? '' : ' disabled') + '><i aria-hidden="true">' + icone(x[3]) + '</i><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '' : 'Em breve') + '</em></button>';
+    }).join('') + '</div>';
   }
   function bvLigar() {
     if (bvParar) bvParar.abort();
@@ -422,6 +429,13 @@
   }
   if (!parado) setTimeout(digitar, 2600);
 
+  // escolher o perfil libera o acesso
+  [].forEach.call(app.querySelectorAll('.bv-perfil'), function (p) {
+    p.addEventListener('click', function () {
+      [].forEach.call(app.querySelectorAll('.bv-perfil'), function (o) { o.setAttribute('aria-checked', o === p); });
+      botao.disabled = false;
+    }, sinal);
+  });
   // o coral abre a partir do botão, a plataforma é desenhada por baixo e ele se fecha revelando a tela pronta
   botao.addEventListener('click', function () {
     var b = botao.getBoundingClientRect(), c = document.createElement('div');

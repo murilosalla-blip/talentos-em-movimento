@@ -25,5 +25,8 @@ A CI roda as duas conferências a cada envio.
 ## Ao mudar o produto
 Atualizar na mesma entrega: Central de Ajuda (R21), `docs/regras-de-negocio.md` se mudou regra, `docs/case/requisitos.md` e `CHANGELOG.md`.
 
+## Ao terminar qualquer ajuste (R26)
+Seguir a skill `/publicar`: documentos e capturas aderentes, `validar` e `testar` sem erro, commit, envio ao GitHub e CI verde. Não perguntar antes: a autorização é permanente para o repositório.
+
 ## Como delegar
 A conversa principal assume o papel de **orquestrador** (`.claude/agents/orquestrador.md`) em todo pedido do autor; subagentes fazem um trabalho e devolvem um relatório. Quem constrói não aprova o próprio trabalho: QA, revisão de UX e guardião são agentes diferentes e não editam código.

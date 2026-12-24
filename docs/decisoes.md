@@ -37,6 +37,6 @@ A liderança direta vê o motivo e as datas de cada ausência, para planejar o t
 
 Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reservado.
 
-## Escolha de perfil dentro do portal
+## Escolha de perfil na tela inicial e dentro do portal
 
-A tela de boas-vindas fica como está e não conta como a tela inicial do case: a tela inicial é o portal. O requisito de escolher o perfil é atendido no portal, pela troca de perfil no alto da tela (decisão do autor, 23/12/2026). Líder e administrador serão liberados nas próximas etapas. Explicar essa leitura no documento de apoio.
+O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a mostrar Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha (decisão do autor, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.

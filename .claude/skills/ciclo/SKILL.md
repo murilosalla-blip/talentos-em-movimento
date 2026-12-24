@@ -14,4 +14,4 @@ Pedido: $ARGUMENTS
 6. **qa**, depois **revisor-ux** (e **privacidade-vies** se tocar em dado pessoal). Corrigir e repetir até não haver crítico ou alto, no máximo três voltas; depois disso, levar ao autor.
 7. **auditor-da-ajuda**: cobertura da Central de Ajuda (R21). Falta é corrigida antes de seguir.
 8. No fim de cada visão, **teste-usuario-novo**. Depois, **guardiao-do-case**: veredito. Atualizar a situação em `docs/case/requisitos.md`.
-9. **release**, só com autorização.
+9. **release**: skill `publicar` (R26). Atualizar o protótipo publicado só com autorização.

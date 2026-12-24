@@ -39,7 +39,7 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
     <td width="50%"><b>Perfil profissional</b><br>Dados pessoais e profissionais, formação, histórico e tempo de empresa.<br><img src="docs/imagens/perfil.png" alt="Perfil do colaborador"></td>
   </tr>
   <tr>
-    <td><b>Primeiro acesso</b><br>Funciona no computador, no tablet e no celular.<br><img src="docs/imagens/boas-vindas.png" alt="Tela de boas-vindas"></td>
+    <td><b>Primeiro acesso</b><br>Escolha do perfil já na entrada. Funciona no computador, no tablet e no celular.<br><img src="docs/imagens/boas-vindas.png" alt="Tela de boas-vindas"></td>
     <td><b>Central de Ajuda</b><br>Artigos por assunto, com demonstração na própria tela.<br><img src="docs/imagens/ajuda.png" alt="Central de Ajuda"></td>
   </tr>
 </table>

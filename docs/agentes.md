@@ -54,9 +54,14 @@ Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · 
 | mobile | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | orquestrar | orquestrador |
 | padrao-da-plataforma | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
+| publicar | release |
 | qa | construtor-admin, construtor-colaborador, construtor-lider, qa, release |
 | ux | designer-ux, revisor-ux, teste-usuario-novo |
 | web | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
+
+## Repositório sempre em dia
+
+Todo ajuste termina pela skill `publicar` (R26): documentos, capturas e matriz aderentes ao produto, testes e validador, envio e CI verde.
 
 ## Como usar
 - `/orquestrar <pedido>` para qualquer tarefa, ou `claude --agent orquestrador`.

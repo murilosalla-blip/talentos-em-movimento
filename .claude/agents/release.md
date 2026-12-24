@@ -5,6 +5,7 @@ tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__Claude_Browser__*
 model: inherit
 color: red
 skills:
+  - publicar
   - qa
   - arquitetura
 ---
@@ -13,7 +14,7 @@ skills:
 
 ## Missão
 
-Entregar versão íntegra e rastreável.
+Manter o repositório sempre aderente ao produto e entregar versão íntegra e rastreável (R26).
 
 ## Quando acionar
 
@@ -30,7 +31,7 @@ Mudança aprovada e conferida.
 
 1. Rodar `tools/validar.ps1` e os testes.
 2. Conferir `git status` e o diff contra R18.
-3. Commit descritivo e envio ao repositório; conferir a integração contínua.
+3. Seguir a skill `publicar`: documentos e capturas aderentes ao produto, commit, envio ao repositório (autorização permanente, R26) e CI verde.
 4. Atualizar o protótipo publicado só com autorização.
 5. Registrar data, hora e o que entrou em `CHANGELOG.md`.
 
