@@ -141,7 +141,13 @@
   if (document.documentElement.clientWidth > 1100) document.querySelectorAll('main *').forEach((a) => { const b = a.nextElementSibling; if (!b || !soControles(a) || !soControles(b)) return; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (y.top >= x.bottom - 2 && y.top - x.bottom < 60 && largura(a) + largura(b) + 24 < a.parentElement.getBoundingClientRect().width) achados.push('duas linhas de controles que cabem em uma: ' + a.textContent.trim().slice(0, 24) + ' / ' + b.textContent.trim().slice(0, 24)); });
   // 39. filtro ou botão não ocupa a linha inteira no computador
   if (document.documentElement.clientWidth > 900) document.querySelectorAll('main select, main button.mini, main button.sec').forEach((e) => { if (!visivel(e) || e.closest('.tp-cal, .seg, ul, table, li, .lt-pick-l, .v-lista')) return; const w = e.getBoundingClientRect().width; if (w > 480) achados.push('filtro ou botão esticado na linha: ' + (e.textContent.trim().slice(0, 30) || e.tagName)); });
-  // 40. bolinha da subaba tem o item na tela: mesma quantidade
-  const sa = document.querySelector('.lt-partes button[aria-pressed="true"] .lt-bola'); if (sa && !document.querySelector('main .lt-voltar')) { const b = document.querySelector('.lt-esperam'); if (!b) achados.push('bolinha sem o item na tela: ' + sa.closest('button').textContent.trim()); else if (Number(b.dataset.todas) !== Number(sa.textContent)) achados.push('bolinha diz ' + sa.textContent + ' e a tela tem ' + b.dataset.todas + ': ' + sa.closest('button').textContent.trim()); }
+  // 40. a bolinha leva a um item que já está na tela (sem bloco a mais)
+  const sa = document.querySelector('.lt-partes button[aria-pressed="true"] .lt-bola'); if (sa && !document.querySelector('main .lt-voltar') && ![...document.querySelectorAll('main .lt-ponto-a')].some(visivel)) achados.push('bolinha sem item marcado na tela: ' + sa.closest('button').textContent.trim());
+  if (document.querySelector('.lt-esperam')) achados.push('caixa criada só para carregar alerta');
+  // 41. no Meu time, sempre se sabe o que está sendo visto
+  if (document.querySelector('.lt-cab-pag') && !document.querySelector('.lt-visao')) achados.push('Meu time sem dizer qual visão está aberta');
+  // 42. de quem não é do time direto não se diz a nota; 43. indicador não herda explicação de outro assunto
+  if (/fora do seu time[^.]*\bnota \d/i.test(document.body.innerText)) achados.push('nota de quem não é do time direto aparece');
+  document.querySelectorAll('.tp-kpi').forEach((k) => { const t = k.querySelector('small')?.textContent || ''; if (!/f[ée]rias/i.test(t) && [k, ...k.querySelectorAll('[data-dica]')].some((e) => /f[ée]rias que você/i.test(e.getAttribute('data-dica') || ''))) achados.push('indicador com explicação de férias: ' + t); });
   return [...new Set(achados)];
 })();

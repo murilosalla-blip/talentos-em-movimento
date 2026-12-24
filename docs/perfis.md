@@ -24,6 +24,8 @@ Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM
 
 **Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. Regra aprovada pelo autor em 24/12/2026 (as notas fora do time aparecem só como "atende" ou "ainda não").
 
+**Visões do Meu time** (um seletor só, na linha do título): time direto (tudo); time completo, diretos e indiretos (perfil e competências dos indiretos); área, abaixo do próprio nível (perfil e competências).
+
 ## Regras de coerência
 
 1. Toda ação de um lado tem o reflexo do outro: situação, aviso e histórico.

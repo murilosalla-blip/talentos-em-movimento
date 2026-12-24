@@ -207,3 +207,7 @@ Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes 
 ## A tela fica como a pessoa deixou (lição do autor)
 
 Depois de confirmar, editar ou registrar algo, recarregue sem fechar o que estava aberto nem mudar a altura da página. Testar: abrir um bloco, fazer a ação de dentro dele e conferir que continua aberto.
+
+## Alerta sem componente novo (lição do autor)
+
+Para chamar atenção, marque o que já existe com o ponto laranja. Não crie caixa dentro de caixa nem seção nova para isso. Com uma pessoa selecionada, nada sobre outras pessoas.
