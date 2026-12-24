@@ -59,5 +59,8 @@ foreach ($a in $arquivos | Where-Object { $_ -match '\.md$' -and (Test-Path -Lit
 }
 
 "agentes: $($agentes.Count) | requisitos: $($ids.Count) | agentes com requisito: $($usados.Count) | arquivos: $(@($arquivos).Count)"
+$m = & (Join-Path $PSScriptRoot 'montar.ps1') -Conferir
+if ($LASTEXITCODE -ne 0) { $erros.Add('src/js/app.js difere de src/partes') }
+
 if ($erros.Count) { $erros | Sort-Object -Unique | ForEach-Object { "ERRO  $_" }; exit 1 }
 'OK    nada a corrigir'
