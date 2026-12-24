@@ -6,3 +6,15 @@ Mantido pelo agente `pesquisador`. Uma entrada por pergunta, com data, o que foi
 - **Verificado:** plataformas de mobilidade interna cruzam a aspiração da pessoa com trilhas e competências ([Fuel50](https://fuel50.com/blog/internal-talent-marketplace-platforms)); movimentos laterais também contam como carreira ([SHRM](https://www.shrm.org/mena/topics-tools/news/employee-relations/horizontal-paths-keep-employees-engaged)); a Gupy descreve trilhas com competências por nível ([Gupy](https://gupy.io/blog/plano-de-carreira)).
 - **Não encontrado:** como a Mereo desenha trilhas de carreira.
 - **Aplicado:** escolha de área, cargo e senioridade, mesmo sem vaga aberta; o que falta separado em "tenho" e "preciso desenvolver".
+
+## Remuneração e custos (pesquisa de 24/12/2026, feita depois do primeiro desenho)
+
+| Ponto | Fonte | O que diz | Situação no mockup |
+|---|---|---|---|
+| Bônus calculado por metas e competências, com gatilhos, simulação e extrato com peso de cada meta | [Mereo, Remuneração Variável](https://mereo.com/remuneracao-variavel/) | A líder e a pessoa enxergam quanto cada meta vale no valor final | Aprovado pelo autor em 24/12: simulação pelas metas, com extrato (mockup); parâmetros são de exemplo |
+| Ver a equipe por faixa, restrita ao time direto | [SHRM](https://www.shrm.org/ResourcesAndTools/hr-topics/compensation/Pages/how-to-prepare-managers-to-talk-about-pay.aspx), [PayScale](https://www.payscale.com/compensation-trends/training-managers-discuss-pay) | Preparar a liderança com faixas, mínimo, meio e teto | Parcial: há posição na faixa |
+| Visibilidade configurável do salário para o gestor | [Senior, Gestão de Remuneração](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-remuneracao/configuracoes-remuneracao.htm) | Cada empresa decide o que o painel do gestor mostra | O mockup mostra valor exato |
+| Custo do empregado | [Guia de custo CLT](https://valorfinal.com.br/guia/custo-funcionario) (fonte comercial) | 13º, férias com 1/3 e FGTS somam cerca de 27% sobre o salário, antes de encargos patronais | Aprovado em 24/12: soma FGTS de 8%; INSS patronal segue fora (mockup) |
+| Matriz até um nível abaixo da líder; ranking de desempenho | pedido do autor | sem fonte externa | Como pedido |
+
+Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.

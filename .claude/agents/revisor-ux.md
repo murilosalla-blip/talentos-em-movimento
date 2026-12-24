@@ -35,14 +35,19 @@ Mockup ou tela nova, e mudança de layout.
 2. Olhar cada aba e janela nas larguras; desligar animação se a captura sair esmaecida.
 3. Procurar: tela sem vida, texto vazando, redundância, número contraditório, promessa não cumprida, cor sem legenda.
 4. Conferir cada linha das lições do autor na skill e reprovar o que descumprir.
-5. Conferir paridade: campo lido pelo colaborador sem onde preencher, ou envio do líder sem resposta possível, reprova.
-6. Abrir cada tela nas larguras e reprovar vazio grande, cartões desalinhados e subaba colada na aba.
-7. Somar as bolinhas: o menu tem de ser igual ao que há dentro e ao que a tela pede.
-8. Agir e conferir que a tela não pisca, a rolagem fica e a janela volta ao cartão de origem.
-9. Ler cada texto e dica na pele de cada perfil; texto na voz errada reprova.
-10. Percorrer as etapas de um processo até o fim e conferir que o histórico não inventa passos.
-11. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
-12. Dar veredito.
+5. Botões de uma mesma decisão em uma linha; filtros na mesma linha e altura; nada ocupando uma linha inteira sozinho.
+6. Abas fixas ao rolar; lista longa rola por dentro; blocos lado a lado quando há largura; filtro em lista suspensa.
+7. Voltar do navegador igual ao voltar da tela; X fecha tudo.
+8. Alerta na origem e também onde se resolve: quem abre o item encontra o que fazer.
+9. Cruzar o que um lado preenche com o que o outro lê (mesmos campos, mesmas palavras, mesmas unidades).
+10. Conferir paridade: campo lido pelo colaborador sem onde preencher, ou envio do líder sem resposta possível, reprova.
+11. Abrir cada tela nas larguras e reprovar vazio grande, cartões desalinhados e subaba colada na aba.
+12. Somar as bolinhas: o menu tem de ser igual ao que há dentro e ao que a tela pede.
+13. Agir e conferir que a tela não pisca, a rolagem fica e a janela volta ao cartão de origem.
+14. Ler cada texto e dica na pele de cada perfil; texto na voz errada reprova.
+15. Percorrer as etapas de um processo até o fim e conferir que o histórico não inventa passos.
+16. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
+17. Dar veredito.
 
 ## Critérios de aceite
 

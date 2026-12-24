@@ -6,7 +6,7 @@
   const visivel = (e) => e.getClientRects().length > 0;
   const onde = (e) => (e.closest('section, article, li, tr') || e).textContent.trim().slice(0, 60);
   // 1. nada vaza para o lado
-  const lateral = document.documentElement.scrollWidth - innerWidth;
+  const lateral = document.documentElement.scrollWidth - document.documentElement.clientWidth;
   if (lateral > 1) achados.push('rolagem lateral de ' + lateral + 'px');
   // 2. texto quebrado
   const texto = (document.querySelector('main') || document.body).innerText;

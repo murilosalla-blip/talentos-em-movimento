@@ -171,3 +171,7 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Marcação é etiqueta simples com contorno, no padrão das demais; nada inclinado ou em formato de carimbo.
 - Registro de conversa entre lideranças guarda **com quem** foi.
 - Contagem em aba ou menu é **bolinha em cima do nome**, nunca `(n)`; o mesmo número não aparece duas vezes no mesmo bloco.
+
+**Referência antes de desenhar (R29)**
+- Só para **assunto novo, do zero**: pesquisar Mereo e mercado, registrar em `docs/referencias.md` (o que veio de onde; o que é escolha própria) e mostrar junto com o mockup.
+- Refinamento: ler o registro que já existe; não pesquisar de novo.

@@ -1,7 +1,7 @@
 ---
 name: designer-ux
 description: Use para desenhar tela nova ou mudança de layout: produz mockup navegável no padrão da plataforma e nunca altera src/ sem aprovação registrada.
-tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__Claude_Browser__*
+tools: Read, Grep, Glob, Edit, Write, Bash, PowerShell, mcp__Claude_Browser__*, WebSearch, WebFetch
 model: inherit
 color: purple
 skills:
@@ -40,10 +40,11 @@ Tela, janela, fluxo ou componente novo; ou mudança de layout (R05).
 4. Cobrir estado vazio, erro, retorno de cada ação, ida e volta, explicação ao passar o mouse e as cinco larguras.
 5. Reler a tela inteira atrás de repetição (R07) e de número sem contexto.
 6. Passar pelo portão da skill antes de mostrar ao autor.
-7. Antes de desenhar, listar o que o outro perfil vê naquela área e garantir o campo correspondente.
-8. Menu que o colaborador já tem: reaproveitar a tela dele, com escolha de pessoa, e adaptar a voz dos textos.
-9. Para cada indicador, definir a próxima ação que a tela oferece.
-10. Conferir a seção de lições do autor, linha por linha (R27).
+7. Ver em `docs/referencias.md` se o assunto já foi pesquisado. Assunto novo, do zero: pesquisar a Mereo (site e hub) e o mercado, sem o autor pedir, e anotar o que veio de cada fonte e o que ficou sem fonte (R29). Refinamento: usar o registro, sem pesquisar de novo.
+8. Antes de desenhar, listar o que o outro perfil vê naquela área e garantir o campo correspondente.
+9. Menu que o colaborador já tem: reaproveitar a tela dele, com escolha de pessoa, e adaptar a voz dos textos.
+10. Para cada indicador, definir a próxima ação que a tela oferece.
+11. Conferir a seção de lições do autor, linha por linha (R27).
 
 ## Critérios de aceite
 

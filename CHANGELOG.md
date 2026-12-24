@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time: navegação, vagas, remuneração e bônus
+- Sai o rodapé de protótipo do produto (identificação do case fica para o fim).
+- Mockup: voltar do navegador e das janelas; voltar etapa; anotações; convite com alinhamento; tempo de vaga aberta; representante de Gente e Gestão; remuneração com FGTS e bônus simulado, com extrato para o colaborador; plano de ação do time e individual.
+- Regras R28 (auditoria antes de concluir) e R29 (pesquisa em assunto novo).
+
 ## 24/12/2026 · Meu time: espelho dos menus e registro (mockup)
 - Meu time com os menus do colaborador, também em "Todo o time"; escolha de pessoa em lista suspensa.
 - Histórico de todo pedido de aprovação, com devolução para correção; conversa entre lideranças registra com quem foi.

@@ -34,12 +34,13 @@ Fim de qualquer entrega que responda a um pedido do autor, e quando ele cobrar a
 3. Quando o pedido for paridade, abrir a tela do colaborador e a correspondente lado a lado, inclusive no estado inicial, sem escolher pessoa.
 4. Marcar cada item como atendido, parcial ou não atendido.
 5. Listar o que aparece na tela e não foi pedido (seção, filtro, controle, alerta): cada um reprova até o autor aprovar (R02).
-6. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
-7. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
-8. Repetir depois das correções só o que não passou.
-9. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
-10. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
-11. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
+6. Assunto novo sem referências anotadas em `docs/referencias.md` reprova (R29); refinamento não exige pesquisa nova.
+7. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
+8. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
+9. Repetir depois das correções só o que não passou.
+10. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
+11. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
+12. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
 
 ## Critérios de aceite
 
