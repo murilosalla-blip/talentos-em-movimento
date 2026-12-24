@@ -34,7 +34,7 @@ flowchart LR
 | Arquitetura | arquiteto | não |
 | Desenho | designer-ux | mockups |
 | Construção | construtor-colaborador, construtor-lider, construtor-admin, especialista-matching, inteligencia-e-valor | sim |
-| Conferência | qa, revisor-ux, teste-usuario-novo, privacidade-vies | não |
+| Conferência | qa, revisor-ux, teste-usuario-novo, privacidade-vies, coerencia-entre-perfis | não |
 | Entrega | documentador, apresentacao, release | documentos e versão |
 
 ## O contrato de cada agente
@@ -52,10 +52,10 @@ Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · 
 | dados | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, inteligencia-e-valor, privacidade-vies |
 | fluxo | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | front | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, inteligencia-e-valor |
-| jornadas | apresentacao, auditor-de-governanca, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, orquestrador, pesquisador |
+| jornadas | apresentacao, auditor-de-governanca, coerencia-entre-perfis, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, orquestrador, pesquisador |
 | mobile | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | orquestrar | orquestrador |
-| padrao-da-plataforma | auditor-de-governanca, construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
+| padrao-da-plataforma | auditor-de-governanca, coerencia-entre-perfis, construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
 | publicar | release |
 | qa | construtor-admin, construtor-colaborador, construtor-lider, qa, release |
 | ux | designer-ux, revisor-ux, teste-usuario-novo |
@@ -82,3 +82,5 @@ Todo ajuste termina pela skill `publicar` (R26): documentos, capturas e matriz a
 - Os agentes orientam; quem garante são os testes, o validador e a aprovação do autor.
 - Somente leitura vale para as ferramentas listadas; quem tem terminal consegue alterar arquivos e é instruído a não fazer.
 - Agentes com navegador usam o navegador interno do aplicativo Claude.
+
+**coerencia-entre-perfis** roda quando muda ação, aprovação, situação, aviso ou visibilidade; a fonte dele é [perfis.md](perfis.md).
