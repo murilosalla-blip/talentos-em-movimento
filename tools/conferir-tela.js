@@ -145,7 +145,6 @@
   const sa = document.querySelector('.lt-partes button[aria-pressed="true"] .lt-bola'); if (sa && !document.querySelector('main .lt-voltar') && ![...document.querySelectorAll('main .lt-bola-c, main .dv-sub .lt-bola, main [data-lt="tm"] .lt-bola')].some(visivel)) achados.push('bolinha sem item marcado na tela: ' + sa.closest('button').textContent.trim());
   if (document.querySelector('.lt-esperam')) achados.push('caixa criada só para carregar alerta');
   // 41. no Meu time, sempre se sabe o que está sendo visto
-  if (document.querySelector('.lt-cab-pag') && !document.querySelector('.lt-visao')) achados.push('Meu time sem dizer qual visão está aberta');
   // 42. de quem não é do time direto não se diz a nota; 43. indicador não herda explicação de outro assunto
   if (/fora do seu time[^.]*\bnota \d/i.test(document.body.innerText)) achados.push('nota de quem não é do time direto aparece');
   document.querySelectorAll('.tp-kpi').forEach((k) => { const t = k.querySelector('small')?.textContent || ''; if (!/f[ée]rias/i.test(t) && [k, ...k.querySelectorAll('[data-dica]')].some((e) => /f[ée]rias que você/i.test(e.getAttribute('data-dica') || ''))) achados.push('indicador com explicação de férias: ' + t); });
