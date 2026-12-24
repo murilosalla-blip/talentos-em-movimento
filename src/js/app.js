@@ -873,9 +873,9 @@
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
-    if (v.lider === eu().lider) return avisoElegibilidade(v) + '<p class="pequeno">Quem contrata para esta vaga é a sua liderança direta, que verá a candidatura.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>';
+    if (v.lider === eu().lider) return avisoElegibilidade(v) + '<p class="pequeno">Quem contrata para esta vaga é a sua liderança direta, que verá a candidatura.</p><div class="linha envio">' + botao('sim', 'Enviar candidatura', '') + '</div>';
     return avisoElegibilidade(v) + (jaCompartilhada
-      ? '<p>Você já informou sua liderança direta sobre esta candidatura.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
+      ? '<p>Você já informou sua liderança direta sobre esta candidatura.</p><div class="linha envio">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Deseja informar sua liderança direta sobre esta candidatura?</b><br><span class="pequeno">Ela pode orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Enviar e informar</b>', 'escolha') +
         botao('sigilo', '<b>Enviar sem informar por enquanto</b><span>Você pode informar depois</span>', 'escolha') + '</div>' +

@@ -1806,3 +1806,5 @@ main .aj-papeis { flex-wrap:wrap !important; }
 .v-pag[hidden] { display:none !important; }
 .placar li { white-space:nowrap; }
 .placar li b { margin:0; }
+/* um só botão de envio: no centro da janela */
+.linha.envio { justify-content:center; }
