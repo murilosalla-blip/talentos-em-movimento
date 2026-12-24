@@ -50,6 +50,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - Todo clique que abre algo leva a detalhe suficiente para decidir: quem, quanto, quando, por quê e o que fazer. Uma frase solta não é detalhe.
 - Conteúdo recolhido (histórico, sugestões) começa fechado e mostra só uma seta, colada ao nome do bloco (▾ fechado, ▴ aberto). Sem botão grande e longe do título.
 - Ao comparar requisito e pessoa, os dois lados têm nome ("A vaga pede", "Renata não informou"); nunca um nível solto.
+- Blocos lado a lado que se comparam têm título cada um, no mesmo estilo ("A vaga" e "Sobre Renata").
 - O que não abre nada não parece botão.
 - Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
 - Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.

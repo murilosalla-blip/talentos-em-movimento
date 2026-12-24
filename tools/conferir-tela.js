@@ -116,5 +116,7 @@
   document.querySelectorAll('details > summary').forEach((s) => { if (visivel(s) && /^\s*Histórico/.test(s.textContent) && !/[▸▾▴▼▲›]|Mostrar|Ocultar|Abrir|Fechar/.test(getComputedStyle(s, '::after').content + s.textContent)) achados.push('histórico sem sinal de que abre: ' + s.textContent.trim().slice(0, 40)); });
   // 30. o que se pede e o que a pessoa tem aparecem com o nome de cada lado
   document.querySelectorAll('.lt-idi-l li, .lt-ficha li').forEach((li) => { if (visivel(li) && /não informou?|não informado/i.test(li.textContent) && /(básico|intermediário|avançado|fluente)/i.test(li.textContent) && !/pede/i.test(li.textContent)) achados.push('nível sem dizer de quem é: ' + li.textContent.trim().slice(0, 50)); });
+  // 31. blocos lado a lado que se comparam têm título cada um
+  document.querySelectorAll('.lt-vaga-duas').forEach((g) => { [...g.children].forEach((c) => { const p = c.querySelector('section'); if (p && visivel(p) && !p.querySelector(':scope > .lt-tit:first-child, :scope > h2:first-child, :scope > h3:first-child')) achados.push('bloco sem título numa comparação: ' + p.textContent.trim().slice(0, 40)); }); });
   return [...new Set(achados)];
 })();
