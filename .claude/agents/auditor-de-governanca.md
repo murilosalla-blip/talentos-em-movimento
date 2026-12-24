@@ -30,19 +30,20 @@ Fim de qualquer entrega que responda a um pedido do autor, e quando ele cobrar a
 ## Processo
 
 1. Numerar cada pedido, um item por exigência; não juntar dois num só.
-2. Comparar lado a lado com a tela do colaborador: layout diferente para o mesmo padrão reprova (R31).
-3. Exigir no resumo final a lista item a item com pedido, feito e situação (R30).
-4. Conferir na tela, clicando, em computador e celular; código lido não é evidência.
-5. Quando o pedido for paridade, abrir a tela do colaborador e a correspondente lado a lado, inclusive no estado inicial, sem escolher pessoa.
-6. Marcar cada item como atendido, parcial ou não atendido.
-7. Listar o que aparece na tela e não foi pedido (seção, filtro, controle, alerta): cada um reprova até o autor aprovar (R02).
-8. Assunto novo sem referências anotadas em `docs/referencias.md` reprova (R29); refinamento não exige pesquisa nova.
-9. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
-10. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
-11. Repetir depois das correções só o que não passou.
-12. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
-13. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
-14. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
+2. Conferir a tela contra docs/design-system.md e reprovar o que fugir (R32).
+3. Comparar lado a lado com a tela do colaborador: layout diferente para o mesmo padrão reprova (R31).
+4. Exigir no resumo final a lista item a item com pedido, feito e situação (R30).
+5. Conferir na tela, clicando, em computador e celular; código lido não é evidência.
+6. Quando o pedido for paridade, abrir a tela do colaborador e a correspondente lado a lado, inclusive no estado inicial, sem escolher pessoa.
+7. Marcar cada item como atendido, parcial ou não atendido.
+8. Listar o que aparece na tela e não foi pedido (seção, filtro, controle, alerta): cada um reprova até o autor aprovar (R02).
+9. Assunto novo sem referências anotadas em `docs/referencias.md` reprova (R29); refinamento não exige pesquisa nova.
+10. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
+11. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
+12. Repetir depois das correções só o que não passou.
+13. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
+14. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
+15. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
 
 ## Critérios de aceite
 

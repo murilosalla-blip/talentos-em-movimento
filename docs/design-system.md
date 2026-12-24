@@ -1,0 +1,57 @@
+# Design system da plataforma
+
+Padrão obrigatório de interface. A referência é a visão colaborador: antes de desenhar, procure o componente aqui; se ele existe, use. Componente novo só quando nenhum serve, e entra neste documento no mesmo commit.
+
+## Fontes
+
+| Uso | Tamanho | Peso |
+|---|---|---|
+| Título da tela (`h1`) | 1.6rem (1.2rem no celular) | 400 |
+| Nome no cabeçalho de perfil | 1.4rem (1.15rem no celular) | 700 |
+| Número de indicador | 1.5rem (1.35rem no celular) | 700 |
+| Texto e campos | 14px | 400 |
+| Listas suspensas, abertas ou fechadas | 14px | 400 (700 no seletor de pessoa) |
+| Apoio e legenda | 0.72 a 0.82rem | 400 ou 700 |
+
+Nenhuma lista suspensa passa de 16px.
+
+## Espaçamento
+
+Escala única. Nenhum outro valor é usado.
+
+| Onde | Computador | Celular |
+|---|---|---|
+| Entre blocos empilhados | 20px | 16px |
+| Entre cartões e colunas de uma grade | 16px | 12px |
+| Dentro do cartão: título e conteúdo, itens | 12px | 10px |
+| Entre botões, etiquetas e linhas de um mesmo item | 8px | 8px |
+
+Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; componentes não somam margem própria.
+
+## Componentes
+
+| Precisa de | Use |
+|---|---|
+| Abas, em qualquer nível | `.seg.pf-abas` (mesma aparência em todos os níveis) |
+| Indicador | `tpCartao` dentro de `.tp-kpis` |
+| Bloco com título | `pfBloco` (ficha) ou `.painel` com título |
+| Lista de campos | `pfFichas` |
+| Cabeçalho de pessoa | `pfCabecalho`, com cargo atual e próximo passo junto do nome |
+| Calendário | o do "Meu mês", com a mesma legenda |
+| Detalhe de vaga | `detalheVaga`, igual para qualquer papel |
+| Filtros | lado a lado, rótulo acima e à esquerda |
+| Leitura e orientação | bloco "O que merece atenção": o quê, por quê e a ação; no máximo três |
+| Janela | título, conteúdo, rodapé; fecha no X e volta à anterior |
+
+## Comportamento
+
+- Todo clique que abre algo leva a detalhe suficiente para decidir: quem, quanto, quando, por quê e o que fazer. Uma frase solta não é detalhe.
+- O que não abre nada não parece botão.
+- Recomendação se lê em "hoje" e "recomendado", em linguagem comum, sem sigla nem cálculo exposto.
+- Filtro de período e de pessoa onde houver número somado.
+- Informação não se repete na mesma tela.
+- Ação de criar aparece com o time todo e com uma pessoa.
+
+## Conferência automática
+
+`tools/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Erro que se repete ganha uma trava nova aqui.

@@ -42,3 +42,4 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 - **R29** Assunto novo, começado do zero, pede pesquisa na Mereo e no mercado antes do desenho, sem o autor precisar pedir, registrada em `docs/referencias.md` com o que veio de cada fonte e o que ficou sem fonte. Refinamento do que já foi pesquisado reaproveita o registro, sem pesquisar de novo.
 - **R30** Todo resumo final lista, item a item e de forma resumida, o que o autor pediu, o que foi feito e a situação (atendido, parcial ou não), para ele conferir.
 - **R31** O layout oficial de um componente é o da visão colaborador. A visão do líder replica o mesmo componente (cabeçalho de perfil, abas, calendário, fichas); não se desenha outro para o mesmo padrão.
+- **R32** A interface segue `docs/design-system.md`. O que não está lá entra lá antes de ser usado; o que foge dele reprova na revisão.

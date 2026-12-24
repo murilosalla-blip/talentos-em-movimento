@@ -188,3 +188,6 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 ## Resumo final (R30)
 
 Listar item a item, curto: o que o autor pediu, o que foi feito e a situação (atendido, parcial ou não).
+## Design system (R32)
+
+Antes de desenhar ou revisar uma tela, leia `docs/design-system.md`: fontes, espaçamentos, componentes e comportamento. O que fugir dele reprova. Componente novo entra no documento no mesmo commit.

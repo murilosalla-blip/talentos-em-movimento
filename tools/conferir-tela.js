@@ -69,5 +69,14 @@
   // 17. pessoa do time escolhida usa o cabeçalho de perfil do colaborador
   const quem = document.querySelector('.lt-vista-txt select');
   if (quem && quem.value && document.querySelector('[data-id="time:pessoas"][aria-pressed="true"]') && !document.querySelector('.pf-topo')) achados.push('perfil da pessoa fora do componente do colaborador');
+  // 18. foto de perfil é sempre redonda
+  document.querySelectorAll('.avatar').forEach((a) => { const r = a.getBoundingClientRect(); if (r.width > 0 && Math.abs(r.width - r.height) > 3) achados.push('foto deformada: ' + onde(a)); });
+  // 19. o mesmo nome não encabeça vários cartões seguidos
+  document.querySelectorAll('main .dv-grade, main .lt-grade').forEach((g) => { const n = [...g.querySelectorAll(':scope > * > .lt-quem h4, :scope > .lt-bloco-pessoa h4')].map((h) => h.textContent.trim()); if (n.some((x, k) => k && x === n[k - 1])) achados.push('nome repetido em cartões seguidos'); });
+  // 20. blocos empilhados com respiro
+  const blocos = [...document.querySelectorAll('main .painel, main .tp-kpis, main .lt-duas, main .seg, main .lt-barra, main .lt-vista, main .dv-topo, main .lt-grade')].filter(visivel);
+  blocos.forEach((e) => { const n = e.nextElementSibling; if (!n || !blocos.includes(n)) return; const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (b.top >= a.bottom - 30 && b.top - a.bottom < 10) achados.push('blocos grudados: ' + (n.textContent || '').trim().slice(0, 30)); });
+  // 21. lista suspensa no tamanho do padrão (docs/design-system.md)
+  document.querySelectorAll('select').forEach((s) => { if (visivel(s) && parseFloat(getComputedStyle(s).fontSize) > 16) achados.push('lista suspensa com letra grande: ' + onde(s)); });
   return [...new Set(achados)];
 })();

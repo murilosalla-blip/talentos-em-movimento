@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
+- Metas por função com mês, trimestre, semestre e ano; desempenho com três indicadores; mérito e promoção sem repetir pessoa.
+- Remuneração com período, pessoa e custo mês a mês; dia do time pessoa a pessoa; vaga igual à do colaborador com o perfil ao lado.
+- Design system (R32) com escala única de espaço e fontes; travas novas na conferência automática.
+
 ## 24/12/2026 · Meu time no layout do colaborador (mockup)
 - Perfil, abas e calendário do time passam a usar os componentes da visão colaborador.
 - Convite identificado dentro da vaga, com etapas e registro de alinhamento.
