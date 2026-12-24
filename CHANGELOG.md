@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Correções após auditoria: nota de colega não aparece mais; troca de perfil nos dois sentidos; ajuda atualizada; "atende" no perfil visto pela área; estilos do líder não alcançam o colaborador; alerta de competências no bloco; "Minha área" no desenho do "Meu time".
+
+- Visão do líder aplicada ao produto: menus "Meu time" e "Minha área", com Central de Ajuda. O código entrou em camadas sobre o do colaborador e ainda precisa ser consolidado.
+
 - Meu time (mockup): alerta sempre como bolinha numerada no canto; visão do time em quadros por pessoa; ajuda ao lado do título; ação sem linha própria; voltar do organograma e do PDI devolvem a origem.
 - Metas por função com mês, trimestre, semestre e ano; desempenho com três indicadores; mérito e promoção sem repetir pessoa.
 - Remuneração com período, pessoa e custo mês a mês; dia do time pessoa a pessoa; vaga igual à do colaborador com o perfil ao lado.

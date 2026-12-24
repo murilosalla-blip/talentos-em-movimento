@@ -47,12 +47,12 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 | Perfil de acesso | Situação |
 |---|---|
 | **Colaborador** | pronto: perfil, vagas, candidatura, próximos passos de carreira, PDI, metas, tempo, organograma, avisos e ajuda |
-| **Líder** | em desenho (mockup, ainda fora do produto): resumo de decisões, vagas, pessoas, desenvolvimento, gestão do tempo e sucessão |
+| **Líder** | no produto: "Meu time" (vagas, perfil, desenvolvimento, tempo, remuneração e pendências) e "Minha área" (perfis e competências) |
 | **Administrador** | não iniciado |
 
-### Visão do líder, em desenho
+### Visão do líder
 
-<p align="center"><img src="docs/imagens/mockup-lider.png" alt="Mockup da visão do líder: resumo das decisões do time" width="100%"></p>
+<p align="center"><img src="docs/imagens/mockup-lider.png" alt="Visão do líder: resumo das decisões do time" width="100%"></p>
 
 ## Matching explicável e sem viés
 
@@ -79,11 +79,11 @@ A pessoa escolhe ao enviar. Se não informar, a liderança direta só é avisada
 | Critério | Pontos | Onde ver | Situação |
 |---|:-:|---|---|
 | UI/UX e fluidez | 25 | protótipo, [padrão da plataforma](.claude/skills/padrao-da-plataforma/SKILL.md) | parcial: colaborador construído, em refinamento |
-| Inteligência e valor | 25 | vagas compatíveis, o que falta, próximos passos | colaborador pronto; líder em mockup |
+| Inteligência e valor | 25 | vagas compatíveis, o que falta, próximos passos | colaborador e líder no produto |
 | Fluência no uso de IA | 15 | [registro](docs/registro-de-uso-de-ia.md), [agentes](docs/agentes.md), [qualidade](docs/qualidade.md) | em andamento |
-| Jornadas funcionando | 10 | central de pessoas e matching | parcial: falta líder e administrador |
+| Jornadas funcionando | 10 | central de pessoas e matching | parcial: falta administrador |
 | Problema e solução | 10 | este README, [decisões](docs/decisoes.md) | documento de apoio pendente |
-| Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) | parcial: nota explicada pronta; a tela de pessoas sugeridas está em mockup |
+| Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) | nota explicada e pessoas sugeridas no produto |
 | Privacidade e viés | 5 | [privacidade](docs/apoio-privacidade.md) | parcial: pronto no colaborador, falta nas outras visões |
 | Priorização, métricas e defesa | 5 | documento de apoio e apresentação | pendente |
 
@@ -133,7 +133,7 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 ## O que falta
 
-1. Aplicar a visão do líder e construir a do administrador.
+1. Consolidar o código da visão do líder e construir a do administrador.
 2. Documento de apoio (até 3 páginas): problema, decisões, o que ficou de fora, métricas e próximos passos.
 3. Liberar o link público, testar sem conta e em um aparelho físico.
 

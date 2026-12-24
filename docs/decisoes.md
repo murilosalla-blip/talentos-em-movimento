@@ -53,3 +53,7 @@ Congelar e encerrar exigem motivo, visível aos candidatos. Vaga encerrada sem c
 
 ## Etapas obrigatórias e aceite da proposta (24/12/2026)
 Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qualquer etapa, com motivo. A vaga só encerra quando a pessoa aceita a proposta. Convite a alguém de outra liderança exige alinhamento confirmado. Idioma da vaga é informativo e não entra na nota. Visão em mockup.
+
+## Visão do líder no produto como está (24/12/2026)
+
+Decisão do autor: publicar a visão do líder no estado atual e refinar depois. Consequência conhecida: o código do líder está em camadas que redefinem funções; a consolidação é o próximo trabalho técnico.

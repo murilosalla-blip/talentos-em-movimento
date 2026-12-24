@@ -27,8 +27,8 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | falta |
 | 3.3 | Colaborador: preenche e atualiza o perfil | jornadas | construtor-colaborador | qa | ok |
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok |
-| 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | mockup |
-| 3.6 | Líder: vê quem se candidatou ou foi sugerido | jornadas | construtor-lider | qa | mockup |
+| 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | ok |
+| 3.6 | Líder: vê quem se candidatou ou foi sugerido | jornadas | construtor-lider | qa | ok |
 | 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | falta |
 | 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | falta |
 | 3.9 | O líder deve saber da candidatura? Responder | privacidade | documentador | privacidade-vies | ok |
@@ -48,8 +48,8 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 5.1 | Colaborador: vagas compatíveis | valor | inteligencia-e-valor | qa | ok |
 | 5.2 | Colaborador: o que falta para concorrer | valor | inteligencia-e-valor | qa | ok |
 | 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | ok |
-| 5.4 | Líder: quem pode ocupar a vaga, com motivos | valor | inteligencia-e-valor | qa | mockup |
-| 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | mockup |
+| 5.4 | Líder: quem pode ocupar a vaga, com motivos | valor | inteligencia-e-valor | qa | ok |
+| 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | ok |
 | 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | falta |
 | 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | falta |
 | 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | falta |

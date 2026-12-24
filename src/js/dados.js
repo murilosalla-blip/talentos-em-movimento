@@ -567,7 +567,7 @@
       frases: ['uma vaga interna', 'um perfil completo', 'um plano de desenvolvimento', 'uma conversa com a sua liderança'],
       menus: [
         ['Vagas internas', 'Veja as vagas internas e acompanhe cada etapa da sua candidatura.'],
-        ['Perfis de acesso', 'Colaborador, líder e administrador, cada um com a sua visão. Líder e administrador chegam em breve.'],
+        ['Perfis de acesso', 'Colaborador, líder e administrador, cada um com a sua visão. O perfil de administrador chega em breve.'],
         ['Desenvolvimento', 'Avalie as suas competências e acompanhe metas e o seu plano.'],
         ['Gestão do tempo', 'Consulte as suas horas, férias e ausências.'],
         ['Organograma', 'Conheça as equipes e quem lidera cada uma.']

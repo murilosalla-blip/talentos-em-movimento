@@ -67,7 +67,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - Nada fica preso enquanto a página rola, a não ser as abas.
 - Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
 - Controles que cabem na mesma linha ficam na mesma linha; filtro ou botão sozinho tem a largura do que mostra, nunca a linha inteira.
-- **Alerta:** sempre a mesma bolinha laranja **com número**, no **canto superior direito** do que ela sinaliza (menu, aba, seletor, cartão ou item), como no iPhone. Nunca um ponto sem número, nunca ao lado do título, nunca uma caixa criada para carregá-la. O número do menu soma o das abas, que somam o dos itens. Com uma pessoa escolhida, conta só o que é dela.
+- **Alerta:** sempre a mesma bolinha laranja **com número**, no **canto superior direito** do que ela sinaliza (menu, aba, seletor, cartão ou item), como no iPhone. Nunca um ponto sem número, nunca ao lado do título, nunca uma caixa criada para carregá-la. O número do menu soma o das abas, que somam o dos itens. Com uma pessoa escolhida, conta só o que é dela. Em **Competências**, o alerta vai no bloco inteiro (Comportamentais, Técnicas), nunca em cada linha, e fica até o bloco estar todo avaliado.
 - **Visão do time usa a largura:** um quadro por pessoa, lado a lado, com os itens em linhas curtas e o detalhe a um clique. Nunca uma pessoa por linha com o resto da tela vazio.
 - **Ajuda ("?"):** colada ao título que ela explica; uma por assunto; a da tela fica ao lado do título da página. Nunca sozinha numa linha nem longe do que explica.
 - O que não abre nada não parece botão.
