@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time: espelho dos menus e registro (mockup)
+- Meu time com os menus do colaborador, também em "Todo o time"; escolha de pessoa em lista suspensa.
+- Histórico de todo pedido de aprovação, com devolução para correção; conversa entre lideranças registra com quem foi.
+- Alertas só em bolinha sobre o nome; conferência automática de tela em `tools/conferir-tela.js`.
+
 ## 24/12/2026 · Auditoria e governança
 - Agente `auditor-de-governanca`: confere cada pedido na tela antes de qualquer conclusão (R28) e se cada lição virou regra, skill ou agente (R27).
 - Lições sobre menus espelhados, histórico de aprovações, pendências e sinais registradas na skill de padrão.

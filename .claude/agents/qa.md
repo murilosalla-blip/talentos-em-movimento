@@ -35,8 +35,9 @@ Depois de construir ou corrigir, sobre o que mudou e as telas vizinhas; rodada c
 3. Ida e volta; lista e detalhe coerentes; contagens iguais na origem e no destino.
 4. Janelas: proporção, Esc, clique fora, foco.
 5. Estados vazios, erro, clique repetido, recarregar.
-6. Todo indicador leva a uma tela própria; todo botão está junto do que afeta; toda decisão pede confirmação e fica registrada.
-7. Usar pessoas diferentes (colaborador, liderança, gêneros).
+6. Rodar `tools/conferir-tela.js` em cada tela: a lista precisa sair vazia.
+7. Todo indicador leva a uma tela própria; todo botão está junto do que afeta; toda decisão pede confirmação e fica registrada.
+8. Usar pessoas diferentes (colaborador, liderança, gêneros).
 
 ## Critérios de aceite
 

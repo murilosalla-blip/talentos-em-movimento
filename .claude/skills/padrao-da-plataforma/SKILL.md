@@ -159,3 +159,15 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Bolinha de alerta **pequena**.
 - Candidatura fora dos requisitos recebe o aviso "Não se enquadra", com o porquê; a decisão continua sendo humana.
 - Sugeridos separados em "do seu time" e "de outros times"; o aviso de liderança só vale para o segundo.
+
+**Travas (menos retrabalho)**
+- Todo erro que se repetiu ganha uma trava: teste, item em `tools/conferir-tela.js` ou critério de um agente. Só a regra escrita não basta quando dá para medir.
+- Antes de mostrar uma tela: rodar `tools/conferir-tela.js` em computador e celular; a lista precisa sair vazia.
+- Reaproveitar o componente existente antes de criar outro: o que já foi conferido não volta a quebrar.
+
+**Só o que foi pedido (R02)**
+- Não acrescentar seção, filtro, controle, alerta ou elemento que o autor não pediu. Ideia própria é proposta em texto e espera o sim.
+- Ordem ou filtro é **individual por lista**, nunca um controle que mexe em duas; se ordena por tempo, a data aparece em cada cartão.
+- Marcação é etiqueta simples com contorno, no padrão das demais; nada inclinado ou em formato de carimbo.
+- Registro de conversa entre lideranças guarda **com quem** foi.
+- Contagem em aba ou menu é **bolinha em cima do nome**, nunca `(n)`; o mesmo número não aparece duas vezes no mesmo bloco.
