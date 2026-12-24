@@ -2647,3 +2647,25 @@ html body main .vp-campos label { display:flex; flex-direction:column; min-width
 
 /* perfil no celular: nada passa da largura da tela */
 @media (max-width:620px) { html body main { overflow-x:clip; } html body main .pf-pagina > * { min-width:0; } }
+
+/* o ponto de alerta do bloco fica preso ao próprio bloco, em qualquer perfil */
+html body main .pf-bloco { position:relative; }
+
+/* celular: título e conteúdo do cartão no mesmo recuo; indicadores com respiro */
+@media (max-width:620px) {
+  html body main .pf-bloco > .cab-painel { padding-left:14px !important; padding-right:14px !important; }
+  html body main .pf-bloco > .pf-corpo { padding-left:14px !important; padding-right:14px !important; }
+  html body main .tp-kpis, html body main .dv-kpis { gap:12px; }
+}
+
+/* tablet: mesmo recuo no cartão de perfil; indicadores com respiro */
+@media (max-width:900px) {
+  html body main .lt-perfil-card .vp-perfil { padding-left:14px !important; padding-right:14px !important; }
+  html body main .tp-kpis, html body main .dv-kpis { gap:12px; }
+}
+/* organograma: a ajuda fica ao lado do título, como nas outras telas */
+html body main:has(.cab-pagina > a.aj-q) .o-zoom > a.aj-q { display:none !important; }
+
+/* tablet: os filtros dividem a linha */
+@media (min-width:621px) and (max-width:900px) { html body main .lt-barra { display:flex; flex-wrap:nowrap; gap:10px; } html body main .lt-barra .lt-f { flex:1 1 0; min-width:0; } html body main .lt-barra .lt-f select, html body main .lt-barra .lt-f input { width:100% !important; min-width:0 !important; max-width:none !important; } }
+html body main:has(.cab-pagina > a.aj-q) .o-barra > a.aj-q { display:none !important; }

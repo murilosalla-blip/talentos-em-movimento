@@ -4474,7 +4474,7 @@
     var cl = ev.target.closest('[data-bv="colaborador"]'); if (cl && temTime()) { EU = E.eu = 'marina'; salvar(); }
     if (ev.target.closest('[data-acao="pf-aba"][data-id^="time:"]')) LT.det = null;
     var b = ev.target.closest('[data-lt]'); if (!b) return;
-    var acao = b.getAttribute('data-lt'), bruto = b.getAttribute('data-id'), x = bruto.split(':');
+    var acao = b.getAttribute('data-lt'), bruto = b.getAttribute('data-id'), x = (bruto || '').split(':');
     ltExecutar(acao, x, pessoa(x[0]), bruto);
   });
   document.addEventListener('input', function (ev) { if (ev.target.id === 'lt-peso' || (ev.target.hasAttribute && ev.target.hasAttribute('data-peso'))) ltSoma(); });
@@ -8426,12 +8426,12 @@
     var main = app.querySelector('main'); if (!main) return;
     var h1 = main.querySelector('.cab-pagina h1');
     // a ajuda da tela fica colada no título da página
-    var daTela = main.querySelector('.cab-pagina > a.aj-q') || main.querySelector('a.aj-q[href="#c-ajuda-meu-time"]') || main.querySelector('.v-linha > a.aj-q');
+    var daTela = main.querySelector('.cab-pagina > a.aj-q') || main.querySelector('a.aj-q[href="#c-ajuda-meu-time"]') || main.querySelector('.v-linha > a.aj-q') || main.querySelector('.o-zoom > a.aj-q, .o-barra > a.aj-q');
     if (daTela && h1 && h1.nextElementSibling !== daTela) h1.insertAdjacentElement('afterend', daTela);
     if (daTela && h1 && !daTela.classList.contains('lt-ajuda-titulo')) daTela.classList.add('lt-ajuda-titulo');
     // um por assunto: o primeiro fica, os repetidos saem
     var vistos = {};
-    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.classList.contains('v-linha')) return; var k = a.getAttribute('href'); if (vistos[k]) a.remove(); else vistos[k] = 1; });
+    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.matches('.v-linha, .o-zoom, .o-barra')) return; var k = a.getAttribute('href'); if (vistos[k]) a.remove(); else vistos[k] = 1; });
     main.querySelectorAll('a.aj-q').forEach(function (a) {
       var pai = a.parentElement; if (!pai || a.classList.contains('lt-ajuda-titulo') || pai.matches('h1, h2, h3, h4, .lt-tit, .cab-painel, .tp-kpi, label, small')) return;
       var antes = a.previousElementSibling; if (antes && antes.matches('h1, h2, h3, b')) return;
