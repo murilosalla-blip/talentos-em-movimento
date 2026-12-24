@@ -66,10 +66,10 @@ Situação em 23/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 7.3 | Informações públicas: LinkedIn | ux | pesquisador | guardiao-do-case | ok |
 | 7.4 | Apenas dados fictícios de pessoas | privacidade | especialista-matching | privacidade-vies | ok |
 | 7.5 | Gênero, idade, estado civil e filhos não pesam | privacidade | especialista-matching | privacidade-vies | ok |
-| 7.6 | Mostrar como o produto garante isso | privacidade | designer-ux | privacidade-vies | parcial |
+| 7.6 | Mostrar como o produto garante isso | privacidade | designer-ux | privacidade-vies | ok |
 | 7.7 | Mostrar quem pode ver esses dados | privacidade | designer-ux | privacidade-vies | parcial |
-| 7.8 | Considerar a LGPD | privacidade | documentador | privacidade-vies | parcial |
-| 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | parcial |
+| 7.8 | Considerar a LGPD | privacidade | documentador | privacidade-vies | ok |
+| 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | ok |
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok |
 | 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | parcial |
 | 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | falta |
