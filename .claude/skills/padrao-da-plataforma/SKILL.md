@@ -66,3 +66,27 @@ Estes erros já aconteceram neste projeto e não podem voltar:
 2. Medição automática: nenhum elemento fora do cartão e nenhuma rolagem lateral.
 3. Todo botão clicado; ida e volta conferidas; sem erro no console.
 4. `revisor-ux` aprova, comparando com a referência do colaborador. Só então o autor vê.
+
+## Lições do autor (R27): cada linha nasceu de um retrabalho
+
+Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
+
+**Arquitetura da informação**
+- Uma área nova **espelha os menus do colaborador**, com os mesmos nomes (Vagas, Desenvolvimento, Gestão do tempo, Pessoas).
+- Todo indicador com alerta **leva a um menu e a uma tela própria**, nunca só rola a página.
+- Cada menu que recebe algo do time tem, no topo, o que **aguarda aprovação** ali.
+- A tela de resumo é resumo: cabe em pouca rolagem, em **no máximo dois agrupamentos**, e o detalhe fica no menu respectivo.
+- Lista com detalhe usa o padrão de **Vagas**: lista à esquerda, item aberto à direita, sem sair da tela.
+- Nada de cartão solto nem de fileira de botões com nomes: tudo pertence a um agrupamento com título que diz o que é.
+
+**Sentido do dado**
+- Toda sugestão diz **para quê** e **por quê** ("sugerida para a vaga X: atende 5 de 6, mesma área").
+- Toda candidatura diz **para qual vaga**, a nota com o anel colorido e se atende ou não.
+- Pessoas aparecem **agrupadas por nível e cargo**, não em ordem solta.
+- Ao acompanhar alguém, mostrar indicadores **e o próximo passo que a pessoa informou**.
+
+**Ações**
+- Botão fica **junto do que ele afeta** (ao lado do título ou no rodapé do item), nunca no canto oposto da tela.
+- Quem é responsável **cria a partir do próprio painel**, sem trocar de visão.
+- Decisão irreversível **pede confirmação**, aceita motivo ao recusar e fica no histórico. Nada some.
+- Aprovar um candidato encerra a vaga.

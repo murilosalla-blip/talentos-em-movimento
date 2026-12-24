@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time reescrito (mockup)
+- Menus iguais aos do colaborador: Resumo, Vagas, Pessoas, Desenvolvimento e Gestão do tempo, cada um com o que aguarda aprovação e o que já foi resolvido.
+- Vagas em lista e detalhe; sugeridos dizem para qual vaga e por quê; pessoas por nível e cargo.
+- Regra R27: toda correção do autor vira regra escrita na mesma entrega.
+
 ## 24/12/2026 · Escolha de perfil na tela inicial
 - As boas-vindas têm uma lista suspensa com os três perfis e liberam o acesso após a escolha.
 - "Reiniciar demonstração" passou para a janela de trocar perfil.

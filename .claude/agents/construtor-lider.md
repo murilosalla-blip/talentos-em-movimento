@@ -36,10 +36,11 @@ Depois da aprovação do mockup da visão do líder.
 ## Processo
 
 1. A camada aparece só para quem tem time.
-2. Toda decisão do líder reflete na tela do colaborador, pelo mesmo dado.
-3. Respeitar o que a pessoa escolheu não compartilhar.
-4. Testar os dois lados de cada fluxo (líder responde, colaborador vê).
-5. Atualizar a Central de Ajuda e os testes.
+2. Os menus do líder espelham os do colaborador, cada um com o que aguarda aprovação.
+3. Toda decisão do líder reflete na tela do colaborador, pelo mesmo dado.
+4. Respeitar o que a pessoa escolheu não compartilhar.
+5. Testar os dois lados de cada fluxo (líder responde, colaborador vê).
+6. Atualizar a Central de Ajuda e os testes.
 
 ## Critérios de aceite
 

@@ -34,7 +34,9 @@ Mockup ou tela nova, e mudança de layout.
 1. Ver a referência no colaborador e depois a tela nova.
 2. Olhar cada aba e janela nas larguras; desligar animação se a captura sair esmaecida.
 3. Procurar: tela sem vida, texto vazando, redundância, número contraditório, promessa não cumprida, cor sem legenda.
-4. Dar veredito.
+4. Conferir cada linha das lições do autor na skill e reprovar o que descumprir.
+5. Para cada dado exibido, perguntar: para quê, por quê e o que faço com isso.
+6. Dar veredito.
 
 ## Critérios de aceite
 

@@ -47,12 +47,12 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 | Perfil de acesso | Situação |
 |---|---|
 | **Colaborador** | pronto: perfil, vagas, candidatura, próximos passos de carreira, PDI, metas, tempo, organograma, avisos e ajuda |
-| **Líder** | em desenho (mockup, ainda fora do produto): decisões do time, candidatos e sugeridos, competências e sucessão |
+| **Líder** | em desenho (mockup, ainda fora do produto): resumo de decisões, vagas, pessoas, desenvolvimento, gestão do tempo e sucessão |
 | **Administrador** | não iniciado |
 
 ### Visão do líder, em desenho
 
-<p align="center"><img src="docs/imagens/mockup-lider.png" alt="Mockup da visão do líder: decisões do time" width="100%"></p>
+<p align="center"><img src="docs/imagens/mockup-lider.png" alt="Mockup da visão do líder: resumo das decisões do time" width="100%"></p>
 
 ## Matching explicável e sem viés
 
