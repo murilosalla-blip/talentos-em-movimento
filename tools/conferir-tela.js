@@ -114,5 +114,7 @@
   document.querySelectorAll('main .lt-regua, main .etapas').forEach((g) => { const c = g.closest('section.painel'); if (!c || !visivel(g) || c.querySelector('.lt-nota-vaga')) return; const b = [...c.querySelectorAll('button')].filter((x) => visivel(x) && !x.matches('.lt-lapis') && /avaliação|recusar|entrevistar|resultado|conversamos|voltar etapa/i.test(x.textContent)); if (b.length && c.querySelector('h3')?.textContent === 'Etapas') achados.push('botão de ação dentro das etapas: ' + b[0].textContent.trim()); });
   // 29. histórico recolhido tem botão visível de abrir
   document.querySelectorAll('details > summary').forEach((s) => { if (visivel(s) && /^\s*Histórico/.test(s.textContent) && !/[▸▾▴▼▲›]|Mostrar|Ocultar|Abrir|Fechar/.test(getComputedStyle(s, '::after').content + s.textContent)) achados.push('histórico sem sinal de que abre: ' + s.textContent.trim().slice(0, 40)); });
+  // 30. o que se pede e o que a pessoa tem aparecem com o nome de cada lado
+  document.querySelectorAll('.lt-idi-l li, .lt-ficha li').forEach((li) => { if (visivel(li) && /não informou?|não informado/i.test(li.textContent) && /(básico|intermediário|avançado|fluente)/i.test(li.textContent) && !/pede/i.test(li.textContent)) achados.push('nível sem dizer de quem é: ' + li.textContent.trim().slice(0, 50)); });
   return [...new Set(achados)];
 })();
