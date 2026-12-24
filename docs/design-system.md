@@ -49,6 +49,8 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 
 - Todo clique que abre algo leva a detalhe suficiente para decidir: quem, quanto, quando, por quê e o que fazer. Uma frase solta não é detalhe.
 - O que não abre nada não parece botão.
+- Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
+- Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.
 - Recomendação se lê em "hoje" e "recomendado", em linguagem comum, sem sigla nem cálculo exposto.
 - Filtro de período e de pessoa onde houver número somado.
 - Informação não se repete na mesma tela.

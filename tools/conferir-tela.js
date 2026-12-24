@@ -110,5 +110,7 @@
       const dif = Math.abs(x - y); if (dif > 3 && dif < 40) achados.push('recuo diferente no mesmo cartão (' + Math.round(dif) + 'px): ' + (a.textContent.trim().slice(0, 24) || a.className) + ' / ' + (b.textContent.trim().slice(0, 24) || b.className));
     }
   });
+  // 28. o cartão das etapas mostra só a régua e o histórico; ação fica no cabeçalho
+  document.querySelectorAll('main .lt-regua, main .etapas').forEach((g) => { const c = g.closest('section.painel'); if (!c || !visivel(g) || c.querySelector('.lt-nota-vaga')) return; const b = [...c.querySelectorAll('button')].filter((x) => visivel(x) && !x.matches('.lt-lapis') && /avaliação|recusar|entrevistar|resultado|conversamos|voltar etapa/i.test(x.textContent)); if (b.length && c.querySelector('h3')?.textContent === 'Etapas') achados.push('botão de ação dentro das etapas: ' + b[0].textContent.trim()); });
   return [...new Set(achados)];
 })();
