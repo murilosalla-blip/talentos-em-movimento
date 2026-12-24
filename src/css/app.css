@@ -753,7 +753,7 @@ button.nome-link:hover { background:#E5F1FB; color:var(--acao-escura); }
 .pf-ident { display:flex; gap:16px; align-items:flex-start; padding:0 20px 16px; flex-wrap:wrap; }
 .pf-ident .avatar { width:88px; height:88px; font-size:1.6rem; border:4px solid #fff; position:relative; margin-top:-36px; }
 .pf-nome { flex:1; min-width:220px; padding-top:10px; }
-.pf-nome h1 { margin:0; font-size:1.4rem; }
+.pf-nome h1, .pf-nome h2 { margin:0; font-size:1.4rem; }
 .pf-nome p { margin:2px 0 0; }
 .pf-topo-acoes { display:flex; gap:8px; flex-wrap:wrap; padding-top:12px; }
 .pf-abas { display:inline-flex; margin-bottom:14px; background:#E9EAEE; flex-wrap:wrap; }
@@ -1304,7 +1304,7 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
   .pf-topo .pf-faixa { height:40px; min-height:0; }
   .pf-topo .pf-ident { padding-top:0; padding-bottom:12px; row-gap:4px; }
   .pf-topo .pf-ident .avatar { width:60px; height:60px; font-size:1.2rem; margin-top:-30px; }
-  .pf-topo h1 { font-size:1.15rem; }
+  .pf-topo h1, .pf-topo h2 { font-size:1.15rem; }
   .pf-li-faixa, .pf-forca { padding:12px; row-gap:8px; }
 }
 @media (max-width:900px) {
@@ -1361,15 +1361,6 @@ body:has(#tr-celular) .dica { z-index:80; white-space:pre-line; max-width:min(32
   .abas-baixo a, .abas-baixo a[href="#c-ajuda"] { display:flex; flex:0 0 auto; justify-content:center; min-height:64px; border-top:0; border-left:3px solid transparent; font-size:12px !important; letter-spacing:0; }
   .abas-baixo a[aria-current="page"] { border-left-color:var(--acao); background:#EEF6FD; }
   .om-periodo-lado { margin-top:auto; padding:8px 6px 4px; font-size:13px; line-height:1.3; text-align:center; color:var(--texto2); }
-}
-/* vagas no tablet: lista e detalhe lado a lado */
-@media (min-width:700px) and (max-width:900px) {
-  .v-duas, .v-tela.aberta .v-duas { display:grid; grid-template-columns:minmax(250px,40%) minmax(0,1fr); gap:10px; height:max(520px, calc(100vh - 260px)); }
-  .v-tela .v-lista, .v-tela.aberta .v-lista { display:flex; }
-  .v-tela.aberta .v-barra { display:block; }
-  .v-itens { overflow:auto; }
-  .v-detalhe, .v-tela.aberta .v-detalhe { display:block; overflow:auto; }
-  .v-tela .so-celular { display:none; }
 }
 /* setas de página de Vagas com folga também no computador */
 .v-pag > span:last-child { display:flex; gap:8px; flex:none; }

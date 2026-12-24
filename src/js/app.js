@@ -500,6 +500,7 @@
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
   // liderança pede 4 em algumas: quem tem 3 precisa saber por que ainda falta
   function pedeMais(i) { return !i.formacao && !i.atende && !i.semAvaliacao && i.nivel > 3 ? ' <em class="pede">a vaga pede ' + i.nivel + '</em>' : ''; }
+  function resultadoItem(i) { return (pedeMais(i) ? 'Abaixo do pedido' : conceito(i)) + pedeMais(i); }
   function classeNota(i) { return i.semAvaliacao ? 'sem' : 'n' + i.nota; }
   function quemAvaliou(i) { return i.formacao ? 'Formação do perfil' : i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
@@ -508,7 +509,7 @@
     var v = vaga(id), r = M.avaliar(eu(), v);
     var linha = function (i) {
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(nomeItem(i)) +
-        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + conceito(i) + pedeMais(i) + '</b>' + quemAvaliou(i) + '</small></li>';
+        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + resultadoItem(i) + '</b>' + quemAvaliou(i) + '</small></li>';
     };
     var grupo = function (titulo, itens) {
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' + itens.map(linha).join('') + '</ul>' : '';
@@ -811,7 +812,7 @@
       var quem = i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação';
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</i>' +
         '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
-        '<span class="resultado ' + classeNota(i) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + conceito(i) + pedeMais(i) + '</span>' +
+        '<span class="resultado ' + (pedeMais(i) ? 'n2' : classeNota(i)) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + resultadoItem(i) + '</span>' +
         '<span class="quem' + (i.semAvaliacao ? ' ninguem' : '') + '"' + explica(i.semAvaliacao ? 'ninguem' : i.validado ? 'lider' : 'voce') + '>' + quem + '</span>' +
         (i.atende ? '' : '<span class="acao">' + botaoPdi(i) + '</span>') + '</li>';
     };
@@ -872,12 +873,13 @@
       return '<button type="button" class="' + classe + '" data-acao="enviar" data-id="' + v.id + ':' + valor + '">' + texto + '</button>';
     };
     var jaCompartilhada = candidaturasMinhas().some(function (c) { return c.vaga === v.id && (c.alinhamento === 'sim' || (c.anteriores || []).some(function (a) { return a.alinhamento === 'sim'; })); });
+    if (v.lider === eu().lider) return avisoElegibilidade(v) + '<p class="pequeno">Quem contrata para esta vaga é a sua liderança direta, que verá a candidatura.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>';
     return avisoElegibilidade(v) + (jaCompartilhada
       ? '<p>Você já informou sua liderança direta sobre esta candidatura.</p><div class="linha">' + botao('sim', 'Enviar candidatura', '') + '</div>'
       : '<p><b>Deseja informar sua liderança direta sobre esta candidatura?</b><br><span class="pequeno">Ela pode orientar você e apoiar seu crescimento e seu plano de carreira.</span></p>' +
         '<div class="escolhas">' + botao('sim', '<b>Enviar e informar</b>', 'escolha') +
         botao('sigilo', '<b>Enviar sem informar por enquanto</b><span>Você pode informar depois</span>', 'escolha') + '</div>' +
-        (v.lider === eu().lider ? '<p class="pequeno"><b>Atenção:</b> quem contrata para esta vaga é a sua liderança direta, que verá a candidatura de qualquer forma.</p>' : '<p class="pequeno">Se você avançar para a entrevista, informaremos sua liderança direta, para planejarem juntos a transição.</p>'));
+        '<p class="pequeno">Se você avançar para a entrevista, informaremos sua liderança direta, para planejarem juntos a transição.</p>');
   }
 
   function abrirCandidatura(vagaId) {
@@ -1352,7 +1354,7 @@
       var l = todas.filter(function (k) { return D.tipoDe(k) === tipo && testes[DV.filtro](k); });
       return l.length ? pfBloco('dv-' + tipo, titulo, '', '<table class="dv-tabela"><thead><tr><th>Competência</th><th>' + (modoGestor ? 'Autoavaliação do colaborador' : 'Sua autoavaliação') + '</th><th>Avaliação do líder</th><th>Situação</th></tr></thead><tbody>' + l.map(linha).join('') + '</tbody></table>') : '';
     };
-    return '<div class="dv-topo">' + dvPrazo() + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>') + '</div>' + filtros +
+    return filtros + '<div class="dv-topo">' + dvPrazo() + (modoGestor ? '' : '<button type="button" class="mini" data-acao="pf-form" data-id="competencia">+ Declarar competência</button>') + '</div>' +
       '<p class="pequeno dv-escala">' + ESCALA.map(function (e, n) { return '<b>' + (n + 1) + '</b> ' + e; }).join(' · ') + '. O esperado para o cargo é 3.</p>' +
       (grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica') || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>');
   }
@@ -1380,7 +1382,7 @@
     };
     var visiveis = lista.filter(function (x) { return DV.pdi === 'todas' || dvStatusPdi(x.a) === DV.pdi; });
     var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
-    return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
+    return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" class="mini" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
       (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
       (sugerir.length && !modoGestor ? pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sugerir.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + pfBotaoPdi(k) + '</li>'; }).join('') + '</ul>') : '');
   }
@@ -1425,7 +1427,7 @@
     var sub = '<div class="seg dv-sub" role="group" aria-label="Metas ou OKRs">' + [['metas', 'Metas', p.metas.length], ['okrs', 'OKRs', p.okrs.length]].map(function (a) { return '<button type="button" data-acao="dv-sub" data-id="' + a[0] + '" aria-pressed="' + (DV.meta === a[0]) + '"><span>' + a[1] + '</span><em>' + a[2] + '</em></button>'; }).join('') + '</div>';
     var placar = '<section class="painel dv-placar"><div class="dv-placar-num"><small>' + (okr ? 'Atingimento dos OKRs' : 'Atingimento das metas') + ' no ciclo 2026</small>' + dvPct(geral) + '</div><div class="dv-placar-regua">' + dvRegua(geral, true) +
       '<ul class="dv-legenda"><li class="vermelho">Até 49%</li><li class="amarelo">50 a 79%</li><li class="azul">80 a 99%</li><li class="verde">100% ou mais</li></ul></div><div class="dv-placar-info">' + (okr ? '' : '<span>Peso distribuído: <b>' + soma + '%</b></span>') + dvPrazo() + '</div></section>';
-    var botao = modoGestor ? '' : '<button type="button" data-acao="' + (okr ? 'dv-okr-novo' : 'dv-meta') + '" data-id="-1">' + (okr ? '+ Adicionar OKR' : '+ Nova meta') + '</button>';
+    var botao = modoGestor ? '' : '<button type="button" class="mini" data-acao="' + (okr ? 'dv-okr-novo' : 'dv-meta') + '" data-id="-1">' + (okr ? '+ Adicionar OKR' : '+ Nova meta') + '</button>';
     var lista = okr ? p.okrs.map(dvCartaoOkr) : p.metas.map(dvCartaoMeta);
     return '<div class="dv-topo">' + sub + botao + '</div>' + placar + (lista.length ? '<div class="dv-grade' + (okr ? ' larga' : '') + '">' + lista.join('') + '</div>' : '<div class="painel pf-vazio"><p>Nada cadastrado ainda.</p></div>');
   }
@@ -1601,12 +1603,12 @@
 
   function pfCabecalho() {
     var p = eu();
-    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h1 tabindex="-1">' + esc(p.nome) + '</h1><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
+    return '<section class="painel pf-topo"><div class="pf-faixa ' + oNivel(p)[0] + '"></div><div class="pf-ident">' + avatar(p, true) + '<div class="pf-nome"><h2>' + esc(p.nome) + '</h2><p class="pequeno">' + tempoDeCasa(p) + ' de empresa</p><p class="pequeno">Líder direto: ' + nomeLink(p.lider) + '</p></div>' +
       '<div class="pf-topo-acoes"><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Como os colegas veem</button></div></div>' + vpFaixaPerfil() + '</section>';
   }
   function pfAbas(grupo, atual, lista) { return '<div class="seg pf-abas" role="group" aria-label="Seções">' + lista.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="' + grupo + ':' + a[0] + '" aria-pressed="' + (atual === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>'; }
   function telaPerfil() {
-    moldura('c-perfil', '<div class="pf-pagina">' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
+    moldura('c-perfil', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Perfil</h1></div>' + pfCabecalho() + pfAbas('perfil', PF.perfil, [['visao', 'Visão geral'], ['dados', 'Meus dados']]) + (PF.perfil === 'dados' ? pfDados() : pfVisao()) + '</div>');
   }
   function telaTempo() {
     moldura('c-tempo', '<div class="pf-pagina"><div class="cab-pagina"><h1 tabindex="-1">Gestão do tempo</h1></div>' + pfTempo() + '</div>');
@@ -1799,7 +1801,7 @@
       var total = x.marcas ? (x.aberto ? '<b>Em aberto</b>' : '<b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? '<em class="' + (x.saldo < 0 ? 'neg' : 'pos') + '">' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</em>' : '')) : '';
       return '<button type="button" class="tp-dia' + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '><span class="tp-rotulo">' + TP_DIAS[D.diaSemana(d)] + ' <small>' + d.slice(8) + '/' + d.slice(5, 7) + '</small></span><span class="tp-trilho">' + trilho + '</span><span class="tp-total">' + total + '</span></button>';
     }).join('');
-    var semana = pfBloco('tp-semana', 'Minha semana', tpNav('tp-semana', -7, 7, data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5), 'Semana anterior', 'Próxima semana', 'tp-escolher-semana', 'Escolher ano, mês e semana') + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="tp-ajuste" data-id="">+ Lançar horas</button>'),
+    var semana = pfBloco('tp-semana', 'Minha semana', tpNav('tp-semana', -7, 7, data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5), 'Semana anterior', 'Próxima semana', 'tp-escolher-semana', 'Escolher ano, mês e semana') + (modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-ajuste" data-id="">+ Lançar horas</button>'),
       '<div class="tp-escala"><span></span><span class="tp-horas">' + ['07h', '09h', '11h', '13h', '15h', '17h', '19h', '21h'].map(function (h) { return '<i>' + h + '</i>'; }).join('') + '</span><span></span></div>' + linhas +
       '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
     /* calendário do mês */
@@ -2041,7 +2043,7 @@
         '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
-      corpo = '<section class="aj-capa"><h1 tabindex="-1">Central de Ajuda</h1><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
+      corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
         '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder · em breve</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
