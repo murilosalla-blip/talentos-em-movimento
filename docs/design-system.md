@@ -48,6 +48,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 | Calendário | o do "Meu mês", com a mesma legenda |
 | Detalhe de vaga | `detalheVaga`, igual para qualquer papel |
 | Filtros | lado a lado, rótulo acima e à esquerda |
+| Filtro de data ou período | calendário pequeno em descida: ano, depois mês, depois dia, com "ano inteiro", trimestres e "mês inteiro" (`ltCampoPeriodo`). Nunca uma lista fixa de meses |
 | Leitura e orientação | bloco "O que merece atenção": o quê, por quê e a ação; no máximo três |
 | Janela | título, conteúdo, rodapé; fecha no X e volta à anterior |
 
