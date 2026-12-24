@@ -49,7 +49,8 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 
 - Todo clique que abre algo leva a detalhe suficiente para decidir: quem, quanto, quando, por quê e o que fazer. Uma frase solta não é detalhe.
 - Conteúdo recolhido (histórico, sugestões) começa fechado e mostra só uma seta, colada ao nome do bloco (▾ fechado, ▴ aberto). Sem botão grande e longe do título.
-- Ao comparar requisito e pessoa, os dois lados têm nome ("A vaga pede", "Renata não informou"); nunca um nível solto.
+- Ao comparar requisito e pessoa lado a lado, o bloco da vaga diz só o que a vaga pede; o que a pessoa tem fica no bloco dela, sem marcação repetida do outro lado.
+- Sobre uma pessoa, a ordem é: quem é, trajetória, entregas, leitura da pessoa frente à vaga.
 - Blocos lado a lado que se comparam têm título cada um, no mesmo estilo ("A vaga" e "Sobre Renata").
 - **Voltar é sempre uma tela atrás**, exatamente de onde a pessoa saiu: mesma aba, mesmo item aberto, mesmas seções abertas e mesma altura da página. Conferência: `tools/conferir-voltar.js`, três níveis de profundidade.
 - O que não abre nada não parece botão.
