@@ -2,6 +2,11 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Meu time: PDI, jornada, remuneração e mérito (mockup)
+- PDI em duas colunas; jornada do time numa visão só; horas extras por mês; remuneração em abas; mérito e promoção; histórico dos pedidos com antecedência.
+- Alinhamento entre lideranças no histórico do processo, com correção.
+- Conferência automática passa a acusar filtro empilhado, sugestões abertas, buraco em grade, nome repetido e bloco sobreposto.
+
 ## 24/12/2026 · Meu time: navegação, vagas, remuneração e bônus
 - Sai o rodapé de protótipo do produto (identificação do case fica para o fim).
 - Mockup: voltar do navegador e das janelas; voltar etapa; anotações; convite com alinhamento; tempo de vaga aberta; representante de Gente e Gestão; remuneração com FGTS e bônus simulado, com extrato para o colaborador; plano de ação do time e individual.

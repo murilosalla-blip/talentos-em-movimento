@@ -18,3 +18,10 @@ Mantido pelo agente `pesquisador`. Uma entrada por pergunta, com data, o que foi
 | Matriz até um nível abaixo da líder; ranking de desempenho | pedido do autor | sem fonte externa | Como pedido |
 
 Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
+## Mérito e promoção (pesquisa de 24/12/2026, antes do desenho)
+
+| Ponto | Fonte | Situação no mockup |
+|---|---|---|
+| Aumento por mérito cruza desempenho com a posição na faixa (quem está abaixo do meio recebe mais) | [Matriz de mérito, Salary.com](https://salary.com/blog/what-is-a-merit-matrix), [guia de compa-ratio, Universidade do Missouri](https://www.umsystem.edu/media/fa/controller/CompaRatioGuide.pdf) | Sugestão por pessoa; percentuais de exemplo |
+| Bônus, mérito e promoção usam a avaliação calibrada; potencial orienta promoção (Nine Box) | [Mereo, Nine box](https://mereo.com/hub/nine-box/), [Mereo, gestão de desempenho](https://mereo.com/hub/gestao-de-desempenho/) | Apresentado como apoio à calibração; potencial ainda não é medido |
+| Prontidão para promoção (90% de desempenho, 12 meses, até dois requisitos) | sem fonte | Escolha própria, a validar |

@@ -39,5 +39,25 @@
   document.querySelectorAll('.seg button').forEach((b) => { if (visivel(b) && /\(\d+\)/.test(b.textContent)) achados.push('aba com número entre parênteses: ' + b.textContent.trim()); });
   // 8. nome de aba espremido, um por cima do outro
   document.querySelectorAll('.seg button > span').forEach((s) => { const b = s.parentElement; if (visivel(b) && s.getBoundingClientRect().width > b.getBoundingClientRect().width + 1) achados.push('nome de aba não cabe no botão: ' + s.textContent.trim()); });
+  // 9. filtros empilhados havendo espaço para ficarem lado a lado
+  const listas = [...document.querySelectorAll('main .lt-f, main .lt-ordem-col')].filter(visivel);
+  listas.forEach((a, i) => listas.slice(i + 1).forEach((b) => {
+    const p = a.closest('section, .lt-barra, .v-barra, .lt-pagina'); if (!p || !p.contains(b)) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), rp = p.getBoundingClientRect();
+    if (Math.abs(ra.bottom - rb.bottom) > 8 && rb.top - ra.bottom >= -4 && rb.top - ra.bottom < 60 && ra.width + rb.width + 40 < rp.width) achados.push('filtros empilhados com espaço sobrando');
+  }));
+  // 10. várias sugestões não podem vir abertas
+  const porPai = new Map(); document.querySelectorAll('details.lt-dobra').forEach((d) => porPai.set(d.parentNode, (porPai.get(d.parentNode) || []).concat(d)));
+  porPai.forEach((l) => { if (l.length > 1 && l.filter((d) => d.open).length === l.length) achados.push('todas as sugestões vieram abertas'); });
+  // 11. buraco em grade: cartões da mesma linha com alturas muito diferentes
+  document.querySelectorAll('main [class*="grade"], main [class*="planos"], main .lt-duas').forEach((g) => {
+    const f = [...g.children].filter(visivel).map((e) => e.getBoundingClientRect());
+    f.forEach((a, i) => { const b = f[i + 1]; if (b && Math.abs(a.top - b.top) < 4 && Math.abs(a.height - b.height) > 260) achados.push('espaço vazio em grade: ' + g.className); });
+  });
+  // 12. o nome já escolhido na lista não se repete como título logo abaixo
+  const escolha = document.querySelector('.lt-vista-txt select');
+  if (escolha && escolha.value) { const nome = escolha.selectedOptions[0].textContent.split(' · ')[0].trim(); const y = escolha.getBoundingClientRect().top; document.querySelectorAll('main h2, main h3').forEach((h) => { if (visivel(h) && h.textContent.trim() === nome && h.getBoundingClientRect().top - y < 420) achados.push('título repetido: ' + nome); }); }
+  // 13. um bloco por cima do outro
+  document.querySelectorAll('main .painel').forEach((p) => { const n = p.nextElementSibling; if (n && visivel(p) && visivel(n) && getComputedStyle(n).position === 'static') { const a = p.getBoundingClientRect(), b = n.getBoundingClientRect(); if (b.top < a.bottom - 6 && b.left < a.right - 6 && b.right > a.left + 6) achados.push('bloco sobreposto: ' + n.textContent.trim().slice(0, 40)); } });
   return [...new Set(achados)];
 })();
