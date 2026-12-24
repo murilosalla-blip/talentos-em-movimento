@@ -191,3 +191,7 @@ Listar item a item, curto: o que o autor pediu, o que foi feito e a situação (
 ## Design system (R32)
 
 Antes de desenhar ou revisar uma tela, leia `docs/design-system.md`: fontes, espaçamentos, componentes e comportamento. O que fugir dele reprova. Componente novo entra no documento no mesmo commit.
+
+## Borda esquerda (lição repetida pelo autor)
+
+Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botões de ação, abas e conteúdo. Recuo só no cartão. Antes de entregar, rodar `tools/conferir-tela.js` em todas as telas; qualquer "recuo diferente no mesmo cartão" reprova.

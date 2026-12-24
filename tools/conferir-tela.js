@@ -88,5 +88,27 @@
   document.querySelectorAll('main .dv-grade, main .lt-grade').forEach((g) => { if (!visivel(g)) return; const f = [...g.children].filter(visivel); if (f.length > 1 && g.parentElement.getBoundingClientRect().width > 700 && Math.max(...f.map((c) => c.getBoundingClientRect().right)) - g.getBoundingClientRect().left < g.parentElement.getBoundingClientRect().width * 0.55) achados.push('cartões espremidos numa fatia da tela'); });
   // 26. todo aviso leva a algum lugar
   document.querySelectorAll('.lt-leitura li').forEach((li) => { if (visivel(li) && !li.querySelector('button, a[href]')) achados.push('aviso sem botão: ' + (li.querySelector('b')?.textContent || '').slice(0, 50)); });
+  // 27. dentro de um cartão, linhas empilhadas começam na mesma borda esquerda (um só recuo)
+  const borda = (e) => {
+    const s = getComputedStyle(e);
+    if (getComputedStyle(e, '::before').content !== 'none') return e.getBoundingClientRect().left;
+    const larguraToda = e.parentElement && e.getBoundingClientRect().width >= e.parentElement.getBoundingClientRect().width - 4;
+    if (e.matches('button, select, input, textarea, table, .seg, .avatar, aside, article.lt-suc, .painel, .tp-cal') || parseFloat(s.borderLeftWidth) > 0 || (!larguraToda && s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.display !== 'inline')) return e.getBoundingClientRect().left;
+    for (const n of e.childNodes) {
+      if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); const q = r.getClientRects()[0]; if (q) return q.left; }
+      if (n.nodeType === 1 && visivel(n) && getComputedStyle(n).position !== 'absolute' && n.getBoundingClientRect().width > 0) return borda(n);
+    }
+    return null;
+  };
+  const solto = (e) => { const s = getComputedStyle(e), p = getComputedStyle(e.parentElement); return /center|right|end/.test(s.textAlign) || /center|end/.test(s.alignSelf) || /center|end|between/.test(s.justifyContent) || (/column/.test(p.flexDirection) && /center|end/.test(p.alignItems)) || e.matches('.lt-rodape, .pf-rodape, .lt-comp-custo, .lt-graf, .etapas, .lt-regua, .dv-legenda, ul.tp-cores, .tp-cal, .tp-legenda, ul:not(.pf-contato), ol, table, .lt-leg, .so-celular, .lt-aros, .paginas'); };
+  document.querySelectorAll('main section.painel, main section.v-detalhe, main article.painel').forEach((c) => {
+    if (!visivel(c)) return;
+    const f = [...c.children].filter((e) => visivel(e) && getComputedStyle(e).position !== 'absolute' && e.getBoundingClientRect().height > 8);
+    for (let k = 1; k < f.length; k++) {
+      const a = f[k - 1], b = f[k]; if (solto(a) || solto(b) || b.getBoundingClientRect().top < a.getBoundingClientRect().bottom - 2) continue;
+      const x = borda(a), y = borda(b); if (x === null || y === null) continue;
+      const dif = Math.abs(x - y); if (dif > 3 && dif < 40) achados.push('recuo diferente no mesmo cartão (' + Math.round(dif) + 'px): ' + (a.textContent.trim().slice(0, 24) || a.className) + ' / ' + (b.textContent.trim().slice(0, 24) || b.className));
+    }
+  });
   return [...new Set(achados)];
 })();

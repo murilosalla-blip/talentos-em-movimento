@@ -26,6 +26,8 @@ Escala única. Nenhum outro valor é usado.
 | Dentro do cartão: título e conteúdo, itens | 12px | 10px |
 | Entre botões, etiquetas e linhas de um mesmo item | 8px | 8px |
 
+**Um só recuo por cartão.** O recuo lateral é do cartão; os filhos não somam recuo próprio. Título, barra de ações, abas e conteúdo empilhados começam na mesma borda esquerda (trava 27 da conferência automática).
+
 Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; componentes não somam margem própria.
 
 ## Componentes
