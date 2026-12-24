@@ -14,6 +14,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Visão do líder em mockup
 - Menu "Meu time": decisões, vagas, pessoas, competências e sucessão. Ainda não aplicado ao produto.
+- O líder cria PDI, meta, OKR e vaga sem sair do painel; toda decisão pede confirmação e fica registrada.
 
 ## 23/12/2026 · Visão do colaborador concluída
 - Validação independente contra o case e correções.
