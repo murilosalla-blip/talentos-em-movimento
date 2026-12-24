@@ -146,7 +146,7 @@
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
         MENU.map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav>') +
-      '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Home</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
+      '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '<footer class="rodape">Protótipo conceitual. Dados fictícios. Não é um produto oficial da Mereo.</footer></div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + MENU.filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
   }
@@ -776,9 +776,9 @@
     var linhaAntes = app.querySelector('.v-barra .v-linha:last-child'), deslize = linhaAntes ? linhaAntes.scrollLeft : 0;
     moldura('c-vagas', '<div class="cab-pagina"><h1 tabindex="-1">Vagas</h1></div>' +
       '<div class="v-tela' + (aberta ? ' aberta' : '') + '">' + vBarra(todas) +
-      '<div class="v-duas"><section class="painel v-lista"><div class="v-itens">' + itens + '</div><div class="v-pag"><span>Exibindo ' + (lista.length ? VT.pag * POR + 1 : 0) + ' a ' + (VT.pag * POR + parte.length) + ' de ' + lista.length + '</span><span>' +
+      '<div class="v-duas"><section class="painel v-lista"><div class="v-itens">' + itens + '</div><div class="v-pag"' + (lista.length ? '' : ' hidden') + '><span>Exibindo ' + (lista.length ? VT.pag * POR + 1 : 0) + ' a ' + (VT.pag * POR + parte.length) + ' de ' + lista.length + '</span><span>' +
       '<button type="button" class="sec mini" data-acao="v-pg" data-id="-1" aria-label="Página anterior"' + (VT.pag ? '' : ' disabled') + '>‹</button> <button type="button" class="sec mini" data-acao="v-pg" data-id="1" aria-label="Próxima página"' + (VT.pag < paginas - 1 ? '' : ' disabled') + '>›</button></span></div></section>' +
-      '<section class="v-detalhe">' + (atual ? vDetalhe(vaga(atual)) : '<p class="sem-itens">Escolha uma vaga na lista.</p>') + '</section></div></div>');
+      '<section class="v-detalhe">' + (atual ? vDetalhe(vaga(atual)) : (lista.length ? '<p class="sem-itens">Escolha uma vaga na lista.</p>' : '')) + '</section></div></div>');
     app.querySelector('.v-itens').scrollTop = posicao;
     var linhaNova = app.querySelector('.v-barra .v-linha:last-child'); if (linhaNova) linhaNova.scrollLeft = deslize;
     posicionarMenu();
@@ -831,7 +831,7 @@
         return '<span class="pedaco ' + classeNota(i) + '"' + dica(nomeItem(i) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
       }).join('') +
       '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. Competência não informada conta 0. ' + GARANTIA, true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
-      contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '"><b>' + c.total + '</b> ' + (c.n ? ESCALA[c.n - 1] : 'Não informada') + '</li>'; }).join('') + '</ul></div>';
+      contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '">' + (c.n ? ESCALA[c.n - 1] : 'Não informada') + ' <b>(' + c.total + ')</b></li>'; }).join('') + '</ul></div>';
     // formação pedida: conta como mais um item da nota
     var formacao = '';
     r.itens.filter(function (i) { return i.formacao; }).forEach(function (i) {
@@ -1013,7 +1013,7 @@
     var areas = Object.keys(D.areas).filter(function (a) { return E.pessoas.some(function (p) { return p.area === a; }); });
     moldura('c-pessoas',
       '<div class="cab-pagina"><h1 tabindex="-1">Organograma</h1></div>' +
-      '<section class="o-barra"><div class="o-procura"><input id="o-busca" type="search" placeholder="Buscar por nome, área, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(OT.q) + '"><div id="o-resultado">' + oSugestoes() + '</div></div>' +
+      '<section class="o-barra"><div class="o-procura"><input id="o-busca" type="search" placeholder="Nome, cargo ou competência" aria-label="Buscar pessoas" autocomplete="off" value="' + esc(OT.q) + '"><div id="o-resultado">' + oSugestoes() + '</div></div>' +
       oFiltroArea(areas) +
       '<button type="button" class="sec mini" data-acao="o-eu">Minha posição</button>' +
       '<span class="o-zoom"><button type="button" class="sec mini" data-acao="o-zoom" data-id="-1" aria-label="Diminuir">−</button><b>' + Math.round(OT.zoom * 100) + '%</b><button type="button" class="sec mini" data-acao="o-zoom" data-id="1" aria-label="Aumentar">+</button><button type="button" class="sec mini" data-acao="o-zoom" data-id="0">Ajustar à tela</button></span></section>' +
@@ -1401,7 +1401,7 @@
     else if (m.status === 'validada' || m.status === 'avaliada') botoes = '<button type="button" class="sec mini" data-acao="dv-lanc" data-id="m:' + i + '">Lançamentos (' + m.lanc.length + ')</button>';
     else if (m.status === 'rascunho' || m.status === 'recusada') botoes = '<button type="button" class="mini" data-acao="dv-meta-enviar" data-id="' + i + '">Enviar ao líder</button>';
     return '<article class="painel dv-item"><div class="dv-item-topo">' + dvChip(m.status, DV_META[m.status]) + '<small>Peso ' + m.peso + '%</small></div>' +
-      '<div class="dv-titulo"><h3>' + esc(m.objetivo) + '</h3><p class="pequeno">' + esc(m.indicador) + (m.sentido === 'menor' ? ' · quanto menor, melhor' : '') + '</p></div>' +
+      '<div class="dv-titulo"><h3>' + esc(m.objetivo) + '</h3><p class="pequeno">' + [m.indicador === m.objetivo ? '' : esc(m.indicador), m.sentido === 'menor' ? 'quanto menor, melhor' : ''].filter(Boolean).join(' · ') + '</p></div>' +
       '<div class="dv-valor">' + dvPct(at) + '<span>' + (r === null ? 'Sem lançamento · previsto ' + dvValor(m.previsto, m.unidade) : dvValor(r, m.unidade) + ' de ' + dvValor(m.previsto, m.unidade)) + '</span></div>' + dvRegua(at, true) +
       (m.nota ? '<p class="pequeno"><b>Líder:</b> ' + m.nota + ' · ' + ESCALA[m.nota - 1] + (m.comentario ? '. ' + esc(m.comentario) : '') + '</p>' : '') +
       '<div class="dv-rodape">' + botoes + '<button type="button" class="texto" data-acao="dv-meta-ver" data-id="' + i + '">Detalhes</button></div></article>';
@@ -1618,7 +1618,7 @@
   // formulários em janela, com obrigatórios, mês e ano e contador
   function pfSelMes(nome, valor) {
     var ano = valor ? valor.slice(0, 4) : '', mes = valor ? valor.slice(5, 7) : '';
-    var anos = []; for (var a = 2027; a >= 1990; a--) anos.push([String(a), String(a)]);
+    var anos = []; for (var a = Number(D.HOJE.slice(0, 4)); a >= 1990; a--) anos.push([String(a), String(a)]);
     return '<div class="pf-mesano">' + escolha(nome + 'M', [['', 'Mês']].concat(PF_MESES.map(function (m, i) { return [('0' + (i + 1)).slice(-2), m]; })), mes) + escolha(nome + 'A', [['', 'Ano']].concat(anos), ano) + '</div>';
   }
   function pfTexto(nome, rotulo, valor, max, exemplo) { return '<div class="largo"><label for="' + nome + '">' + rotulo + '</label><textarea id="' + nome + '" name="' + nome + '" rows="3" maxlength="' + max + '" placeholder="' + exemplo + '" data-conta="1">' + esc(valor || '') + '</textarea><small class="pf-conta">' + (valor || '').length + ' de ' + max + '</small></div>'; }
@@ -1801,7 +1801,7 @@
     }).join('');
     var semana = pfBloco('tp-semana', 'Minha semana', tpNav('tp-semana', -7, 7, data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5), 'Semana anterior', 'Próxima semana', 'tp-escolher-semana', 'Escolher ano, mês e semana') + (modoGestor ? '' : '<button type="button" class="sec mini" data-acao="tp-ajuste" data-id="">+ Lançar horas</button>'),
       '<div class="tp-escala"><span></span><span class="tp-horas">' + ['07h', '09h', '11h', '13h', '15h', '17h', '19h', '21h'].map(function (h) { return '<i>' + h + '</i>'; }).join('') + '</span><span></span></div>' + linhas +
-      '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
+      '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
     /* calendário do mês */
     var cm = TP.mes || mes, primeiro = cm + '-01', inicio = D.diaMais(primeiro, -D.diaSemana(primeiro)), celulas = '';
     for (var d = inicio, n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
@@ -1854,7 +1854,7 @@
     var fim = f.elements.fim.value, html = '<p class="tp-regra">' + tpRegra(tipo, ini) + '</p>';
     if (ini && fim && fim >= ini) {
       var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, saldo = tpFerias(p).saldo;
-      html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + ' dias</b></li>' : '') +
+      html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + (Math.abs(saldo - dias) === 1 ? ' dia' : ' dias') + '</b></li>' : '') +
         '</ul>';
     }
     document.getElementById('tp-previa').innerHTML = html;
@@ -2041,7 +2041,7 @@
         '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
-      corpo = '<section class="aj-capa"><h1 tabindex="-1">Central de Ajuda</h1><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Pergunte: férias, nota da vaga, quem vê meus dados…" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
+      corpo = '<section class="aj-capa"><h1 tabindex="-1">Central de Ajuda</h1><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
         '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder · em breve</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
@@ -2651,7 +2651,8 @@
       '<div><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + p.id + '">Ver ficha</button>' + (p.id === EU ? '' : '<button type="button" class="sec" data-acao="om-foco" data-id="' + EU + '">Voltar para mim</button>') + '</div></div>' +
       (time.length || pares.length ? '<div class="om-abas" role="group" aria-label="Quem mostrar">' + [['equipe', 'Equipe', time.length], ['pares', 'Pares', pares.length]].map(function (x) {
         return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' (' + x[2] + ')</button>';
-      }).join('') + '</div>' + lista.map(omPessoa).join('') : '');
+      }).join('') + '</div>' + lista.map(omPessoa).join('') : '') +
+      '<ul class="om-legenda">' + NIVEIS.map(function (n) { return '<li class="' + n[0] + '"><i aria-hidden="true"></i>' + n[1] + '</li>'; }).join('') + '</ul>';
   };
 
   /* filtros de vagas em uma folha, aplicados de uma vez */
@@ -3478,18 +3479,21 @@
     caixaDica.style.left = x + 'px'; caixaDica.style.top = y + 'px';
   }
   function comDica(ev) { return ev.target.closest && ev.target.closest('[data-dica]'); }
+  var porToque = false, somDica = null;
+  document.addEventListener('pointerdown', function (ev) { porToque = ev.pointerType === 'touch'; if (porToque) esconderDica(); }, true);
   document.addEventListener('mouseover', function (ev) {
+    if (porToque) return;
     var el = comDica(ev);
     if (el === alvoDica) return;
     esconderDica();
     if (el) esperaDica = setTimeout(function () { mostrarDica(el); }, 250);
   });
-  document.addEventListener('focusin', function (ev) { var el = comDica(ev); esconderDica(); if (el && ev.target.matches(':focus-visible')) mostrarDica(el); });
+  document.addEventListener('focusin', function (ev) { var el = comDica(ev); esconderDica(); if (el && !porToque && ev.target.matches(':focus-visible')) mostrarDica(el); });
   document.addEventListener('focusout', esconderDica);
   document.addEventListener('click', function (ev) {
     var el = comDica(ev);
     esconderDica();
-    if (el && !el.closest('a,button,summary')) mostrarDica(el);
+    if (el && !el.closest('a,button,summary')) { mostrarDica(el); clearTimeout(somDica); if (porToque) somDica = setTimeout(esconderDica, 4000); }
   });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') esconderDica(); });
   window.addEventListener('scroll', esconderDica, { passive: true, capture: true });

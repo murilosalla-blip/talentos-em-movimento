@@ -1797,3 +1797,21 @@ html.no-aparelho .v-barra .v-linha:last-child > .seg button { flex:1 1 30%; just
 
 /* envio aberto por cima do popup da vaga */
 .fundo-janela.por-cima { z-index:21; }
+
+/* correções da rodada de QA e UX */
+.da-vaga .v-janela-acoes { padding-top:8px; }
+.l-aberto { --c:repeating-linear-gradient(45deg, var(--acao) 0 3px, #9CC7EE 3px 6px); }
+.om-legenda { display:flex; flex-wrap:wrap; gap:6px 14px; list-style:none; margin:14px 0 0; padding:0; font-size:.7rem; color:var(--texto2); }
+.om-legenda i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; background:var(--n); }
+.pf-mais[aria-label^="Editar"] { border-color:transparent; background:transparent; }
+main .pf-filtros::-webkit-scrollbar, main .aj-papeis::-webkit-scrollbar { display:none; }
+main .aj-papeis { flex-wrap:wrap !important; }
+@media (max-width:900px) {
+  #pf-tp-semana .cab-painel > div, #pf-tp-mes .cab-painel > div { flex-wrap:wrap; }
+  #pf-tp-semana [data-acao=tp-ajuste] { flex:1 0 100%; white-space:nowrap; }
+  .pf-forca h2 { text-wrap:balance; }
+}
+@media (max-width:480px) { .painel .etapas li { font-size:.55rem; letter-spacing:-.02em; } }
+.v-pag[hidden] { display:none !important; }
+.placar li { white-space:nowrap; }
+.placar li b { margin:0; }

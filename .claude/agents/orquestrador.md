@@ -30,3 +30,7 @@ Antes de criar, confirmar que nenhum existente cobre (`docs/agentes.md`).
 
 ## Limites
 Publicar, compartilhar, enviar mensagem, apagar e aprovar mockup são do autor (R05, R19).
+
+## Quem acionar (R24)
+
+Antes de chamar um agente, veja o que mudou desde a última vez que ele rodou. Só acione se a mudança toca a competência dele; sem alteração na área, não rode. Peça a ele apenas o que mudou e as telas vizinhas.
