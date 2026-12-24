@@ -195,3 +195,7 @@ Antes de desenhar ou revisar uma tela, leia `docs/design-system.md`: fontes, esp
 ## Borda esquerda (lição repetida pelo autor)
 
 Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botões de ação, abas e conteúdo. Recuo só no cartão. Antes de entregar, rodar `tools/conferir-tela.js` em todas as telas; qualquer "recuo diferente no mesmo cartão" reprova.
+
+## Simples antes de tudo (lição do autor)
+
+Use o menor sinal que resolve: para abrir e fechar, uma seta ao lado do nome, não um botão. O controle fica junto daquilo que ele controla.

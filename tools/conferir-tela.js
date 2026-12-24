@@ -113,6 +113,6 @@
   // 28. o cartão das etapas mostra só a régua e o histórico; ação fica no cabeçalho
   document.querySelectorAll('main .lt-regua, main .etapas').forEach((g) => { const c = g.closest('section.painel'); if (!c || !visivel(g) || c.querySelector('.lt-nota-vaga')) return; const b = [...c.querySelectorAll('button')].filter((x) => visivel(x) && !x.matches('.lt-lapis') && /avaliação|recusar|entrevistar|resultado|conversamos|voltar etapa/i.test(x.textContent)); if (b.length && c.querySelector('h3')?.textContent === 'Etapas') achados.push('botão de ação dentro das etapas: ' + b[0].textContent.trim()); });
   // 29. histórico recolhido tem botão visível de abrir
-  document.querySelectorAll('details > summary').forEach((s) => { if (visivel(s) && /^\s*Histórico/.test(s.textContent) && !/Mostrar|Ocultar|Abrir|Fechar/.test(getComputedStyle(s, '::after').content + s.textContent)) achados.push('histórico sem sinal de que abre: ' + s.textContent.trim().slice(0, 40)); });
+  document.querySelectorAll('details > summary').forEach((s) => { if (visivel(s) && /^\s*Histórico/.test(s.textContent) && !/[▸▾▴▼▲›]|Mostrar|Ocultar|Abrir|Fechar/.test(getComputedStyle(s, '::after').content + s.textContent)) achados.push('histórico sem sinal de que abre: ' + s.textContent.trim().slice(0, 40)); });
   return [...new Set(achados)];
 })();
