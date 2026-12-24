@@ -2079,7 +2079,7 @@
         '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder · em breve</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
-        '<p class="aj-pe"><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></p>';
+        '';
     }
     moldura('c-ajuda', '<div class="pf-pagina">' + corpo + '</div>');
   }
@@ -2328,7 +2328,8 @@
       var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>';
     }).join('') + '</select>';
     dialogo({ titulo: 'Trocar perfil', icone: 'trocar', corpo: '<div class="tr-perfis">' + perfis + '</div>' + pessoas +
-      '<div class="dlg-botoes"><button type="button" data-acao="tr-aplicar">Aplicar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
+      '<div class="dlg-botoes"><button type="button" data-acao="tr-aplicar">Aplicar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' +
+      '<p class="tr-reiniciar"><button type="button" class="texto" data-acao="reiniciar">Reiniciar demonstração</button></p>' });
   }
   function trMarcar(seletor, valor) { [].forEach.call(document.querySelectorAll(seletor), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-id') === valor); }); }
   function trAplicar() {
