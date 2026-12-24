@@ -143,3 +143,19 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Há **respiro** entre blocos, linhas e filtros; espaço sobrando na tela não justifica conteúdo espremido.
 - Bolinha laranja pede ação; laranja clara só desperta atenção.
 - Ação em grupo: a plataforma sugere, a liderança escolhe **uma, várias ou todas** as pessoas.
+
+**Menus do time, também sem escolher pessoa**
+- Ordem e nomes iguais aos do colaborador. A visão **"Todo o time"** usa os mesmos componentes da tela dele (cartões, tabela, placar, linha do tempo), com o nome de cada pessoa.
+- Escolher pessoa é **lista suspensa** com "Todo o time" no topo, pensada para 20 ou mais.
+
+**Pendências e registro**
+- Todo pedido que vai para aprovação tem **histórico**: quem pediu, quando, quem aprovou, recusou, devolveu ou cancelou, e por quê.
+- Quem aprova pode **devolver para correção**; quem pediu corrige e reenvia.
+- Decisão tomada guarda detalhe para ser entendida meses depois: tipo, pessoa, assunto, decisão, autor, data, motivo e o retrato do dia.
+- Listas de espera mostram há quanto tempo e começam pelo mais antigo; o que passa do prazo aparece.
+- A liderança pode **lembrar** quem está devendo, uma pessoa ou várias de uma vez.
+
+**Sinais**
+- Bolinha de alerta **pequena**.
+- Candidatura fora dos requisitos recebe o aviso "Não se enquadra", com o porquê; a decisão continua sendo humana.
+- Sugeridos separados em "do seu time" e "de outros times"; o aviso de liderança só vale para o segundo.

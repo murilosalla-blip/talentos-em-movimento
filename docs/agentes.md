@@ -20,14 +20,16 @@ flowchart LR
   T --> H[auditor-da-ajuda]
   H -- falta artigo --> C
   H --> G2[guardiao-do-case]
-  G2 --> R[release]
+  G2 --> AP[auditor-de-governanca]
+  AP -- item em aberto --> C
+  AP --> R[release]
   G2 --> E[documentador e apresentacao]
 ```
 
 | Camada | Agente | Edita? |
 |---|---|---|
 | Coordenação | orquestrador | agentes e skills |
-| Governança | guardiao-do-case, auditor-da-ajuda | não |
+| Governança | guardiao-do-case, auditor-da-ajuda, auditor-de-governanca | não |
 | Descoberta | pesquisador | referências |
 | Arquitetura | arquiteto | não |
 | Desenho | designer-ux | mockups |
@@ -50,10 +52,10 @@ Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · 
 | dados | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, especialista-matching, inteligencia-e-valor, privacidade-vies |
 | fluxo | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | front | arquiteto, construtor-admin, construtor-colaborador, construtor-lider, inteligencia-e-valor |
-| jornadas | apresentacao, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, orquestrador, pesquisador |
+| jornadas | apresentacao, auditor-de-governanca, construtor-admin, construtor-lider, designer-ux, documentador, guardiao-do-case, inteligencia-e-valor, orquestrador, pesquisador |
 | mobile | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, qa, revisor-ux |
 | orquestrar | orquestrador |
-| padrao-da-plataforma | construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
+| padrao-da-plataforma | auditor-de-governanca, construtor-admin, construtor-colaborador, construtor-lider, designer-ux, revisor-ux |
 | publicar | release |
 | qa | construtor-admin, construtor-colaborador, construtor-lider, qa, release |
 | ux | designer-ux, revisor-ux, teste-usuario-novo |

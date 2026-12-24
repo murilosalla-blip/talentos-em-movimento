@@ -2,6 +2,10 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 24/12/2026 · Auditoria e governança
+- Agente `auditor-de-governanca`: confere cada pedido na tela antes de qualquer conclusão (R28) e se cada lição virou regra, skill ou agente (R27).
+- Lições sobre menus espelhados, histórico de aprovações, pendências e sinais registradas na skill de padrão.
+
 ## 24/12/2026 · Meu time igual às telas do colaborador (mockup)
 - Competências, PDI, Metas, Desempenho e Gestão do tempo do time usam as telas do colaborador, por pessoa.
 - Etapas em ordem, com recusa em qualquer uma; a proposta é aceita por quem se candidatou; histórico para a liderança.

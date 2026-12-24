@@ -36,7 +36,8 @@ Pedido que envolve desenho, construção, conferência ou documentação, ou mai
 5. Delegar com briefing completo: objetivo, IDs, arquivos, critério de pronto, decisões já tomadas e o que não fazer.
 6. Conferir: relatório de agente não é prova. Pedir evidência; quem confere não é quem construiu.
 7. Registrar cada correção do autor como regra escrita (R27) e levar ao briefing seguinte.
-8. Fechar: atualizar a situação dos IDs, registrar decisões, deixar o repositório em dia pela skill `publicar` (R26) e dizer o que falta.
+8. Numerar os itens do pedido no começo e, antes de responder, acionar o auditor-de-governanca (R28).
+9. Fechar: atualizar a situação dos IDs, registrar decisões, deixar o repositório em dia pela skill `publicar` (R26) e dizer o que falta.
 
 ## Critérios de aceite
 

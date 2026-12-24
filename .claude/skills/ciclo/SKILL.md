@@ -15,3 +15,5 @@ Pedido: $ARGUMENTS
 7. **auditor-da-ajuda**: cobertura da Central de Ajuda (R21). Falta é corrigida antes de seguir.
 8. No fim de cada visão, **teste-usuario-novo**. Depois, **guardiao-do-case**: veredito. Atualizar a situação em `docs/case/requisitos.md`.
 9. **release**: skill `publicar` (R26). Atualizar o protótipo publicado só com autorização.
+
+**Fechamento obrigatório (R28):** antes de dizer que terminou, o **auditor-de-governanca** confere cada item pedido. O que ficar parcial é dito como parcial.
