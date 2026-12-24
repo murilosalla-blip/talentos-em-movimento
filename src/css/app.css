@@ -2669,3 +2669,18 @@ html body main:has(.cab-pagina > a.aj-q) .o-zoom > a.aj-q { display:none !import
 /* tablet: os filtros dividem a linha */
 @media (min-width:621px) and (max-width:900px) { html body main .lt-barra { display:flex; flex-wrap:nowrap; gap:10px; } html body main .lt-barra .lt-f { flex:1 1 0; min-width:0; } html body main .lt-barra .lt-f select, html body main .lt-barra .lt-f input { width:100% !important; min-width:0 !important; max-width:none !important; } }
 html body main:has(.cab-pagina > a.aj-q) .o-barra > a.aj-q { display:none !important; }
+
+/* Pendências aos poucos; competências em linhas compactas */
+html body main ul.lt-itens.pend > li.lt-depois { display:none !important; }
+.lt-mais-pend { align-self:center; margin:12px auto 0; display:block; }
+@media (min-width:901px) { html body main .lt-pagina section[id^="pf-dv-"] .dv-tabela td, html body main .lt-pagina section[id^="pf-dv-"] .dv-tabela th { padding-top:6px; padding-bottom:6px; } html body main .lt-pagina section[id^="pf-dv-"] .dv-tabela .dv-vazio { display:none; } }
+
+/* alerta: a bolinha avança 5px sobre o canto superior direito, igual às abas, em qualquer componente */
+html body main .lt-com-canto { overflow:visible !important; }
+html body main .lt-com-canto > .lt-bola.lt-bola-c,
+html body main section.lt-bloco-alerta > .lt-bola.lt-bola-c,
+html body main .lt-quadro .lt-grupo-p.lt-com-canto > .lt-bola.lt-bola-c,
+html body main .pf-bloco h2 .lt-ponto, html body main .pf-bloco h2 .lt-bola,
+html body main .vv-marcos i.n { top:-5px !important; right:-5px !important; }
+/* lista com item alertado ganha folga para a bolinha não ser cortada */
+html body main ul:has(> li.lt-com-canto), html body main div:has(> ul > li.lt-com-canto) { padding-top:6px; padding-right:6px; }
