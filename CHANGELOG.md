@@ -7,6 +7,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 - O líder cria e edita a vaga com os mesmos campos que o colaborador lê; o que propõe fica aguardando aceite.
 - Plano de ação por competência (também para o colaborador), agenda do time, horas extras e custo estimado.
 - Pendências em bolinha nos menus das duas visões.
+- O colaborador aceita ou recusa, com motivo, o que a liderança propõe; pode pedir outro horário de entrevista.
 
 ## 24/12/2026 · Meu time reescrito (mockup)
 - Menus iguais aos do colaborador: Resumo, Vagas, Pessoas, Desenvolvimento e Gestão do tempo, cada um com o que aguarda aprovação e o que já foi resolvido.

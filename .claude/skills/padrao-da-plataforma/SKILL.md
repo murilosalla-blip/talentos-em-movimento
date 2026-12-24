@@ -93,7 +93,7 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 
 **Paridade entre visões**
 - **Tudo o que o colaborador lê, alguém preenche**: a visão de quem lidera ou administra tem o campo correspondente, com a mesma estrutura (ex.: a vaga).
-- Tudo o que o líder envia chega ao colaborador, que responde; o líder vê a situação ("Aguardando o time").
+- Tudo o que o líder envia chega ao colaborador, que aceita ou recusa **com motivo**; o líder vê a situação ("Aguardando o time").
 - Melhoria de usabilidade vale para **todas as visões** onde couber.
 - Os menus de "Meu time" espelham os do colaborador, com o acréscimo de enxergar o time e cada pessoa (ex.: Gestão do tempo com agenda coletiva, individual e custo de hora extra).
 

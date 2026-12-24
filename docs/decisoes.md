@@ -44,3 +44,6 @@ O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vinda
 ## Aprovar um candidato encerra a vaga
 
 Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do autor, 24/12/2026). Vale para a visão do líder, ainda em mockup.
+
+## Proposta da liderança pode ser recusada (24/12/2026)
+O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede outro horário de entrevista. A recusa exige motivo; a liderança vê, propõe outra ou arquiva. Visão em mockup.
