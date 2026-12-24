@@ -118,5 +118,7 @@
   document.querySelectorAll('.lt-idi-l li, .lt-ficha li').forEach((li) => { if (visivel(li) && /não informou?|não informado/i.test(li.textContent) && /(básico|intermediário|avançado|fluente)/i.test(li.textContent) && !/pede/i.test(li.textContent)) achados.push('nível sem dizer de quem é: ' + li.textContent.trim().slice(0, 50)); });
   // 31. blocos lado a lado que se comparam têm título cada um
   document.querySelectorAll('.lt-vaga-duas').forEach((g) => { [...g.children].forEach((c) => { const p = c.querySelector('section'); if (p && visivel(p) && !p.querySelector(':scope > .lt-tit:first-child, :scope > h2:first-child, :scope > h3:first-child')) achados.push('bloco sem título numa comparação: ' + p.textContent.trim().slice(0, 40)); }); });
+  // 32. o perfil do time usa o mesmo cabeçalho, com o time todo ou com uma pessoa
+  if (document.querySelector('[data-id="time:pessoas"][aria-pressed="true"]') && document.querySelector('.lt-vista-txt select') && !document.querySelector('main .lt-voltar') && !document.querySelector('main .pf-topo .lt-vista-txt select')) achados.push('perfil do time fora do cabeçalho padrão');
   return [...new Set(achados)];
 })();

@@ -39,6 +39,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 | Bloco com título | `pfBloco` (ficha) ou `.painel` com título |
 | Lista de campos | `pfFichas` |
 | Cabeçalho de pessoa | `pfCabecalho`, com cargo atual e próximo passo junto do nome |
+| Cabeçalho do time todo | o mesmo de pessoa, com a lista no lugar do nome e sem a faixa de cargo e próximo passo |
 | Calendário | o do "Meu mês", com a mesma legenda |
 | Detalhe de vaga | `detalheVaga`, igual para qualquer papel |
 | Filtros | lado a lado, rótulo acima e à esquerda |
