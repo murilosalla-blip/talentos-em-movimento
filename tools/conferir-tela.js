@@ -82,5 +82,9 @@
   document.querySelectorAll('.lt-bola, .lt-ponto, .contador').forEach((b) => { if (!visivel(b)) return; const r = b.getBoundingClientRect(); for (let p = b.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.overflowY === 'visible' && s.overflowX === 'visible') continue; const q = p.getBoundingClientRect(); if (r.top < q.top - 0.5 && r.bottom > q.top) { achados.push('bolinha cortada: ' + onde(b)); } break; } });
   // 23. botões irmãos ficam lado a lado quando há largura
   document.querySelectorAll('main .lt-botoes').forEach((g) => { const b = [...g.querySelectorAll(':scope > button')].filter(visivel); if (b.length === 2 && g.getBoundingClientRect().width > 500) { const x = b[0].getBoundingClientRect(), y = b[1].getBoundingClientRect(); if (y.top >= x.bottom - 2) achados.push('botões empilhados com espaço sobrando: ' + b[0].textContent.trim()); } });
+  // 24. o seletor no lugar do nome tem a cara do nome, não de um botão grande
+  document.querySelectorAll('.pf-topo .lt-pick-b').forEach((b) => { if (!visivel(b)) return; const s = getComputedStyle(b); if (parseFloat(s.borderTopWidth) > 0 || b.getBoundingClientRect().height > parseFloat(s.fontSize) * 1.8) achados.push('nome do perfil fora do padrão do colaborador'); });
+  // 25. grade de cartões não pode usar só uma fatia da largura
+  document.querySelectorAll('main .dv-grade, main .lt-grade').forEach((g) => { if (!visivel(g)) return; const f = [...g.children].filter(visivel); if (f.length > 1 && g.parentElement.getBoundingClientRect().width > 700 && Math.max(...f.map((c) => c.getBoundingClientRect().right)) - g.getBoundingClientRect().left < g.parentElement.getBoundingClientRect().width * 0.55) achados.push('cartões espremidos numa fatia da tela'); });
   return [...new Set(achados)];
 })();
