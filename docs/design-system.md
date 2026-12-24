@@ -67,7 +67,9 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - Nada fica preso enquanto a página rola, a não ser as abas.
 - Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
 - Controles que cabem na mesma linha ficam na mesma linha; filtro ou botão sozinho tem a largura do que mostra, nunca a linha inteira.
-- **Alerta em três níveis:** a bolinha do menu soma as subabas; a da subaba conta os itens; dentro da tela, o ponto laranja vai **no próprio item que já existe**. Nunca criar caixa ou bloco só para carregar o alerta. Com uma pessoa escolhida, a tela fala só dela.
+- **Alerta:** sempre a mesma bolinha laranja **com número**, no **canto superior direito** do que ela sinaliza (menu, aba, seletor, cartão ou item), como no iPhone. Nunca um ponto sem número, nunca ao lado do título, nunca uma caixa criada para carregá-la. O número do menu soma o das abas, que somam o dos itens. Com uma pessoa escolhida, conta só o que é dela.
+- **Visão do time usa a largura:** um quadro por pessoa, lado a lado, com os itens em linhas curtas e o detalhe a um clique. Nunca uma pessoa por linha com o resto da tela vazio.
+- **Ajuda ("?"):** colada ao título que ela explica; uma por assunto; a da tela fica ao lado do título da página. Nunca sozinha numa linha nem longe do que explica.
 - O que não abre nada não parece botão.
 - Ação sobre uma pessoa ou objeto fica no cabeçalho dele. Blocos de acompanhamento (etapas, histórico) só mostram, sem botões de ação.
 - Aviso sobre várias coisas leva à lista, para a pessoa escolher; aviso sobre uma coisa leva direto a ela.

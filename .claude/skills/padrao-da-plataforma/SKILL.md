@@ -211,3 +211,7 @@ Depois de confirmar, editar ou registrar algo, recarregue sem fechar o que estav
 ## Alerta sem componente novo (lição do autor)
 
 Para chamar atenção, marque o que já existe com o ponto laranja. Não crie caixa dentro de caixa nem seção nova para isso. Com uma pessoa selecionada, nada sobre outras pessoas.
+
+## Alerta: um só desenho (lição do autor, repetida)
+
+Bolinha laranja com número no canto superior direito. Antes de criar qualquer sinal visual, procure o que já existe na plataforma e use igual. Não inventar variação.

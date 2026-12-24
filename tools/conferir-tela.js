@@ -142,12 +142,20 @@
   // 39. filtro ou botão não ocupa a linha inteira no computador
   if (document.documentElement.clientWidth > 900) document.querySelectorAll('main select, main button.mini, main button.sec').forEach((e) => { if (!visivel(e) || e.closest('.tp-cal, .seg, ul, table, li, .lt-pick-l, .v-lista')) return; const w = e.getBoundingClientRect().width; if (w > 480) achados.push('filtro ou botão esticado na linha: ' + (e.textContent.trim().slice(0, 30) || e.tagName)); });
   // 40. a bolinha leva a um item que já está na tela (sem bloco a mais)
-  const sa = document.querySelector('.lt-partes button[aria-pressed="true"] .lt-bola'); if (sa && !document.querySelector('main .lt-voltar') && ![...document.querySelectorAll('main .lt-ponto-a')].some(visivel)) achados.push('bolinha sem item marcado na tela: ' + sa.closest('button').textContent.trim());
+  const sa = document.querySelector('.lt-partes button[aria-pressed="true"] .lt-bola'); if (sa && !document.querySelector('main .lt-voltar') && ![...document.querySelectorAll('main .lt-bola-c, main .dv-sub .lt-bola, main [data-lt="tm"] .lt-bola')].some(visivel)) achados.push('bolinha sem item marcado na tela: ' + sa.closest('button').textContent.trim());
   if (document.querySelector('.lt-esperam')) achados.push('caixa criada só para carregar alerta');
   // 41. no Meu time, sempre se sabe o que está sendo visto
   if (document.querySelector('.lt-cab-pag') && !document.querySelector('.lt-visao')) achados.push('Meu time sem dizer qual visão está aberta');
   // 42. de quem não é do time direto não se diz a nota; 43. indicador não herda explicação de outro assunto
   if (/fora do seu time[^.]*\bnota \d/i.test(document.body.innerText)) achados.push('nota de quem não é do time direto aparece');
   document.querySelectorAll('.tp-kpi').forEach((k) => { const t = k.querySelector('small')?.textContent || ''; if (!/f[ée]rias/i.test(t) && [k, ...k.querySelectorAll('[data-dica]')].some((e) => /f[ée]rias que você/i.test(e.getAttribute('data-dica') || ''))) achados.push('indicador com explicação de férias: ' + t); });
+  // 44. grade do time não empilha uma pessoa por linha com largura sobrando
+  document.querySelectorAll('main .lt-grupos, main .lt-grade, main .lt-desemp').forEach((g) => { if (!visivel(g) || document.documentElement.clientWidth < 1100) return; const f = [...g.children].filter(visivel); if (f.length >= 4 && new Set(f.map((c) => Math.round(c.getBoundingClientRect().left))).size === 1) achados.push('cartões um embaixo do outro com largura sobrando'); });
+  // 45. alerta é sempre a bolinha numerada no canto; ponto solto não existe
+  if ([...document.querySelectorAll('main .lt-ponto-a')].some(visivel)) achados.push('ponto de alerta sem número');
+  // 46. o "?" fica junto do que explica, nunca sozinho numa linha
+  document.querySelectorAll('main a.aj-q').forEach((a) => { if (!visivel(a)) return; const p = a.parentElement; if (p.matches('h1, h2, h3, h4, .lt-tit, .cab-painel, .tp-kpi, label, small') || a.classList.contains('lt-ajuda-titulo')) return; const x = a.previousElementSibling; if (!x || !visivel(x) || a.getBoundingClientRect().left - x.getBoundingClientRect().right > 24 || Math.abs(a.getBoundingClientRect().top - x.getBoundingClientRect().top) > 24) achados.push('botão de ajuda solto: ' + onde(a)); });
+  // 47. Meu time sempre tem a ajuda da tela
+  if (document.querySelector('main .lt-pagina') && !document.querySelector('main .cab-pagina a.aj-q')) achados.push('Meu time sem o botão de ajuda');
   return [...new Set(achados)];
 })();
