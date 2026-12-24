@@ -31,21 +31,22 @@ Fim de qualquer entrega que responda a um pedido do autor, e quando ele cobrar a
 
 1. Numerar cada pedido, um item por exigência; não juntar dois num só.
 2. Conferir a tela contra docs/design-system.md e reprovar o que fugir (R32).
-3. Rodar tools/conferir-voltar.js nas telas com detalhe: cada Voltar tem de cair na tela anterior, no mesmo estado.
-4. Reprovar linhas empilhadas no mesmo cartão que não comecem na mesma borda esquerda; a trava 27 de tools/conferir-tela.js mede isso.
-5. Comparar lado a lado com a tela do colaborador: layout diferente para o mesmo padrão reprova (R31).
-6. Exigir no resumo final a lista item a item com pedido, feito e situação (R30).
-7. Conferir na tela, clicando, em computador e celular; código lido não é evidência.
-8. Quando o pedido for paridade, abrir a tela do colaborador e a correspondente lado a lado, inclusive no estado inicial, sem escolher pessoa.
-9. Marcar cada item como atendido, parcial ou não atendido.
-10. Listar o que aparece na tela e não foi pedido (seção, filtro, controle, alerta): cada um reprova até o autor aprovar (R02).
-11. Assunto novo sem referências anotadas em `docs/referencias.md` reprova (R29); refinamento não exige pesquisa nova.
-12. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
-13. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
-14. Repetir depois das correções só o que não passou.
-15. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
-16. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
-17. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
+3. Abrir um bloco, agir de dentro dele e conferir que a tela fica como a pessoa deixou: aberto continua aberto, na mesma altura.
+4. Rodar tools/conferir-voltar.js nas telas com detalhe: cada Voltar tem de cair na tela anterior, no mesmo estado.
+5. Reprovar linhas empilhadas no mesmo cartão que não comecem na mesma borda esquerda; a trava 27 de tools/conferir-tela.js mede isso.
+6. Comparar lado a lado com a tela do colaborador: layout diferente para o mesmo padrão reprova (R31).
+7. Exigir no resumo final a lista item a item com pedido, feito e situação (R30).
+8. Conferir na tela, clicando, em computador e celular; código lido não é evidência.
+9. Quando o pedido for paridade, abrir a tela do colaborador e a correspondente lado a lado, inclusive no estado inicial, sem escolher pessoa.
+10. Marcar cada item como atendido, parcial ou não atendido.
+11. Listar o que aparece na tela e não foi pedido (seção, filtro, controle, alerta): cada um reprova até o autor aprovar (R02).
+12. Assunto novo sem referências anotadas em `docs/referencias.md` reprova (R29); refinamento não exige pesquisa nova.
+13. Rodar `tools/conferir-tela.js` em cada tela e largura antes de olhar à mão.
+14. Para cada erro repetido, exigir a trava que impede a volta: teste, conferência automática, critério de agente ou regra; sem trava, o item fica em aberto.
+15. Repetir depois das correções só o que não passou.
+16. Governança: para cada correção ou preferência do autor, achar onde virou regra, skill ou agente (R27); o que não virou, listar.
+17. Governança: regra, skill ou agente que falta para o tipo de trabalho pedido é apontado, com o nome proposto.
+18. Governança: documentos, decisões, histórico de versões, matriz e GitHub aderentes, com validador e testes sem erro (R26).
 
 ## Critérios de aceite
 

@@ -203,3 +203,7 @@ Use o menor sinal que resolve: para abrir e fechar, uma seta ao lado do nome, n�
 ## Voltar (lição do autor)
 
 Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes de entregar qualquer tela de detalhe, rodar `tools/conferir-voltar.js` com três níveis; uma falha reprova.
+
+## A tela fica como a pessoa deixou (lição do autor)
+
+Depois de confirmar, editar ou registrar algo, recarregue sem fechar o que estava aberto nem mudar a altura da página. Testar: abrir um bloco, fazer a ação de dentro dele e conferir que continua aberto.
