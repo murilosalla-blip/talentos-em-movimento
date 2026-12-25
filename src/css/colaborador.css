@@ -2912,5 +2912,4 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 .mural .mural-pausa, .gaveta .mural .mural-pausa { position:absolute; left:2px; bottom:-6px; width:30px; height:30px; min-height:0; min-width:0; padding:0; display:grid; place-items:center; background:transparent; border:0; border-left:0; color:var(--texto2); cursor:pointer; z-index:1; }
 .mural .mural-pausa svg { width:12px; height:12px; fill:currentColor; stroke:none; }
 .mural .mural-pausa:hover { color:#B3240C; background:transparent; }
-.mural.pausado li { animation:none; opacity:0; } .mural.pausado li.atual { opacity:1; transform:none; }
-.mural.pausado li::after, .mural.pausado li i, .mural.pausado li::before { animation:none; }
+.mural.pausado li, .mural.pausado li::after, .mural.pausado li::before, .mural.pausado li i { animation-play-state:paused; }

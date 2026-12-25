@@ -77,29 +77,35 @@
     var antes = b.textContent; b.setAttribute('data-confirma', '1'); b.textContent = 'Confirmar exclusão'; b.classList.add('confirmando');
     setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
   }, true);
-  // a pausa vale só para a sessão: sair ou recarregar volta a rodar
+  // um só relógio para o mural: a tela redesenhada continua do mesmo ponto e a pausa congela onde está.
+  // A pausa vale só para a sessão: sair ou recarregar volta a rodar.
   var MURAL_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
   var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+  function muralRelogio() { return window.muralEstado || (window.muralEstado = { parado: false, desde: Date.now(), ponto: 0 }); }
   function htmlMural(classe) {
     var lista = D.base.recados || [], n = lista.length; if (!n) return '';
-    var m = window.muralEstado || { parado: false, atual: 0 };
+    var m = muralRelogio(), ciclo = n * 6, passou = (m.parado ? m.ponto : (Date.now() - m.desde) / 1000) % ciclo;
     return '<section class="mural ' + classe + (m.parado ? ' pausado' : '') + '" aria-label="Recados da empresa"><h2>📣 Recados</h2><div class="mural-caixa"><ul>' + lista.map(function (r, i) {
-      return '<li' + (i === m.atual ? ' class="atual"' : '') + ' style="animation-delay:' + ((i - m.atual + n) % n) * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
+      // atraso negativo: a animação já começa no ponto em que o relógio está
+      var atraso = ((i * 6 - passou) % ciclo + ciclo) % ciclo - ciclo;
+      return '<li style="animation-delay:' + atraso.toFixed(2) + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
     }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mural="pausa"]'); if (!b) return;
-    var clicado = b.closest('.mural'), itens = [].slice.call(clicado.querySelectorAll('li')), m = window.muralEstado || { parado: false, atual: 0 };
-    if (!m.parado) {
-      var maior = -1;
-      itens.forEach(function (li, i) { var o = Number(getComputedStyle(li).opacity); if (o > maior) { maior = o; m.atual = i; } });
+    var m = muralRelogio();
+    if (m.parado) m.desde = Date.now() - m.ponto * 1000;
+    else {
+      // o ponto vem da própria animação em tela, para o mural não pular ao ser redesenhado
+      var li = b.closest('.mural').querySelector('li'), an = li && li.getAnimations ? li.getAnimations()[0] : null;
+      m.ponto = an ? (an.currentTime - an.effect.getTiming().delay) / 1000 : (Date.now() - m.desde) / 1000;
     }
-    m.parado = !m.parado; window.muralEstado = m;
+    m.parado = !m.parado;
+    // nada é redesenhado: só para ou solta a animação que está na tela
     [].forEach.call(document.querySelectorAll('.mural'), function (s) {
-      var foco = s.contains(document.activeElement), novo = document.createElement('div');
-      novo.innerHTML = htmlMural(s.className.split(' ').filter(function (c) { return c !== 'mural' && c !== 'pausado'; }).join(' '));
-      s.replaceWith(novo.firstChild);
-      if (foco) { var x = document.querySelector('.mural [data-mural="pausa"]'); if (x) x.focus({ preventScroll: true }); }
+      s.classList.toggle('pausado', m.parado);
+      var x = s.querySelector('[data-mural="pausa"]'); if (!x) return;
+      x.setAttribute('aria-pressed', m.parado); x.setAttribute('aria-label', m.parado ? 'Continuar os recados' : 'Pausar os recados'); x.innerHTML = m.parado ? MURAL_TOCA : MURAL_PAUSA;
     });
   });
   window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });

@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- A pausa do mural congela o recado e a barra; o play segue do mesmo ponto.
+
 - Coerência entre perfis: pedido devolvido aparece no sino, o reenvio segue as regras do pedido novo, ausência devolvida não conta como fora e o convite não é contado duas vezes.
 
 - Privacidade: a liderança deixa de ver candidatura do time que não foi informada e não chegou à entrevista.
