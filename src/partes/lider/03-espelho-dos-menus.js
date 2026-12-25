@@ -410,7 +410,7 @@
     }).join('');
     TP.semana = antes;
     var nav = '<div class="lt-nav">' + ltBotao('dia', '-1', '‹', 'sec mini', 'Dia anterior') + '<b>' + TP_DIAS[D.diaSemana(dia)] + ', ' + ltDm(dia) + '</b>' + ltBotao('dia', '1', '›', 'sec mini', 'Próximo dia') + '</div>';
-    return kpis + '<section class="painel pf-bloco tp-semana"><div class="lt-tit"><h3>Dia do time</h3>' + nav + ltAjuda() + '</div>' + escala + linhas + '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul></section>';
+    return kpis + '<section class="painel pf-bloco tp-semana"><div class="lt-tit"><h3>Dia do time</h3>' + nav + ltAjuda() + '</div>' + escala + linhas + '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-almoco">Almoço</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul></section>';
   }
 
   // Perfil: o cabeçalho do perfil do colaborador, um por pessoa

@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'colaborador') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v28';
+  var CHAVE = 'talentos-v29';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -1779,7 +1779,7 @@
     if (D.feriados[d]) return t + 'Feriado: ' + D.feriados[d];
     if (x.marcas) {
       var m = x.marcas, marcas = tpMarcasTexto(m);
-      return t + marcas + ' · ' + (x.aberto ? 'dia em aberto' : tpHoras(x.feito) + (x.saldo > 0 ? ', ' + tpHoras(x.saldo) + ' de hora extra' : x.saldo < 0 ? ', faltaram ' + tpHoras(-x.saldo) : ', jornada completa'));
+      return t + marcas + (m[1] && m[2] ? ' · almoço de ' + tpHoras(tpMin(m[2]) - tpMin(m[1])) : '') + ' · ' + (x.aberto ? 'dia em aberto' : tpHoras(x.feito) + (x.saldo > 0 ? ', ' + tpHoras(x.saldo) + ' de hora extra' : x.saldo < 0 ? ', faltaram ' + tpHoras(-x.saldo) : ', jornada completa'));
     }
     return t + (D.diaSemana(d) % 6 ? (d > D.HOJE ? 'Dia útil ainda por vir' : 'Sem marcações') : 'Fim de semana');
   }
@@ -1806,15 +1806,17 @@
       if (x.marcas) {
         var m = x.marcas, ultimo = m[3] || (x.aberto ? '' : m[1]), fim = m[3] || m[2], limite = ultimo && x.saldo > 0 ? pos(ultimo) - x.saldo / 840 * 100 : null;
         trilho = (m[0] ? tpBloco('bloco', pos(m[0]), pos(m[1]) - pos(m[0]), 'Manhã: ' + m[0] + ' às ' + m[1] + ' (' + tpHoras(tpMin(m[1]) - tpMin(m[0])) + ')') : '') + (m[3] ? tpBloco('bloco', pos(m[2]), pos(fim) - pos(m[2]), 'Tarde: ' + m[2] + ' às ' + m[3] + ' (' + tpHoras(tpMin(m[3]) - tpMin(m[2])) + ')') : m[2] ? tpBloco('bloco aberto', pos(m[2]), 6, 'Em aberto desde ' + m[2]) : '') +
+          (m[1] && m[2] ? tpBloco('bloco almoco', pos(m[1]), pos(m[2]) - pos(m[1]), 'Almoço: ' + m[1] + ' às ' + m[2] + ' (' + tpHoras(tpMin(m[2]) - tpMin(m[1])) + ')') : '') +
           (limite !== null ? tpBloco('bloco extra', limite, pos(ultimo) - limite, 'Hora extra: ' + tpHoras(x.saldo) + ', até ' + ultimo) : '');
       } else if (a) trilho = '<span class="faixa ' + a.tipo + '"' + dica(TP_TIPOS[a.tipo] + ': ' + data(a.inicio) + ' a ' + data(a.fim) + ' · ' + TP_STATUS[a.status]) + '>' + TP_TIPOS[a.tipo] + (a.status !== 'aprovada' ? ' · ' + TP_STATUS[a.status] : '') + '</span>';
       else if (D.feriados[d]) trilho = '<span class="faixa feriado"' + dica('Feriado nacional: ' + D.feriados[d]) + '>Feriado · ' + D.feriados[d] + '</span>';
+      var almoco = x.marcas && x.marcas[1] && x.marcas[2] ? '<small class="tp-almoco">almoço ' + tpHoras(tpMin(x.marcas[2]) - tpMin(x.marcas[1])) + '</small>' : '';
       var total = x.marcas ? (x.aberto ? '<b>Em aberto</b>' : '<b>' + tpHoras(x.feito) + '</b>' + (x.saldo ? '<em class="' + (x.saldo < 0 ? 'neg' : 'pos') + '">' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) + '</em>' : '')) : '';
-      return '<button type="button" class="tp-dia' + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '><span class="tp-rotulo">' + TP_DIAS[D.diaSemana(d)] + ' <small>' + d.slice(8) + '/' + d.slice(5, 7) + '</small></span><span class="tp-trilho">' + trilho + '</span><span class="tp-total">' + total + '</span></button>';
+      return '<button type="button" class="tp-dia' + (d === D.HOJE ? ' hoje' : '') + '" data-acao="tp-dia" data-id="' + d + '"' + dica(tpExplica(p, d)) + '><span class="tp-rotulo">' + TP_DIAS[D.diaSemana(d)] + ' <small>' + d.slice(8) + '/' + d.slice(5, 7) + '</small></span><span class="tp-trilho">' + trilho + '</span><span class="tp-total">' + total + almoco + '</span></button>';
     }).join('');
     var semana = pfBloco('tp-semana', 'Minha semana', tpNav('tp-semana', -7, 7, data(seg).slice(0, 5) + ' a ' + data(D.diaMais(seg, 6)).slice(0, 5), 'Semana anterior', 'Próxima semana', 'tp-escolher-semana', 'Escolher ano, mês e semana') + (modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-ajuste" data-id="">+ Lançar horas</button>'),
       '<div class="tp-escala"><span></span><span class="tp-horas">' + ['07h', '09h', '11h', '13h', '15h', '17h', '19h', '21h'].map(function (h) { return '<i>' + h + '</i>'; }).join('') + '</span><span></span></div>' + linhas +
-      '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
+      '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-almoco">Almoço</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul>');
     /* calendário do mês */
     var cm = TP.mes || mes, primeiro = cm + '-01', inicio = D.diaMais(primeiro, -D.diaSemana(primeiro)), celulas = '';
     for (var d = inicio, n = 0; n < 42; n++, d = D.diaMais(d, 1)) {

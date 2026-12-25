@@ -2727,3 +2727,10 @@ html body main .cab-painel[aria-expanded="false"] .tp-nav { display:none !import
 .om-botao-mais { position:relative; }
 /* a bolinha avança 5 px sobre a borda do bloco sem ser cortada */
 html body main .pf-pagina { padding-right:8px; margin-right:-8px; }
+/* intervalo de almoço na linha do tempo */
+.tp-trilho .bloco.almoco { background:#8FD3C6; top:7px; bottom:7px; }
+.tp-legenda li.l-almoco { --c:#8FD3C6; }
+.tp-total .tp-almoco { display:block; font-size:11px; font-weight:400; color:var(--texto2); white-space:nowrap; }
+@media (max-width:620px) { .tp-total .tp-almoco { font-size:10px; } }
+.tp-total b { white-space:nowrap; }
+@media (min-width:621px) and (max-width:900px) { html body main #pf-tp-semana [data-acao="tp-ajuste"] { flex:0 0 auto; } }

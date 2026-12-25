@@ -3,7 +3,7 @@
    Trocar de perfil recarrega a página, para nada de uma visão continuar ligado na outra. */
 (function () {
   'use strict';
-  var CHAVE = 'talentos-v28', PASSAGEM = 'talentos:', D = window.Dados;
+  var CHAVE = 'talentos-v29', PASSAGEM = 'talentos:', D = window.Dados;
 
   // o que ficou guardado; sem armazenamento, o estado atravessa a recarga pelo nome da janela
   function ler(chave) {
