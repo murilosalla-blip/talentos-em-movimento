@@ -46,7 +46,7 @@ foreach ($a in $arquivos) {
   if ($a -notmatch '\.(md|js|html|css|ps1|yml|json)$') { continue }
   $t = Ler (Join-Path $raiz $a)
   foreach ($m in [regex]::Matches($t, '[\w.+-]+@[\w-]+(\.[\w-]+)+')) { if ($m.Value -notmatch '\.(example|test)$') { $erros.Add("${a}: e-mail real") } }
-  if ($a -ne 'tools/validar.ps1' -and $t -match '[A-Z]:\\(Users|Documentos)\\') { $erros.Add("${a}: caminho do computador do autor") }
+  if ($a -ne 'tools/validar.ps1' -and $t -match '[A-Z]:\\(Users|Documentos)\\') { $erros.Add("${a}: caminho de computador pessoal") }
 }
 
 foreach ($a in $arquivos | Where-Object { $_ -match '\.md$' -and (Test-Path -LiteralPath (Join-Path $raiz $_)) }) {

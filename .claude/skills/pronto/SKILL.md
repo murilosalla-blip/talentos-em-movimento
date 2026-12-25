@@ -13,5 +13,5 @@ Responder com evidência, item por item. Um "não" significa que não está pron
 - [ ] auditor-da-ajuda sem item faltando (R21)
 - [ ] guardiao-do-case aprovou os IDs
 - [ ] Sem repetição de informação, sem caminho sem saída, ida e volta conferidas
-- [ ] O que foi decidido sem pedido está listado para o autor
+- [ ] O que foi decidido sem pedido está listado para o responsável pelo produto
 - [ ] Data e hora registradas

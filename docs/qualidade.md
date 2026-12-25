@@ -1,6 +1,6 @@
 # Qualidade: como é conferida e o que ela já encontrou
 
-Regra central: **quem constrói não aprova o próprio trabalho.** A conferência é feita por testes automáticos, por agentes independentes que não editam código e pelo uso do autor.
+Regra central: **quem constrói não aprova o próprio trabalho.** A conferência é feita por testes automáticos, por agentes independentes que não editam código e pelo uso do responsável pelo produto.
 
 ## Camadas
 
@@ -9,14 +9,14 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | Testes das regras | matching, alcance, dados e a ausência de viés | a cada mudança e na CI |
 | `tools/validar.ps1` | agentes completos, matriz íntegra, links válidos, nada sensível | a cada mudança e na CI |
 | Agentes independentes | defeito, padrão visual, privacidade, ajuda, cobertura do case | quando a área do agente mudou (R24) |
-| Autor | decisão, gosto e prioridade | antes de aplicar qualquer desenho (R05) |
+| Responsável pelo produto | decisão, gosto e prioridade | antes de aplicar qualquer desenho (R05) |
 
 ## Rodadas independentes registradas
 
 | Data | Agente | Veredito e achados | O que aconteceu depois |
 |---|---|---|---|
-| 23/12 | guardião do case | **reprovou** a visão do colaborador; dois erros de cálculo e cadastro | erros corrigidos; lacunas levadas ao autor |
-| 23/12 | privacidade e viés | protegidos fora do cálculo; quatro problemas de exposição | tabela "Quem vê o quê" completada; demais decididos pelo autor |
+| 23/12 | guardião do case | **reprovou** a visão do colaborador; dois erros de cálculo e cadastro | erros corrigidos; lacunas levadas ao responsável pelo produto |
+| 23/12 | privacidade e viés | protegidos fora do cálculo; quatro problemas de exposição | tabela "Quem vê o quê" completada; demais decididos pelo responsável pelo produto |
 | 23/12 | usuário de primeira viagem | 7 tarefas cumpridas, 8 problemas | contradição na candidatura corrigida |
 | 23/12 | auditor da ajuda | 48% dos itens cobertos corretamente | artigos corrigidos e criados; cobertura não medida de novo |
 | 23/12 | QA | sem erro de console nem caminho sem saída; 3 defeitos | corrigidos |
@@ -25,13 +25,13 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | 24/12 | avaliador externo do repositório (agente sem participação na construção) | 49/100 pelo que existe hoje; 15 achados | erros factuais corrigidos; o que falta está no README |
 | 24/12 | revisor de UX (criação e decisões do líder) | **não passou**; 8 erros e 2 sugestões | erros corrigidos no mockup |
 | 24/12 | revisor de UX (Meu time reescrito) | **não passou**; 10 achados | corrigidos no mockup; sem nova rodada independente |
-| 24/12 | revisor de UX (Meu time: ver, detalhar, paridade) | **não passou**; 10 achados | corrigidos no mockup, menos recusar proposta (decisão do autor) |
-| 24/12 | revisor de UX (17 pedidos do autor) | **não passou**; 8 defeitos | corrigidos e testados por quem construiu; sem nova rodada independente |
+| 24/12 | revisor de UX (Meu time: ver, detalhar, paridade) | **não passou**; 10 achados | corrigidos no mockup, menos recusar proposta (decisão do responsável pelo produto) |
+| 24/12 | revisor de UX (ajustes de interface) | **não passou**; 8 defeitos | corrigidos e testados por quem construiu; sem nova rodada independente |
 | 24/12 | revisor de UX (etapas e telas do colaborador no time) | **não passou**; 8 defeitos | corrigidos e testados por quem construiu; sem nova rodada independente |
-| 24/12 | auditor de governança (32 pedidos e reauditoria) | **não passou** nas duas rodadas | defeitos corrigidos e conferidos por quem construiu; sem terceira rodada |
-| 24/12 | auditor de governança (23 pedidos) | **não passou**: 16 atendidos, 8 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
+| 24/12 | auditor de governança (ajustes e reauditoria) | **não passou** nas duas rodadas | defeitos corrigidos e conferidos por quem construiu; sem terceira rodada |
+| 24/12 | auditor de governança (rodada de ajustes) | **não passou**: 8 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
 | 24/12 | auditor de governança (layout do colaborador) | **não passou**: 9 atendidos, 4 parciais, 6 defeitos | corrigidos e conferidos por quem construiu; sem nova auditoria |
-| 24/12 | auditor de governança e UX (20 pedidos) | **não passou**: tela quebrada em Competências, processo duplicado na vaga, desalinhamentos e textos | principais corrigidos e conferidos por quem construiu; sem nova auditoria |
+| 24/12 | auditor de governança e UX (rodada de ajustes) | **não passou**: tela quebrada em Competências, processo duplicado na vaga, desalinhamentos e textos | principais corrigidos e conferidos por quem construiu; sem nova auditoria |
 | 24/12 | auditor de governança e UX (segunda rodada) | **não passou**: metas em coluna estreita, calibragem sem ação no detalhe, rótulos e alinhamentos | principais corrigidos e conferidos por quem construiu |
 | 24/12 | auditor de design system | **não passou**: texto ilegível no organograma do celular, rolagem dentro de rolagem, linhas desperdiçadas, itens desalinhados | principais corrigidos e conferidos por quem construiu |
 | 24/12 | auditor independente (perfis da área e mapa) | **não passou**: nota de quem não é do time aparecia, explicações de indicador erradas, nomes sem clique | corrigidos e conferidos por quem construiu |
@@ -39,12 +39,12 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 ## O que aprendemos
 
 - Medida automática não vê tudo: texto "dentro da caixa" pode estar feio, sobreposto ou sem hierarquia. Cada tela precisa ser olhada.
-- A primeira versão do mockup do líder foi reprovada pelo autor por não seguir o padrão visual, que não estava escrito. Virou a skill [`padrao-da-plataforma`](../.claude/skills/padrao-da-plataforma/SKILL.md) e a regra R25.
+- A primeira versão do mockup do líder foi reprovada na revisão por não seguir o padrão visual, que não estava escrito. Virou a skill [`padrao-da-plataforma`](../.claude/skills/padrao-da-plataforma/SKILL.md) e a regra R25.
 - Rodada completa de QA custa minutos e tokens; acionar só o agente cuja área mudou (R24).
 
 ## Limites conhecidos
 
-- Os agentes orientam; quem garante são os testes, o validador e a aprovação do autor.
+- Os agentes orientam; quem garante são os testes, o validador e a aprovação do responsável pelo produto.
 - Não houve teste em aparelho físico com toque.
 - Depois das últimas correções do colaborador, nem toda rodada foi repetida.
 - Os agentes ainda não têm casos de avaliação versionados nem hook que imponha os portões antes do commit.

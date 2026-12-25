@@ -39,11 +39,11 @@ Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reser
 
 ## Escolha de perfil na tela inicial e dentro do portal
 
-O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do autor, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.
+O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do responsável pelo produto, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.
 
 ## Aprovar um candidato encerra a vaga
 
-Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do autor, 24/12/2026). Vale para a visão do líder, ainda em mockup.
+Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do responsável pelo produto, 24/12/2026). Vale para a visão do líder, ainda em mockup.
 
 ## Proposta da liderança pode ser recusada (24/12/2026)
 O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede outro horário de entrevista. A recusa exige motivo; a liderança vê, propõe outra ou arquiva. Visão em mockup.
@@ -56,8 +56,8 @@ Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qu
 
 ## Visão do líder no produto como está (24/12/2026)
 
-Decisão do autor: publicar a visão do líder no estado atual e refinar depois. Consequência conhecida: o código do líder está em camadas que redefinem funções; a consolidação é o próximo trabalho técnico.
+Decisão do responsável pelo produto: publicar a visão do líder no estado atual e refinar depois. Consequência conhecida: o código do líder está em camadas que redefinem funções; a consolidação é o próximo trabalho técnico.
 
 ## Sem dívida de código antes do administrador (25/12/2026)
 
-Decisão do autor. As redefinições de funções foram eliminadas e a CI impede que voltem. O perfil de administrador deve nascer em arquivos próprios, sem redefinir funções existentes.
+Decisão do responsável pelo produto. As redefinições de funções foram eliminadas e a CI impede que voltem. O perfil de administrador deve nascer em arquivos próprios, sem redefinir funções existentes.

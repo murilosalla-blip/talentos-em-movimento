@@ -5,14 +5,14 @@
 <p align="center">
   <a href="https://github.com/murilosalla-blip/talentos-em-movimento/actions/workflows/qualidade.yml"><img src="https://github.com/murilosalla-blip/talentos-em-movimento/actions/workflows/qualidade.yml/badge.svg" alt="qualidade"></a>
   <img src="https://img.shields.io/badge/testes-75%20regras-00753A" alt="75 testes de regras">
-  <img src="https://img.shields.io/badge/agentes-18-6227EB" alt="18 agentes">
-  <img src="https://img.shields.io/badge/build-nenhum-006FD0" alt="sem etapa de build">
+  <img src="https://img.shields.io/badge/agentes-20-6227EB" alt="20 agentes">
+  <img src="https://img.shields.io/badge/depend%C3%AAncias-zero%20no%20servidor-006FD0" alt="sem servidor">
   <img src="https://img.shields.io/badge/dados-100%25%20fict%C3%ADcios-FF5A36" alt="dados fictícios">
 </p>
 
 # Talentos em Movimento
 
-**Autor:** Murilo Salla · **O que é:** case técnico para uma oportunidade na Mereo · **Situação:** em construção, atualizado em 24/12/2026
+**Autor:** Murilo Salla · **O que é:** case técnico para uma oportunidade na Mereo · **Situação:** em construção, atualizado em 25/12/2026
 
 Uma central de pessoas no estilo de rede profissional que liga cada colaborador às vagas internas, **sempre dizendo o porquê, o que falta e o próximo passo**.
 
@@ -95,10 +95,10 @@ Dezoito agentes com papel, ferramentas próprias, critério de aceite e formato 
 
 ```mermaid
 flowchart LR
-  P[Pedido do autor] --> O[orquestrador]
+  P[Pedido do responsável pelo produto] --> O[orquestrador]
   O --> G[guardião do case]
   G --> D[pesquisador e designer]
-  D --> A{autor aprova}
+  D --> A{aprovado}
   A --> B[construtores]
   B --> Q[QA · UX · privacidade · ajuda]
   Q -- achado --> B
@@ -109,16 +109,17 @@ Eles já reprovaram entregas: veja o [registro das rodadas](docs/qualidade.md#ro
 
 ## Arquitetura
 
-Página única, sem servidor, sem framework e sem build. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
+Página única, sem servidor e sem framework. O `app.js` é montado de `src/partes` por `tools/montar.ps1`, e a CI reprova se os dois divergirem. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
 
 ```
 talentos-em-movimento/
 ├── src/                  protótipo: index.html, css/, js/ (dados, matching, app)
+│   └── partes/           código-fonte: colaborador, liderança e alertas
 ├── tests/                testes das regras
-├── tools/                validar.ps1 · testar.ps1 · capturar-telas.ps1
+├── tools/                montar · validar · testar · capturar telas · conferências de tela
 ├── docs/                 regras, arquitetura, decisões, qualidade, uso de IA
 │   └── case/             matriz de requisitos e regras rígidas
-├── .claude/              18 agentes e suas skills
+├── .claude/              20 agentes e suas skills
 └── .github/workflows/    integração contínua
 ```
 
@@ -133,7 +134,7 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 ## O que falta
 
-1. Consolidar o código da visão do líder e construir a do administrador.
+1. Separar o código por perfil (colaborador, líder e administrador) e construir a visão do administrador.
 2. Documento de apoio (até 3 páginas): problema, decisões, o que ficou de fora, métricas e próximos passos.
 3. Liberar o link público, testar sem conta e em um aparelho físico.
 

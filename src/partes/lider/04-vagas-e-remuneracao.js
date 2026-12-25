@@ -1,4 +1,4 @@
-  /* ================= líder, parte 12: só o que o autor pediu ================= */
+  /* ================= líder: alinhamento de convite e remuneração ================= */
   // 1. sai a seção "Candidaturas do time" e o controle de ordem que valia para as duas colunas
   LT.ordem = 'tipo'; LT.ordemCol = { voce: 'antigo', time: 'antigo' };
   function ltResumo() {
@@ -85,7 +85,7 @@
     });
     return d.innerHTML;
   }
-  /* ================= líder, parte 13: pedidos de 24/12 à tarde ================= */
+  /* ================= líder: vagas, entrevista e extrato ================= */
   function ltHtml(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
   function ltRh() { return E.pessoas.filter(function (p) { return p.area === 'rh' && p.id !== EU; }); }
   function ltRep(v) { var r = ltRh(); return v.representante && pessoa(v.representante) ? v.representante : (v.representante = r[ltSemente(v.id) % r.length].id); }
@@ -329,7 +329,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   }
   // salários de exemplo variam dentro do grade
   if (!E.ltSalarios) { E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar(); }
-  /* ================= líder, parte 14: bônus ligado às metas e FGTS (aprovado em 24/12) =================
+  /* ================= líder: bônus ligado às metas e FGTS
    * Referência: docs/referencias.md, "Remuneração e custos". Parâmetros do bônus são de exemplo.
    */
   E.ltBonus = E.ltBonus || { alvo: 1, gatilho: 80, teto: 120 };
@@ -362,7 +362,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     desenhar();
   });
   AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Bônus simulado', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto. É simulação, não pagamento.'], ['Custo anual', 'Treze salários, um terço de férias, extras e FGTS de 8%. Não inclui INSS patronal.']); });
-  /* ================= líder, parte 15: achados da auditoria dos 32 pedidos ================= */
+  /* ================= líder: remuneração e listas ================= */
   // 1. uma camada por vez: nas janelas do time o nome é texto; perfil dentro de perfil tem volta
   function verPerfil(id) {
     if (janela.querySelector('.perfil-p') && LT.perfilAtual && LT.perfilAtual !== id && !LT.reabrindo) LT.pilha.push(['perfil', LT.perfilAtual]);
@@ -443,7 +443,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as suas metas renderiam, sem ser valor a pagar.',
     oque: ['Em Desenvolvimento > Desempenho você vê o atingimento das suas metas e o bônus simulado.'], passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.'],
     regras: [['Conta', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']], demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
-  /* ================= líder, parte 16: reauditoria ================= */
+  /* ================= líder: filtros e botões ================= */
   function ltBase(p) { return p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso && D.atingimento(m) !== null; }).reduce(function (s, m) { return s + m.peso; }, 0); }
   function ltAvisoBase(p) { var b = ltBase(p); return b && b < 100 ? 'calculado sobre ' + b + '% do peso: há meta sem lançamento' : ''; }
   var LT_CENARIO = { '80': 'Todos em 80%', '100': 'Todos em 100%', '120': 'Todos em 120%' };
@@ -541,7 +541,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     ltAcabar15();
     app.querySelectorAll('.lt-vtela .v-barra button').forEach(function (b) { if (/^Filtros/.test(b.textContent.trim())) b.remove(); });
   }
-  /* ================= líder, parte 17: 23 pedidos de 24/12 (tarde) ================= */
+  /* ================= líder: calendário, ponto e agenda ================= */
   function ltEl(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
 
   // 5 e 9. sem seção "Decisões já tomadas": o registro vive no histórico de cada coisa
@@ -766,7 +766,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   document.addEventListener('change', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-periodo')) { LT.periodo = ev.target.value; desenhar(); } });
   AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Alinhamento de convite', 'Fica no histórico do processo da vaga. Só a liderança vê, e o registro pode ser corrigido.'], ['Mérito', 'Sugestão por desempenho e posição na faixa. Percentuais de exemplo; a calibração decide.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses no cargo e até dois requisitos faltando.']); });
 
-  /* ================= líder, parte 18: achados da auditoria dos 23 ================= */
+  /* ================= líder: abas e navegação ================= */
   // 1. nada que deixe a líder deduzir o próprio nível; concordância certa
   function ltPromo(p) {
     var r = ltPromo_base(p);

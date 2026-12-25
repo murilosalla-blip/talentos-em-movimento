@@ -293,7 +293,7 @@
   function dois(n) { return (n < 10 ? '0' : '') + n; }
 
   var femininos = ['Alice', 'Bianca', 'Cecília', 'Daniela', 'Elisa', 'Fernanda', 'Gabriela', 'Heloísa', 'Isabela', 'Joana', 'Lívia', 'Manuela', 'Natália', 'Olívia', 'Patrícia', 'Raquel', 'Sabrina', 'Tatiana', 'Vanessa', 'Yasmin', 'Letícia', 'Mirela', 'Lorena', 'Débora'];
-  var masculinos = ['Arthur', 'Bernardo', 'Caio', 'Danilo', 'Eduardo', 'Fábio', 'Gustavo', 'Henrique', 'Igor', 'Jonas', 'Leonardo', 'Marcelo', 'Nicolas', 'Otávio', 'Paulo', 'Renan', 'Samuel', 'Tiago', 'Vinícius', 'William', 'Murilo', 'Cauê', 'Davi', 'Enzo'];
+  var masculinos = ['Arthur', 'Bernardo', 'Caio', 'Danilo', 'Eduardo', 'Fábio', 'Gustavo', 'Henrique', 'Igor', 'Jonas', 'Leonardo', 'Marcelo', 'Nicolas', 'Otávio', 'Paulo', 'Renan', 'Samuel', 'Tiago', 'Vinícius', 'William', 'Mateus', 'Cauê', 'Davi', 'Enzo'];
   var sobrenomes = ['Almeida', 'Barbosa', 'Cardoso', 'Dias', 'Esteves', 'Fontes', 'Guimarães', 'Lacerda', 'Macedo', 'Nogueira', 'Oliveira', 'Peixoto', 'Queiroz', 'Ramos', 'Siqueira', 'Tavares', 'Uchoa', 'Vasconcelos', 'Xavier', 'Zanetti', 'Borges', 'Coutinho', 'Meireles', 'Prates'];
   var usados = {};
   pessoas.forEach(function (p) { usados[p.nome] = true; });

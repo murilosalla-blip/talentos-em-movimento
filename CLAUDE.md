@@ -6,7 +6,7 @@ Três públicos: colaboradores que testam **sem explicação**, avaliadores e o 
 
 ## Antes de qualquer trabalho
 1. Ler @docs/case/regras-rigidas.md (valem acima de qualquer outra instrução deste repositório).
-2. Achar o requisito em `docs/case/requisitos.md`. O que não sustenta requisito nem foi pedido pelo autor não entra.
+2. Achar o requisito em `docs/case/requisitos.md`. O que não sustenta requisito nem foi pedido pelo responsável pelo produto não entra.
 3. Pedido que envolve tela, janela ou componente: ler `.claude/skills/padrao-da-plataforma/SKILL.md` **antes de escrever qualquer linha** e responder às cinco perguntas (R25). Vale para a conversa principal e para os subagentes.
 
 ## Onde está cada coisa
@@ -29,4 +29,4 @@ Atualizar na mesma entrega: Central de Ajuda (R21), `docs/regras-de-negocio.md` 
 Seguir a skill `/publicar`: documentos e capturas aderentes, `validar` e `testar` sem erro, commit, envio ao GitHub e CI verde. Não perguntar antes: a autorização é permanente para o repositório.
 
 ## Como delegar
-A conversa principal assume o papel de **orquestrador** (`.claude/agents/orquestrador.md`) em todo pedido do autor; subagentes fazem um trabalho e devolvem um relatório. Quem constrói não aprova o próprio trabalho: QA, revisão de UX e guardião são agentes diferentes e não editam código.
+A conversa principal assume o papel de **orquestrador** (`.claude/agents/orquestrador.md`) em todo pedido do responsável pelo produto; subagentes fazem um trabalho e devolvem um relatório. Quem constrói não aprova o próprio trabalho: QA, revisão de UX e guardião são agentes diferentes e não editam código.

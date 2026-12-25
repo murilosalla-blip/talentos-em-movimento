@@ -3667,7 +3667,7 @@
     if (noOrganograma && document.startViewTransition && !window.matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(desenhar);
     else desenhar();
   });
-  /* ================= líder, parte 4: "Meu time" =================
+  /* ================= líder: "Meu time"
    * R25 · referência: menus do colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão do tempo)
    * decisão: responder, acompanhar o que criou e saber o próximo passo com cada pessoa
    * cliques: "Ver" abre o resumo; decidir em 2; "Detalhar" abre tudo e volta para a origem
@@ -4523,7 +4523,7 @@
     regras: [['Quem vê o menu', 'Quem tem pelo menos uma pessoa respondendo a si. Só o time direto aparece.'], ['O que você propõe', 'PDI, meta e OKR ficam "Aguardando aceite" até a pessoa aceitar ou recusar.'], ['Recusa', 'Quem recusa escreve o motivo. Você vê em "Aguardando o time" e pode propor outra ou arquivar.'], ['Entrevista', 'A pessoa confirma ou pede outro horário, com o motivo.'], ['Plano de ação', 'Vem das notas, do PDI, do ponto e das vagas do time.'], ['Custo de hora extra', 'Estimativa: salário dividido por 220 horas, com adicional de 50%.'], ['Aprovar um candidato', 'Encerra a vaga.'], ['O que nunca pesa', 'Gênero, idade, estado civil e filhos.']],
     demo: [['c-time', '.pf-abas', 'Os menus do Meu time.']] });
 
-  /* ================= líder, parte 5: ajustes do autor sobre o v4 (redefine o que mudou) ================= */
+  /* ================= líder: aprovações, ausências e textos ================= */
   LT.pilha = []; LT.cartao = null; LT.filtro = { voce: '', time: '' }; LT.quemPdi = ''; LT.quemMeta = ''; LT.periodo = 'mes';
   E.ltMot = E.ltMot || {};
   LT_SUBS.tempo = [['agenda', 'Agenda do time'], ['pessoa', 'Por pessoa'], ['extras', 'Horas extras'], ['pedidos', 'Solicitações']];
@@ -4990,7 +4990,7 @@
     a.regras.push(['De quem é a vez', '"Sua vez" pede a sua resposta. "Vez da pessoa" espera o time.'], ['Etapas da vaga', 'Enviada, Avaliação, Entrevista, Calibragem e Resultado. O gestor da vaga avança e a pessoa acompanha.'], ['Congelar e encerrar', 'Pedem motivo, que os candidatos veem. Só a vaga encerrada por contratação não reabre; dá para copiar com novo ID.'], ['Convite', 'Quem convida avisa a liderança direta da pessoa.'], ['Horas extras', 'O motivo é informado por quem fez, no dia do ponto.']);
   });
 
-  /* ================= líder, parte 6: etapas obrigatórias, telas do colaborador no time, coerência de textos ================= */
+  /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
   ETAPA_DE.proposta = 4;
   if (LT_ATIVA.indexOf('proposta') < 0) LT_ATIVA.push('proposta');
   function ativa(c) { return c.situacao === 'proposta' || ativa_base(c); }
@@ -5267,7 +5267,7 @@
 
   // as dicas são colocadas depois do desenho: adapta quando chegam
   new MutationObserver(function () { var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como')); }).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-dica', 'aria-label'] });
-  /* ================= líder, parte 7: achados da revisão do v6 ================= */
+  /* ================= líder: coerência de textos ================= */
   // 1 e 6: proposta enviada é vez da pessoa; entrevista fica em "Suas vagas"
   function ltNaCalibragem(c) { return c.situacao === 'alinhamento' || c.situacao === 'proposta'; }
   function ltPendencias_aprovacoes3() {
@@ -5362,7 +5362,7 @@
     }, 30);
   }, true);
 
-  /* ================= líder, parte 8: Meu time espelha os menus do colaborador ================= */
+  /* ================= líder: Meu time com os mesmos menus do colaborador ================= */
   LT_ABAS = [['resumo', 'Resumo'], ['vagas', 'Vagas'], ['pessoas', 'Perfil'], ['dev', 'Desenvolvimento'], ['tempo', 'Gestão do tempo'], ['org', 'Organograma'], ['pend', 'Pendências']];
   // mesma ordem do colaborador; o que é só da liderança vem depois
   LT_SUBS.dev = [['passos', 'Próximos passos'], ['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho'], ['plano', 'Plano de ação'], ['suc', 'Sucessão']];
@@ -5588,7 +5588,7 @@
     a.regras.push(['Não se enquadra', 'Aviso quando a nota fica abaixo do esperado, o nível está fora do alcance ou há menos de 6 meses no cargo. Não recusa sozinho.'], ['Há quanto tempo', 'Mais de 7 dias aparece em destaque.'], ['Lembrete', 'A pessoa vê no Início e no sino.']);
   });
 
-  /* ================= líder, parte 9 ================= */
+  /* ================= líder: convite e sugeridos ================= */
   // sugeridos separados: do seu time (sem aviso) e de outros times (com aviso à liderança)
   function ltSuas_espelho2() {
     var h = ltSuas_espelho();
@@ -5675,7 +5675,7 @@
     var c = y.p && y.vaga && ltCand(y.p, y.vaga);
     ltJanela(p || null, p ? tipo + ' · registro' : tipo + ' · ' + esc(y.assunto || y.o), '<p class="pequeno">Retrato de como estava no dia da decisão.</p><dl class="lt-registro">' + linhas.filter(function (l) { return l[1]; }).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' + (c ? ltBloco('Onde a candidatura está hoje', ltRegua(c) + ltHistoricoProc(c, vaga(y.vaga))) : ''), c ? ltBotao('detalhar', 'cand:' + y.p + ':' + y.vaga, 'Detalhar', 'mini') : '');
   }
-  /* ================= líder, parte 10: "Todo o time" com os mesmos componentes do colaborador ================= */
+  /* ================= líder: "Todo o time" com os componentes do colaborador ================= */
   LT.tf = 'todas'; LT.tc = 'todas'; LT.tm = 'metas'; LT.dia = ''; LT.quemTempo = ''; LT.abertas10 = {};
   function ltDoc(html) { var d = document.createElement('div'); d.innerHTML = html; return d; }
   function ltDono(p) { return '<div class="lt-dono">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + '</small></span></div>'; }
@@ -5922,7 +5922,7 @@
     if (chaves.length) c.insertAdjacentHTML('beforeend', ltBloco('Histórico do pedido', ltTrilhaHtml(chaves[0]))); }).apply(this, arguments);
   }
   ltRegistrarMudancas(); salvar_base();
-  /* ================= líder, parte 11: achados da auditoria ================= */
+  /* ================= líder: histórico, pendências e sinais ================= */
   // 1. celular: o resumo da competência fala de quem está sendo visto
   // "omCompetencias": a anterior e, em ordem, os passos acrescentados
   function omCompetencias() {
@@ -6009,7 +6009,7 @@
     if (entrando) oCentrar(EU);
   }
 
-  /* ================= líder, parte 12: só o que o autor pediu ================= */
+  /* ================= líder: alinhamento de convite e remuneração ================= */
   // 1. sai a seção "Candidaturas do time" e o controle de ordem que valia para as duas colunas
   LT.ordem = 'tipo'; LT.ordemCol = { voce: 'antigo', time: 'antigo' };
   function ltResumo() {
@@ -6096,7 +6096,7 @@
     });
     return d.innerHTML;
   }
-  /* ================= líder, parte 13: pedidos de 24/12 à tarde ================= */
+  /* ================= líder: vagas, entrevista e extrato ================= */
   function ltHtml(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
   function ltRh() { return E.pessoas.filter(function (p) { return p.area === 'rh' && p.id !== EU; }); }
   function ltRep(v) { var r = ltRh(); return v.representante && pessoa(v.representante) ? v.representante : (v.representante = r[ltSemente(v.id) % r.length].id); }
@@ -6340,7 +6340,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   }
   // salários de exemplo variam dentro do grade
   if (!E.ltSalarios) { E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar(); }
-  /* ================= líder, parte 14: bônus ligado às metas e FGTS (aprovado em 24/12) =================
+  /* ================= líder: bônus ligado às metas e FGTS
    * Referência: docs/referencias.md, "Remuneração e custos". Parâmetros do bônus são de exemplo.
    */
   E.ltBonus = E.ltBonus || { alvo: 1, gatilho: 80, teto: 120 };
@@ -6373,7 +6373,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     desenhar();
   });
   AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Bônus simulado', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto. É simulação, não pagamento.'], ['Custo anual', 'Treze salários, um terço de férias, extras e FGTS de 8%. Não inclui INSS patronal.']); });
-  /* ================= líder, parte 15: achados da auditoria dos 32 pedidos ================= */
+  /* ================= líder: remuneração e listas ================= */
   // 1. uma camada por vez: nas janelas do time o nome é texto; perfil dentro de perfil tem volta
   function verPerfil(id) {
     if (janela.querySelector('.perfil-p') && LT.perfilAtual && LT.perfilAtual !== id && !LT.reabrindo) LT.pilha.push(['perfil', LT.perfilAtual]);
@@ -6454,7 +6454,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as suas metas renderiam, sem ser valor a pagar.',
     oque: ['Em Desenvolvimento > Desempenho você vê o atingimento das suas metas e o bônus simulado.'], passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.'],
     regras: [['Conta', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']], demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
-  /* ================= líder, parte 16: reauditoria ================= */
+  /* ================= líder: filtros e botões ================= */
   function ltBase(p) { return p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso && D.atingimento(m) !== null; }).reduce(function (s, m) { return s + m.peso; }, 0); }
   function ltAvisoBase(p) { var b = ltBase(p); return b && b < 100 ? 'calculado sobre ' + b + '% do peso: há meta sem lançamento' : ''; }
   var LT_CENARIO = { '80': 'Todos em 80%', '100': 'Todos em 100%', '120': 'Todos em 120%' };
@@ -6552,7 +6552,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     ltAcabar15();
     app.querySelectorAll('.lt-vtela .v-barra button').forEach(function (b) { if (/^Filtros/.test(b.textContent.trim())) b.remove(); });
   }
-  /* ================= líder, parte 17: 23 pedidos de 24/12 (tarde) ================= */
+  /* ================= líder: calendário, ponto e agenda ================= */
   function ltEl(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
 
   // 5 e 9. sem seção "Decisões já tomadas": o registro vive no histórico de cada coisa
@@ -6777,7 +6777,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   document.addEventListener('change', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-periodo')) { LT.periodo = ev.target.value; desenhar(); } });
   AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Alinhamento de convite', 'Fica no histórico do processo da vaga. Só a liderança vê, e o registro pode ser corrigido.'], ['Mérito', 'Sugestão por desempenho e posição na faixa. Percentuais de exemplo; a calibração decide.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses no cargo e até dois requisitos faltando.']); });
 
-  /* ================= líder, parte 18: achados da auditoria dos 23 ================= */
+  /* ================= líder: abas e navegação ================= */
   // 1. nada que deixe a líder deduzir o próprio nível; concordância certa
   function ltPromo(p) {
     var r = ltPromo_base(p);
@@ -6826,7 +6826,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
 
   // abas que só a liderança tem não são tela do colaborador
   function ltDoColab(sub, p) { return /^(comp|pdi|metas|desempenho|passos)$/.test(sub) ? ltDoColab_base(sub, p) : ''; }
-  /* ================= líder, parte 19: layout oficial é o do colaborador (R31) ================= */
+  /* ================= líder: layout oficial: o do colaborador (R31) ================= */
   // o que a liderança passa a ver dos dados pessoais: aniversário (sem o ano) e contato de emergência
   (function () {
     PF_QUEM.forEach(function (l) { if (l[0] === 'Contato de emergência') l[2] = 1; });
@@ -6981,7 +6981,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     return ltExecutar_vagas5(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 20: base simulada mais rica (metas, carreira, currículo) ================= */
+  /* ================= líder: base simulada de metas, carreira e currículo ================= */
   // objetivo | indicador | como se mede | fonte | unidade | sentido | agregação | periodicidade | alvo | peso | três coisas que se faz
   var LT_MODELOS = {
     'Especialista em Vendas': [
@@ -7069,7 +7069,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     salvar();
   })();
 
-  /* ================= líder, parte 21: metas, reconhecimento, vaga, perfil e seletor ================= */
+  /* ================= líder: metas, reconhecimento, vaga, perfil e seletor ================= */
   var LT_MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   function ltN(v) { return String(v).replace('.', ','); }
   function ltVal2(v, u) { return v === null || v === undefined ? '—' : u === 'dias' ? ltN(v) + ' dias' : dvValor(v, u); }
@@ -7295,7 +7295,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     return ltExecutar_layout(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 22: leitura igual em toda aba, remuneração, dia do time ================= */
+  /* ================= líder: leitura por aba, remuneração e dia do time ================= */
   // um componente só: o que merece atenção, por quê e o que fazer
   function ltAlcance(quem) { return ltDiretos().filter(function (p) { return !quem || p.id === quem; }); }
   function ltItemL(tom, titulo, porque, botao) { return { tom: tom, t: titulo, p: porque, b: botao || '' }; }
@@ -7465,7 +7465,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     });
   }
 
-  /* ================= líder, parte 23: achados da auditoria e do aperto ================= */
+  /* ================= líder: retoques de listas e filtros ================= */
   function ltRetoque_base() {
     var pag = app.querySelector('.lt-pagina'); if (!pag) return;
     pag.querySelectorAll('.lt-atencao .lt-tit h3').forEach(function (h) { if (h.firstChild) h.firstChild.textContent = h.firstChild.textContent.replace('Precisa da sua atenção', 'Aguardando você'); });
@@ -7486,7 +7486,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     });
     salvar();
   })();
-  /* ================= líder, parte 24: cada pessoa em um só reconhecimento ================= */
+  /* ================= líder: cada pessoa em um só reconhecimento ================= */
   function ltTipoRec(p) { return ltProm(p).ok ? 'promo' : 'merito'; }
   function ltRecSubtela(pid) { return ltRecSubtela_base(pid, ltTipoRec(pessoa(pid))); }
   function ltMeritoTela() {
@@ -7506,7 +7506,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     return w.innerHTML;
   }
 
-  /* ================= líder, parte 25: achados da segunda auditoria ================= */
+  /* ================= líder: ajustes de convite e promoção ================= */
   // calibragem: o detalhe oferece as mesmas ações da linha
   function ltDetalhada_navegacao() {
     var h = ltDetalhada_layout2(), d = LT.det; if (d[0] !== 'cand') return h;
@@ -7551,7 +7551,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
       if (risco.length && ref) ref.insertAdjacentHTML('afterend', ltLeitura([ltItemL('al', risco.map(ltPrimeiro).join(', ') + ': entrega alta e salário abaixo do meio da faixa', 'Vale reconhecer antes que procurem fora.', ltBotao('detalhar', 'rec:' + risco[0].id + ':' + ltTipoRec(risco[0]), ltTipoRec(risco[0]) === 'promo' ? 'Ver promoção' : 'Ver mérito', 'sec mini'))]));
     } }).apply(this, arguments);
   }
-  /* ================= líder, parte 26: todo aviso leva à tela onde se resolve ================= */
+  /* ================= líder: todo aviso leva à tela onde se resolve ================= */
   function ltLeituraDe_navegacao2(aba, sub, quem) {
     var l = ltLeituraDe_navegacao(aba, sub, quem);
     l.forEach(function (x) {
@@ -7569,7 +7569,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     });
     return l;
   }
-  /* ================= líder, parte 27: ação no cabeçalho; "avaliar" leva à lista ================= */
+  /* ================= líder: ação no cabeçalho; "avaliar" abre a lista ================= */
   // as etapas mostram só a régua e o histórico; a vez e os botões ficam junto do nome
   function ltDetalhada() {
     var h = ltDetalhada_navegacao(), d = LT.det; if (d[0] !== 'cand') return h;
@@ -7598,7 +7598,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   // todo histórico recolhido mostra que abre
   function ltMarcarHistorico(raiz) { raiz.querySelectorAll('details > summary').forEach(function (s) { if (/^\s*Histórico/.test(s.textContent)) s.parentNode.classList.add('lt-hist-dobra'); }); }
 
-  /* ================= líder, parte 28: o que a vaga pede e o que a pessoa informou, cada um com o seu nome ================= */
+  /* ================= líder: o que a vaga pede e o que a pessoa informou ================= */
   function ltIdiomas_navegacao(v, p) {
     if (!v.idiomas || !v.idiomas.length) return '<p class="pequeno">Não pede idioma.</p>';
     var quem = p && (modoGestor || p.id !== EU) ? ltPrimeiro(p) : 'Você';
@@ -7615,7 +7615,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     s.insertAdjacentHTML('afterbegin', ltTitulo('A vaga') + '<p class="lt-nota">O que a vaga pede e como ' + esc(ltPrimeiro(p)) + ' atende cada item.</p>');
     return w.innerHTML;
   }
-  /* ================= líder, parte 29: cada Voltar é uma tela atrás ================= */
+  /* ================= líder: cada Voltar é uma tela atrás ================= */
   LT.trilha = [];
   function ltAqui() { return { f: ltFoto(), y: window.scrollY, c: LT.cartao || null, abertos: [].map.call(app.querySelectorAll('details'), function (x) { return x.open; }) }; }
   function ltRepor(a) {
@@ -7630,7 +7630,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     if (acao === 'voltar' && LT.trilha.length) { var a = LT.trilha.pop(); LT.retorno = null; ltRepor(a); if (a.c && !a.f.det) ltReabrir(a.c); return; }
     return ltExecutar_navegacao(acao, x, p, bruto);
   }
-  /* ================= líder, parte 30: vaga só diz o que pede; ordem dos blocos sobre a pessoa ================= */
+  /* ================= líder: vaga mostra o que pede; ordem dos blocos ================= */
   function ltIdiomas(v, p) {
     var h = ltIdiomas_navegacao(v, p); if (!p || !(modoGestor || p.id !== EU)) return h;
     var w = ltEl(h); w.querySelectorAll('.lt-idi-l .lt-chip').forEach(function (c) { c.remove(); }); return w.innerHTML;
@@ -7641,7 +7641,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     l.sort(function (a, b) { return pos(a) - pos(b); }).forEach(function (s) { w.appendChild(s); });
     return w.innerHTML;
   }
-  /* ================= líder, parte 31: recarregar a tela não desfaz o que a pessoa fez ================= */
+  /* ================= líder: a tela lembra o que a pessoa fez ================= */
   // o que estava aberto e a altura da página ficam, sempre que a tela recarregada é a mesma
   function ltMarcas(raiz) {
     var n = {};
@@ -7657,7 +7657,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   }
   // o que a pessoa abre ou fecha com a mão passa a valer como a tela atual
   app.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('summary')) LT.telaAtual = JSON.stringify(ltFoto()); }, true);
-  /* ================= líder, parte 32: o mesmo cabeçalho para o time todo e para uma pessoa ================= */
+  /* ================= líder: o mesmo cabeçalho para o time e para a pessoa ================= */
   function ltCabecalhoTime() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || (PF.time || '') !== 'pessoas' || LT.perfilQuem) return;
     var cartao = pag.querySelector(':scope > .lt-vista'), nome = cartao && cartao.querySelector('.lt-vista-txt'); if (!nome) return;
@@ -7669,7 +7669,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     cartao.replaceWith(topo);
   }
 
-  /* ================= líder, parte 33: item de lista leve, o mesmo em toda a plataforma ================= */
+  /* ================= líder: item de lista leve ================= */
   function ltArrumarItens(raiz) {
     raiz.querySelectorAll('.lt-dec-txt > small').forEach(function (s) {
       if (s.dataset.linhas) return; s.dataset.linhas = '1';
@@ -7682,7 +7682,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     });
   }
 
-  /* ================= líder, parte 34: uma linha só de ferramentas ================= */
+  /* ================= líder: uma linha de ferramentas ================= */
   var LT_FERR = '.lt-barra, .lt-botoes.lt-acoes-pessoa, .lt-botoes.lt-filtro, .dv-topo';
   function ltFerramentas() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || pag.querySelector('.lt-ferramentas')) return;
@@ -7705,11 +7705,11 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     if (!barra.children.length) barra.remove();
   }
 
-  /* ================= líder, parte 35: achados da auditoria de design ================= */
+  /* ================= líder: idioma e gestão ================= */
   // na vaga que você gere, o idioma é só o que a vaga pede
   function ltLimparIdiomaGestao() { app.querySelectorAll('.lt-pagina .lt-detalhe .lt-idi-l .lt-chip').forEach(function (c) { c.remove(); }); }
 
-  /* ================= líder, parte 36: a mesma ação não aparece duas vezes ================= */
+  /* ================= líder: a mesma ação não aparece duas vezes ================= */
   function ltSemRepetir() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var barra = pag.querySelector('.lt-ferramentas'); if (!barra) return;
@@ -7733,7 +7733,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     while (n && !n.matches('ul, ol, div.lt-rolagem, .lt-itens') && n.getBoundingClientRect().height < 80) { var prox = n.nextElementSibling; cx.appendChild(n); n = prox; }
   }
 
-  /* ================= líder, parte 37: linhas só de controles que cabem juntas viram uma, em qualquer tela ================= */
+  /* ================= líder: controles que cabem juntos viram uma linha ================= */
   var LT_CTRL = 'button.mini, button.sec, select, input[type=text], input[type=search], label.lt-f, .seg, .pf-filtros, .dv-prazo';
   // uma linha é "de controles" quando todo o texto dela está dentro de um controle
   function ltSoControles(e) {
@@ -7765,7 +7765,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   window.addEventListener('hashchange', function () { setTimeout(ltUnirLinhas, 0); });
   window.addEventListener('click', function () { setTimeout(ltUnirLinhas, 0); });
   setTimeout(ltUnirLinhas, 0);
-  /* ================= líder, parte 38: filtro de período em calendário: ano, trimestre, mês ou dia ================= */
+  /* ================= líder: filtro de período em calendário ================= */
   var LT_ANOS = ['2024', '2025', '2026'];
   function ltNomePer(v) {
     if (!v) return 'Escolher';
@@ -7868,7 +7868,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   window.addEventListener('click', function () { setTimeout(ltLigarCalendarios, 0); });
   setTimeout(ltLigarCalendarios, 0);
 
-  /* ================= líder, parte 39: perfis de toda a área e mapa de competências ================= */
+  /* ================= líder: perfis da área e mapa de competências ================= */
   // de quem não é do time direto: só perfil profissional e competências; nunca salário, ponto ou dado pessoal
   LT.escopo = 'time'; LT.area = LT.area || ''; LT.mapa = 'area'; LT.fa = { q: '', cargo: '', quem: '' };
   function ltDaArea() { var meu = M.degrau(eu().cargo), a = eu().area; return E.pessoas.filter(function (p) { return p.area === a && p.id !== EU && M.degrau(p.cargo) < meu; }).sort(function (x, y) { return x.nome.localeCompare(y.nome, 'pt-BR'); }); }
@@ -7940,7 +7940,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     return ltExecutar_componentes(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 40: a bolinha leva até o item ================= */
+  /* ================= líder: itens que esperam ação ================= */
   // o que a bolinha da aba ou subaba conta, aparece na própria tela, com o botão para resolver
   function ltEsperamAqui() {
     var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
@@ -7966,7 +7966,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     });
   }
 
-  /* ================= líder, parte 41: um seletor só diz o que se está vendo ================= */
+  /* ================= líder: seletor de visão ================= */
   LT.visao = 'direto';
   function ltAbaixo(id) { return E.pessoas.filter(function (p) { return p.lider === id; }).reduce(function (l, p) { return l.concat([p], ltAbaixo(p.id)); }, []); }
   function ltGente() {
@@ -7993,7 +7993,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     if (acao === 'visao') { LT.visao = x[0]; LT.perfilQuem = ''; LT.devQuem = ''; LT.det = null; desenhar(); return; }
     return ltExecutar_periodo2(acao, x, p, bruto);
   }
-  /* ================= líder, parte 42: indicador só explica o que mostra ================= */
+  /* ================= líder: explicação dos indicadores ================= */
   // o indicador sem explicação própria herdava a de férias: sai a explicação errada
   function ltDicasCertas() {
     app.querySelectorAll('.lt-pagina .tp-kpi, #janela .tp-kpi').forEach(function (k) {
@@ -8043,11 +8043,11 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
 
   window.addEventListener('click', function () { setTimeout(ltDicaPropria, 30); });
   setTimeout(ltDicaPropria, 0);
-  /* ================= líder, parte 43: a bolinha vai no item que já existe ================= */
+  /* ================= líder: marcação de item ================= */
   // a mesma bolinha numerada de sempre, no canto superior direito do item
  // chamada de novo em v45 para competências
 
-  /* ================= líder, parte 44: metas e OKRs do time em um quadro por pessoa ================= */
+  /* ================= líder: metas e OKRs em um quadro por pessoa ================= */
   function ltQuadroMetas() {
     var g = app.querySelector('.lt-pagina .dv-grade.lt-grupos'); if (!g || g.classList.contains('lt-quadro')) return;
     g.classList.add('lt-quadro');
@@ -8104,7 +8104,7 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     if (!ltOrigem || location.hash !== '#c-time') return; var f = ltOrigem; ltOrigem = null;
     setTimeout(function () { PF.time = f.t; LT.sub = f.s; LT.devQuem = f.d; LT.perfilQuem = f.p; LT.quemTempo = f.q; desenhar(); }, 80);
   });
-  /* ================= líder, parte 45: ajuda ao lado do título; alerta no canto ================= */
+  /* ================= líder: ajuda ao lado do título ================= */
   // o "?" explica um título: fica colado nele, um por assunto, nunca sozinho numa linha
   function ltArrumarAjuda() {
     var main = app.querySelector('main'); if (!main) return;
@@ -8182,7 +8182,7 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     ltAcaoNoCabecalho();
   }
 
-  /* ================= líder, parte 46: lançamentos de PDI fictícios, em todas as situações ================= */
+  /* ================= líder: dados de demonstração de PDI ================= */
   (function () {
     var gente = E.pessoas.filter(function (p) { return p.area === 'com' && p.id !== 'paula'; });
     if (!gente.length || E.pdi46) return;
@@ -8217,7 +8217,7 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     });
     E.pdi46 = true; salvar();
   })();
-  /* ================= líder, parte 47: dois menus, "Meu time" (direto) e "Minha área" ================= */
+  /* ================= líder: dois menus: "Meu time" e "Minha área" ================= */
   // o seletor de visão sai: cada menu tem o seu tipo de perfil
   function ltSeletorVisao() {}
   LT.visao = 'direto';

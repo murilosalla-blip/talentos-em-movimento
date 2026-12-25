@@ -1,6 +1,6 @@
 ---
 name: orquestrar
-description: Coordena um pedido do autor na conversa principal, com o case como regra rígida.
+description: Coordena um pedido do responsável pelo produto na conversa principal, com o case como regra rígida.
 disable-model-invocation: true
 ---
 

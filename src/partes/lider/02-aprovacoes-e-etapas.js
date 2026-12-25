@@ -1,4 +1,4 @@
-  /* ================= líder, parte 5: ajustes do autor sobre o v4 (redefine o que mudou) ================= */
+  /* ================= líder: aprovações, ausências e textos ================= */
   LT.pilha = []; LT.cartao = null; LT.filtro = { voce: '', time: '' }; LT.quemPdi = ''; LT.quemMeta = ''; LT.periodo = 'mes';
   E.ltMot = E.ltMot || {};
   LT_SUBS.tempo = [['agenda', 'Agenda do time'], ['pessoa', 'Por pessoa'], ['extras', 'Horas extras'], ['pedidos', 'Solicitações']];
@@ -465,7 +465,7 @@
     a.regras.push(['De quem é a vez', '"Sua vez" pede a sua resposta. "Vez da pessoa" espera o time.'], ['Etapas da vaga', 'Enviada, Avaliação, Entrevista, Calibragem e Resultado. O gestor da vaga avança e a pessoa acompanha.'], ['Congelar e encerrar', 'Pedem motivo, que os candidatos veem. Só a vaga encerrada por contratação não reabre; dá para copiar com novo ID.'], ['Convite', 'Quem convida avisa a liderança direta da pessoa.'], ['Horas extras', 'O motivo é informado por quem fez, no dia do ponto.']);
   });
 
-  /* ================= líder, parte 6: etapas obrigatórias, telas do colaborador no time, coerência de textos ================= */
+  /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
   ETAPA_DE.proposta = 4;
   if (LT_ATIVA.indexOf('proposta') < 0) LT_ATIVA.push('proposta');
   function ativa(c) { return c.situacao === 'proposta' || ativa_base(c); }
@@ -742,7 +742,7 @@
 
   // as dicas são colocadas depois do desenho: adapta quando chegam
   new MutationObserver(function () { var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como')); }).observe(app, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-dica', 'aria-label'] });
-  /* ================= líder, parte 7: achados da revisão do v6 ================= */
+  /* ================= líder: coerência de textos ================= */
   // 1 e 6: proposta enviada é vez da pessoa; entrevista fica em "Suas vagas"
   function ltNaCalibragem(c) { return c.situacao === 'alinhamento' || c.situacao === 'proposta'; }
   function ltPendencias_aprovacoes3() {

@@ -1,6 +1,6 @@
 # Perfis: quem vê, quem faz, quem aprova
 
-Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador ainda não foi desenhado: a coluna fica "a definir" até o autor decidir.
+Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador ainda não foi desenhado: a coluna fica "a definir" até o responsável pelo produto decidir.
 
 Situação: a visão colaborador está no produto (`src/`). A visão líder está em mockup; o que só existe nele vale como proposta até ser aplicado.
 
@@ -20,11 +20,11 @@ Situação: a visão colaborador está no produto (`src/`). A visão líder est�
 
 ## Dado pessoal
 
-Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM` em `src/js/app.js`). No mockup do líder, a lista foi ampliada a pedido do autor (aniversário e nascimento, contato de emergência, holerite); no produto ela ainda não mudou.
+Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM`). A liderança direta vê aniversário e data de nascimento, contato de emergência e holerite do time direto; fora do time direto, nada disso aparece. Nenhum desses dados entra no matching.
 
-**Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. Regra aprovada pelo autor em 24/12/2026 (as notas fora do time aparecem só como "atende" ou "ainda não").
+**Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. Regra aprovada pelo responsável pelo produto em 24/12/2026 (as notas fora do time aparecem só como "atende" ou "ainda não").
 
-**Dois menus do líder, um tipo de perfil em cada** (decisão do autor, 24/12): **Meu time**, só o time direto, perfil completo; **Minha área**, todos abaixo do próprio nível, perfil profissional e competências, com as abas Perfis e Competências (requisitos 3.5 e 5.5). Não há visão de "time completo".
+**Dois menus do líder, um tipo de perfil em cada** (decisão do responsável pelo produto, 24/12): **Meu time**, só o time direto, perfil completo; **Minha área**, todos abaixo do próprio nível, perfil profissional e competências, com as abas Perfis e Competências (requisitos 3.5 e 5.5). Não há visão de "time completo".
 
 ## Regras de coerência
 

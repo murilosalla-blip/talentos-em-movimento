@@ -1,4 +1,4 @@
-  /* ================= líder, parte 47: dois menus, "Meu time" (direto) e "Minha área" ================= */
+  /* ================= líder: dois menus: "Meu time" e "Minha área" ================= */
   // o seletor de visão sai: cada menu tem o seu tipo de perfil
   function ltSeletorVisao() {}
   LT.visao = 'direto';

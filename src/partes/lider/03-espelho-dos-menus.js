@@ -1,4 +1,4 @@
-  /* ================= líder, parte 8: Meu time espelha os menus do colaborador ================= */
+  /* ================= líder: Meu time com os mesmos menus do colaborador ================= */
   LT_ABAS = [['resumo', 'Resumo'], ['vagas', 'Vagas'], ['pessoas', 'Perfil'], ['dev', 'Desenvolvimento'], ['tempo', 'Gestão do tempo'], ['org', 'Organograma'], ['pend', 'Pendências']];
   // mesma ordem do colaborador; o que é só da liderança vem depois
   LT_SUBS.dev = [['passos', 'Próximos passos'], ['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho'], ['plano', 'Plano de ação'], ['suc', 'Sucessão']];
@@ -224,7 +224,7 @@
     a.regras.push(['Não se enquadra', 'Aviso quando a nota fica abaixo do esperado, o nível está fora do alcance ou há menos de 6 meses no cargo. Não recusa sozinho.'], ['Há quanto tempo', 'Mais de 7 dias aparece em destaque.'], ['Lembrete', 'A pessoa vê no Início e no sino.']);
   });
 
-  /* ================= líder, parte 9 ================= */
+  /* ================= líder: convite e sugeridos ================= */
   // sugeridos separados: do seu time (sem aviso) e de outros times (com aviso à liderança)
   function ltSuas_espelho2() {
     var h = ltSuas_espelho();
@@ -311,7 +311,7 @@
     var c = y.p && y.vaga && ltCand(y.p, y.vaga);
     ltJanela(p || null, p ? tipo + ' · registro' : tipo + ' · ' + esc(y.assunto || y.o), '<p class="pequeno">Retrato de como estava no dia da decisão.</p><dl class="lt-registro">' + linhas.filter(function (l) { return l[1]; }).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' + (c ? ltBloco('Onde a candidatura está hoje', ltRegua(c) + ltHistoricoProc(c, vaga(y.vaga))) : ''), c ? ltBotao('detalhar', 'cand:' + y.p + ':' + y.vaga, 'Detalhar', 'mini') : '');
   }
-  /* ================= líder, parte 10: "Todo o time" com os mesmos componentes do colaborador ================= */
+  /* ================= líder: "Todo o time" com os componentes do colaborador ================= */
   LT.tf = 'todas'; LT.tc = 'todas'; LT.tm = 'metas'; LT.dia = ''; LT.quemTempo = ''; LT.abertas10 = {};
   function ltDoc(html) { var d = document.createElement('div'); d.innerHTML = html; return d; }
   function ltDono(p) { return '<div class="lt-dono">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + '</small></span></div>'; }
@@ -558,7 +558,7 @@
     if (chaves.length) c.insertAdjacentHTML('beforeend', ltBloco('Histórico do pedido', ltTrilhaHtml(chaves[0]))); }).apply(this, arguments);
   }
   ltRegistrarMudancas(); salvar_base();
-  /* ================= líder, parte 11: achados da auditoria ================= */
+  /* ================= líder: histórico, pendências e sinais ================= */
   // 1. celular: o resumo da competência fala de quem está sendo visto
   // "omCompetencias": a anterior e, em ordem, os passos acrescentados
   function omCompetencias() {

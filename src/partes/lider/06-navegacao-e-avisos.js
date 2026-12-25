@@ -1,4 +1,4 @@
-  /* ================= líder, parte 23: achados da auditoria e do aperto ================= */
+  /* ================= líder: retoques de listas e filtros ================= */
   function ltRetoque_base() {
     var pag = app.querySelector('.lt-pagina'); if (!pag) return;
     pag.querySelectorAll('.lt-atencao .lt-tit h3').forEach(function (h) { if (h.firstChild) h.firstChild.textContent = h.firstChild.textContent.replace('Precisa da sua atenção', 'Aguardando você'); });
@@ -19,7 +19,7 @@
     });
     salvar();
   })();
-  /* ================= líder, parte 24: cada pessoa em um só reconhecimento ================= */
+  /* ================= líder: cada pessoa em um só reconhecimento ================= */
   function ltTipoRec(p) { return ltProm(p).ok ? 'promo' : 'merito'; }
   function ltRecSubtela(pid) { return ltRecSubtela_base(pid, ltTipoRec(pessoa(pid))); }
   function ltMeritoTela() {
@@ -39,7 +39,7 @@
     return w.innerHTML;
   }
 
-  /* ================= líder, parte 25: achados da segunda auditoria ================= */
+  /* ================= líder: ajustes de convite e promoção ================= */
   // calibragem: o detalhe oferece as mesmas ações da linha
   function ltDetalhada_navegacao() {
     var h = ltDetalhada_layout2(), d = LT.det; if (d[0] !== 'cand') return h;
@@ -84,7 +84,7 @@
       if (risco.length && ref) ref.insertAdjacentHTML('afterend', ltLeitura([ltItemL('al', risco.map(ltPrimeiro).join(', ') + ': entrega alta e salário abaixo do meio da faixa', 'Vale reconhecer antes que procurem fora.', ltBotao('detalhar', 'rec:' + risco[0].id + ':' + ltTipoRec(risco[0]), ltTipoRec(risco[0]) === 'promo' ? 'Ver promoção' : 'Ver mérito', 'sec mini'))]));
     } }).apply(this, arguments);
   }
-  /* ================= líder, parte 26: todo aviso leva à tela onde se resolve ================= */
+  /* ================= líder: todo aviso leva à tela onde se resolve ================= */
   function ltLeituraDe_navegacao2(aba, sub, quem) {
     var l = ltLeituraDe_navegacao(aba, sub, quem);
     l.forEach(function (x) {
@@ -102,7 +102,7 @@
     });
     return l;
   }
-  /* ================= líder, parte 27: ação no cabeçalho; "avaliar" leva à lista ================= */
+  /* ================= líder: ação no cabeçalho; "avaliar" abre a lista ================= */
   // as etapas mostram só a régua e o histórico; a vez e os botões ficam junto do nome
   function ltDetalhada() {
     var h = ltDetalhada_navegacao(), d = LT.det; if (d[0] !== 'cand') return h;
@@ -131,7 +131,7 @@
   // todo histórico recolhido mostra que abre
   function ltMarcarHistorico(raiz) { raiz.querySelectorAll('details > summary').forEach(function (s) { if (/^\s*Histórico/.test(s.textContent)) s.parentNode.classList.add('lt-hist-dobra'); }); }
 
-  /* ================= líder, parte 28: o que a vaga pede e o que a pessoa informou, cada um com o seu nome ================= */
+  /* ================= líder: o que a vaga pede e o que a pessoa informou ================= */
   function ltIdiomas_navegacao(v, p) {
     if (!v.idiomas || !v.idiomas.length) return '<p class="pequeno">Não pede idioma.</p>';
     var quem = p && (modoGestor || p.id !== EU) ? ltPrimeiro(p) : 'Você';
@@ -148,7 +148,7 @@
     s.insertAdjacentHTML('afterbegin', ltTitulo('A vaga') + '<p class="lt-nota">O que a vaga pede e como ' + esc(ltPrimeiro(p)) + ' atende cada item.</p>');
     return w.innerHTML;
   }
-  /* ================= líder, parte 29: cada Voltar é uma tela atrás ================= */
+  /* ================= líder: cada Voltar é uma tela atrás ================= */
   LT.trilha = [];
   function ltAqui() { return { f: ltFoto(), y: window.scrollY, c: LT.cartao || null, abertos: [].map.call(app.querySelectorAll('details'), function (x) { return x.open; }) }; }
   function ltRepor(a) {
@@ -163,7 +163,7 @@
     if (acao === 'voltar' && LT.trilha.length) { var a = LT.trilha.pop(); LT.retorno = null; ltRepor(a); if (a.c && !a.f.det) ltReabrir(a.c); return; }
     return ltExecutar_navegacao(acao, x, p, bruto);
   }
-  /* ================= líder, parte 30: vaga só diz o que pede; ordem dos blocos sobre a pessoa ================= */
+  /* ================= líder: vaga mostra o que pede; ordem dos blocos ================= */
   function ltIdiomas(v, p) {
     var h = ltIdiomas_navegacao(v, p); if (!p || !(modoGestor || p.id !== EU)) return h;
     var w = ltEl(h); w.querySelectorAll('.lt-idi-l .lt-chip').forEach(function (c) { c.remove(); }); return w.innerHTML;
@@ -174,7 +174,7 @@
     l.sort(function (a, b) { return pos(a) - pos(b); }).forEach(function (s) { w.appendChild(s); });
     return w.innerHTML;
   }
-  /* ================= líder, parte 31: recarregar a tela não desfaz o que a pessoa fez ================= */
+  /* ================= líder: a tela lembra o que a pessoa fez ================= */
   // o que estava aberto e a altura da página ficam, sempre que a tela recarregada é a mesma
   function ltMarcas(raiz) {
     var n = {};

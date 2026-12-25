@@ -1,4 +1,4 @@
-  /* ================= líder, parte 19: layout oficial é o do colaborador (R31) ================= */
+  /* ================= líder: layout oficial: o do colaborador (R31) ================= */
   // o que a liderança passa a ver dos dados pessoais: aniversário (sem o ano) e contato de emergência
   (function () {
     PF_QUEM.forEach(function (l) { if (l[0] === 'Contato de emergência') l[2] = 1; });
@@ -153,7 +153,7 @@
     return ltExecutar_vagas5(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 20: base simulada mais rica (metas, carreira, currículo) ================= */
+  /* ================= líder: base simulada de metas, carreira e currículo ================= */
   // objetivo | indicador | como se mede | fonte | unidade | sentido | agregação | periodicidade | alvo | peso | três coisas que se faz
   var LT_MODELOS = {
     'Especialista em Vendas': [
@@ -241,7 +241,7 @@
     salvar();
   })();
 
-  /* ================= líder, parte 21: metas, reconhecimento, vaga, perfil e seletor ================= */
+  /* ================= líder: metas, reconhecimento, vaga, perfil e seletor ================= */
   var LT_MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   function ltN(v) { return String(v).replace('.', ','); }
   function ltVal2(v, u) { return v === null || v === undefined ? '—' : u === 'dias' ? ltN(v) + ' dias' : dvValor(v, u); }
@@ -467,7 +467,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     return ltExecutar_layout(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 22: leitura igual em toda aba, remuneração, dia do time ================= */
+  /* ================= líder: leitura por aba, remuneração e dia do time ================= */
   // um componente só: o que merece atenção, por quê e o que fazer
   function ltAlcance(quem) { return ltDiretos().filter(function (p) { return !quem || p.id === quem; }); }
   function ltItemL(tom, titulo, porque, botao) { return { tom: tom, t: titulo, p: porque, b: botao || '' }; }

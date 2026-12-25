@@ -60,14 +60,14 @@ Estes erros já aconteceram neste projeto e não podem voltar:
 - abas, botões ou nomes diferentes para a mesma coisa;
 - janela que não diz onde a pessoa está ou que não volta para a origem.
 
-## Portão antes de mostrar ao autor
+## Portão de revisão
 
 1. Captura de **cada tela e janela** em 375, 768, 1024, 1440 e 1920, olhada uma a uma (medida sozinha não basta).
 2. Medição automática: nenhum elemento fora do cartão e nenhuma rolagem lateral.
 3. Todo botão clicado; ida e volta conferidas; sem erro no console.
-4. `revisor-ux` aprova, comparando com a referência do colaborador. Só então o autor vê.
+4. `revisor-ux` aprova, comparando com a referência do colaborador. Só então o responsável pelo produto vê.
 
-## Lições do autor (R27): cada linha nasceu de um retrabalho
+## Padrões aprendidos (R27)
 
 Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 
@@ -166,7 +166,7 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Reaproveitar o componente existente antes de criar outro: o que já foi conferido não volta a quebrar.
 
 **Só o que foi pedido (R02)**
-- Não acrescentar seção, filtro, controle, alerta ou elemento que o autor não pediu. Ideia própria é proposta em texto e espera o sim.
+- Não acrescentar seção, filtro, controle, alerta ou elemento que o responsável pelo produto não pediu. Ideia própria é proposta em texto e espera o sim.
 - Ordem ou filtro é **individual por lista**, nunca um controle que mexe em duas; se ordena por tempo, a data aparece em cada cartão.
 - Marcação é etiqueta simples com contorno, no padrão das demais; nada inclinado ou em formato de carimbo.
 - Registro de conversa entre lideranças guarda **com quem** foi.
@@ -176,7 +176,7 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Só para **assunto novo, do zero**: pesquisar Mereo e mercado, registrar em `docs/referencias.md` (o que veio de onde; o que é escolha própria) e mostrar junto com o mockup.
 - Refinamento: ler o registro que já existe; não pesquisar de novo.
 
-## Lições do autor: o layout oficial é o do colaborador (R31)
+## O layout oficial é o do colaborador (R31)
 
 - Antes de desenhar na visão do líder, abrir a tela equivalente do colaborador e usar a **mesma função de componente** (cabeçalho de perfil, abas, fichas, calendário). Só mudam o sujeito e as ações permitidas.
 - Abas de qualquer nível têm a mesma aparência. Não criar um segundo estilo para submenu.
@@ -187,31 +187,32 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 
 ## Resumo final (R30)
 
-Listar item a item, curto: o que o autor pediu, o que foi feito e a situação (atendido, parcial ou não).
+Listar item a item, curto: o que o responsável pelo produto pediu, o que foi feito e a situação (atendido, parcial ou não).
+
 ## Design system (R32)
 
 Antes de desenhar ou revisar uma tela, leia `docs/design-system.md`: fontes, espaçamentos, componentes e comportamento. O que fugir dele reprova. Componente novo entra no documento no mesmo commit.
 
-## Borda esquerda (lição repetida pelo autor)
+## Borda esquerda
 
 Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botões de ação, abas e conteúdo. Recuo só no cartão. Antes de entregar, rodar `tools/conferir-tela.js` em todas as telas; qualquer "recuo diferente no mesmo cartão" reprova.
 
-## Simples antes de tudo (lição do autor)
+## Simples antes de tudo
 
 Use o menor sinal que resolve: para abrir e fechar, uma seta ao lado do nome, não um botão. O controle fica junto daquilo que ele controla.
 
-## Voltar (lição do autor)
+## Voltar
 
 Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes de entregar qualquer tela de detalhe, rodar `tools/conferir-voltar.js` com três níveis; uma falha reprova.
 
-## A tela fica como a pessoa deixou (lição do autor)
+## A tela fica como a pessoa deixou
 
 Depois de confirmar, editar ou registrar algo, recarregue sem fechar o que estava aberto nem mudar a altura da página. Testar: abrir um bloco, fazer a ação de dentro dele e conferir que continua aberto.
 
-## Alerta sem componente novo (lição do autor)
+## Alerta sem componente novo
 
 Para chamar atenção, marque o que já existe com o ponto laranja. Não crie caixa dentro de caixa nem seção nova para isso. Com uma pessoa selecionada, nada sobre outras pessoas.
 
-## Alerta: um só desenho (lição do autor, repetida)
+## Alerta: um só desenho
 
 Bolinha laranja com número no canto superior direito. Antes de criar qualquer sinal visual, procure o que já existe na plataforma e use igual. Não inventar variação.

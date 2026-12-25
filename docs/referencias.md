@@ -11,11 +11,11 @@ Mantido pelo agente `pesquisador`. Uma entrada por pergunta, com data, o que foi
 
 | Ponto | Fonte | O que diz | Situação no mockup |
 |---|---|---|---|
-| Bônus calculado por metas e competências, com gatilhos, simulação e extrato com peso de cada meta | [Mereo, Remuneração Variável](https://mereo.com/remuneracao-variavel/) | A líder e a pessoa enxergam quanto cada meta vale no valor final | Aprovado pelo autor em 24/12: simulação pelas metas, com extrato (mockup); parâmetros são de exemplo |
+| Bônus calculado por metas e competências, com gatilhos, simulação e extrato com peso de cada meta | [Mereo, Remuneração Variável](https://mereo.com/remuneracao-variavel/) | A líder e a pessoa enxergam quanto cada meta vale no valor final | Aprovado pelo responsável pelo produto em 24/12: simulação pelas metas, com extrato (mockup); parâmetros são de exemplo |
 | Ver a equipe por faixa, restrita ao time direto | [SHRM](https://www.shrm.org/ResourcesAndTools/hr-topics/compensation/Pages/how-to-prepare-managers-to-talk-about-pay.aspx), [PayScale](https://www.payscale.com/compensation-trends/training-managers-discuss-pay) | Preparar a liderança com faixas, mínimo, meio e teto | Parcial: há posição na faixa |
 | Visibilidade configurável do salário para o gestor | [Senior, Gestão de Remuneração](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-remuneracao/configuracoes-remuneracao.htm) | Cada empresa decide o que o painel do gestor mostra | O mockup mostra valor exato |
 | Custo do empregado | [Guia de custo CLT](https://valorfinal.com.br/guia/custo-funcionario) (fonte comercial) | 13º, férias com 1/3 e FGTS somam cerca de 27% sobre o salário, antes de encargos patronais | Aprovado em 24/12: soma FGTS de 8%; INSS patronal segue fora (mockup) |
-| Matriz até um nível abaixo da líder; ranking de desempenho | pedido do autor | sem fonte externa | Como pedido |
+| Matriz até um nível abaixo da líder; ranking de desempenho | pedido do responsável pelo produto | sem fonte externa | Como pedido |
 
 Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
 ## Mérito e promoção (pesquisa de 24/12/2026, antes do desenho)
@@ -30,7 +30,7 @@ Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
 | Fonte | O que veio |
 |---|---|
 | LGPD, princípio da necessidade | Só o dado necessário à finalidade, para quem precisa dele |
-| Sem fonte específica | A escolha de liberar aniversário (dia e mês) e contato de emergência é deste projeto, pedida pelo autor |
+| Sem fonte específica | A escolha de liberar aniversário (dia e mês) e contato de emergência é deste projeto, pedida pelo responsável pelo produto |
 ## Perfis da área e mapa de competências (24/12/2026)
 
 | Fonte | O que veio |

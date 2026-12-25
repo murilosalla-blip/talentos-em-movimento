@@ -1,4 +1,4 @@
-  /* ================= líder, parte 46: lançamentos de PDI fictícios, em todas as situações ================= */
+  /* ================= líder: dados de demonstração de PDI ================= */
   (function () {
     var gente = E.pessoas.filter(function (p) { return p.area === 'com' && p.id !== 'paula'; });
     if (!gente.length || E.pdi46) return;

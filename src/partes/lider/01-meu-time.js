@@ -1,4 +1,4 @@
-  /* ================= líder, parte 4: "Meu time" =================
+  /* ================= líder: "Meu time"
    * R25 · referência: menus do colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão do tempo)
    * decisão: responder, acompanhar o que criou e saber o próximo passo com cada pessoa
    * cliques: "Ver" abre o resumo; decidir em 2; "Detalhar" abre tudo e volta para a origem

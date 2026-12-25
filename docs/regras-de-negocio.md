@@ -57,7 +57,8 @@ stateDiagram-v2
 | Dado | A pessoa | Liderança direta | Colegas | RH | Entra na nota |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Gênero, nascimento, estado civil, filhos | ✓ | | | ✓ | **nunca** |
-| Contatos pessoais, endereço, emergência, holerite, atestados | ✓ | | | ✓ | |
+| Nascimento e idade, contato de emergência e holerite | ✓ | só o time direto | | ✓ | **nunca** |
+| Contatos pessoais, endereço, atestados | ✓ | | | ✓ | |
 | Nome, cargo, área, trajetória, contatos de trabalho | ✓ | ✓ | ✓ | ✓ | |
 | Formação e nomes das competências | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Notas das competências | ✓ | ✓ | | ✓ | ✓ |

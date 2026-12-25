@@ -44,7 +44,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Auditoria e governança
 - Agente `auditor-de-governanca`: confere cada pedido na tela antes de qualquer conclusão (R28) e se cada lição virou regra, skill ou agente (R27).
-- Lições sobre menus espelhados, histórico de aprovações, pendências e sinais registradas na skill de padrão.
+- Padrões sobre menus espelhados, histórico de aprovações, pendências e sinais registradas na skill de padrão.
 
 ## 24/12/2026 · Meu time igual às telas do colaborador (mockup)
 - Competências, PDI, Metas, Desempenho e Gestão do tempo do time usam as telas do colaborador, por pessoa.
@@ -67,7 +67,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 ## 24/12/2026 · Meu time reescrito (mockup)
 - Menus iguais aos do colaborador: Resumo, Vagas, Pessoas, Desenvolvimento e Gestão do tempo, cada um com o que aguarda aprovação e o que já foi resolvido.
 - Vagas em lista e detalhe; sugeridos dizem para qual vaga e por quê; pessoas por nível e cargo.
-- Regra R27: toda correção do autor vira regra escrita na mesma entrega.
+- Regra R27: toda correção vira regra escrita na mesma entrega.
 
 ## 24/12/2026 · Escolha de perfil na tela inicial
 - As boas-vindas têm uma lista suspensa com os três perfis e liberam o acesso após a escolha.

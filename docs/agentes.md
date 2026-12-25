@@ -5,11 +5,11 @@ A conversa principal assume o papel de orquestrador. Quem constrói não confere
 ```mermaid
 flowchart LR
   P[Pedido] --> O[orquestrador]
-  O -. falta agente ou skill .-> N[cria e avisa o autor]
+  O -. falta agente ou skill .-> N[cria e avisa o responsável pelo produto]
   O --> G1[guardiao-do-case]
   G1 --> S[pesquisador]
   S --> D[designer-ux: mockup]
-  D --> A{Autor aprova?}
+  D --> A{Aprovado?}
   A -- não --> D
   A -- sim --> C[construtores]
   C --> Q[qa]
@@ -39,7 +39,7 @@ flowchart LR
 
 ## O contrato de cada agente
 
-Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · Quando acionar (e quando não) · Antes de agir · Processo · Critérios de aceite · Entrega · Limites**. Toda entrega termina dizendo o que não foi conferido, o que depende do autor e o próximo passo. Quem confere não recebe ferramentas de edição; os que precisam de terminal ou navegador para testar são instruídos a não alterar arquivos (ver Limites).
+Todos seguem a mesma estrutura, conferida por `tools/validar.ps1`: **Missão · Quando acionar (e quando não) · Antes de agir · Processo · Critérios de aceite · Entrega · Limites**. Toda entrega termina dizendo o que não foi conferido, o que depende do responsável pelo produto e o próximo passo. Quem confere não recebe ferramentas de edição; os que precisam de terminal ou navegador para testar são instruídos a não alterar arquivos (ver Limites).
 
 ## Competências (skills)
 
@@ -79,7 +79,7 @@ Todo ajuste termina pela skill `publicar` (R26): documentos, capturas e matriz a
 - O que dá para verificar por máquina não fica só em texto: `tools/validar.ps1` e a CI.
 
 ## Limites
-- Os agentes orientam; quem garante são os testes, o validador e a aprovação do autor.
+- Os agentes orientam; quem garante são os testes, o validador e a aprovação do responsável pelo produto.
 - Somente leitura vale para as ferramentas listadas; quem tem terminal consegue alterar arquivos e é instruído a não fazer.
 - Agentes com navegador usam o navegador interno do aplicativo Claude.
 

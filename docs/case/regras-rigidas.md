@@ -1,6 +1,6 @@
 # Regras rígidas
 
-Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre reprova a entrega.
+Determinadas pelo responsável pelo produto do projeto. Cada uma é verificável; quem descumpre reprova a entrega.
 
 ## Escopo e decisão
 - **R01** O case manda. Nada é "pronto" sem conferir `requisitos.md`.
@@ -22,24 +22,24 @@ Determinadas pelo autor do projeto. Cada uma é verificável; quem descumpre rep
 - **R13** A palavra "sigilo" não aparece em tela. Sem avisos com "Desfazer". Sem citar números de artigos de lei.
 - **R14** "Gestor" é quem abriu a vaga; "líder" é a liderança de quem se candidata.
 - **R15** Nada de dado fixo na tela: dados e textos ficam em `dados.js`. Só dados fictícios.
-- **R16** Sem nome de marca em botões. Exceção autorizada pelo autor (23/12/2026): os botões do LinkedIn.
+- **R16** Sem nome de marca em botões. Exceção autorizada pelo responsável pelo produto (23/12/2026): os botões do LinkedIn.
 - **R17** Gênero, idade, estado civil e filhos nunca entram no matching, e o produto mostra essa garantia e quem vê esses dados.
 
 ## Entrega e privacidade
 - **R18** Nunca subir para o repositório ou o link: materiais do processo seletivo, e-mails, anotações, dossiês, material de terceiros ou dados pessoais reais.
-- **R19** Publicar, compartilhar o link, convidar alguém ou enviar mensagem é ação do autor.
+- **R19** Publicar, compartilhar o link, convidar alguém ou enviar mensagem é ação do responsável pelo produto.
 - **R20** Todo registro de trabalho e de IA leva data e hora.
 
 ## Ajuda e coordenação
 - **R21** Toda tela, função, etapa, fluxo, regra, cálculo, cor e status visível tem artigo na Central de Ajuda, com o fluxo demonstrado, que um estagiário leia e entenda. Mudou a tela, muda a ajuda na mesma entrega.
-- **R22** Todo pedido passa pela coordenação: ligar ao case, delegar, conferir e dizer o que falta para 100%. Faltando agente ou skill, criar e avisar o autor.
+- **R22** Todo pedido passa pela coordenação: ligar ao case, delegar, conferir e dizer o que falta para 100%. Faltando agente ou skill, criar e avisar o responsável pelo produto.
 - **R23** Erro identificado por quem constrói ou pelos agentes é corrigido sem esperar aprovação, e relatado depois. Função nova, mudança de desenho, regra nova e compartilhar o link continuam pedindo aprovação.
 - **R24** Agente só é acionado quando a mudança toca a competência dele (ex.: privacidade se mudou quem vê um dado; ajuda se mudou tela, fluxo ou regra). Sem alteração na área, não roda.
-- **R25** Tela nova só começa depois de respondidas, por escrito, as cinco perguntas da skill `padrao-da-plataforma` (referência, decisão, cliques, componentes, dados); uma aba é aprovada antes das demais, e nada é mostrado ao autor sem passar pelo portão da skill.
-- **R26** Todo ajuste ou correção termina com o repositório em dia, na mesma entrega: código, documentos, capturas, matriz e histórico aderentes ao produto, enviados ao GitHub com a CI verde. Autorização permanente do autor para o envio ao repositório (24/12/2026); compartilhar o link ou mudar a visibilidade continua sendo do autor.
-- **R27** Toda correção ou preferência do autor vira regra escrita na mesma entrega (skill `padrao-da-plataforma`, agente responsável ou regra), antes de encerrar. Aprendizado não fica só na conversa.
+- **R25** Tela nova só começa depois de respondidas, por escrito, as cinco perguntas da skill `padrao-da-plataforma` (referência, decisão, cliques, componentes, dados); uma aba é aprovada antes das demais, e nada é mostrado ao responsável pelo produto sem passar pelo portão da skill.
+- **R26** Todo ajuste ou correção termina com o repositório em dia, na mesma entrega: código, documentos, capturas, matriz e histórico aderentes ao produto, enviados ao GitHub com a CI verde. Autorização permanente do responsável pelo produto para o envio ao repositório (24/12/2026); compartilhar o link ou mudar a visibilidade continua sendo do responsável pelo produto.
+- **R27** Toda correção ou preferência do responsável pelo produto vira regra escrita na mesma entrega (skill `padrao-da-plataforma`, agente responsável ou regra), antes de encerrar. Aprendizado não fica só na conversa.
 - **R28** Só se diz que uma atividade foi concluída depois de uma auditoria final, item por item, de tudo o que foi pedido, com evidência na tela e por agente diferente de quem construiu. O que estiver parcial ou de fora é dito como tal.
-- **R29** Assunto novo, começado do zero, pede pesquisa na Mereo e no mercado antes do desenho, sem o autor precisar pedir, registrada em `docs/referencias.md` com o que veio de cada fonte e o que ficou sem fonte. Refinamento do que já foi pesquisado reaproveita o registro, sem pesquisar de novo.
-- **R30** Todo resumo final lista, item a item e de forma resumida, o que o autor pediu, o que foi feito e a situação (atendido, parcial ou não), para ele conferir.
+- **R29** Assunto novo, começado do zero, pede pesquisa na Mereo e no mercado antes do desenho, sem o responsável pelo produto precisar pedir, registrada em `docs/referencias.md` com o que veio de cada fonte e o que ficou sem fonte. Refinamento do que já foi pesquisado reaproveita o registro, sem pesquisar de novo.
+- **R30** Todo resumo final lista, item a item e de forma resumida, o que o responsável pelo produto pediu, o que foi feito e a situação (atendido, parcial ou não), para ele conferir.
 - **R31** O layout oficial de um componente é o da visão colaborador. A visão do líder replica o mesmo componente (cabeçalho de perfil, abas, calendário, fichas); não se desenha outro para o mesmo padrão.
 - **R32** A interface segue `docs/design-system.md`. O que não está lá entra lá antes de ser usado; o que foge dele reprova na revisão.

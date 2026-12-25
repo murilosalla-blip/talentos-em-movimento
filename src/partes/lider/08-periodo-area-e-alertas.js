@@ -1,4 +1,4 @@
-  /* ================= líder, parte 38: filtro de período em calendário: ano, trimestre, mês ou dia ================= */
+  /* ================= líder: filtro de período em calendário ================= */
   var LT_ANOS = ['2024', '2025', '2026'];
   function ltNomePer(v) {
     if (!v) return 'Escolher';
@@ -101,7 +101,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   window.addEventListener('click', function () { setTimeout(ltLigarCalendarios, 0); });
   setTimeout(ltLigarCalendarios, 0);
 
-  /* ================= líder, parte 39: perfis de toda a área e mapa de competências ================= */
+  /* ================= líder: perfis da área e mapa de competências ================= */
   // de quem não é do time direto: só perfil profissional e competências; nunca salário, ponto ou dado pessoal
   LT.escopo = 'time'; LT.area = LT.area || ''; LT.mapa = 'area'; LT.fa = { q: '', cargo: '', quem: '' };
   function ltDaArea() { var meu = M.degrau(eu().cargo), a = eu().area; return E.pessoas.filter(function (p) { return p.area === a && p.id !== EU && M.degrau(p.cargo) < meu; }).sort(function (x, y) { return x.nome.localeCompare(y.nome, 'pt-BR'); }); }
@@ -173,7 +173,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     return ltExecutar_componentes(acao, x, p, bruto);
   }
 
-  /* ================= líder, parte 40: a bolinha leva até o item ================= */
+  /* ================= líder: itens que esperam ação ================= */
   // o que a bolinha da aba ou subaba conta, aparece na própria tela, com o botão para resolver
   function ltEsperamAqui() {
     var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
@@ -199,7 +199,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     });
   }
 
-  /* ================= líder, parte 41: um seletor só diz o que se está vendo ================= */
+  /* ================= líder: seletor de visão ================= */
   LT.visao = 'direto';
   function ltAbaixo(id) { return E.pessoas.filter(function (p) { return p.lider === id; }).reduce(function (l, p) { return l.concat([p], ltAbaixo(p.id)); }, []); }
   function ltGente() {
@@ -226,7 +226,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     if (acao === 'visao') { LT.visao = x[0]; LT.perfilQuem = ''; LT.devQuem = ''; LT.det = null; desenhar(); return; }
     return ltExecutar_periodo2(acao, x, p, bruto);
   }
-  /* ================= líder, parte 42: indicador só explica o que mostra ================= */
+  /* ================= líder: explicação dos indicadores ================= */
   // o indicador sem explicação própria herdava a de férias: sai a explicação errada
   function ltDicasCertas() {
     app.querySelectorAll('.lt-pagina .tp-kpi, #janela .tp-kpi').forEach(function (k) {
@@ -276,11 +276,11 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
 
   window.addEventListener('click', function () { setTimeout(ltDicaPropria, 30); });
   setTimeout(ltDicaPropria, 0);
-  /* ================= líder, parte 43: a bolinha vai no item que já existe ================= */
+  /* ================= líder: marcação de item ================= */
   // a mesma bolinha numerada de sempre, no canto superior direito do item
  // chamada de novo em v45 para competências
 
-  /* ================= líder, parte 44: metas e OKRs do time em um quadro por pessoa ================= */
+  /* ================= líder: metas e OKRs em um quadro por pessoa ================= */
   function ltQuadroMetas() {
     var g = app.querySelector('.lt-pagina .dv-grade.lt-grupos'); if (!g || g.classList.contains('lt-quadro')) return;
     g.classList.add('lt-quadro');
@@ -337,7 +337,7 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     if (!ltOrigem || location.hash !== '#c-time') return; var f = ltOrigem; ltOrigem = null;
     setTimeout(function () { PF.time = f.t; LT.sub = f.s; LT.devQuem = f.d; LT.perfilQuem = f.p; LT.quemTempo = f.q; desenhar(); }, 80);
   });
-  /* ================= líder, parte 45: ajuda ao lado do título; alerta no canto ================= */
+  /* ================= líder: ajuda ao lado do título ================= */
   // o "?" explica um título: fica colado nele, um por assunto, nunca sozinho numa linha
   function ltArrumarAjuda() {
     var main = app.querySelector('main'); if (!main) return;

@@ -1,4 +1,4 @@
-  /* ================= líder, parte 32: o mesmo cabeçalho para o time todo e para uma pessoa ================= */
+  /* ================= líder: o mesmo cabeçalho para o time e para a pessoa ================= */
   function ltCabecalhoTime() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || (PF.time || '') !== 'pessoas' || LT.perfilQuem) return;
     var cartao = pag.querySelector(':scope > .lt-vista'), nome = cartao && cartao.querySelector('.lt-vista-txt'); if (!nome) return;
@@ -10,7 +10,7 @@
     cartao.replaceWith(topo);
   }
 
-  /* ================= líder, parte 33: item de lista leve, o mesmo em toda a plataforma ================= */
+  /* ================= líder: item de lista leve ================= */
   function ltArrumarItens(raiz) {
     raiz.querySelectorAll('.lt-dec-txt > small').forEach(function (s) {
       if (s.dataset.linhas) return; s.dataset.linhas = '1';
@@ -23,7 +23,7 @@
     });
   }
 
-  /* ================= líder, parte 34: uma linha só de ferramentas ================= */
+  /* ================= líder: uma linha de ferramentas ================= */
   var LT_FERR = '.lt-barra, .lt-botoes.lt-acoes-pessoa, .lt-botoes.lt-filtro, .dv-topo';
   function ltFerramentas() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || pag.querySelector('.lt-ferramentas')) return;
@@ -46,11 +46,11 @@
     if (!barra.children.length) barra.remove();
   }
 
-  /* ================= líder, parte 35: achados da auditoria de design ================= */
+  /* ================= líder: idioma e gestão ================= */
   // na vaga que você gere, o idioma é só o que a vaga pede
   function ltLimparIdiomaGestao() { app.querySelectorAll('.lt-pagina .lt-detalhe .lt-idi-l .lt-chip').forEach(function (c) { c.remove(); }); }
 
-  /* ================= líder, parte 36: a mesma ação não aparece duas vezes ================= */
+  /* ================= líder: a mesma ação não aparece duas vezes ================= */
   function ltSemRepetir() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var barra = pag.querySelector('.lt-ferramentas'); if (!barra) return;
@@ -74,7 +74,7 @@
     while (n && !n.matches('ul, ol, div.lt-rolagem, .lt-itens') && n.getBoundingClientRect().height < 80) { var prox = n.nextElementSibling; cx.appendChild(n); n = prox; }
   }
 
-  /* ================= líder, parte 37: linhas só de controles que cabem juntas viram uma, em qualquer tela ================= */
+  /* ================= líder: controles que cabem juntos viram uma linha ================= */
   var LT_CTRL = 'button.mini, button.sec, select, input[type=text], input[type=search], label.lt-f, .seg, .pf-filtros, .dv-prazo';
   // uma linha é "de controles" quando todo o texto dela está dentro de um controle
   function ltSoControles(e) {
