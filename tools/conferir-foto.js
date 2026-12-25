@@ -4,7 +4,8 @@ window.foto = async () => {
   const espera = () => new Promise((r) => setTimeout(r, 60));
   const um = (s) => document.querySelector(s);
   const clicar = async (s) => { const e = typeof s === 'string' ? um(s) : s; if (e) { e.click(); await espera(); return true; } return false; };
-  const limpo = (e) => (e ? e.innerHTML : '').replace(/ style="[^"]*"/g, '').replace(/\s+/g, ' ');
+  // horas de registro e percentuais animados mudam sozinhos: saem da comparação
+  const limpo = (e) => (e ? e.innerHTML : '').replace(/ style="[^"]*"/g, '').replace(/\d\d:\d\d/g, 'hh:mm').replace(/(data-conta="\d+">)\d+%/g, '$1n%').replace(/\s+/g, ' ');
   const f = {};
   const janelas = async (k) => {
     const alvos = [...document.querySelectorAll('main [data-lt="detalhar"], main [data-lt="ver"], main [data-lt="mapa-comp"], main [data-lt="ver-pessoa"]')].slice(0, 3);

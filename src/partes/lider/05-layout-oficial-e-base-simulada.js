@@ -7,7 +7,7 @@
   })();
 
   /* ---------- perfil de uma pessoa do time: o mesmo cabeçalho, as mesmas abas, os mesmos blocos ---------- */
-  ltPerfilAbas = function (pag, p) {
+  function ltPerfilAbas_layout(pag, p) {
     var cartao = pag.querySelector('.lt-vista'), sel = cartao && cartao.querySelector('select'); if (!sel) return;
     var atencao = pag.querySelector('.lt-atencao');
     while (cartao.nextSibling) cartao.nextSibling.remove();
@@ -37,7 +37,7 @@
     var como = document.createElement('div'); como.className = 'lt-como'; como.setAttribute('data-como', p.id); como.appendChild(duas);
     fim.insertAdjacentHTML('afterend', como.outerHTML);
     if (atencao && atencao.querySelector('.lt-decs')) { atencao.querySelector('.lt-decs').classList.remove('duas'); var lado = pag.querySelector('.pf-lado'); if (lado) lado.insertBefore(atencao, lado.firstChild); }
-  };
+  }
 
   /* ---------- calendário do time: o mesmo calendário do colaborador ---------- */
   function ltDiaTime(d) {
@@ -47,7 +47,7 @@
   }
   var LT_CORES = [['ferias', 'Férias'], ['ausente', 'Ausência ou day off'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ok', 'Jornada completa']];
   function ltDiaTexto(d) { var r = ltDiaTime(d), t = LT_CORES.filter(function (c) { return r[c[0]].length; }).map(function (c) { return c[1] + ': ' + r[c[0]].join(', '); }); return D.feriados[d] ? 'Feriado: ' + D.feriados[d] : t.join(' · ') || 'Sem marcações'; }
-  ltCalendarioTime = function () {
+  function ltCalendarioTime() {
     var m = LT.cal, primeiro = m + '-01', d = D.diaMais(primeiro, -D.diaSemana(primeiro)), cel = '';
     for (var n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
       if (n === 35 && d.slice(0, 7) !== m) break;
@@ -60,19 +60,18 @@
     var nav = tpNav('cal', -1, 1, TP_MESES[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4), 'Mês anterior', 'Próximo mês', 'cal-escolher', 'Escolher o mês').replace(/data-acao="/g, 'data-lt="').replace('data-lt="cal-escolher"', 'data-lt="cal-escolher" data-id=""');
     var cores = [['ok', 'Jornada completa'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ausente', 'Ausência ou day off'], ['ferias', 'Férias'], ['feriado', 'Feriado'], ['hoje', 'Hoje']];
     return pfBloco('tp-mes', 'Mês do time', nav, '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<small>' + s + '</small>'; }).join('') + cel + '</div><ul class="tp-cores">' + cores.map(function (c) { return '<li class="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul>');
-  };
+  }
 
   /* ---------- convite: identificado, com etapas e alinhamento dentro da vaga ---------- */
-  function ltAvisoConvite(pid, vid) {
+  function ltAvisoConvite_base(pid, vid) {
     var k = ltConvite(pid, vid), p = pessoa(pid), v = vaga(vid); if (!k || !ltPodeVerAlinhamento(pid, vid)) return '';
     var meu = p.lider === EU, id = pid + ':' + vid, st = k.alinhamento === 'sim' ? ltChip('Alinhamento confirmado', 'ok') : k.alinhamento === 'nao' ? ltChip('Sem alinhamento', 'alerta') : meu ? ltChip('Alinhamento não registrado', 'atencao') : k.avisado ? ltChip('Alinhado com ' + esc(nomeDe(p.lider)) + ' no envio', 'ok') : '';
     var acoes = !meu ? '' : k.alinhamento ? ltBotao('corrigir-alinhamento', id, 'Corrigir registro', 'sec mini') : ltBotao('alinhou', id + ':sim', 'Houve alinhamento') + ltBotao('alinhou', id + ':nao', 'Não houve', 'sec mini');
     return '<aside class="lt-convite" data-convite="' + id + '"><span class="lt-convite-i">' + icone('pessoas') + '</span><div><b>' + (meu ? 'Convite recebido por ' : 'Convite enviado a ') + esc(p.nome) + '</b><small>Por ' + esc(v.lider === EU ? 'você' : nomeDe(v.lider)) + ' em ' + data(k.data || D.HOJE) + (meu ? ' · o registro de alinhamento aparece só para a liderança' : '') + '</small>' + st + '</div>' + (acoes ? '<div class="lt-convite-acoes">' + acoes + '</div>' : '') + '</aside>';
   }
   function ltReguaConvite(passo) { return '<ol class="etapas lt-regua" aria-label="Etapas">' + ['Convite'].concat(ETAPAS.map(function (e) { return e[0]; })).map(function (n, i) { return '<li class="' + (i <= passo ? 'feita' : '') + '"' + (i === passo ? ' aria-current="step"' : '') + '>' + n + '</li>'; }).join('') + '</ol>'; }
-  var _ltDet19r31 = ltDetalhada;
-  ltDetalhada = function () {
-    var h = _ltDet19r31(), d = LT.det; if (d[0] !== 'cand') return h;
+  function ltDetalhada_layout() {
+    var h = ltDetalhada_vagas(), d = LT.det; if (d[0] !== 'cand') return h;
     var aviso = ltAvisoConvite(d[1], d[2]); if (!ltConvite(d[1], d[2]) || !ltPodeVerAlinhamento(d[1], d[2])) return h;
     var w = ltEl(h), c = ltCand(d[1], d[2]), topo = w.querySelector('.lt-voltar');
     topo.insertAdjacentHTML('afterend', aviso);
@@ -82,8 +81,8 @@
       if (par) par.insertAdjacentHTML('beforebegin', sec); else w.insertAdjacentHTML('beforeend', sec);
     } else { var r = w.querySelector('.lt-regua'); if (r) r.outerHTML = ltReguaConvite((c.situacao === 'aprovada' || c.situacao === 'recusada' || c.situacao === 'encerrada' ? 4 : ETAPA_DE[c.situacao]) + 1); }
     return w.innerHTML;
-  };
-  function ltConvitesNaVaga() {
+  }
+  function ltConvitesNaVaga_base() {
     app.querySelectorAll('.v-detalhe').forEach(function (e) {
       if (e.querySelector('.lt-convite')) return; var id = e.querySelector('.v-id'); if (!id) return;
       var v = D.vagas.filter(function (x) { return id.textContent.indexOf(x.codigo) > -1; })[0]; if (!v) return;
@@ -111,7 +110,7 @@
   }
   function ltDeRecomendado(p, rotulo, hoje, hojeSub, rec, recSub) { return '<div class="lt-de-para"><div><small>Hoje</small><b>' + hoje + '</b><span>' + hojeSub + '</span></div><i aria-hidden="true">→</i><div class="lt-rec"><small>' + rotulo + '</small><b>' + rec + '</b><span>' + recSub + '</span></div></div>'; }
   function ltCartaoMer(p, chip, corpo, falta, tipo) { return '<article class="lt-suc lt-mer"><header>' + ltQuem(p) + chip + '</header>' + corpo + (falta ? '<p class="lt-porque"><b>Para a próxima calibragem:</b> ' + falta + '</p>' : '') + '<div class="lt-botoes">' + ltBotao('mer-det', tipo + ':' + p.id, 'Detalhar', 'sec mini', 'Detalhar ' + p.nome) + '</div></article>'; }
-  ltMeritoTela = function () {
+  function ltMeritoTela_layout() {
     var promo = LT.sub.dev === 'promo', ds = ltRanking2(), cards, kpis;
     if (promo) {
       var aptos = 0, soma = 0;
@@ -130,7 +129,7 @@
       kpis = tpCartao('Indicados a mérito', n + ' de ' + ds.length, '<span>pelo desempenho e pela posição na faixa</span>') + tpCartao('Impacto mensal', reais(total), '<span>se todas forem aplicadas</span>');
     }
     return '<div class="tp-kpis">' + kpis + '</div><section class="painel lt-bloco-g">' + ltTitulo(promo ? 'Promoção, todo o time' : 'Mérito salarial, todo o time', ltAjuda()) + '<p class="lt-nota">Apoio para a calibragem, que é quem decide. Os percentuais são de exemplo.</p><div class="lt-grade s">' + cards + '</div></section>';
-  };
+  }
   function ltDetMer(tipo, id) {
     var p = pessoa(id), i = ltInd(p), pc = function (v) { return v === null ? 'sem dado' : v + '%'; };
     var ind = ltDl([['Desempenho geral', ltNotaDesemp(p) + '%'], ['Competências no esperado', pc(i.comp)], ['Metas atingidas', pc(i.metas)], ['Andamento do PDI', pc(i.pdi)], ['Tempo no cargo', ltMesesCargo(p) + ' meses'], ['Salário na faixa', ltNaFaixa(p.salario, M.degrau(p.cargo))]]), extra;
@@ -145,22 +144,14 @@
   }
 
   /* ---------- montagem ---------- */
-  var _telaTime19r31 = telaTime;
-  telaTime = function () {
-    _telaTime19r31();
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    if ((PF.time || '') === 'dev' && LT.sub.dev === 'promo') { var partes = pag.querySelector('.lt-partes'), ref = partes && (partes.closest('.lt-fixo') || partes); if (ref) { while (ref.nextSibling) ref.nextSibling.remove(); ref.insertAdjacentHTML('afterend', ltMeritoTela()); } }
-  };
-  var _moldura19r31 = moldura;
-  moldura = function (a, c, s) { _moldura19r31(a, c, s); if (!s) ltConvitesNaVaga(); };
-  var _ltExec19r31 = ltExecutar;
-  ltExecutar = function (acao, x, p, bruto) {
+
+  function ltExecutar_layout(acao, x, p, bruto) {
     if (acao === 'mer-det') return ltDetMer(x[0], x[1]);
     if (acao === 'cal-dia') return ltJanela(null, TP_DIAS[D.diaSemana(x[0])] + ', ' + data(x[0]), '<p>' + esc(ltDiaTexto(x[0])) + '</p>');
     if (acao === 'cal-escolher') return ltJanela(null, 'Escolher o mês', '<div class="lt-botoes">' + TP_MESES.map(function (n, i) { return ltBotao('cal-mes', D.HOJE.slice(0, 4) + '-' + ('0' + (i + 1)).slice(-2), n, 'sec mini'); }).join('') + '</div>');
     if (acao === 'cal-mes') { LT.cal = x[0]; var f = janela.querySelector('.fechar-x'); if (f) f.click(); desenhar(); return; }
-    return _ltExec19r31(acao, x, p, bruto);
-  };
+    return ltExecutar_vagas5(acao, x, p, bruto);
+  }
 
   /* ================= líder, parte 20: base simulada mais rica (metas, carreira, currículo) ================= */
   // objetivo | indicador | como se mede | fonte | unidade | sentido | agregação | periodicidade | alvo | peso | três coisas que se faz
@@ -301,7 +292,7 @@
   /* ---------- desempenho do time: três indicadores, pessoa a pessoa, clicáveis ---------- */
   var LT_IND = [['comp', 'Competências', 'no esperado'], ['metas', 'Metas', 'atingimento ponderado'], ['pdi', 'PDI', 'andamento médio']];
   function ltAlvoInd(p, k) { return k === 'metas' ? 'metas:' + p.id + ':x' : 'pessoa:' + p.id + ':' + k; }
-  ltDesempTodos = function () {
+  function ltDesempTodos() {
     var ds = ltRanking2(), cards = LT_IND.map(function (t) {
       var l = ds.map(function (p) { return { p: p, v: ltInd(p)[t[0]] }; }).sort(function (a, b) { return (b.v === null ? -1 : b.v) - (a.v === null ? -1 : a.v); }), com = l.filter(function (x) { return x.v !== null; }), med = com.length ? Math.round(com.reduce(function (s, x) { return s + x.v; }, 0) / com.length) : null;
       var alto = com.filter(function (x) { return x.v >= 80; }).length;
@@ -310,13 +301,13 @@
     var tri = LT_CORTES.tri.map(function (c) { var v = ds.map(function (p) { var l = p.metas.map(function (m) { var j = ltJunta(m, c[1]); return j.at === null ? null : { at: Math.min(j.at, 120), peso: m.peso }; }).filter(Boolean), w = l.reduce(function (s, x) { return s + x.peso; }, 0); return w ? l.reduce(function (s, x) { return s + x.at * x.peso; }, 0) / w : null; }).filter(function (x) { return x !== null; }); return [c[0], v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null]; });
     var evol = '<section class="painel lt-bloco-g">' + ltTitulo('Metas do time por trimestre') + '<div class="lt-graf baixo">' + tri.map(function (t) { return '<div class="lt-col"><b style="color:' + ltCorA(t[1]) + '">' + (t[1] === null ? '—' : t[1] + '%') + '</b><div class="lt-col-area"><i style="height:' + Math.min(100, (t[1] || 0) / 1.2) + '%;background:' + ltCorA(t[1]) + '"></i><u style="bottom:83.3%"></u></div><small>' + t[0] + (t[0] === '4º tri' ? ' (até nov)' : '') + '</small></div>'; }).join('') + '</div><p class="pequeno lt-graf-leg"><i class="lt-leg-l"></i>Meta: 100%</p></section>';
     return '<div class="lt-tres">' + cards + '</div>' + evol + '<div class="lt-desemp">' + ds.map(function (p, i) { return '<article class="painel lt-desemp-card' + (i < 3 ? ' top' + (i + 1) : '') + '"><header><span class="lt-pos">' + (i + 1) + 'º</span>' + ltQuem(p) + '</header>' + ltAros(p) + '<div class="lt-botoes">' + ltBotao('dev-quem', p.id, 'Ver desempenho', 'sec mini') + '</div></article>'; }).join('') + '</div>';
-  };
+  }
 
   /* ---------- reconhecimento: mérito e promoção no mesmo formato ---------- */
   LT.rec = 'merito';
   LT_SUBS.dev = LT_SUBS.dev.filter(function (s) { return !/^(passos|merito|promo|rec)$/.test(s[0]); }).concat([['rec', 'Reconhecimento']]);
   if (LT.sub.dev === 'passos' || !LT.sub.dev) LT.sub.dev = 'comp';
-  var _ltIr21 = ltIr; ltIr = function (a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if (a === 'dev' && /^(merito|promo)$/.test(s)) { LT.rec = s; s = 'rec'; } return _ltIr21(a, s); };
+function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if (a === 'dev' && /^(merito|promo)$/.test(s)) { LT.rec = s; s = 'rec'; } return ltIr_vagas(a, s); }
   function ltRec(p, tipo) {
     var g = M.degrau(p.cargo), x = ltProm(p), m = ltMerito(p), ok, rec, gRec = g, pct = 0, crit, nota = '';
     var i = ltInd(p);
@@ -327,12 +318,12 @@
     return { ok: ok, rec: rec, g: g, gRec: gRec, pct: pct, crit: crit, nota: nota };
   }
   // a faixa do cargo numa régua só: onde o salário está hoje e onde ficaria
-  function ltRegSal(p, r) {
+  function ltRegSal_base(p, r) {
     var f = ltFaixaSal(r.gRec), ini = Math.min(f[0], p.salario), fim = Math.max(f[2], r.rec || 0, p.salario), pos = function (v) { return Math.max(0, Math.min(100, (v - ini) / (fim - ini) * 100)); };
     return '<div class="lt-faixa-s"><p class="lt-faixa-leg"><i class="h"></i>hoje' + (r.rec && r.rec !== p.salario ? ' <i class="r"></i>recomendado' : '') + ' · faixa do cargo</p><div class="lt-faixa-l"><i style="left:' + pos(f[0]) + '%;width:' + (pos(f[2]) - pos(f[0])) + '%"></i><span class="hoje" style="left:' + pos(p.salario) + '%"' + dica('Hoje: ' + reais(p.salario), true) + '></span>' + (r.rec && r.rec !== p.salario ? '<span class="rec" style="left:' + pos(r.rec) + '%"' + dica('Recomendado: ' + reais(r.rec), true) + '></span>' : '') + '</div><div class="lt-faixa-n"><small>mínimo ' + reais(f[0]) + '</small><small>máximo ' + reais(f[2]) + '</small></div></div>';
   }
   function ltValores(p, r) { return '<div class="lt-de-para"><div><small>Hoje</small><b>' + reais(p.salario) + '</b></div><i aria-hidden="true">→</i><div class="lt-rec"><small>' + (r.ok ? 'Recomendado' : 'Quando atender') + '</small><b>' + (r.rec ? reais(r.rec) : 'Na calibragem') + '</b>' + (r.pct && r.rec ? '<span>+' + ltN(r.pct) + '%</span>' : '') + '</div></div>'; }
-  ltMeritoTela = function () {
+  function ltMeritoTela_layout2() {
     var tipo = LT.rec, ds = ltRanking2(), n = 0, total = 0;
     var cards = ds.map(function (p) {
       var r = ltRec(p, tipo); if (r.ok) { n++; if (r.rec) total += r.rec - p.salario; }
@@ -340,8 +331,8 @@
     }).join('');
     var como = tipo === 'merito' ? 'Quem entrega mais e ganha mais perto do mínimo da faixa recebe o maior aumento.' : 'Para ser promovido: desempenho de 90% ou mais, um ano no cargo e no máximo duas competências a desenvolver.';
     return ltSeg('Reconhecimento', 'rec', [['merito', 'Mérito salarial'], ['promo', 'Promoção']], tipo === 'merito' ? 'merito' : 'promo') + '<div class="tp-kpis">' + tpCartao(tipo === 'merito' ? 'Indicados a mérito' : 'Atendem os requisitos', n + ' de ' + ds.length, '<span>do seu time</span>') + tpCartao('Impacto por mês', reais(total), '<span>se todos os valores forem aplicados</span>') + tpCartao('Impacto por ano', reais(total * 13.33), '<span>com 13º e um terço de férias; sem encargos</span>') + '</div><section class="painel lt-bloco-g">' + ltTitulo(tipo === 'merito' ? 'Mérito salarial' : 'Promoção', ltAjuda()) + '<p class="lt-insight">' + como + ' Os percentuais são de exemplo; quem decide é a calibragem.</p><div class="lt-grade s">' + cards + '</div></section>';
-  };
-  function ltRecSubtela(pid, tipo) {
+  }
+  function ltRecSubtela_base(pid, tipo) {
     var p = pessoa(pid), r = ltRec(p, tipo), i = ltInd(p), pc = function (v) { return v === null ? '—' : v + '%'; }, hist = D.holerite(p).historico.slice(0, 5);
     var ind = '<div class="tp-kpis">' + tpCartao('Desempenho geral', ltNotaDesemp(p) + '%', '<span>competências e metas</span>') + tpCartao('Metas', pc(i.metas), '<button type="button" class="texto" data-lt="detalhar" data-id="metas:' + p.id + ':x">Ver mês a mês</button>') + tpCartao('Competências', pc(i.comp), '<button type="button" class="texto" data-lt="detalhar" data-id="pessoa:' + p.id + ':comp">Ver notas</button>') + tpCartao('PDI', pc(i.pdi), '<button type="button" class="texto" data-lt="detalhar" data-id="pessoa:' + p.id + ':pdi">Ver ações</button>') + '</div>';
     var falta = r.crit.filter(function (c) { return !c[1]; });
@@ -350,7 +341,7 @@
   }
 
   /* ---------- a vaga como o colaborador vê, ao lado de quem é a pessoa ---------- */
-  function ltSobrePessoa(p, v) {
+  function ltSobrePessoa_base(p, v) {
     var r = M.avaliar(p, v), i = ltInd(p), atende = r.itens.filter(function (x) { return x.atende && !x.formacao; }), falta = r.itens.filter(function (x) { return !x.atende; });
     var nomes = function (l) { return l.map(function (x) { return x.formacao ? 'formação' : comp(x.competencia); }).join(', '); };
     var exp = p.historico.slice().reverse().map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + pfMes(h[1]) + ' – ' + pfMes(h[2]) + ' · ' + pfDuracao(h[1], h[2]) + '</small></li>'; }).join('');
@@ -360,7 +351,7 @@
       '<section class="painel lt-bloco-g">' + ltTitulo('Entregas do ano') + '<ul class="limpa lt-metas-l">' + p.metas.map(function (m, k) { var at = D.atingimento(m); return '<li><button type="button" data-lt="detalhar" data-id="meta:' + p.id + ':' + k + '"><span><b>' + esc(m.objetivo) + '</b><small>' + esc(m.indicador) + '</small></span><em style="color:' + ltCorA(at) + '">' + (at === null ? '—' : at + '%') + '</em><u aria-hidden="true">›</u></button></li>'; }).join('') + '</ul></section>' +
       '<section class="painel lt-bloco-g">' + ltTitulo('Trajetória') + '<ul class="limpa lt-traj">' + exp + '</ul>' + ltDl([['Formação', p.formacao.map(function (f) { return esc(f[0]); }).join('<br>')], ['Idiomas', p.idiomas.map(function (x) { return esc(x[0]) + ' (' + x[1] + ')'; }).join(', ') || '—'], ['Certificações', p.certificacoes.map(function (k) { return esc(D.certificacoes[k] || k); }).join(', ') || '—']]) + '</section>';
   }
-  function ltVagaOficial(p, v) {
+  function ltVagaOficial_base(p, v) {
     var w = ltEl(ltComo(p.id, function () { return detalheVaga(v, true); }));
     w.querySelectorAll('[data-acao="pdi"]').forEach(function (b) { b.outerHTML = '<button type="button" class="texto" data-lt="novo-pdi" data-id="' + p.id + '">Sugerir ação de PDI</button>'; });
     w.querySelectorAll('[data-acao="remover-pdi"], [data-acao="candidatar"]').forEach(function (b) { b.remove(); });
@@ -368,21 +359,20 @@
     var ficha = w.querySelector('dl.ficha'); while (ficha && ficha.nextElementSibling && !/^Sobre a vaga/.test(ficha.nextElementSibling.textContent)) ficha.nextElementSibling.remove();
     return '<section class="v-detalhe painel lt-oficial">' + w.innerHTML.replace(/convidou você/g, 'convidou ' + esc(ltPrimeiro(p))) + '</section>';
   }
-  var _ltDet21 = ltDetalhada;
-  ltDetalhada = function () {
+  function ltDetalhada_layout2() {
     var d = LT.det;
     if (d[0] === 'meta') return ltMetaSubtela(d[1], Number(d[2]));
     if (d[0] === 'metas') return ltMetasSubtela(d[1]);
     if (d[0] === 'rec') return ltRecSubtela(d[1], d[2]);
-    var h = _ltDet21(); if (d[0] !== 'cand') return h;
+    var h = ltDetalhada_layout(); if (d[0] !== 'cand') return h;
     var w = ltEl(h), p = pessoa(d[1]), v = vaga(d[2]), par = w.querySelector(':scope > .lt-duas');
     if (par) par.outerHTML = '<div class="lt-vaga-duas"><div>' + ltVagaOficial(p, v) + '</div><aside>' + ltSobrePessoa(p, v) + '</aside></div>';
     var chips = w.querySelector('.lt-nota-vaga .lt-linha'); if (chips && ltConvite(p.id, v.id) && p.lider === EU) { chips.insertAdjacentHTML('afterbegin', '<span class="lt-tag t-convite">Convite recebido</span>'); [].forEach.call(chips.querySelectorAll('.lt-chip'), function (c) { if (c.textContent === 'Sugerida') c.remove(); }); }
     return w.innerHTML;
-  };
+  }
 
   /* ---------- convite: o cartão some depois da escolha; no histórico, cor e um lápis ---------- */
-  ltHistConvite = function (pid, vid) {
+  function ltHistConvite(pid, vid) {
     var k = ltConvite(pid, vid), v = vaga(vid), p = pessoa(pid); if (!k || !ltPodeVerAlinhamento(pid, vid)) return '';
     var ev = [{ t: 'Convite enviado', s: data(k.data || D.HOJE) + ' · ' + (v.lider === EU ? 'você' : esc(nomeDe(v.lider))) }], l = k.hist || [];
     l.forEach(function (h, i) {
@@ -390,10 +380,9 @@
       ev.push({ t: ltChip(sim ? 'Alinhamento confirmado' : 'Sem alinhamento', sim ? 'ok' : 'alerta') + lapis, s: data(h.q) + ' às ' + h.h + ' · você · só a liderança vê' + (/^Registro corrigido/.test(h.ev) ? ' · corrigido' : '') + (h.obs ? '<br>Observação: ' + esc(h.obs) : '') });
     });
     return '<ol class="limpa processo">' + ev.map(function (e, i) { return '<li class="' + (i === ev.length - 1 ? 'atual' : 'feita') + '"><b>' + e.t + '</b><span>' + e.s + '</span></li>'; }).join('') + '</ol>';
-  };
-  var _ltAviso21 = ltAvisoConvite;
-  ltAvisoConvite = function (pid, vid) { var k = ltConvite(pid, vid), p = pessoa(pid); if (k && p.lider === EU && k.alinhamento) return ''; return _ltAviso21(pid, vid); };
-  ltConvitesNaVaga = function () {
+  }
+  function ltAvisoConvite(pid, vid) { var k = ltConvite(pid, vid), p = pessoa(pid); if (k && p.lider === EU && k.alinhamento) return ''; return ltAvisoConvite_base(pid, vid); }
+  function ltConvitesNaVaga() {
     app.querySelectorAll('.v-detalhe:not(.lt-oficial)').forEach(function (e) {
       if (e.querySelector('.lt-convite-caixa')) return; var id = e.querySelector('.v-id'); if (!id) return;
       var v = D.vagas.filter(function (x) { return id.textContent.indexOf(x.codigo) > -1; })[0]; if (!v) return;
@@ -407,7 +396,7 @@
       e.querySelectorAll('button').forEach(function (b) { if (/^\s*(Salvar|✓ Salva)\s*$/.test(b.textContent)) b.remove(); });
       [].filter.call(e.querySelectorAll('div, p, aside, section'), function (x) { return /não recomendada para (o )?seu plano/i.test(x.textContent) && !x.querySelector('.lt-convite-caixa') && x.textContent.length < 400; }).slice(0, 1).forEach(function (x) { x.remove(); });
     });
-  };
+  }
 
   /* ---------- seletor de pessoa: um componente próprio, com foto e pendências ---------- */
   function ltPicker(sel) {
@@ -434,16 +423,16 @@
     PF_QUEM.push(['Holerite e histórico salarial', 1, 1, 0, 1, 0]);
     PF_QUEM.sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   })();
-  var _ltPerfil21 = ltPerfilAbas;
-  ltPerfilAbas = function (pag, p) {
-    _ltPerfil21(pag, p);
-    var como = pag.querySelector('.pf-duas.meio'); if (!como || LT.perfilAba !== 'dados') return;
+  // "ltPerfilAbas": a anterior e, em ordem, os passos acrescentados
+  function ltPerfilAbas(pag, p) {
+    ltPerfilAbas_layout.apply(this, arguments);
+    (function (pag, p) { var como = pag.querySelector('.pf-duas.meio'); if (!como || LT.perfilAba !== 'dados') return;
     como.querySelectorAll('dt').forEach(function (dt) {
       if (dt.textContent === 'Aniversário') { dt.textContent = 'Data de nascimento'; dt.nextElementSibling.textContent = data(p.pessoais.nascimento) + ' · ' + idade(p) + ' anos'; }
       if (dt.textContent === 'Salário') dt.nextElementSibling.insertAdjacentHTML('beforeend', '<button type="button" class="texto hl-abrir" data-acao="holerite">Ver holerite</button>');
     });
-    var cx = document.createElement('div'); cx.className = 'lt-como'; cx.setAttribute('data-como', p.id); como.parentNode.insertBefore(cx, como); cx.appendChild(como);
-  };
+    var cx = document.createElement('div'); cx.className = 'lt-como'; cx.setAttribute('data-como', p.id); como.parentNode.insertBefore(cx, como); cx.appendChild(como); }).apply(this, arguments);
+  }
 
   /* ---------- acabamento de todas as telas do time ---------- */
   function ltAcabar21() {
@@ -471,16 +460,12 @@
     // aros do desempenho também abrem o detalhe
     pag.querySelectorAll('.lt-desemp-card').forEach(function (c) { var id = (c.querySelector('[data-lt="dev-quem"]') || {}).dataset; if (!id) return; c.querySelectorAll('.lt-aro').forEach(function (a) { var k = /Compet/.test(a.textContent) ? 'comp' : /PDI/.test(a.textContent) ? 'pdi' : 'metas'; a.setAttribute('data-lt', 'detalhar'); a.setAttribute('data-id', ltAlvoInd(pessoa(id.id), k)); a.setAttribute('role', 'button'); a.tabIndex = 0; }); });
   }
-  var _telaTime21b = telaTime;
-  telaTime = function () { _telaTime21b(); ltAcabar21(); };
-  var _moldura21b = moldura;
-  moldura = function (a, c, s) { _moldura21b(a, c, s); if (!s && a === 'c-time') ltAcabar21(); };
-  var _ltExec21b = ltExecutar;
-  ltExecutar = function (acao, x, p, bruto) {
+
+  function ltExecutar_layout2(acao, x, p, bruto) {
     if (acao === 'meta-per') { LT.mp = x[0]; desenhar(); return; }
     if (acao === 'rec') { LT.rec = x[0]; desenhar(); return; }
-    return _ltExec21b(acao, x, p, bruto);
-  };
+    return ltExecutar_layout(acao, x, p, bruto);
+  }
 
   /* ================= líder, parte 22: leitura igual em toda aba, remuneração, dia do time ================= */
   // um componente só: o que merece atenção, por quê e o que fazer
@@ -491,7 +476,7 @@
     return l.sort(function (a, b) { return a.at - b.at; });
   }
   function ltTendencia(m) { var l = m.lanc.map(function (x) { return ltAtg(m.agreg === 'soma' ? (m.anual || m.previsto) / 12 : m.previsto, x.valor, m.sentido) || 0; }), md = function (a) { return a.reduce(function (s, x) { return s + x; }, 0) / (a.length || 1); }; return Math.round(md(l.slice(-3)) - md(l.slice(-6, -3))); }
-  function ltLeituraDe(aba, sub, quem) {
+  function ltLeituraDe_base(aba, sub, quem) {
     var ds = ltAlcance(quem), l = [], nome = function (p) { return ltPrimeiro(p); }, verMeta = function (x, t) { return ltBotao('detalhar', 'meta:' + x.p.id + ':' + x.i, t || 'Ver mês a mês', 'sec mini'); };
     if (aba === 'dev' && sub === 'metas') {
       var pior = ltPior(ds), cai = []; ds.forEach(function (p) { p.metas.forEach(function (m, i) { var t = ltTendencia(m); if (t <= -8) cai.push({ p: p, m: m, i: i, t: t }); }); }); cai.sort(function (a, b) { return a.t - b.t; });
@@ -549,19 +534,19 @@
   LT.rp = { per: 'ano', mes: Number(D.HOJE.slice(5, 7)), quem: '' };
   var LT_CUSTO = [['sal', 'Salários', '#006FD0'], ['ext', 'Horas extras', '#FF6B00'], ['dec', '13º (reserva)', '#6227EB'], ['fer', '1/3 de férias', '#B0479B'], ['fgts', 'FGTS', '#1E8E4E']];
   var ltHistCache = {};
-  function ltSalarioEm(p, m) { var h = ltHistCache[p.id] || (ltHistCache[p.id] = D.holerite(p).historico), ref = D.HOJE.slice(0, 4) + '-' + ('0' + m).slice(-2) + '-28', x = h.filter(function (y) { return y.data <= ref; })[0]; return x ? x.valor : 0; }
-  function ltCustoMes(ds, m) {
+  function ltSalarioEm_base(p, m) { var h = ltHistCache[p.id] || (ltHistCache[p.id] = D.holerite(p).historico), ref = D.HOJE.slice(0, 4) + '-' + ('0' + m).slice(-2) + '-28', x = h.filter(function (y) { return y.data <= ref; })[0]; return x ? x.valor : 0; }
+  function ltCustoMes_base(ds, m) {
     var r = { sal: 0, ext: 0, dec: 0, fer: 0, fgts: 0 }, ref = D.HOJE.slice(0, 4) + '-' + ('0' + m).slice(-2);
     ds.forEach(function (p) { var s = ltSalarioEm(p, m), min = 0; Object.keys(p.pontos).forEach(function (d) { if (d.slice(0, 7) === ref) { var x = tpDia(p, d); if (!x.aberto && x.saldo > 0) min += x.saldo; } }); var e = ltCusto(p, min); r.sal += s; r.ext += e; r.dec += s / 12; r.fer += s / 36; r.fgts += (s + e + s / 12 + s / 36) * 0.08; });
     r.total = r.sal + r.ext + r.dec + r.fer + r.fgts; return r;
   }
   function ltSomaMeses(ds, meses) { return meses.reduce(function (a, m) { var c = ltCustoMes(ds, m); Object.keys(c).forEach(function (k) { a[k] = (a[k] || 0) + c[k]; }); return a; }, {}); }
-  function ltMesesDoPeriodo() { var m = LT.rp.mes; if (LT.rp.per === 'mes') return [m]; if (LT.rp.per === 'tri') { var i = Math.floor((m - 1) / 3) * 3; return [i + 1, i + 2, i + 3]; } return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; }
+  function ltMesesDoPeriodo_base() { var m = LT.rp.mes; if (LT.rp.per === 'mes') return [m]; if (LT.rp.per === 'tri') { var i = Math.floor((m - 1) / 3) * 3; return [i + 1, i + 2, i + 3]; } return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; }
   function ltSelR(k, rotulo, ops, v) { return '<label class="lt-f"><span>' + rotulo + '</span><select data-rp="' + k + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
-  function ltFiltrosR() { return '<div class="lt-barra">' + ltSelR('per', 'Período', [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']], LT.rp.per) + (LT.rp.per === 'ano' ? '' : ltSelR('mes', LT.rp.per === 'mes' ? 'Qual mês' : 'Qual trimestre', LT.rp.per === 'mes' ? LT_MES.map(function (n, i) { return [i + 1, n + ' ' + D.HOJE.slice(0, 4)]; }) : [1, 2, 3, 4].map(function (t) { return [t * 3, t + 'º trimestre']; }), LT.rp.per === 'mes' ? LT.rp.mes : Math.ceil(LT.rp.mes / 3) * 3)) + ltSelR('quem', 'Pessoa', [['', 'Todo o time']].concat(ltDiretos().map(function (p) { return [p.id, p.nome]; })), LT.rp.quem) + '</div>'; }
+  function ltFiltrosR_base() { return '<div class="lt-barra">' + ltSelR('per', 'Período', [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']], LT.rp.per) + (LT.rp.per === 'ano' ? '' : ltSelR('mes', LT.rp.per === 'mes' ? 'Qual mês' : 'Qual trimestre', LT.rp.per === 'mes' ? LT_MES.map(function (n, i) { return [i + 1, n + ' ' + D.HOJE.slice(0, 4)]; }) : [1, 2, 3, 4].map(function (t) { return [t * 3, t + 'º trimestre']; }), LT.rp.per === 'mes' ? LT.rp.mes : Math.ceil(LT.rp.mes / 3) * 3)) + ltSelR('quem', 'Pessoa', [['', 'Todo o time']].concat(ltDiretos().map(function (p) { return [p.id, p.nome]; })), LT.rp.quem) + '</div>'; }
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-rp'); if (!k) return; LT.rp[k] = k === 'mes' ? Number(ev.target.value) : ev.target.value; desenhar(); });
   function ltKpiCor(cor, titulo, valor, sub) { return '<div class="painel tp-kpi lt-kpi-c" style="--c:' + cor + '"><small>' + titulo + '</small><b>' + valor + '</b><span>' + sub + '</span></div>'; }
-  function ltFinGeral() {
+  function ltFinGeral_base() {
     var ds = ltAlcance(LT.rp.quem), meses = ltMesesDoPeriodo(), c = ltSomaMeses(ds, meses), ant = meses[0] > meses.length - 1 && LT.rp.per !== 'ano' ? ltSomaMeses(ds, meses.map(function (m) { return m - meses.length; })) : null;
     var rotulo = LT.rp.per === 'ano' ? 'no ano' : LT.rp.per === 'mes' ? 'em ' + LT_MES[meses[0] - 1] : 'no trimestre';
     var delta = function (k) { if (!ant || !ant[k] || meses[0] - meses.length < 1) return rotulo; var d = Math.round((c[k] / ant[k] - 1) * 100); return (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '● ') + Math.abs(d) + '% sobre o período anterior'; };
@@ -597,12 +582,11 @@
     var abaixo = ds.filter(function (p) { var f = ltFaixaSal(M.degrau(p.cargo)); return p.salario < f[1]; }).length;
     return '<div class="tp-kpis">' + ltKpiCor('#006FD0', 'Abaixo do meio da faixa', abaixo + ' de ' + ds.length, 'têm mais espaço para mérito') + ltKpiCor('#6227EB', 'Do meio para cima', (ds.length - abaixo) + ' de ' + ds.length, 'aumento maior pede promoção') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Matriz salarial', ltAjuda()) + '<p class="lt-nota">Cada faixa vai do mínimo ao máximo do grade. Os círculos são as pessoas do time: toque para detalhar. G é o nível do cargo: quanto maior o número, maior a faixa. Aparecem só os níveis abaixo do seu.</p><ul class="lt-faixas lt-faixas-r">' + rows + '</ul></section>';
   }
-  var _ltFinTela22 = ltFinTela;
-  ltFinTela = function () {
-    if (LT.fin === 'bonus') { var w = ltEl(_ltFinTela22()), ds = ltDiretos().map(function (p) { return { p: p, v: ltBonusDe(p) }; }).sort(function (a, b) { return b.v - a.v; }), max = ds[0] && ds[0].v || 1, tot = ds.reduce(function (s, x) { return s + x.v; }, 0); w.querySelector('.lt-partes').insertAdjacentHTML('afterend', '<div class="tp-kpis">' + ltKpiCor('#6227EB', 'Bônus simulado do time', reais(tot), 'no ano') + ltKpiCor('#1E8E4E', 'Recebem', ds.filter(function (x) { return x.v; }).length + ' de ' + ds.length, 'acima do gatilho') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Bônus por pessoa') + '<ul class="lt-rank">' + ds.map(function (x) { return '<li><span>' + nomeLink(x.p.id) + '</span><i><s style="width:' + (x.v / max * 100) + '%"></s></i><b>' + reais(x.v) + '</b><small></small></li>'; }).join('') + '</ul></section>'); return w.innerHTML; }
+  function ltFinTela() {
+    if (LT.fin === 'bonus') { var w = ltEl(ltFinTela_vagas()), ds = ltDiretos().map(function (p) { return { p: p, v: ltBonusDe(p) }; }).sort(function (a, b) { return b.v - a.v; }), max = ds[0] && ds[0].v || 1, tot = ds.reduce(function (s, x) { return s + x.v; }, 0); w.querySelector('.lt-partes').insertAdjacentHTML('afterend', '<div class="tp-kpis">' + ltKpiCor('#6227EB', 'Bônus simulado do time', reais(tot), 'no ano') + ltKpiCor('#1E8E4E', 'Recebem', ds.filter(function (x) { return x.v; }).length + ' de ' + ds.length, 'acima do gatilho') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Bônus por pessoa') + '<ul class="lt-rank">' + ds.map(function (x) { return '<li><span>' + nomeLink(x.p.id) + '</span><i><s style="width:' + (x.v / max * 100) + '%"></s></i><b>' + reais(x.v) + '</b><small></small></li>'; }).join('') + '</ul></section>'); return w.innerHTML; }
     var seg = ltSeg('Remuneração', 'fin-sub', [['geral', 'Visão geral'], ['salarios', 'Salários'], ['matriz', 'Matriz salarial'], ['bonus', 'Bônus']], LT.fin);
     return seg + (LT.fin === 'salarios' ? ltFinSalarios() : LT.fin === 'matriz' ? ltFinMatriz() : ltFinGeral());
-  };
+  }
 
   /* ---------- um dia do time, pessoa a pessoa ---------- */
   function ltDiaJanela(d) {
@@ -630,17 +614,12 @@
     var h = ltLeitura(ltLeituraDe(aba, sub, quem)); if (!h) return;
     var ref = pag.querySelector(':scope > .lt-vista') || pag.querySelector(':scope > .lt-partes') || pag.querySelector(':scope > .lt-fixo') || pag.querySelector(':scope > .pf-abas'); if (ref) ref.insertAdjacentHTML('afterend', h);
   }
-  var _telaTime22b = telaTime;
-  telaTime = function () {
-    _telaTime22b(); ltPorLeitura();
-    app.querySelectorAll('.lt-dia-pessoa .tp-rotulo').forEach(function (r) { r.setAttribute('data-lt', 'cal-dia'); r.setAttribute('data-id', LT.dia || D.HOJE); r.setAttribute('role', 'button'); r.tabIndex = 0; });
-  };
-  var _ltExec22b = ltExecutar;
-  ltExecutar = function (acao, x, p, bruto) {
+
+  function ltExecutar_layout3(acao, x, p, bruto) {
     if (acao === 'cal-dia') return ltDiaJanela(x[0]);
     if (acao === 'rp-mes') { LT.rp.per = 'mes'; LT.rp.mes = Number(x[0]); desenhar(); return; }
-    return _ltExec22b(acao, x, p, bruto);
-  };
+    return ltExecutar_layout2(acao, x, p, bruto);
+  }
 
   /* metas do time: o nome aparece uma vez, com as metas da pessoa embaixo */
   function ltAgruparMetas() {
@@ -657,5 +636,4 @@
       });
     });
   }
-  var _telaTime22c = telaTime;
-  telaTime = function () { _telaTime22c(); ltAgruparMetas(); };
+

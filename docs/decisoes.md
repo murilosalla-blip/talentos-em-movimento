@@ -57,3 +57,7 @@ Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qu
 ## Visão do líder no produto como está (24/12/2026)
 
 Decisão do autor: publicar a visão do líder no estado atual e refinar depois. Consequência conhecida: o código do líder está em camadas que redefinem funções; a consolidação é o próximo trabalho técnico.
+
+## Sem dívida de código antes do administrador (25/12/2026)
+
+Decisão do autor. As redefinições de funções foram eliminadas e a CI impede que voltem. O perfil de administrador deve nascer em arquivos próprios, sem redefinir funções existentes.

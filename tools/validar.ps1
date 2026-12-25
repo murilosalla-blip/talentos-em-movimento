@@ -62,5 +62,9 @@ foreach ($a in $arquivos | Where-Object { $_ -match '\.md$' -and (Test-Path -Lit
 $m = & (Join-Path $PSScriptRoot 'montar.ps1') -Conferir
 if ($LASTEXITCODE -ne 0) { $erros.Add('src/js/app.js difere de src/partes') }
 
+# cada função é declarada uma vez: nada de reatribuir nem repetir nome (as camadas não voltam)
+$app = (Ler (Join-Path $raiz 'src/js/app.js')).Replace("`r`n", "`n")
+if ($app -match '(?m)^(?:  var _\w+ = \w+;[ \t]*(?:\n  )?|  )\w+ = function\b') { $erros.Add('src/js/app.js: função redefinida por atribuição') }
+[regex]::Matches($app, '(?m)^  function (\w+)\(') | ForEach-Object { $_.Groups[1].Value } | Group-Object | Where-Object Count -gt 1 | ForEach-Object { $erros.Add("src/js/app.js: função declarada duas vezes: $($_.Name)") }
 if ($erros.Count) { $erros | Sort-Object -Unique | ForEach-Object { "ERRO  $_" }; exit 1 }
 'OK    nada a corrigir'

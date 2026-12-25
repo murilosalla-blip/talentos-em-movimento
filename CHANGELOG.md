@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Camadas do código do líder unidas: nenhuma função redefinida. Conferido por foto de 97 telas e 121 cliques, sem diferença.
+
 - Código-fonte separado em `src/partes`; Pendências aos poucos e Competências compactas; bolinha de alerta com a mesma sobra em todo componente.
 
 - Celular e tablet: ponto do Perfil preso ao bloco, sobra lateral corrigida, recuos, indicadores e filtros alinhados; erro de script ao voltar da vaga corrigido.

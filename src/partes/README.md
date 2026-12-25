@@ -17,4 +17,8 @@
 | `lider/10-minha-area-e-perfis.js` | "Minha área" e troca de perfil |
 | `99-inicio.js` | Primeira renderização |
 
-A ordem importa: as partes do líder ajustam funções definidas antes delas. Juntar cada função em uma só definição é o próximo passo técnico.
+## Regra de código
+
+Cada função é declarada **uma vez**; a CI reprova reatribuição ou nome repetido. Quando uma etapa acrescenta passos a uma tela, ela é uma função própria, `nome_etapa`, e a seguinte a chama primeiro e lista os passos em ordem; a última da sequência leva o nome sem sufixo.
+
+Para provar que uma reorganização não mudou nada: `tools/conferir-foto.js` (telas e janelas) e `tools/conferir-cliques.js` (ações).
