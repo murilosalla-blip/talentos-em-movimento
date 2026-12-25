@@ -1378,7 +1378,7 @@
   function dvStatusPdi(a) { return a.status === 'andamento' && a.fim < D.HOJE ? 'atrasada' : a.status; }
   function pfPdi() {
     var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return (y.a.aceite === 'pendente') - (x.a.aceite === 'pendente') || (x.a.fim < y.a.fim ? -1 : 1); });
-    var noFiltro = function (x, f) { return f === 'todas' || (f === 'voce' ? x.a.aceite === 'pendente' : x.a.aceite !== 'pendente' && dvStatusPdi(x.a) === f); };
+    var noFiltro = function (x, f) { var minha = x.a.aceite === 'pendente' || x.a.status === 'devolvido'; return f === 'todas' || (f === 'voce' ? minha : !minha && dvStatusPdi(x.a) === f); };
     var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['voce', 'Aguardando você'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
       return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return noFiltro(x, f[0]); }).length + '</em></button>';
     }).join('') + '</div>';

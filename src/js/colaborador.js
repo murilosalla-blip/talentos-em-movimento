@@ -1378,7 +1378,7 @@
   function dvStatusPdi(a) { return a.status === 'andamento' && a.fim < D.HOJE ? 'atrasada' : a.status; }
   function pfPdi() {
     var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return (y.a.aceite === 'pendente') - (x.a.aceite === 'pendente') || (x.a.fim < y.a.fim ? -1 : 1); });
-    var noFiltro = function (x, f) { return f === 'todas' || (f === 'voce' ? x.a.aceite === 'pendente' : x.a.aceite !== 'pendente' && dvStatusPdi(x.a) === f); };
+    var noFiltro = function (x, f) { var minha = x.a.aceite === 'pendente' || x.a.status === 'devolvido'; return f === 'todas' || (f === 'voce' ? minha : !minha && dvStatusPdi(x.a) === f); };
     var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['voce', 'Aguardando você'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
       return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return noFiltro(x, f[0]); }).length + '</em></button>';
     }).join('') + '</div>';
@@ -6496,7 +6496,13 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (atual === 'c-dev') app.querySelectorAll('.dv-item').forEach(function (card) {
       var h = card.querySelector('h3'), p = eu(); if (!h) return; var t = h.textContent, a = p.pdiInfo && p.pdiInfo[t], m = p.metas.filter(function (x) { return x.objetivo === t; })[0];
       var emp = D.okrEmpresa.filter(function (z) { return z.objetivo === t; })[0], k = emp && (p.okrs || []).filter(function (z) { return z.id === emp.id; })[0];
-      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m || k; if (!alvo || alvo.aceite !== 'pendente') return;
+      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m || k;
+      // devolvido pela liderança: aparece primeiro e destacado; o botão "Corrigir" fica no quadro do topo
+      if (alvo && alvo.status === 'devolvido') {
+        card.classList.add('lt-pede'); card.parentNode.insertBefore(card, card.parentNode.firstChild);
+        return;
+      }
+      if (!alvo || alvo.aceite !== 'pendente') return;
       card.classList.add('lt-pede'); card.parentNode.insertBefore(card, card.parentNode.firstChild);
       var chip_ = card.querySelector('.dv-item-topo > span'); if (chip_) chip_.textContent = 'Falta aceitar';
       card.querySelectorAll('[data-acao="dv-andamento"], [data-acao="dv-lanc"]').forEach(function (b) { b.remove(); });

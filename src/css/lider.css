@@ -3027,3 +3027,4 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 .dv-item.lt-pede { border-color:#F5A623 !important; box-shadow:0 0 0 2px #FFE3AE; }
 @media (max-width:900px) { html body .mural .mural-pausa { width:44px; height:44px; left:-6px; bottom:-14px; } .mural li::after { left:40px; } }
 .tp-aviso { margin:8px 0 0; padding:8px 12px; border-radius:8px; background:#FFF3D9; color:#6B4200; font-size:13px; }
+.vv-marcos button { padding-left:8px; padding-right:8px; } .mk-rola button { margin:1px; }
