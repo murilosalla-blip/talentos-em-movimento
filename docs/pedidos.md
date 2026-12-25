@@ -21,7 +21,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 13 | 25/12 | Coluna lateral: data no topo, menu centralizado e mural de recados esticado, claro e mais animado | feito | menu lateral |
 | 14 | 25/12 | Corrigir tudo o que a auditoria mapear, sem perguntar | feito para o relatório de dados e desenho; relatórios de funcionamento e de celular e tablet também tratados | |
 | 15 | 25/12 | Mural sem a moldura externa | feito | menu lateral e Início |
-| 16 | 25/12 | Critérios do que entra no celular (decisão do agente de mobile, UX e design); mural e data aprovados no celular | em andamento | docs/celular.md |
+| 16 | 25/12 | Critérios do que entra no celular (decisão do agente de mobile, UX e design); mural e data aprovados no celular | parcial: critérios escritos e navegação aplicada; o que sai do celular aguarda o responsável pelo produto | docs/celular.md |
+| 17 | 25/12 | Trocar de perfil sem recarregar a página, mantendo topo e barra | feito | chave Colaborador/Líder |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

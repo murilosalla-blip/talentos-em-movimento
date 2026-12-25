@@ -2677,7 +2677,7 @@
   var OM_TOQUE = window.matchMedia('(pointer:coarse)').matches || window.name.indexOf('tm-celular') === 0;
   var OM = { aba: 'equipe', abertas: {}, secoes: {}, rota: '' };
   var OM_ABERTAS = { 'pf-sobre': 1, 'pf-experiencia': 1, 'pf-pessoais': 1, 'pf-tp-semana': 1, 'pf-dv-comportamental': 1, 'pf-dv-tecnica': 1, 'pf-evolucao': 1 };
-  var OM_MAIS = ['c-tempo', 'c-pessoas', 'c-ajuda'];
+  var OM_MAIS = ['c-area', 'c-perfil', 'c-tempo', 'c-pessoas', 'c-ajuda'];
 
   /* organograma centrado em uma pessoa: líderes no alto, a pessoa no meio, equipe e pares embaixo */
   function omPessoa(x) {
@@ -2734,7 +2734,7 @@
     var eu_ = barra.querySelector('[data-acao=o-eu]'); barra.insertBefore(b, eu_);
   }
   function omMais() {
-    var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
+    var itens = [['c-area', 'Minha área', (lidMenu().filter(function (i) { return i[0] === 'c-area'; })[0] || [])[2] || 'pessoas'], ['c-perfil', 'Perfil', 'pessoa'], ['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
       return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
     }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');

@@ -2677,7 +2677,7 @@
   var OM_TOQUE = window.matchMedia('(pointer:coarse)').matches || window.name.indexOf('tm-celular') === 0;
   var OM = { aba: 'equipe', abertas: {}, secoes: {}, rota: '' };
   var OM_ABERTAS = { 'pf-sobre': 1, 'pf-experiencia': 1, 'pf-pessoais': 1, 'pf-tp-semana': 1, 'pf-dv-comportamental': 1, 'pf-dv-tecnica': 1, 'pf-evolucao': 1 };
-  var OM_MAIS = ['c-tempo', 'c-pessoas', 'c-ajuda'];
+  var OM_MAIS = ['c-area', 'c-perfil', 'c-tempo', 'c-pessoas', 'c-ajuda'];
 
   /* organograma centrado em uma pessoa: líderes no alto, a pessoa no meio, equipe e pares embaixo */
   function omPessoa(x) {
@@ -2734,7 +2734,7 @@
     var eu_ = barra.querySelector('[data-acao=o-eu]'); barra.insertBefore(b, eu_);
   }
   function omMais() {
-    var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
+    var itens = [['c-area', 'Minha área', (lidMenu().filter(function (i) { return i[0] === 'c-area'; })[0] || [])[2] || 'pessoas'], ['c-perfil', 'Perfil', 'pessoa'], ['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
       return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
     }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
@@ -8620,7 +8620,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
   AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
-    oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet e no celular, os dois ficam no Início.'],
+    oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
   // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
@@ -8632,6 +8632,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
   }, true);
   function htmlMural(classe) {
+    if (!(D.base.recados || []).length) return '';
     return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
       return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
     }).join('') + '</ul></section>';

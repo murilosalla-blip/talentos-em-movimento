@@ -66,7 +66,7 @@
   }
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
   AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
-    oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet e no celular, os dois ficam no Início.'],
+    oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
   // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
@@ -78,6 +78,7 @@
     setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
   }, true);
   function htmlMural(classe) {
+    if (!(D.base.recados || []).length) return '';
     return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
       return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
     }).join('') + '</ul></section>';

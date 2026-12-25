@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Trocar de perfil não recarrega a página. No celular, barra com cinco itens e abas em uma linha.
+
 - Fluxos: pedido devolvido deixa de contar como ausência; reenvio segue as regras de férias; datas passadas, valores negativos e mês futuro são recusados; excluir pede confirmação.
 - Celular e tablet: tabelas de desempenho e competências, faixa de decisões, perfil, filtros e subabas sem corte; mural sem moldura.
 
