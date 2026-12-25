@@ -3030,8 +3030,6 @@ html body main .mk-lista button:hover { background:#F4F8FD; }
 html body main .mk-lista button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); }
 .mk-barra { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin:0 0 10px; }
 .mk-foco { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin:0 0 12px; background:#E8F2FC; } .mk-foco p { margin:0; }
-.mk-nums { list-style:none; margin:0; padding:0 16px; display:grid; gap:4px; } .mk-nums li { display:flex; gap:8px; align-items:baseline; font-size:13px; } .mk-nums b { font-size:18px; min-width:24px; }
-.mk-faltam { padding:0 16px; } .mk-faltam small { font-size:12px; font-weight:700; color:var(--texto2); } .mk-faltam ul { margin:4px 0 0; } .mk-faltam li { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:13px; padding:4px 0; border-top:1px solid var(--borda); } .mk-faltam em { font-style:normal; color:var(--texto2); font-size:12px; }
 .mk-corpo .tp-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .mk-cartoes { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin:0; padding:0; }
 .mk-cartoes li { display:flex; }
@@ -3090,3 +3088,4 @@ html body main .mk-pizza li button.ativa { background:#F1F2F5; font-weight:700; 
 @media (max-width:620px) { .mk-pizza { flex-wrap:wrap; justify-content:center; } .mk-rosca span { inset:20px; } .mk-rosca span b { font-size:16px; } .mk-detalhe { min-height:0; } }
 @media (prefers-reduced-motion:reduce) { .mk-anima * { animation:none !important; } }
 @media (max-width:620px) { html body main .mk-rosca { width:170px; height:170px; } html body main .mk-rosca span { inset:30px; width:auto; height:auto; padding:0; background:transparent; } }
+.mk-grade > article.mk-card { height:100%; } .mk-card footer { margin-top:auto; }

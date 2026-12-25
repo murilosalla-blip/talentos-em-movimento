@@ -98,3 +98,4 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Lista de filtro com contagem:** quando a distribuição e o filtro diriam a mesma coisa, uma lista só (opção e quantidade). No computador em coluna à esquerda; no celular, uma linha com rolagem.
 - **Resumo de atenção:** anel de situação com legenda clicável e até quatro cartões com número, frase e botão que leva ao recorte.
 - **Número sempre por extenso:** todo indicador diz do que se trata ("7 de 22 pessoas atendem todas as competências").
+- **Cartões irmãos:** quando o seletor troca o que se vê (pessoa, time), o cartão mantém a mesma estrutura: faixa, anel, resumo em frase, etiquetas e rodapé.

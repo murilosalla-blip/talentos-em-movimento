@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Minha área: o cartão de time segue o mesmo padrão do cartão de pessoa.
+
 - Minha área: anel interativo com descrição e competências, animações de entrada e cabeçalho dos cartões de time corrigido.
 
 - Minha área em uma tela só: resumo com anel de competências e "o que pede a sua atenção", filtros com gráfico, cartões de pessoas, times e competências, comparação e textos por extenso.

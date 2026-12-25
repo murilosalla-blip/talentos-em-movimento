@@ -8939,17 +8939,24 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       return '<h2 class="mk-grupo">' + esc(mkNomeLider(id)) + ' <span class="lt-total">' + ltPl(g.length, 'pessoa', 'pessoas') + '</span></h2><div class="mk-grade">' + g.map(mkCartao).join('') + '</div>';
     }).join('');
   }
+  // o cartão de time tem a mesma estrutura do cartão de pessoa: anel, resumo, etiquetas e rodapé
+  function mkCartaoTime(id, g) {
+    var marcado = MK.cmpL.indexOf(id) > -1, dono = id === EU ? eu() : pessoa(id);
+    var sits = mkComps(g).map(function (k) { return mkSituacao(g, k); }), sim = 0, tem = 0;
+    sits.forEach(function (x) { sim += x.sim; tem += x.tem; });
+    var pct = tem ? Math.round(sim / tem * 100) : 0, todas = g.filter(mkTudo).length, longos = g.filter(function (p) { return mkMeses(p) >= 24; }).length;
+    var cheias = sits.filter(function (x) { return x.sim === x.tem; }).sort(function (a, b) { return b.tem - a.tem; }), faltam = sits.filter(function (x) { return x.sim < x.tem; }).sort(function (a, b) { return (b.tem - b.sim) - (a.tem - a.sim); });
+    var etiquetas = function (rotulo, lista, classe, max, texto) { return lista.length ? '<p class="mk-tags"><small>' + rotulo + '</small>' + lista.slice(0, max).map(function (x) { return '<span class="' + classe + '">' + comp(x.k) + (texto ? ' · ' + texto(x) : '') + '</span>'; }).join('') + (lista.length > max ? '<em>e mais ' + (lista.length - max) + '</em>' : '') + '</p>' : ''; };
+    return '<article class="painel mk-card' + (marcado ? ' on' : '') + ' mk-lid"><div class="mk-faixa ' + oNivel(dono)[0] + '"' + dica('Cor do nível do cargo da liderança: ' + oNivel(dono)[1]) + '></div><header>' + avatar(dono, true) + '<div><h3><button type="button" class="nome-link" data-mk="time" data-v="' + id + '">' + esc(mkNomeLider(id)) + '</button></h3><p>' + esc(id === EU ? 'Você lidera' : nomeDe(id) + ' · ' + pfCargo(dono)) + '</p></div>' +
+      '<span class="mk-anel" style="--p:' + pct + '" aria-hidden="true"><b>' + pct + '%</b></span></header>' +
+      '<p class="mk-resumo">Atende <b>' + sim + ' de ' + tem + '</b> avaliações de competência</p>' +
+      '<p class="mk-meta"><span class="lt-chip ok">' + ltPl(g.length, 'pessoa', 'pessoas') + '</span><span class="lt-chip">' + todas + (todas === 1 ? ' atende tudo' : ' atendem tudo') + '</span><span class="lt-chip' + (longos ? ' atencao' : '') + '">' + longos + ' há 2 anos ou mais no cargo</span></p>' +
+      etiquetas('Todos atendem', cheias, 'sim', 3) + etiquetas('A desenvolver', faltam, 'nao', 3, function (x) { return (x.tem - x.sim) + ' de ' + x.tem; }) +
+      '<footer><label><input type="checkbox" data-mkl="' + id + '"' + (marcado ? ' checked' : '') + (!marcado && MK.cmpL.length >= 3 ? ' disabled' : '') + '> Comparar</label><button type="button" class="sec mini" data-mk="time" data-v="' + id + '">Ver as pessoas</button></footer></article>';
+  }
   function mkVerLideres(l) {
     if (!l.length) return '<p class="pf-vazio painel">Ninguém com esses filtros.</p>';
-    return '<div class="mk-grade">' + mkLideres(l).map(function (id) {
-      var g = l.filter(function (p) { return p.lider === id; }), marcado = MK.cmpL.indexOf(id) > -1, dono = id === EU ? eu() : pessoa(id);
-      var faltam = mkComps(g).map(function (k) { return mkSituacao(g, k); }).filter(function (x) { return x.sim < x.tem; }).sort(function (a, b) { return (b.tem - b.sim) - (a.tem - a.sim); }).slice(0, 3);
-      var linha = function (n, texto) { return '<li><b>' + n + '</b><span>' + texto + '</span></li>'; };
-      return '<article class="painel mk-card mk-lid' + (marcado ? ' on' : '') + '"><div class="mk-faixa ' + oNivel(dono)[0] + '"' + dica('Cor do nível do cargo da liderança: ' + oNivel(dono)[1]) + '></div><header>' + avatar(dono, true) + '<div><h3>' + esc(mkNomeLider(id)) + '</h3><p>' + esc(id === EU ? 'Você lidera' : nomeDe(id) + ' · ' + pfCargo(dono)) + '</p></div></header>' +
-        '<ul class="mk-nums">' + linha(g.length, g.length === 1 ? 'pessoa na equipe' : 'pessoas na equipe') + linha(g.filter(mkTudo).length, 'atendem todas as competências') + linha(g.filter(function (p) { return mkMeses(p) >= 24; }).length, 'há 2 anos ou mais no mesmo cargo') + '</ul>' +
-        '<div class="mk-faltam"><small>O que mais precisa desenvolver</small>' + (faltam.length ? '<ul class="limpa">' + faltam.map(function (x) { return '<li><span>' + comp(x.k) + '</span><em>' + (x.tem - x.sim) + ' de ' + x.tem + ' ainda não atendem</em></li>'; }).join('') + '</ul>' : '<p class="pequeno">Todos atendem o que foi avaliado.</p>') + '</div>' +
-        '<footer><label><input type="checkbox" data-mkl="' + id + '"' + (marcado ? ' checked' : '') + (!marcado && MK.cmpL.length >= 3 ? ' disabled' : '') + '> Comparar</label><button type="button" class="sec mini" data-mk="time" data-v="' + id + '">Ver as pessoas</button></footer></article>';
-    }).join('') + '</div>';
+    return '<div class="mk-grade">' + mkLideres(l).map(function (id) { return mkCartaoTime(id, l.filter(function (p) { return p.lider === id; })); }).join('') + '</div>';
   }
   function mkVerComps(l) {
     var comps = mkComps(l).filter(function (k) { var s = mkSituacao(l, k).sit; return !MK.sit || (MK.sit === 'reforco' ? s === 'ninguem' || s === 'poucos' : s === MK.sit); });
@@ -8980,7 +8987,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var faltam = de('ninguem').concat(de('poucos'));
     return '<section class="painel mk-topo"><div class="mk-pizza"><div class="mk-rosca"><svg viewBox="0 0 42 42" aria-label="Situação das competências da área">' + fatias + '</svg><span><b data-num>' + MK.centro[0] + '</b><small>' + MK.centro[1] + '</small></span></div>' +
       '<ul class="limpa">' + partes.map(function (p) { return '<li><button type="button" data-fatia="' + p[0] + '" aria-pressed="false"><i style="background:' + p[2] + '"></i><b>' + de(p[0]).length + '</b> ' + p[1] + '</button></li>'; }).join('') + '</ul></div>' +
-      '<div class="mk-resumao"><h2>Sua área tem ' + ltPl(todos.length, 'pessoa', 'pessoas') + ' em ' + ltPl(lideres.length, 'time', 'times') + '</h2><p>' + meus.length + ' respondem direto a você. ' + todos.filter(mkTudo).length + ' atendem todas as competências avaliadas (nota 3 ou mais).</p>' +
+      '<div class="mk-resumao"><h2>A área ' + esc(D.areas[eu().area]) + ' tem ' + ltPl(todos.length, 'pessoa', 'pessoas') + ' em ' + ltPl(lideres.length, 'time', 'times') + '</h2><p>' + meus.length + ' respondem direto a você. ' + todos.filter(mkTudo).length + ' atendem todas as competências avaliadas (nota 3 ou mais).</p>' +
       '<h4>O que pede a sua atenção</h4><ul class="limpa mk-acoes">' +
       acao('verde', prontas, prontas === 1 ? 'pessoa pronta para o próximo passo' : 'pessoas prontas para o próximo passo', 'Atendem tudo e estão há 2 anos ou mais no mesmo cargo.', 'prontas', '1', 'Ver quem são') +
       acao('laranja', de('uma').length, de('uma').length === 1 ? 'competência depende de uma pessoa' : 'competências dependem de uma pessoa só', 'Se ela sair, a área fica sem: ' + nomes(de('uma')) + '.', 'situacao', 'uma', 'Ver quais') +
@@ -9039,6 +9046,18 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var num = rosca.querySelector('b'); num.removeAttribute('data-num'); num.textContent = f.n; rosca.querySelector('small').textContent = f.rotulo;
     app.querySelector('.mk-detalhe').innerHTML = '<p>' + MK_DIZ[k] + '</p><p class="mk-nomes">' + f.nomes.map(esc).join(' · ') + '</p><button type="button" class="sec mini" data-mk="situacao" data-v="' + k + '">Ver ' + (f.n === 1 ? 'essa competência' : 'essas competências') + '</button>';
   }
+  // fora do anel e da legenda, o anel volta inteiro; a explicação fica, para o botão dela continuar à mão
+  function mkAnelInteiro() {
+    var rosca = app.querySelector('.mk-rosca.escolhida'); if (!rosca) return;
+    rosca.classList.remove('escolhida');
+    [].forEach.call(app.querySelectorAll('.mk-pizza [data-fatia]'), function (e) { e.classList.remove('ativa'); if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', 'false'); });
+    rosca.querySelector('b').textContent = MK.centro[0]; rosca.querySelector('small').textContent = MK.centro[1];
+  }
+  ['pointerout', 'focusout'].forEach(function (tipo) { document.addEventListener(tipo, function (ev) {
+    var e = ev.target.closest && ev.target.closest('.mk-pizza [data-fatia]'); if (!e || ev.pointerType === 'touch') return;
+    if (!(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.mk-pizza [data-fatia]'))) mkAnelInteiro();
+  }); });
+  document.addEventListener('click', function (ev) { if (!(ev.target.closest && ev.target.closest('.mk-pizza'))) mkAnelInteiro(); });
   ['pointerover', 'focusin', 'click'].forEach(function (tipo) { document.addEventListener(tipo, function (ev) { var e = ev.target.closest && ev.target.closest('.mk-pizza [data-fatia]'); if (e) mkFatia(e.getAttribute('data-fatia')); }); });
   // entrada da tela: os números contam, como nas outras telas
   function mkContar() {
@@ -9057,7 +9076,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (PF.area === 'comp') { MK.ver = 'comps'; PF.area = ''; }
     // anima ao entrar e ao trocar de visão; filtrar não repete a festa
     var nova = MK.aberta !== MK.ver; if (nova) { MK.aberta = MK.ver; MK.animaAte = Date.now() + 1600; }
-    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p mk' + (Date.now() < MK.animaAte ? ' mk-anima' : '') + '"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda() + '</div>' + mkTela() + '</div>');
+    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p mk' + (Date.now() < MK.animaAte ? ' mk-anima' : '') + '"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área: ' + esc(D.areas[eu().area]) + '</h1>' + ltAjuda() + '</div>' + mkTela() + '</div>');
     if (nova) mkContar();
   }
   function mkRedesenhar() { var y = window.scrollY, f = document.activeElement && document.activeElement.getAttribute('data-mks'); desenhar(); window.scrollTo(0, y); if (f) { var e = app.querySelector('[data-mks="' + f + '"]'); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } } }
