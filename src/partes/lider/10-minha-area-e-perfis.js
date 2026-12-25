@@ -7,14 +7,6 @@
   TRILHAS['c-area'] = 'Minha área';
   function lidMenu() { var m = lidMenu_base().slice(), i = m.map(function (x) { return x[0]; }).indexOf('c-time'); if (i > -1) m.splice(i + 1, 0, ['c-area', 'Minha área', 'area']); return m; }
 
-  function telaArea() {
-    if (!temTime()) { location.hash = 'c-inicio'; return; }
-    LT.visao = 'area';
-    var aba = PF.area === 'comp' ? 'comp' : 'perfis';
-    var abas = '<div class="lt-fixo"><div class="seg pf-abas" role="group" aria-label="Seções">' + [['perfis', 'Perfis'], ['comp', 'Competências']].map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="area:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
-    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda().split('meu-time').join('minha-area').split('Ajuda: Meu time').join('Ajuda: Minha área') + '</div>' + abas + (aba === 'comp' ? ltMapaTela() : ltAreaPessoas()) + '</div>');
-    if (aba === 'perfis') ltFiltrarArea();
-  }
 function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.visao = 'direto'; telaTime_periodo(); }
   function ltExecutar(acao, x, p, bruto) {
     // de um perfil do seu time direto, o caminho é o Meu time, com o perfil completo
@@ -25,7 +17,7 @@ function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.vis
   /* ---------- ajuda de "Minha área" ---------- */
   AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
     oque: ['"Meu time" mostra só quem responde a você, com o perfil completo.', '"Minha área" mostra todos abaixo do seu nível, só com o perfil profissional e as competências.'],
-    passos: ['Em "Perfis", busque por nome ou competência e filtre por cargo ou liderança.', 'Em "Competências", veja o que a área cobre, o que depende de uma pessoa e o que falta.', 'Toque numa competência para ver quem atende e quem ainda não.'],
+    passos: ['Em "Perfis", use os gráficos ou os filtros: líder, cargo, competência e tempo no cargo, juntos.', 'Marque "Comparar" em até três pessoas para ver lado a lado.', 'Em "Competências", veja quantos de cada liderança atendem; toque numa célula para ver as pessoas.', 'Abaixo, veja o que a área cobre, o que depende de uma pessoa e o que falta.'],
     regras: [['Quem aparece', 'Pessoas da sua área em nível abaixo do seu.'], ['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais. O critério é de exemplo.']],
     demo: [['c-area', '.pf-abas', 'Perfis e competências da área.']] });
   /* ---------- "Minha área" com as mesmas peças do "Meu time" ---------- */

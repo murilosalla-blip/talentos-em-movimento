@@ -34,7 +34,7 @@ flowchart LR
 | Arquitetura | arquiteto | não |
 | Desenho | designer-ux | mockups |
 | Construção | construtor-colaborador, construtor-lider, construtor-admin, especialista-matching, inteligencia-e-valor | sim |
-| Conferência | qa, revisor-ux, teste-usuario-novo, privacidade-vies, coerencia-entre-perfis | não |
+| Conferência | qa, revisor-ux, auditor-mobile, auditor-de-texto, auditor-de-dados, teste-usuario-novo, privacidade-vies, coerencia-entre-perfis | não |
 | Entrega | documentador, apresentacao, release | documentos e versão |
 
 ## O contrato de cada agente

@@ -6610,7 +6610,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   }
 
   /* ---------- 19 e 20. jornada: uma visão só, completa ---------- */
-  LT_SUBS.tempo = [['pessoa', 'Jornada'], ['extras', 'Horas extras']]; LT.sub.tempo = 'pessoa';
+  LT_SUBS.tempo = [['pessoa', 'Jornada'], ['extras', 'Horas extras'], ['ferias', 'Férias e ausências']]; LT.sub.tempo = 'pessoa';
 function ltQtd(a, s) { return a === 'tempo' && s ? (s === 'pessoa' ? ltPendencias().filter(function (x) { return x.a === 'tempo'; }).length : 0) : ltQtd_base(a, s); }
 function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agenda')) s = 'pessoa'; return ltIr_base(a, s); }
   LT.cal = D.HOJE.slice(0, 7);
@@ -6733,7 +6733,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
 
   /* ---------- montagem das telas ---------- */
   function telaTime_vagas2() {
-    if (LT.sub.tempo !== 'extras') LT.sub.tempo = 'pessoa';
+    if (LT.sub.tempo !== 'extras' && LT.sub.tempo !== 'ferias') LT.sub.tempo = 'pessoa';
     telaTime_vagas();
     var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return ltPolir();
     var partes = pag.querySelector('.lt-partes:not(.lt-perfil-abas)'), sel = pag.querySelector('.lt-vista');
@@ -7940,6 +7940,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   function ltArea39() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var aba = PF.time || 'resumo', fixo = pag.querySelector(':scope > .lt-fixo'); if (!fixo) return;
+    if (aba === 'tempo' && LT.sub.tempo === 'ferias') ltDepoisDe(fixo, frTela());
     if (aba === 'dev' && LT.sub.dev === 'mapa') ltDepoisDe(fixo, ltMapaTela());
     if (aba === 'pessoas' && !LT.perfilQuem && LT.visao !== 'direto') { ltDepoisDe(fixo, ltAreaPessoas()); ltFiltrarArea(); }
   }
@@ -8229,6 +8230,13 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     });
     E.pdi46 = true; salvar();
   })();
+  // ausências fictícias para o calendário do time ter o que mostrar
+  (function () {
+    var ds = ltDiretos(); if (E.frExemplo || !ds.length) return;
+    var por = function (i, tipo, inicio, fim, dias, status) { var p = ds[i % ds.length]; (p.solicitacoes = p.solicitacoes || []).push({ tipo: tipo, inicio: inicio, fim: fim, dias: dias, status: status, criada: '2026-12-10', obs: '' }); };
+    por(1, 'ferias', '2027-01-11', '2027-01-22', 12, 'aprovada'); por(3, 'ferias', '2027-01-18', '2027-01-29', 12, 'lider'); por(0, 'dayoff', '2026-12-28', '2026-12-28', 1, 'aprovada'); por(4, 'atestado', '2026-12-21', '2026-12-23', 3, 'aprovada'); por(2, 'exame', '2027-01-20', '2027-01-20', 1, 'lider');
+    E.frExemplo = true; salvar();
+  })();
   /* ================= líder: dois menus: "Meu time" e "Minha área" ================= */
   // o seletor de visão sai: cada menu tem o seu tipo de perfil
   function ltSeletorVisao() {}
@@ -8238,14 +8246,6 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
   TRILHAS['c-area'] = 'Minha área';
   function lidMenu() { var m = lidMenu_base().slice(), i = m.map(function (x) { return x[0]; }).indexOf('c-time'); if (i > -1) m.splice(i + 1, 0, ['c-area', 'Minha área', 'area']); return m; }
 
-  function telaArea() {
-    if (!temTime()) { location.hash = 'c-inicio'; return; }
-    LT.visao = 'area';
-    var aba = PF.area === 'comp' ? 'comp' : 'perfis';
-    var abas = '<div class="lt-fixo"><div class="seg pf-abas" role="group" aria-label="Seções">' + [['perfis', 'Perfis'], ['comp', 'Competências']].map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="area:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
-    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda().split('meu-time').join('minha-area').split('Ajuda: Meu time').join('Ajuda: Minha área') + '</div>' + abas + (aba === 'comp' ? ltMapaTela() : ltAreaPessoas()) + '</div>');
-    if (aba === 'perfis') ltFiltrarArea();
-  }
 function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.visao = 'direto'; telaTime_periodo(); }
   function ltExecutar(acao, x, p, bruto) {
     // de um perfil do seu time direto, o caminho é o Meu time, com o perfil completo
@@ -8256,7 +8256,7 @@ function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.vis
   /* ---------- ajuda de "Minha área" ---------- */
   AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
     oque: ['"Meu time" mostra só quem responde a você, com o perfil completo.', '"Minha área" mostra todos abaixo do seu nível, só com o perfil profissional e as competências.'],
-    passos: ['Em "Perfis", busque por nome ou competência e filtre por cargo ou liderança.', 'Em "Competências", veja o que a área cobre, o que depende de uma pessoa e o que falta.', 'Toque numa competência para ver quem atende e quem ainda não.'],
+    passos: ['Em "Perfis", use os gráficos ou os filtros: líder, cargo, competência e tempo no cargo, juntos.', 'Marque "Comparar" em até três pessoas para ver lado a lado.', 'Em "Competências", veja quantos de cada liderança atendem; toque numa célula para ver as pessoas.', 'Abaixo, veja o que a área cobre, o que depende de uma pessoa e o que falta.'],
     regras: [['Quem aparece', 'Pessoas da sua área em nível abaixo do seu.'], ['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais. O critério é de exemplo.']],
     demo: [['c-area', '.pf-abas', 'Perfis e competências da área.']] });
   /* ---------- "Minha área" com as mesmas peças do "Meu time" ---------- */
@@ -8575,5 +8575,181 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   new MutationObserver(function () { explicarIndicadores(app); }).observe(app, { childList: true, subtree: true });
   new MutationObserver(function () { explicarIndicadores(janela); }).observe(janela, { childList: true, subtree: true });
   explicarIndicadores(app);
+  /* ================= líder: férias e ausências do time (Meu time > Gestão do tempo) =================
+     Calendário com cobertura, pedidos com quem mais estará fora e saldo de férias. Só o time direto. */
+  var FR = { per: 'tri', ini: D.HOJE.slice(0, 7) };
+  LT_SUBS.tempo = LT_SUBS.tempo.concat([['ferias', 'Férias e ausências']]);
+  EXPLICA_KPI.push(
+    ['Ausentes hoje', 'Quantas pessoas do seu time direto estão de férias, day off, atestado ou outra ausência hoje.'],
+    ['Pedidos para decidir', 'Solicitações de férias e ausências do seu time que esperam a sua resposta.'],
+    ['Dias com 2 ou mais fora', 'Dias úteis do período em que duas pessoas ou mais estarão fora ao mesmo tempo. O limite é de exemplo.'],
+    ['Férias a usar em 6 meses', 'Pessoas com saldo de férias cujo prazo para usar termina em até seis meses.']
+  );
+  function frMes(ym, n) { var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5)) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + ('0' + (m + 1)).slice(-2); }
+  function frPeriodo() {
+    var meses = FR.per === 'mes' ? 1 : FR.per === 'tri' ? 3 : 12, ini = (FR.per === 'ano' ? FR.ini.slice(0, 4) + '-01' : FR.ini), a = ini + '-01', b = D.diaMais(frMes(ini, meses) + '-01', -1), dias = [];
+    for (var d = a; d <= b; d = D.diaMais(d, 1)) dias.push(d);
+    var lista = []; for (var i = 0; i < meses; i++) lista.push(frMes(ini, i));
+    return { a: a, b: b, dias: dias, meses: lista };
+  }
+  function frPedidos(p) { return (p.solicitacoes || []).map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return x.s.tipo !== 'ajuste' && x.s.status !== 'recusada' && x.s.status !== 'cancelada'; }); }
+  function frNome(t) { return TP_TIPOS[t] || 'Ausência'; }
+  function frFora(d) { return ltDiretos().filter(function (p) { return frPedidos(p).some(function (x) { return x.s.inicio <= d && x.s.fim >= d; }); }); }
+  function frData(s) { return ltDm(s.inicio) + (s.fim !== s.inicio ? ' a ' + ltDm(s.fim) : ''); }
+  function frLinhaDoTempo(per) {
+    var total = per.dias.length, pos = function (d) { return per.dias.indexOf(d) / total * 100; };
+    var cab = '<div class="fr-lin fr-cab"><span></span><span class="fr-meses">' + per.meses.map(function (m) { var n = per.dias.filter(function (d) { return d.slice(0, 7) === m; }).length; return '<b style="width:' + (n / total * 100) + '%">' + (FR.per === 'ano' ? LT_MES[Number(m.slice(5)) - 1] : TP_MESES[Number(m.slice(5)) - 1]) + '</b>'; }).join('') + '</span></div>';
+    var hoje = per.dias.indexOf(D.HOJE) > -1 ? '<i class="fr-hoje" style="left:' + pos(D.HOJE) + '%"></i>' : '';
+    var faixas = per.dias.filter(function (d) { return D.feriados[d]; }).map(function (d) { return '<i class="fr-feriado" style="left:' + pos(d) + '%;width:' + (100 / total) + '%"' + dica('Feriado: ' + D.feriados[d] + ' · ' + ltDm(d)) + '></i>'; }).join('');
+    var linhas = ltDiretos().map(function (p) {
+      var barras = frPedidos(p).filter(function (x) { return x.s.fim >= per.a && x.s.inicio <= per.b; }).map(function (x) {
+        var a = x.s.inicio < per.a ? per.a : x.s.inicio, b = x.s.fim > per.b ? per.b : x.s.fim, larg = (per.dias.indexOf(b) - per.dias.indexOf(a) + 1) / total * 100;
+        return '<button type="button" class="fr-barra ' + (x.s.tipo === 'ferias' ? 'ferias' : 'outra') + (x.s.status === 'lider' ? ' pendente' : '') + '" data-lt="ver-pedido" data-id="' + p.id + ':' + x.i + '" style="left:' + pos(a) + '%;width:' + larg + '%"' + dica(p.nome + ' · ' + frNome(x.s.tipo) + ' · ' + frData(x.s) + ' · ' + ltPl(x.s.dias || 1, 'dia', 'dias') + (x.s.status === 'lider' ? ' · esperando você' : ' · aprovada')) + ' aria-label="' + esc(p.nome + ', ' + frNome(x.s.tipo) + ', ' + frData(x.s)) + '"></button>';
+      }).join('');
+      return '<div class="fr-lin"><span class="fr-quem">' + avatar(p) + '<b>' + esc(ltPrimeiro(p)) + '</b></span><span class="fr-trilho">' + faixas + barras + hoje + '</span></div>';
+    }).join('');
+    var cob = per.dias.map(function (d) { var n = D.diaUtil(d) ? frFora(d).length : 0; return '<i class="' + (n > 1 ? 'alto' : n === 1 ? 'um' : '') + '" style="width:' + (100 / total) + '%"' + (n ? dica(ltDm(d) + ': ' + frFora(d).map(ltPrimeiro).join(', ') + (n > 1 ? ' fora ao mesmo tempo' : ' fora')) : '') + '></i>'; }).join('');
+    return cab + linhas + '<div class="fr-lin fr-cob"><span class="fr-quem"><b>Cobertura</b></span><span class="fr-trilho">' + cob + '</span></div>';
+  }
+  function frTela() {
+    var per = frPeriodo(), ds = ltDiretos();
+    var pend = ltPendencias().filter(function (x) { return x.a === 'tempo' && x.tipo === 'aus' && x.s && x.s.tipo !== 'ajuste'; });
+    var sobre = per.dias.filter(function (d) { return D.diaUtil(d) && frFora(d).length > 1; });
+    var saldos = ds.map(function (p) { var f = tpFerias(p); return { p: p, f: f, faltam: f.saldo ? Math.round((Date.parse(f.vence) - Date.parse(D.HOJE)) / 864e5) : null }; }).sort(function (a, b) { return (a.faltam === null ? 1e6 : a.faltam) - (b.faltam === null ? 1e6 : b.faltam); });
+    var vencem = saldos.filter(function (x) { return x.faltam !== null && x.faltam <= 183; }).length;
+    var kpis = '<div class="tp-kpis">' + tpCartao('Ausentes hoje', frFora(D.HOJE).length + ' de ' + ds.length, '<span>' + (frFora(D.HOJE).map(ltPrimeiro).join(', ') || 'time completo') + '</span>') + tpCartao('Pedidos para decidir', String(pend.length), '<span>do seu time</span>') + tpCartao('Dias com 2 ou mais fora', String(sobre.length), '<span>' + (sobre[0] ? 'o primeiro em ' + ltDm(sobre[0]) : 'no período') + '</span>') + tpCartao('Férias a usar em 6 meses', ltPl(vencem, 'pessoa', 'pessoas'), '<span>veja os saldos abaixo</span>') + '</div>';
+    var rotulo = FR.per === 'ano' ? FR.ini.slice(0, 4) : FR.per === 'mes' ? TP_MESES[Number(FR.ini.slice(5)) - 1] + ' ' + FR.ini.slice(0, 4) : LT_MES[Number(per.meses[0].slice(5)) - 1] + ' a ' + LT_MES[Number(per.meses[2].slice(5)) - 1] + ' ' + per.meses[2].slice(0, 4);
+    var barra = '<div class="fr-ferr"><div class="seg" role="group" aria-label="Período">' + [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']].map(function (o) { return '<button type="button" data-fr="per" data-v="' + o[0] + '" aria-pressed="' + (FR.per === o[0]) + '"><span>' + o[1] + '</span></button>'; }).join('') + '</div><div class="fr-nav"><button type="button" class="sec mini" data-fr="passo" data-v="-1" aria-label="Período anterior">‹</button><b>' + rotulo + '</b><button type="button" class="sec mini" data-fr="passo" data-v="1" aria-label="Próximo período">›</button></div></div>';
+    var calendario = '<section class="painel lt-bloco-g fr-cal">' + ltTitulo('Calendário do time', ltAjuda()) + barra + '<div class="fr-rola"><div class="fr-grade">' + frLinhaDoTempo(per) + '</div></div><ul class="fr-legenda"><li class="ferias">Férias</li><li class="outra">Outra ausência</li><li class="pendente">Esperando você</li><li class="feriado">Feriado</li><li class="um">1 fora</li><li class="alto">2 ou mais fora</li></ul></section>';
+    var decidir = '<section class="painel lt-bloco-g">' + ltTitulo('Para você decidir <span class="lt-total">' + pend.length + '</span>') + (pend.length ? '<ul class="lt-decs">' + pend.map(function (x) {
+      var juntos = []; for (var d = x.s.inicio; d <= x.s.fim; d = D.diaMais(d, 1)) if (D.diaUtil(d)) frFora(d).forEach(function (q) { if (q.id !== x.p.id && juntos.indexOf(q.nome) < 0) juntos.push(q.nome); });
+      return '<li class="lt-dec so"><div class="lt-dec-txt"><span><em>' + frNome(x.s.tipo) + '</em></span><small><b>' + esc(x.p.nome) + '</b></small><small>' + frData(x.s) + ' · ' + ltPl(x.s.dias || 1, 'dia', 'dias') + '</small><small class="' + (juntos.length ? 'fr-alerta' : 'fr-livre') + '">' + (juntos.length ? 'No mesmo período: ' + juntos.map(esc).join(', ') : 'Ninguém mais fora no período') + '</small></div><div class="lt-dec-acoes">' + ltBotao('ver', ltChave(x), 'Responder', 'mini') + '</div></li>';
+    }).join('') + '</ul>' : ltVazio('Nenhum pedido esperando.')) + '</section>';
+    var saldo = '<section class="painel lt-bloco-g">' + ltTitulo('Saldo de férias') + '<ul class="limpa fr-saldos">' + saldos.map(function (x) {
+      var urg = x.faltam !== null && x.faltam <= 183;
+      return '<li><span class="fr-quem">' + avatar(x.p) + '<span><b>' + nomeLink(x.p.id) + '</b><small>' + (x.f.saldo ? 'usar até ' + data(x.f.vence) : 'novo período em ' + data(x.f.adquire)) + '</small></span></span><i' + dica(x.f.saldo + ' de 30 dias ainda disponíveis') + '><s class="' + (urg ? 'urg' : '') + '" style="width:' + (x.f.saldo / 30 * 100) + '%"></s></i><em class="' + (urg ? 'urg' : '') + '">' + ltPl(x.f.saldo, 'dia', 'dias') + '</em></li>';
+    }).join('') + '</ul></section>';
+    return '<div class="fr-tela">' + kpis + calendario + '<div class="fr-duas">' + decidir + saldo + '</div></div>';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-fr]'); if (!b) return;
+    var a = b.getAttribute('data-fr'), v = b.getAttribute('data-v');
+    if (a === 'per') FR.per = v; else FR.ini = frMes(FR.ini, Number(v) * (FR.per === 'mes' ? 1 : FR.per === 'tri' ? 3 : 12));
+    var t = app.querySelector('.fr-tela'); if (t) t.outerHTML = frTela();
+  });
+  AJUDA.push({ id: 'ferias-time', m: 'time', t: 'Como acompanho as férias e ausências do time?', resumo: 'Um calendário do time, os pedidos para decidir e o saldo de férias de cada pessoa.',
+    oque: ['Em "Meu time", "Gestão do tempo", "Férias e ausências".', 'A faixa "Cobertura" mostra os dias com uma pessoa fora e, em destaque, com duas ou mais.'],
+    passos: ['Escolha mês, trimestre ou ano e use as setas.', 'Passe o mouse sobre uma barra para ver o pedido; toque para abrir o histórico.', 'Em "Para você decidir", veja quem mais estará fora antes de responder.', 'Em "Saldo de férias", veja quem precisa usar primeiro.'],
+    regras: [['Quem aparece', 'Só quem responde a você.'], ['Cobertura', 'Duas ou mais pessoas fora no mesmo dia útil é destacado. O limite é de exemplo.'], ['Prazo', 'Férias com prazo em até seis meses aparecem em destaque.']], demo: [['c-time', '.pf-abas', 'Abra Gestão do tempo e depois Férias e ausências.']] });
+  /* ================= líder: "Minha área" =================
+     Indicadores, gráficos que filtram, filtros combináveis, cartões por liderança, comparação e matriz líder × competência.
+     Governança: de quem não é do time direto aparecem perfil profissional e "atende" ou "ainda não"; nunca nota. */
+  var MK = { lider: '', cargo: '', comp: '', atende: 'sim', tempo: '', q: '', cmp: [] };
+  EXPLICA_KPI.push(
+    ['Pessoas na área', 'Quem está abaixo do seu nível na sua área, somando o seu time e os times de outros líderes.'],
+    ['Lideranças', 'Quantas pessoas lideram alguém dentro da sua área, contando você.'],
+    ['Atendem tudo', 'Pessoas que estão no nível esperado em todas as competências que têm avaliadas.'],
+    ['Há 2 anos ou mais', 'Pessoas no mesmo cargo há 24 meses ou mais: vale conversar sobre o próximo passo.']
+  );
+  function mkTem(p, k) { return !!(p.competencias[k] && p.competencias[k].nota >= 3); }
+  function mkMeses(p) { var h = p.historico[p.historico.length - 1]; return mesesEntre(h ? h[1] + '-01' : p.admissao, D.HOJE); }
+  function mkTudo(p) { var n = ltAtendeN(p); return n[1] && n[0] === n[1]; }
+  function mkNomeLider(id) { return id === EU ? 'Meu time' : nomeDe(id); }
+  function mkLideres(gente) { return gente.map(function (p) { return p.lider; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort(function (a, b) { return a === EU ? -1 : b === EU ? 1 : nomeDe(a).localeCompare(nomeDe(b), 'pt-BR'); }); }
+  function mkTempoOk(p) { var m = mkMeses(p); return !MK.tempo || (MK.tempo === 'novo' ? m < 12 : MK.tempo === 'medio' ? m >= 12 && m < 24 : m >= 24); }
+  function mkFiltrados() {
+    var sem = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }, q = sem(MK.q);
+    return ltDaArea().filter(function (p) {
+      return (!MK.lider || p.lider === MK.lider) && (!MK.cargo || pfCargo(p) === MK.cargo) && mkTempoOk(p) &&
+        (!MK.comp || (MK.atende === 'sim' ? mkTem(p, MK.comp) : !!p.competencias[MK.comp] && !mkTem(p, MK.comp))) &&
+        (!q || sem(p.nome + ' ' + Object.keys(p.competencias).map(comp).join(' ')).indexOf(q) > -1);
+    });
+  }
+  // barras clicáveis: cada uma é também um filtro
+  function mkBarras(titulo, linhas, chave, atual) {
+    var max = Math.max.apply(null, linhas.map(function (l) { return l[2]; }).concat(1));
+    return '<section class="painel lt-bloco-g mk-graf">' + ltTitulo(titulo) + '<ul class="limpa">' + linhas.map(function (l) {
+      return '<li><button type="button" data-mk="' + chave + '" data-v="' + esc(l[0]) + '" aria-pressed="' + (atual === l[0]) + '"><span>' + esc(l[1]) + '</span><i><s style="width:' + (l[2] / max * 100) + '%"></s></i><b>' + l[2] + '</b></button></li>';
+    }).join('') + '</ul></section>';
+  }
+  function mkSel(k, rot, ops) { return '<label class="lt-f"><span>' + rot + '</span><select data-mks="' + k + '">' + ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(MK[k]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; }
+  function mkCartao(p) {
+    var n = ltAtendeN(p), pct = n[1] ? Math.round(n[0] / n[1] * 100) : 0, sim = Object.keys(p.competencias).filter(function (k) { return mkTem(p, k); }), nao = Object.keys(p.competencias).filter(function (k) { return !mkTem(p, k); });
+    var meses = mkMeses(p), marcado = MK.cmp.indexOf(p.id) > -1;
+    return '<article class="painel mk-card' + (marcado ? ' on' : '') + '"><div class="mk-faixa ' + oNivel(p)[0] + '"></div><header>' + avatar(p, true) + '<div><h3><button type="button" class="nome-link" data-acao="ver-perfil" data-id="' + p.id + '">' + esc(p.nome) + '</button></h3><p>' + esc(pfCargo(p)) + ' · ' + esc(pfNivel(p)) + '</p></div>' +
+      '<span class="mk-anel" style="--p:' + pct + '"' + dica('Atende ' + n[0] + ' de ' + n[1] + ' competências no nível esperado', true) + '><b>' + n[0] + '/' + n[1] + '</b></span></header>' +
+      '<p class="mk-meta">' + (p.lider === EU ? '<span class="lt-chip ok">Seu time</span>' : '<span class="lt-chip">Liderança: ' + esc(nomeDe(p.lider)) + '</span>') + '<span class="lt-chip' + (meses >= 24 ? ' atencao' : '') + '">' + (meses < 12 ? 'menos de 1 ano' : Math.floor(meses / 12) + (meses < 24 ? ' ano' : ' anos')) + ' no cargo</span></p>' +
+      '<p class="mk-tags">' + sim.slice(0, 3).map(function (k) { return '<span class="sim">✓ ' + comp(k) + '</span>'; }).join('') + nao.slice(0, 2).map(function (k) { return '<span class="nao">' + comp(k) + '</span>'; }).join('') + '</p>' +
+      '<footer><label><input type="checkbox" data-mkc="' + p.id + '"' + (marcado ? ' checked' : '') + (!marcado && MK.cmp.length >= 3 ? ' disabled' : '') + '> Comparar</label><button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Ver perfil</button></footer></article>';
+  }
+  function mkPessoas() {
+    var todos = ltDaArea(), l = mkFiltrados(), lideres = mkLideres(todos);
+    var cargos = todos.map(pfCargo).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort();
+    var comps = []; todos.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (comps.indexOf(k) < 0) comps.push(k); }); }); comps.sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
+    var kpis = '<div class="tp-kpis">' + tpCartao('Pessoas na área', String(todos.length), '<span>' + todos.filter(ltDireto).length + ' no seu time</span>') + tpCartao('Lideranças', String(lideres.length), '<span>contando você</span>') + tpCartao('Atendem tudo', String(todos.filter(mkTudo).length), '<span>de ' + todos.length + ' pessoas</span>') + tpCartao('Há 2 anos ou mais', String(todos.filter(function (p) { return mkMeses(p) >= 24; }).length), '<span>no mesmo cargo</span>') + '</div>';
+    var graf = '<div class="mk-duas">' + mkBarras('Pessoas por liderança', lideres.map(function (id) { return [id, mkNomeLider(id), todos.filter(function (p) { return p.lider === id; }).length]; }), 'lider', MK.lider) +
+      mkBarras('Pessoas por cargo', cargos.map(function (c) { return [c, c, todos.filter(function (p) { return pfCargo(p) === c; }).length]; }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 6), 'cargo', MK.cargo) + '</div>';
+    var filtros = '<section class="painel mk-filtros"><div class="lt-barra"><label class="lt-f lt-busca"><span>Buscar</span><input type="search" data-mks="q" placeholder="Nome ou competência" value="' + esc(MK.q) + '"></label>' +
+      mkSel('lider', 'Líder', [['', 'Todos']].concat(lideres.map(function (id) { return [id, id === EU ? 'Meu time direto' : nomeDe(id) + ' · ' + pfCargo(pessoa(id))]; }))) +
+      mkSel('cargo', 'Cargo', [['', 'Todos']].concat(cargos.map(function (c) { return [c, c]; }))) +
+      mkSel('comp', 'Competência', [['', 'Qualquer']].concat(comps.map(function (k) { return [k, comp(k)]; }))) +
+      (MK.comp ? mkSel('atende', 'Situação', [['sim', 'Atende'], ['nao', 'Ainda não atende']]) : '') +
+      mkSel('tempo', 'Tempo no cargo', [['', 'Qualquer'], ['novo', 'Menos de 1 ano'], ['medio', 'De 1 a 2 anos'], ['longo', '2 anos ou mais']]) + '</div>';
+    var ativos = [['lider', MK.lider && mkNomeLider(MK.lider)], ['cargo', MK.cargo], ['comp', MK.comp && (MK.atende === 'sim' ? 'Atende ' : 'Ainda não atende ') + comp(MK.comp)], ['tempo', MK.tempo && { novo: 'Menos de 1 ano no cargo', medio: '1 a 2 anos no cargo', longo: '2 anos ou mais no cargo' }[MK.tempo]], ['q', MK.q && '“' + MK.q + '”']].filter(function (a) { return a[1]; });
+    filtros += '<p class="mk-ativos"><b>' + ltPl(l.length, 'pessoa', 'pessoas') + '</b>' + ativos.map(function (a) { return '<button type="button" class="sec mini" data-mk="tirar" data-v="' + a[0] + '">' + esc(a[1]) + ' ✕</button>'; }).join('') + (ativos.length ? '<button type="button" class="texto" data-mk="limpar" data-v="">Limpar filtros</button>' : '') +
+      (MK.cmp.length > 1 ? '<button type="button" class="mini" data-mk="comparar" data-v="">Comparar ' + MK.cmp.length + '</button>' : '') + '</p></section>';
+    var grupos = mkLideres(l).map(function (id) {
+      var g = l.filter(function (p) { return p.lider === id; });
+      return '<h2 class="mk-grupo">' + esc(mkNomeLider(id)) + ' <span class="lt-total">' + g.length + '</span></h2><div class="mk-grade">' + g.map(mkCartao).join('') + '</div>';
+    }).join('');
+    return kpis + graf + filtros + (grupos || '<p class="pf-vazio painel">Ninguém com esses filtros.</p>');
+  }
+  // líder × competência: quantos de cada time atendem (contagem, sem nota de ninguém)
+  function mkMatriz() {
+    var todos = ltDaArea(), lideres = mkLideres(todos), comps = [];
+    todos.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (comps.indexOf(k) < 0) comps.push(k); }); });
+    var geral = function (k) { var t = todos.filter(function (p) { return p.competencias[k]; }); return t.filter(function (p) { return mkTem(p, k); }).length / t.length; };
+    comps.sort(function (a, b) { return geral(a) - geral(b); });
+    var cel = function (g, k, id) {
+      var t = g.filter(function (p) { return p.competencias[k]; }); if (!t.length) return '<td class="vazio">—</td>';
+      var n = t.filter(function (p) { return mkTem(p, k); }).length, r = n / t.length, c = !n ? 'z' : r < 0.5 ? 'p' : r < 1 ? 'm' : 't';
+      return '<td><button type="button" class="' + c + '" data-mk="celula" data-v="' + id + '|' + k + '"' + dica(mkNomeLider(id) + ' · ' + comp(k) + ': ' + n + ' de ' + t.length + ' atendem. Toque para ver as pessoas.') + '>' + n + '/' + t.length + '</button></td>';
+    };
+    return '<section class="painel lt-bloco-g mk-matriz">' + ltTitulo('Competências por liderança') + '<div class="mk-rola"><table><thead><tr><th>Competência</th>' + lideres.map(function (id) { return '<th>' + esc(id === EU ? 'Meu time' : ltPrimeiro(pessoa(id))) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      comps.map(function (k) { return '<tr><th scope="row">' + comp(k) + '</th>' + lideres.map(function (id) { return cel(todos.filter(function (p) { return p.lider === id; }), k, id); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      '<ul class="mk-legenda"><li class="t">Todos atendem</li><li class="m">Metade ou mais</li><li class="p">Menos da metade</li><li class="z">Ninguém</li></ul></section>';
+  }
+  function mkComparar() {
+    var ps = MK.cmp.map(pessoa), ks = []; ps.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); });
+    var linha = function (t, f) { return '<tr><th scope="row">' + t + '</th>' + ps.map(function (p) { return '<td>' + f(p) + '</td>'; }).join('') + '</tr>'; };
+    ltJanela(null, 'Comparar perfis', '<table class="mk-cmp"><thead><tr><th></th>' + ps.map(function (p) { return '<th>' + avatar(p) + '<span>' + esc(ltPrimeiro(p)) + '</span></th>'; }).join('') + '</tr></thead><tbody>' +
+      linha('Cargo', function (p) { return esc(pfCargo(p)); }) + linha('Liderança', function (p) { return esc(p.lider === EU ? 'Você' : nomeDe(p.lider)); }) + linha('Tempo de empresa', function (p) { return tempoDeCasa(p); }) +
+      ks.map(function (k) { return linha(comp(k), function (p) { return !p.competencias[k] ? '—' : mkTem(p, k) ? '<span class="lt-chip ok">Atende</span>' : '<span class="lt-chip atencao">Ainda não</span>'; }); }).join('') + '</tbody></table>', '', true);
+  }
+  function telaArea() {
+    if (!temTime()) { location.hash = 'c-inicio'; return; }
+    LT.visao = 'area';
+    var aba = PF.area === 'comp' ? 'comp' : 'perfis';
+    var abas = '<div class="lt-fixo"><div class="seg pf-abas" role="group" aria-label="Seções">' + [['perfis', 'Perfis'], ['comp', 'Competências']].map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="area:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
+    var corpo = aba === 'comp' ? mkMatriz() + ltMapaTela().replace(/<section class="painel pf-topo lt-topo-time">[\s\S]*?<\/section>/, '') : mkPessoas();
+    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p mk"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda().split('meu-time').join('minha-area').split('Ajuda: Meu time').join('Ajuda: Minha área') + '</div>' + abas + corpo + '</div>');
+  }
+  function mkRedesenhar() { var y = window.scrollY, f = document.activeElement && document.activeElement.getAttribute('data-mks'); desenhar(); window.scrollTo(0, y); if (f) { var e = app.querySelector('[data-mks="' + f + '"]'); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } } }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mk]'); if (!b) return;
+    var a = b.getAttribute('data-mk'), v = b.getAttribute('data-v');
+    if (a === 'comparar') return mkComparar();
+    if (a === 'celula') { var x = v.split('|'); MK.lider = x[0]; MK.comp = x[1]; MK.atende = b.className === 'z' ? 'nao' : 'sim'; MK.cargo = MK.tempo = MK.q = ''; PF.area = 'perfis'; desenhar(); var f = app.querySelector('.mk-filtros'); if (f) f.scrollIntoView(); return; }
+    if (a === 'tirar') MK[v] = ''; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; } else MK[a] = MK[a] === v ? '' : v;
+    mkRedesenhar();
+  });
+  document.addEventListener('change', function (ev) {
+    var t = ev.target, k = t.getAttribute && t.getAttribute('data-mks');
+    if (k && k !== 'q') { MK[k] = t.value; mkRedesenhar(); return; }
+    var id = t.getAttribute && t.getAttribute('data-mkc'); if (!id) return;
+    var i = MK.cmp.indexOf(id); if (i > -1) MK.cmp.splice(i, 1); else if (MK.cmp.length < 3) MK.cmp.push(id);
+    mkRedesenhar();
+  });
+  document.addEventListener('input', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-mks') === 'q') { MK.q = ev.target.value; mkRedesenhar(); } });
   desenhar();
 })();

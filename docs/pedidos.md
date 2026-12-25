@@ -8,10 +8,10 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 
 | # | Chegou | Pedido | Situação | Onde conferir |
 |---|---|---|---|---|
-| 1 | 25/12 | Líder: visão única de férias e ausências do time | em andamento | mockup em preparação |
-| 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | na fila | mockup começado antes da hora; retomar depois do item 1 |
+| 1 | 25/12 | Líder: visão única de férias e ausências do time | feito (25/12) | Meu time > Gestão do tempo > Férias e ausências |
+| 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | feito (25/12) | menu Minha área, abas Perfis e Competências |
 | 3 | 25/12 | Enriquecer os componentes da plataforma, com explicações claras | parcial | indicadores ganharam "?"; falta revisar os demais blocos |
-| 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | na fila | depois dos itens 1 e 2 |
+| 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | em andamento | agentes rodando |
 | 5 | antes | Visão do administrador | na fila | não iniciada |
 | 6 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

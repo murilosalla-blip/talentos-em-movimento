@@ -588,7 +588,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   }
 
   /* ---------- 19 e 20. jornada: uma visão só, completa ---------- */
-  LT_SUBS.tempo = [['pessoa', 'Jornada'], ['extras', 'Horas extras']]; LT.sub.tempo = 'pessoa';
+  LT_SUBS.tempo = [['pessoa', 'Jornada'], ['extras', 'Horas extras'], ['ferias', 'Férias e ausências']]; LT.sub.tempo = 'pessoa';
 function ltQtd(a, s) { return a === 'tempo' && s ? (s === 'pessoa' ? ltPendencias().filter(function (x) { return x.a === 'tempo'; }).length : 0) : ltQtd_base(a, s); }
 function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agenda')) s = 'pessoa'; return ltIr_base(a, s); }
   LT.cal = D.HOJE.slice(0, 7);
@@ -711,7 +711,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
 
   /* ---------- montagem das telas ---------- */
   function telaTime_vagas2() {
-    if (LT.sub.tempo !== 'extras') LT.sub.tempo = 'pessoa';
+    if (LT.sub.tempo !== 'extras' && LT.sub.tempo !== 'ferias') LT.sub.tempo = 'pessoa';
     telaTime_vagas();
     var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return ltPolir();
     var partes = pag.querySelector('.lt-partes:not(.lt-perfil-abas)'), sel = pag.querySelector('.lt-vista');

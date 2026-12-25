@@ -2790,3 +2790,69 @@ html body main .v-linha + .v-linha { margin-top:8px !important; }
 html body .cab-comps span, html body ul.comps .exigencia, html body ul.comps .resultado, html body ul.comps .quem { white-space:nowrap; }
 html body .v-detalhe .lt-disp > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 html body .v-detalhe .lt-disp .lt-chk { padding-left:10px; padding-right:10px; }
+
+/* ---------- líder: férias e ausências do time ---------- */
+.fr-tela { display:flex; flex-direction:column; gap:var(--esp,16px); }
+.fr-duas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--esp,16px); align-items:start; }
+.fr-ferr { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.fr-nav { display:flex; align-items:center; gap:8px; } .fr-nav b { min-width:150px; text-align:center; }
+.fr-rola { overflow-x:auto; }
+.fr-grade { min-width:520px; }
+.fr-lin { display:grid; grid-template-columns:130px minmax(0,1fr); gap:12px; align-items:center; padding:6px 0; border-top:1px solid var(--borda); }
+.fr-cab { border-top:0; } .fr-meses { display:flex; } .fr-meses b { font-size:12px; color:var(--texto2); border-left:1px solid var(--borda); padding-left:6px; }
+.fr-quem { display:flex; align-items:center; gap:8px; min-width:0; } .fr-quem b { font-size:13px; } .fr-quem small { display:block; font-size:12px; color:var(--texto2); }
+.fr-trilho { position:relative; display:block; height:24px; background:#F1F2F5; border-radius:6px; overflow:hidden; }
+.fr-trilho i { position:absolute; top:0; bottom:0; }
+.fr-feriado { background:#E0E1E6; }
+.fr-hoje { width:2px; background:var(--coral); }
+html body main button.fr-barra { position:absolute; top:3px; bottom:3px; height:auto; min-height:0 !important; min-width:8px !important; padding:0; border:0; border-radius:4px; z-index:1; }
+html body main button.fr-barra.ferias, .fr-legenda .ferias::before { background:#5FBF8A; }
+html body main button.fr-barra.outra, .fr-legenda .outra::before { background:#A77BD1; }
+html body main button.fr-barra.pendente { background-image:repeating-linear-gradient(45deg, #fff0 0 4px, #ffffffb3 4px 8px); box-shadow:inset 0 0 0 2px #E9A100; }
+.fr-legenda .pendente::before { background:#fff; box-shadow:inset 0 0 0 2px #E9A100; }
+.fr-legenda .feriado::before { background:#E0E1E6; }
+.fr-cob .fr-trilho { display:flex; height:14px; } .fr-cob .fr-trilho i { position:static; display:block; height:100%; }
+.fr-cob i.um, .fr-legenda .um::before { background:#BBD9F5; } .fr-cob i.alto, .fr-legenda .alto::before { background:#E8590C; }
+.fr-legenda { list-style:none; display:flex; flex-wrap:wrap; gap:14px; margin:12px 0 0; padding:0; font-size:12px; color:var(--texto2); }
+.fr-legenda li::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+.fr-alerta { color:#8A5A00; font-weight:600; } .fr-livre { color:#0F5B2E; }
+.fr-saldos { margin:0; padding:0; } .fr-saldos li { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 56px; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--borda); }
+.fr-saldos li:first-child { border-top:0; }
+.fr-saldos i { height:10px; background:#F1F2F5; border-radius:99px; overflow:hidden; } .fr-saldos s { display:block; height:100%; background:#5FBF8A; border-radius:99px; } .fr-saldos s.urg { background:#E9A100; }
+.fr-saldos em { font-style:normal; font-weight:700; font-size:13px; text-align:right; } .fr-saldos em.urg { color:#8A5A00; }
+@media (max-width:900px) { .fr-duas { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:620px) { .fr-lin { grid-template-columns:84px minmax(0,1fr); gap:8px; } .fr-grade { min-width:0; } .fr-quem .avatar { display:none; } .fr-saldos .fr-quem .avatar { display:flex; } }
+
+/* ---------- líder: Minha área ---------- */
+.mk-duas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--esp,16px); align-items:start; }
+.mk-graf ul { margin:0; padding:0; }
+html body main .mk-graf li > button { display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr) 28px; gap:12px; align-items:center; width:100%; min-height:36px; padding:6px 12px !important; background:transparent; border:1px solid transparent; border-radius:10px; color:var(--texto); font-weight:400; text-align:left; }
+html body main .mk-graf li > button:hover { background:#F4F8FD; }
+html body main .mk-graf li > button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); }
+.mk-graf i { height:10px; background:#F1F2F5; border-radius:99px; overflow:hidden; } .mk-graf s { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#FF5A36,#FF9A62); animation:mk-cresce .6s ease; }
+.mk-graf b { text-align:right; }
+@keyframes mk-cresce { from { width:0; } }
+.mk-filtros .lt-barra { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin:0; }
+.mk-ativos { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0 0; }
+.mk-grupo { font-size:16px; margin:20px 0 8px; }
+.mk-grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:var(--esp,16px); }
+html body main .painel.mk-card { display:flex; flex-direction:column; gap:12px; padding:0 0 14px !important; overflow:hidden; transition:transform .18s, box-shadow .18s; }
+.mk-card:hover { transform:translateY(-3px); box-shadow:0 12px 26px -16px #14172066; }
+.mk-card.on { outline:2px solid var(--acao); }
+.mk-faixa { height:8px; background:var(--n,#FF5A36); }
+.mk-card header { display:flex; gap:12px; align-items:center; padding:0 16px; } .mk-card header > div { flex:1; min-width:0; } .mk-card h3 { margin:0; font-size:15px; } .mk-card header p { margin:2px 0 0; font-size:12px; color:var(--texto2); }
+.mk-anel { width:48px; height:48px; flex:0 0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(closest-side,#fff 74%,transparent 76%), conic-gradient(#1E8E4E calc(var(--p) * 1%), #ECEEF2 0); font-size:12px; }
+.mk-meta, .mk-tags { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0 16px; }
+.mk-tags span { font-size:12px; border-radius:99px; padding:3px 10px; } .mk-tags .sim { background:#E3F4EA; color:#0F5B2E; } .mk-tags .nao { border:1px dashed #C7CAD1; color:var(--texto2); }
+.mk-card footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:auto; padding:12px 16px 0; border-top:1px solid var(--borda); } .mk-card footer label { display:flex; gap:8px; align-items:center; min-height:32px; font-size:13px; }
+.mk-rola { overflow-x:auto; }
+.mk-matriz table { width:100%; border-collapse:separate; border-spacing:6px; } .mk-matriz th { font-size:12px; color:var(--texto2); font-weight:600; text-align:center; } .mk-matriz th:first-child { text-align:left; min-width:150px; } .mk-matriz td { text-align:center; }
+html body main .mk-matriz td > button { width:100%; min-width:56px; min-height:36px; padding:6px 10px; border:0; border-radius:8px; font-weight:700; }
+html body main .mk-matriz td > button.t, .mk-legenda .t::before { background:#1E8E4E; color:#fff; } html body main .mk-matriz td > button.m, .mk-legenda .m::before { background:#BFE5CD; color:#0F5B2E; }
+html body main .mk-matriz td > button.p, .mk-legenda .p::before { background:#FBE3A6; color:#6B4A00; } html body main .mk-matriz td > button.z, .mk-legenda .z::before { background:#F8C9BC; color:#8A2410; }
+.mk-legenda { list-style:none; display:flex; flex-wrap:wrap; gap:14px; margin:12px 0 0; padding:0; font-size:12px; color:var(--texto2); } .mk-legenda li::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
+.mk-cmp { width:100%; border-collapse:collapse; } .mk-cmp th, .mk-cmp td { padding:8px; border-bottom:1px solid var(--borda); text-align:center; font-size:13px; } .mk-cmp tbody th { text-align:left; } .mk-cmp thead th span { display:block; margin-top:4px; }
+@media (max-width:900px) { .mk-duas { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:620px) { html body main .mk-graf li > button { grid-template-columns:minmax(0,110px) minmax(0,1fr) 24px; } .mk-grade { grid-template-columns:minmax(0,1fr); } .mk-filtros .lt-barra > label { flex:1 1 100%; } }
+@media (prefers-reduced-motion:reduce) { .mk-graf s { animation:none; } .mk-card { transition:none; } }
+html body main .mk-card footer button, html body main .mk-ativos button { min-height:32px; }

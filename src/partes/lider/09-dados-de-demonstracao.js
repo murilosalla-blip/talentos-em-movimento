@@ -33,3 +33,10 @@
     });
     E.pdi46 = true; salvar();
   })();
+  // ausências fictícias para o calendário do time ter o que mostrar
+  (function () {
+    var ds = ltDiretos(); if (E.frExemplo || !ds.length) return;
+    var por = function (i, tipo, inicio, fim, dias, status) { var p = ds[i % ds.length]; (p.solicitacoes = p.solicitacoes || []).push({ tipo: tipo, inicio: inicio, fim: fim, dias: dias, status: status, criada: '2026-12-10', obs: '' }); };
+    por(1, 'ferias', '2027-01-11', '2027-01-22', 12, 'aprovada'); por(3, 'ferias', '2027-01-18', '2027-01-29', 12, 'lider'); por(0, 'dayoff', '2026-12-28', '2026-12-28', 1, 'aprovada'); por(4, 'atestado', '2026-12-21', '2026-12-23', 3, 'aprovada'); por(2, 'exame', '2027-01-20', '2027-01-20', 1, 'lider');
+    E.frExemplo = true; salvar();
+  })();

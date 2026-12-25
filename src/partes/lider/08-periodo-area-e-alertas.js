@@ -161,6 +161,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   function ltArea39() {
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var aba = PF.time || 'resumo', fixo = pag.querySelector(':scope > .lt-fixo'); if (!fixo) return;
+    if (aba === 'tempo' && LT.sub.tempo === 'ferias') ltDepoisDe(fixo, frTela());
     if (aba === 'dev' && LT.sub.dev === 'mapa') ltDepoisDe(fixo, ltMapaTela());
     if (aba === 'pessoas' && !LT.perfilQuem && LT.visao !== 'direto') { ltDepoisDe(fixo, ltAreaPessoas()); ltFiltrarArea(); }
   }
