@@ -1900,6 +1900,7 @@
       var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, saldo = tpFerias(p).saldo;
       html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + (Math.abs(saldo - dias) === 1 ? ' dia' : ' dias') + '</b></li>' : '') +
         '</ul>';
+      if (tipo === 'ferias' && saldo - dias > 0 && saldo - dias < 5) html += '<p class="tp-aviso">Vão sobrar ' + (saldo - dias) + (saldo - dias === 1 ? ' dia' : ' dias') + ', menos que o mínimo de 5 de um período: não será possível marcá-los depois. Você pode enviar assim mesmo.</p>';
     }
     document.getElementById('tp-previa').innerHTML = html;
   }
@@ -2895,16 +2896,16 @@
       { id: 'passo', nome: 'Próximo passo', icone: 'seguir', pct: p.proximoPasso ? 1 : 0, falta: p.proximoPasso ? 0 : 1, info: 'diga onde quer chegar', ver: ['c-dev', 'passos'] },
       { id: 'perfil', nome: 'Perfil completo', icone: 'pessoa', pct: ok / secoes.length, falta: secoes.length - ok, info: Math.round(ok / secoes.length * 100) + '% preenchido', ver: ['c-perfil', ''] },
       { id: 'auto', nome: 'Autoavaliação', icone: 'lista', pct: comps ? (comps - auto) / comps : 1, falta: auto, info: auto === 1 ? '1 competência para avaliar' : auto + ' competências para avaliar', ver: ['c-dev', 'comp'] },
-      { id: 'plano', nome: 'Plano (PDI)', icone: 'retomar', pct: plano ? p.pdi.length / (p.pdi.length + plano) : 1, falta: plano, info: plano === 1 ? '1 competência abaixo sem ação' : plano + ' competências abaixo sem ação', ver: ['c-dev', 'pdi'] },
-      { id: 'prazo', nome: 'PDI sem atrasos', icone: 'relogio', pct: p.pdi.length ? (p.pdi.length - atraso) / p.pdi.length : 1, falta: atraso, info: atraso === 1 ? '1 ação atrasada' : atraso + ' ações atrasadas', ver: ['c-dev', 'pdi'] },
+      { id: 'plano', nome: 'Plano (PDI)', icone: 'retomar', pct: plano ? p.pdi.length / (p.pdi.length + plano) : p.pdi.length ? 1 : 0, vazio: !plano && !p.pdi.length, falta: plano, info: plano === 1 ? '1 competência abaixo sem ação' : plano + ' competências abaixo sem ação', ver: ['c-dev', 'pdi'] },
+      { id: 'prazo', nome: 'PDI sem atrasos', icone: 'relogio', pct: p.pdi.length ? (p.pdi.length - atraso) / p.pdi.length : 0, vazio: !p.pdi.length, falta: atraso, info: atraso === 1 ? '1 ação atrasada' : atraso + ' ações atrasadas', ver: ['c-dev', 'pdi'] },
       { id: 'metas', nome: 'Metas do mês', icone: 'vaga', pct: validas ? (validas - metas) / validas : 1, falta: metas, info: metas === 1 ? '1 meta sem lançamento no mês' : metas + ' metas sem lançamento no mês', ver: ['c-dev', 'metas'] }
     ];
   }
   function vvCartao() {
-    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta; }).length;
+    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta && !x.vazio; }).length;
     return '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/></svg><b data-conta="' + pct + '">' + pct + '%</b></div>' +
       '<div class="vv-frase"><h2>Sua jornada está em movimento</h2><p>' + (feitos < j.length ? feitos + ' de ' + j.length + ' marcos alcançados. Clique em um marco pendente para resolver.' : 'Todos os marcos alcançados. Clique em um deles para conferir.') + '</p></div></div>' +
-      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : (x.id === 'plano' || x.id === 'prazo') && !eu().pdi.length ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
+      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta || x.vazio ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : x.vazio ? '' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : x.vazio ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
   }
   // o percentual conta até o valor só quando a tela acabou de abrir
   function vvConta() {
@@ -4177,7 +4178,7 @@
       var fora = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); });
       var hm = ltHorasMes(p), fe = tpFerias(p);
       var cabeca = '<section class="painel lt-bloco-g">' + ltQuem(p) + '<h2>' + nomeS + ' · ' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) : '') + '</h2>' + ltChip(aberto ? 'Aguardando você' : s.status === 'aprovada' ? 'Aprovada' : 'Recusada', aberto ? 'atencao' : s.status === 'aprovada' ? 'ok' : 'alerta') + (aberto ? '<div class="lt-botoes">' + ltBotao('aus-ok', p.id + ':' + d[2], 'Aprovar') + ltBotao('aus-nao', p.id + ':' + d[2], 'Recusar', 'sec mini') + '</div>' : '') + '</section>';
-      var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Atenção', s.tipo === 'ferias' && s.inicio > fe.vence ? 'Começa depois do prazo para usar (' + data(fe.vence) + ')' : ''], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? ltPl(fe.saldo, 'dia', 'dias') : ''], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
+      var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Atenção', s.tipo === 'ferias' && s.inicio > fe.vence ? 'Começa depois do prazo para usar (' + data(fe.vence) + ')' : s.tipo === 'ferias' && fe.saldo > 0 && fe.saldo < 5 ? 'Vão sobrar menos de 5 dias, que não poderão ser marcados' : ''], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? ltPl(fe.saldo, 'dia', 'dias') : ''], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
       var time = ajuste || !dias.length ? '' : '<section class="painel lt-coluna">' + ltTitulo('Time no mesmo período') + (fora.length ? '<ul class="lt-ficha">' + fora.map(function (o) { var y = o.solicitacoes.filter(function (z) { return z.tipo !== 'ajuste' && z.status !== 'recusada' && z.status !== 'devolvida' && z.inicio <= s.fim && z.fim >= s.inicio; })[0]; return '<li><span>' + esc(o.nome) + '<small>' + ltDm(y.inicio) + ' a ' + ltDm(y.fim) + '</small></span>' + ltChip(TP_TIPOS[y.tipo], 'azul') + '</li>'; }).join('') + '</ul>' : ltVazio('Ninguém mais fora.')) + '</section>';
       return voltar + cabeca + '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('O pedido') + pedido + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver o mês da pessoa', 'sec mini') + '</div></section>' + time + '</div>';
     }
@@ -4610,7 +4611,7 @@
   AJUDA.push({ id: 'time-reconhecimento', m: 'time', t: 'Como são indicados o mérito e a promoção?', resumo: 'Uma sugestão para levar à calibragem, pelo desempenho e pela faixa do cargo.',
     oque: ['Mérito é aumento no mesmo cargo. Promoção é mudança de nível. Cada pessoa aparece em uma lista só: quem cumpre os critérios de promoção fica fora do mérito.', 'Os percentuais são de exemplo. Quem decide é a calibragem.'],
     passos: ['Abra "Meu time", "Desenvolvimento", "Reconhecimento".', 'Escolha "Mérito salarial" ou "Promoção".', 'Veja o salário de hoje, o recomendado e a régua da faixa.', 'Toque em "Detalhar" para ver os critérios, a evolução salarial e as entregas do ano.'],
-    regras: [['Faixa do cargo', 'Os salários mínimo e máximo do nível.'], ['Mérito com desempenho de 90% ou mais', '8% abaixo de 95% do meio da faixa, 6% entre 95% e 105%, 4% acima.'], ['Mérito com 70% a 89%', '5%, 3,5% ou 2%, pela mesma posição na faixa.'], ['Abaixo de 70%', 'Sem indicação.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses ou mais no cargo e até 2 competências abaixo do próximo nível.'], ['Exemplo', 'R$ 11.000 no meio da faixa, com desempenho de 89%: +3,5%, R$ 11.390.'], ['Impacto por ano', 'Aumento do mês × 13,33 (13º e um terço de férias), sem encargos.']],
+    regras: [['Faixa do cargo', 'Os salários mínimo e máximo do nível.'], ['Mérito com desempenho de 90% ou mais', '8% abaixo de 95% do meio da faixa, 6% entre 95% e 105%, 4% acima.'], ['Mérito com 70% a 89%', '5%, 3,5% ou 2%, pela mesma posição na faixa.'], ['Abaixo de 70%', 'Sem indicação.'], ['O que impede o mérito', 'Menos de 6 meses no cargo ou salário no teto da faixa, mesmo com bom desempenho.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses ou mais no cargo e até 2 competências abaixo do próximo nível.'], ['Exemplo', 'R$ 11.000 no meio da faixa, com desempenho de 89%: +3,5%, R$ 11.390.'], ['Impacto por ano', 'Aumento do mês × 13,33 (13º e um terço de férias), sem encargos.']],
     demo: [['c-time', '.lt-partes', 'Reconhecimento fica em Desenvolvimento.', '[data-id="time:dev"]'], ['c-time', '.lt-mer', 'Cada cartão mostra o valor de hoje, o recomendado e os critérios.', '[data-lt="sub"][data-id="rec"]']] });
   AJUDA.push({ id: 'time-sucessao', m: 'time', t: 'Quem pode assumir a minha posição?', resumo: 'O time ordenado do mais ao menos preparado para o seu cargo.',
     oque: ['Sucessão é preparar alguém para ocupar uma posição no futuro. A lista compara cada pessoa com o que o seu cargo pede.'],
@@ -6787,7 +6788,8 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   function ltCompa(p) { var f = ltFaixaSal(M.degrau(p.cargo)); return f[1] ? p.salario / f[1] : 1; }
   function ltMerito(p) {
     var d = ltNotaDesemp(p), c = ltCompa(p), nivel = d >= 90 ? 0 : d >= 70 ? 1 : 2, pos = c < 0.95 ? 0 : c <= 1.05 ? 1 : 2;
-    return { d: d, c: c, pct: [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]][nivel][pos] };
+    var barra = ltMesesCargo(p) < 6 || p.salario >= ltFaixaSal(M.degrau(p.cargo))[2];
+    return { d: d, c: c, pct: barra ? 0 : [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]][nivel][pos] };
   }
   function ltPromo_base(p) {
     var g = M.degrau(p.cargo), meu = M.degrau(eu().cargo); if (g + 1 >= meu) return { ok: false, t: 'O próximo nível é o seu: ver em Sucessão.' };

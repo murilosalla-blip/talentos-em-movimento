@@ -1877,6 +1877,7 @@
       var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, saldo = tpFerias(p).saldo;
       html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + (Math.abs(saldo - dias) === 1 ? ' dia' : ' dias') + '</b></li>' : '') +
         '</ul>';
+      if (tipo === 'ferias' && saldo - dias > 0 && saldo - dias < 5) html += '<p class="tp-aviso">Vão sobrar ' + (saldo - dias) + (saldo - dias === 1 ? ' dia' : ' dias') + ', menos que o mínimo de 5 de um período: não será possível marcá-los depois. Você pode enviar assim mesmo.</p>';
     }
     document.getElementById('tp-previa').innerHTML = html;
   }
@@ -2871,16 +2872,16 @@
       { id: 'passo', nome: 'Próximo passo', icone: 'seguir', pct: p.proximoPasso ? 1 : 0, falta: p.proximoPasso ? 0 : 1, info: 'diga onde quer chegar', ver: ['c-dev', 'passos'] },
       { id: 'perfil', nome: 'Perfil completo', icone: 'pessoa', pct: ok / secoes.length, falta: secoes.length - ok, info: Math.round(ok / secoes.length * 100) + '% preenchido', ver: ['c-perfil', ''] },
       { id: 'auto', nome: 'Autoavaliação', icone: 'lista', pct: comps ? (comps - auto) / comps : 1, falta: auto, info: auto === 1 ? '1 competência para avaliar' : auto + ' competências para avaliar', ver: ['c-dev', 'comp'] },
-      { id: 'plano', nome: 'Plano (PDI)', icone: 'retomar', pct: plano ? p.pdi.length / (p.pdi.length + plano) : 1, falta: plano, info: plano === 1 ? '1 competência abaixo sem ação' : plano + ' competências abaixo sem ação', ver: ['c-dev', 'pdi'] },
-      { id: 'prazo', nome: 'PDI sem atrasos', icone: 'relogio', pct: p.pdi.length ? (p.pdi.length - atraso) / p.pdi.length : 1, falta: atraso, info: atraso === 1 ? '1 ação atrasada' : atraso + ' ações atrasadas', ver: ['c-dev', 'pdi'] },
+      { id: 'plano', nome: 'Plano (PDI)', icone: 'retomar', pct: plano ? p.pdi.length / (p.pdi.length + plano) : p.pdi.length ? 1 : 0, vazio: !plano && !p.pdi.length, falta: plano, info: plano === 1 ? '1 competência abaixo sem ação' : plano + ' competências abaixo sem ação', ver: ['c-dev', 'pdi'] },
+      { id: 'prazo', nome: 'PDI sem atrasos', icone: 'relogio', pct: p.pdi.length ? (p.pdi.length - atraso) / p.pdi.length : 0, vazio: !p.pdi.length, falta: atraso, info: atraso === 1 ? '1 ação atrasada' : atraso + ' ações atrasadas', ver: ['c-dev', 'pdi'] },
       { id: 'metas', nome: 'Metas do mês', icone: 'vaga', pct: validas ? (validas - metas) / validas : 1, falta: metas, info: metas === 1 ? '1 meta sem lançamento no mês' : metas + ' metas sem lançamento no mês', ver: ['c-dev', 'metas'] }
     ];
   }
   function vvCartao() {
-    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta; }).length;
+    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta && !x.vazio; }).length;
     return '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/></svg><b data-conta="' + pct + '">' + pct + '%</b></div>' +
       '<div class="vv-frase"><h2>Sua jornada está em movimento</h2><p>' + (feitos < j.length ? feitos + ' de ' + j.length + ' marcos alcançados. Clique em um marco pendente para resolver.' : 'Todos os marcos alcançados. Clique em um deles para conferir.') + '</p></div></div>' +
-      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : (x.id === 'plano' || x.id === 'prazo') && !eu().pdi.length ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
+      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta || x.vazio ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : x.vazio ? '' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : x.vazio ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
   }
   // o percentual conta até o valor só quando a tela acabou de abrir
   function vvConta() {

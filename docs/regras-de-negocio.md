@@ -78,3 +78,9 @@ stateDiagram-v2
 | Resultado do ciclo | abaixo se competências < 2,5 ou metas < 80%; acima se ≥ 3,5 e ≥ 100% |
 | Banco de horas | jornada de 8 h, tolerância de 10 min, até 2 h extras por dia |
 | Férias | até 3 períodos (um de 14 dias ou mais, os demais de 5 ou mais), 30 dias de antecedência, sem começar nos 2 dias antes de feriado ou domingo |
+
+## Decisões de 25/12/2026
+
+- Férias que deixam saldo menor que 5 dias: a plataforma avisa e permite enviar.
+- Marco de PDI sem nenhuma ação não conta como alcançado.
+- Mérito: menos de 6 meses no cargo, salário no teto da faixa ou desempenho abaixo de 70% impedem a indicação.

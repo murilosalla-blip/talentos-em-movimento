@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Aviso quando sobrarem menos de 5 dias de férias; marco de PDI sem ação não conta como alcançado; tempo no cargo e teto da faixa impedem o mérito.
+
 - Celular: a aba de competências do time deixa de se redesenhar sem parar; pausa do mural com dica certa e área de toque maior.
 
 - O que a liderança envia aparece em primeiro lugar no PDI e em Metas e OKRs, com filtro "Aguardando você" no PDI e "Detalhar" no Início.

@@ -384,7 +384,8 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   function ltCompa(p) { var f = ltFaixaSal(M.degrau(p.cargo)); return f[1] ? p.salario / f[1] : 1; }
   function ltMerito(p) {
     var d = ltNotaDesemp(p), c = ltCompa(p), nivel = d >= 90 ? 0 : d >= 70 ? 1 : 2, pos = c < 0.95 ? 0 : c <= 1.05 ? 1 : 2;
-    return { d: d, c: c, pct: [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]][nivel][pos] };
+    var barra = ltMesesCargo(p) < 6 || p.salario >= ltFaixaSal(M.degrau(p.cargo))[2];
+    return { d: d, c: c, pct: barra ? 0 : [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]][nivel][pos] };
   }
 
   /* ---------- 22. remuneração em abas, com vida ---------- */
