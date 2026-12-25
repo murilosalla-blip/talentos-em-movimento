@@ -61,7 +61,8 @@
       var g = l.filter(function (p) { return p.lider === id; });
       return '<h2 class="mk-grupo">' + esc(mkNomeLider(id)) + ' <span class="lt-total">' + g.length + '</span></h2><div class="mk-grade">' + g.map(mkCartao).join('') + '</div>';
     }).join('');
-    return kpis + graf + filtros + (grupos || '<p class="pf-vazio painel">Ninguém com esses filtros.</p>');
+    // filtros à esquerda, gráficos à direita; os gráficos também filtram
+    return kpis + '<div class="mk-partes">' + filtros + graf + '</div>' + (grupos || '<p class="pf-vazio painel">Ninguém com esses filtros.</p>');
   }
   // líder × competência: quantos de cada time atendem (contagem, sem nota de ninguém)
   function mkMatriz() {

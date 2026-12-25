@@ -33,6 +33,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 25 | 25/12 | Percentual da jornada conta só os marcos concluídos | feito | Início |
 | 26 | 25/12 | Auditoria de superfície (R36): corrigir só o que comunica, é coerente, aparece ou expõe dado | feito | |
 | 27 | 25/12 | Fechar o bloco colaborador e líder antes de conversar sobre o administrador | feito | |
+| 28 | 25/12 | Minha área > Perfis em duas colunas: encontrar pessoas à esquerda, gráficos à direita | feito | menu Minha área |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

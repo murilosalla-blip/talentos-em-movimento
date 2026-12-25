@@ -3028,3 +3028,16 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 @media (max-width:900px) { html body .mural .mural-pausa { width:44px; height:44px; left:-6px; bottom:-14px; } .mural li::after { left:40px; } }
 .tp-aviso { margin:8px 0 0; padding:8px 12px; border-radius:8px; background:#FFF3D9; color:#6B4200; font-size:13px; }
 .vv-marcos button { padding-left:8px; padding-right:8px; } .mk-rola button { margin:1px; }
+/* Minha área, Perfis: encontrar pessoas ao lado dos gráficos */
+.mk-partes { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--esp,16px); margin-bottom:var(--esp,16px); }
+.mk-partes > section, .mk-partes .mk-graf { margin:0; }
+.mk-partes .mk-duas { grid-template-columns:minmax(0,1fr); gap:var(--esp,16px); align-content:start; }
+@media (min-width:1100px) { .mk-partes { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } .mk-partes .mk-quem { grid-template-columns:minmax(0,1fr); gap:6px; } .mk-partes .mk-quem > span { padding-top:0; } }
+@media (min-width:1100px) {
+  .mk-partes > .mk-filtros { display:flex; flex-direction:column; }
+  .mk-partes .mk-quem > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  html body main .mk-partes .mk-quem button { justify-content:flex-start; min-height:44px; }
+  .mk-partes .mk-campos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .mk-partes .mk-ativos { margin-top:auto !important; }
+  html body main .mk-partes .mk-graf li > button { min-height:30px; padding-top:2px; padding-bottom:2px; }
+}

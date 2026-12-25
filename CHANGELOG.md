@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Minha área, Perfis: "Encontrar pessoas" ao lado dos gráficos no computador.
+
 - Rodada de superfície: candidatura não informada fora de todas as telas do líder; mural não some no celular; comprovante na correção; aprovações no sino; jornada conta só o concluído; entrevista respondida na vaga; textos de mérito e ajuda coerentes.
 
 - Ação ou meta devolvida aparece em primeiro lugar e destacada; no PDI entra no filtro "Aguardando você".
