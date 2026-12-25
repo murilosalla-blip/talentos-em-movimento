@@ -2919,3 +2919,6 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 @media (max-width:900px) { html body .mural .mural-pausa { width:44px; height:44px; left:-6px; bottom:-14px; } .mural li::after { left:40px; } }
 .tp-aviso { margin:8px 0 0; padding:8px 12px; border-radius:8px; background:#FFF3D9; color:#6B4200; font-size:13px; }
 .vv-marcos button { padding-left:8px; padding-right:8px; } .mk-rola button { margin:1px; }
+/* seletor que não cabe rola dentro dele mesmo, sem empurrar a tela de lado */
+@media (max-width:900px) { html body main .cab-painel .seg { max-width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; } html body main .cab-painel .seg button { flex:0 0 auto; } }
+html.toque .mk-acoes { scroll-snap-type:none; }

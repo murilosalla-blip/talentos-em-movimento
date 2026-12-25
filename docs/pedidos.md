@@ -44,6 +44,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 36 | 25/12 | Ver também as outras áreas da empresa em Minha área | decisão: depende da regra de quem vê | |
 | 37 | 25/12 | "A desenvolver" abre a proposta de PDI já existente; botão para limpar a seleção de comparação | feito | menu Minha área |
 | 38 | 25/12 | Ranking e comparativo de times e lideranças por qualificação nas competências, sem nota | feito | Minha área > Times |
+| 39 | 25/12 | Revisão rápida da navegação no celular simulado: menus laterais arrastados com o mouse, aparelhos fechados, abertos e girados | feito | botão Celular/Tablet |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

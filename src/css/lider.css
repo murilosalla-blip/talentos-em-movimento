@@ -3110,3 +3110,6 @@ html body main .mk-ranking li.primeiro button { border-color:#F5A623; background
 .mk-anima .mk-ranking s { animation:mk-enche .9s cubic-bezier(.3,.8,.2,1) .2s both; transform-origin:left; }
 @media (max-width:620px) { html body main .mk-ranking li button { grid-template-columns:30px auto minmax(0,1fr) 42px; } .mk-ranking i { grid-column:1 / -1; grid-row:2; } }
 .mk-ranking ol { list-style:none; } .mk-ranking p { margin:10px 0 0; }
+/* seletor que não cabe rola dentro dele mesmo, sem empurrar a tela de lado */
+@media (max-width:900px) { html body main .cab-painel .seg { max-width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; } html body main .cab-painel .seg button { flex:0 0 auto; } }
+html.toque .mk-acoes { scroll-snap-type:none; }

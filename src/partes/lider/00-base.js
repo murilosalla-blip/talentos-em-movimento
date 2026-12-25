@@ -2595,12 +2595,13 @@
   /* toque: o cursor vira um dedo, o toque deixa marca e arrastar rola a tela */
   function trToque() {
     var ini = null, arrastou = false;
-    var rolavel = function (el) {
+    // o que rolar depende da direção do gesto: de lado, o menu que rola de lado; na vertical, a tela
+    var rolavel = function (el, eixo) {
       for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
         var s = getComputedStyle(el);
-        if ((el.scrollHeight > el.clientHeight && /auto|scroll/.test(s.overflowY)) || (el.scrollWidth > el.clientWidth && /auto|scroll/.test(s.overflowX))) return el;
+        if (eixo === 'x' ? el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(s.overflowX) : el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(s.overflowY)) return el;
       }
-      return document.scrollingElement;
+      return eixo === 'x' ? null : document.scrollingElement;
     };
     document.addEventListener('pointerdown', function (ev) {
       if (ev.button) return;
@@ -2608,14 +2609,21 @@
       document.body.appendChild(m); setTimeout(function () { m.remove(); }, 450);
       arrastou = false;
       if (ev.target.closest('input, textarea, select, .tr-teclado, .o-tela')) return;
-      var alvo = rolavel(ev.target);
-      ini = { x: ev.clientX, y: ev.clientY, el: alvo, l: alvo.scrollLeft, t: alvo.scrollTop };
+      ini = { x: ev.clientX, y: ev.clientY, alvo: ev.target, eixo: '', el: null };
     });
     document.addEventListener('pointermove', function (ev) {
       if (!ini || !(ev.buttons & 1)) return;
       var dx = ev.clientX - ini.x, dy = ev.clientY - ini.y;
-      if (!arrastou && Math.abs(dx) + Math.abs(dy) < 8) return;
-      arrastou = true; ini.el.scrollLeft = ini.l - dx; ini.el.scrollTop = ini.t - dy;
+      if (!ini.eixo) {
+        if (Math.abs(dx) + Math.abs(dy) < 8) return;
+        // a direção é decidida uma vez, no começo do gesto, e não muda até soltar
+        ini.eixo = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        ini.el = rolavel(ini.alvo, ini.eixo);
+        if (ini.el) { ini.l = ini.el.scrollLeft; ini.t = ini.el.scrollTop; }
+      }
+      arrastou = true;
+      if (!ini.el) return;
+      if (ini.eixo === 'x') ini.el.scrollLeft = ini.l - dx; else ini.el.scrollTop = ini.t - dy;
     });
     document.addEventListener('pointerup', function () { ini = null; });
     // quem arrastou não queria tocar no que ficou embaixo do dedo

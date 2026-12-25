@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Celular simulado: o arrasto segue a direção do gesto; menus laterais deixam de mover a tela.
+
 - Minha área: ranking dos times por qualificação, por competência ou por pessoas que atendem tudo.
 
 - Minha área: "A desenvolver" abre a proposta de PDI; botão "Limpar seleção" na comparação.
