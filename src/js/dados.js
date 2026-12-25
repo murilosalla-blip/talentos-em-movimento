@@ -561,13 +561,15 @@
   var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
   var base = {
     personaInicial: 'marina',
+    // quem faz o papel de RH (Gente e Gestão) na demonstração; também lidera um time
+    personaRH: 'p128',
     endereco: 'https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ',
       boasVindas: {
       titulo: ['O seu próximo passo', 'começa com'],
       frases: ['uma vaga interna', 'um perfil completo', 'um plano de desenvolvimento', 'uma conversa com a sua liderança'],
       menus: [
         ['Vagas internas', 'Veja as vagas internas e acompanhe cada etapa da sua candidatura.'],
-        ['Perfis de acesso', 'Colaborador, líder e administrador, cada um com a sua visão. O perfil de administrador chega em breve.'],
+        ['Perfis de acesso', 'Colaborador, líder e administrador, cada um com a sua visão. O administrador é o RH, com a visão da empresa.'],
         ['Desenvolvimento', 'Avalie as suas competências e acompanhe metas e o seu plano.'],
         ['Gestão do tempo', 'Consulte as suas horas, férias e ausências.'],
         ['Organograma', 'Conheça as equipes e quem lidera cada uma.']
@@ -1025,13 +1027,13 @@
     { id: 'o-que-e', m: 'comeco', t: 'O que dá para fazer na plataforma?', resumo: 'Um só lugar para você cuidar da sua carreira e da sua rotina na empresa.',
       oque: ['A plataforma reúne o que você precisa no dia a dia como colaborador: as vagas internas, o seu perfil, o seu desenvolvimento, as suas horas e o organograma da empresa.',
         'Cada item do menu trata de um assunto. No computador, o menu fica à esquerda, e o botão de três linhas abre e fecha. No celular, a barra de baixo tem cinco itens; em "Mais" ficam os outros. Para o colaborador, são Gestão do tempo, Organograma e Central de Ajuda; para quem lidera, também Minha área e Perfil. No tablet, todos os itens ficam numa coluna à esquerda, que o botão de três linhas fecha e reabre.'],
-      passos: ['Na primeira tela, escolha o seu perfil e toque em "Acessar". Administrador aparece como "Em breve".', 'Dentro da plataforma, o botão de trocar perfil, no alto da tela, muda o perfil e a pessoa fictícia.', 'Comece pelo [[inicio|Início]]: ele mostra as suas candidaturas e as vagas sugeridas para você.', 'Abra o seu [[perfil|Perfil]] e confira se os seus dados e a sua experiência estão corretos.', 'Sempre que não entender um número, uma cor ou uma etiqueta, passe o mouse sobre ela (no celular, toque).', 'Para ler a explicação da tela em que está, toque no "?" ao lado do título da seção. O "?" do topo abre a Central inteira.'],
+      passos: ['Na primeira tela, escolha o seu perfil e toque em "Acessar".', 'Dentro da plataforma, o botão de trocar perfil, no alto da tela, muda o perfil e a pessoa fictícia.', 'Comece pelo [[inicio|Início]]: ele mostra as suas candidaturas e as vagas sugeridas para você.', 'Abra o seu [[perfil|Perfil]] e confira se os seus dados e a sua experiência estão corretos.', 'Sempre que não entender um número, uma cor ou uma etiqueta, passe o mouse sobre ela (no celular, toque).', 'Para ler a explicação da tela em que está, toque no "?" ao lado do título da seção. O "?" do topo abre a Central inteira.'],
       palavras: [['Colaborador', 'Qualquer pessoa que trabalha na empresa.'], ['Líder direto', 'A pessoa a quem você responde no dia a dia.'], ['Gestor da vaga', 'A pessoa que vai contratar e decide o processo daquela vaga.'], ['RH', 'A área de Recursos Humanos, que cuida dos cadastros e dos processos de pessoas.']],
       regras: [['Dados', 'São todos fictícios e ficam guardados apenas neste navegador.'], ['Recomeçar do zero', 'No alto da tela, toque no botão de trocar perfil e use "Reiniciar demonstração". Tudo o que você alterou é apagado.']],
       demo: [['c-inicio', '.gaveta, .abas-baixo', 'Este é o menu. Cada item leva a um assunto: comece pelo Início.'], ['c-inicio', '.vv-jornada', 'A jornada mostra o que está em dia e o que falta.'], ['c-inicio', '.cand, body:not(:has(.cand)) .v-titulo', 'Em "Minhas candidaturas" você acompanha o que já enviou.'], ['c-inicio', '.v-titulo', 'Em "Vagas para você" ficam as vagas sugeridas.'], ['c-inicio', '.topo [data-acao="ajuda"]', 'Este botão abre a Central de Ajuda. Dentro das telas, o "?" ao lado de cada seção explica aquela parte.']] },
     { id: 'topo', m: 'comeco', t: 'Para que servem os botões do alto da tela?', resumo: 'Trocar de perfil, ver em outro aparelho, abrir a ajuda, os avisos e a sua conta.',
       oque: ['No alto da tela ficam os atalhos que valem para a plataforma inteira.'],
-      passos: ['O botão de trocar perfil muda a pessoa fictícia da demonstração. Administrador aparece como "Em breve".', 'O botão de aparelho mostra como a plataforma fica no celular e no tablet.', 'O "?" abre a Central de Ajuda e o sino mostra os avisos.', 'As suas iniciais abrem o menu com "Perfil" e "Sair".'],
+      passos: ['O botão de trocar perfil muda a pessoa fictícia da demonstração.', 'O botão de aparelho mostra como a plataforma fica no celular e no tablet.', 'O "?" abre a Central de Ajuda e o sino mostra os avisos.', 'As suas iniciais abrem o menu com "Perfil" e "Sair".'],
       regras: [['Período de gestão', 'O ciclo em que as metas e avaliações valem, mostrado no menu.']],
       demo: [['c-inicio', '.topo [data-acao="ajuda"]', 'Este botão abre a Central de Ajuda.'], ['c-inicio', '.topo [data-acao="avisos"]', 'O sino mostra os avisos.'], ['c-inicio', '.topo [data-acao="tm-conta"]', 'Aqui ficam o seu perfil e a saída.']] },
     { id: 'nota-vaga', m: 'vagas', t: 'Como é calculada a minha nota em uma vaga?', resumo: 'A nota mostra o quanto o seu perfil atende o que a vaga pede, de 1 a 4.', exemplo: 'nota',

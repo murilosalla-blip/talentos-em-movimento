@@ -6,13 +6,15 @@ Cada visão tem a própria pasta, o próprio pacote e o próprio estilo. Mexer e
 |---|---|---|---|
 | Colaborador | `partes/colaborador/` | `js/colaborador.js` | `css/colaborador.css` |
 | Líder | `partes/lider/` | `js/lider.js` | `css/lider.css` |
-| Administrador | ainda não existe; nasce em `partes/administrador/` | | |
+| Administrador (RH) | `partes/lider/` mais `partes/admin/` | `js/admin.js` | `css/lider.css` mais `css/admin.css` |
 
 Compartilhado: `js/dados.js` (dados e textos), `js/matching.js` (regras de nota e alcance), o estado guardado no navegador e `js/entrada.js`, que escolhe o perfil.
 
-`js/entrada.js` liga o perfil pelo dado: quem tem alguém respondendo a si entra como líder. Só o pacote e o estilo desse perfil valem; trocar de perfil recarrega a página.
+`js/entrada.js` liga o perfil pelo dado: quem tem alguém respondendo a si entra como líder. Só o pacote e o estilo desse perfil valem; trocar de perfil não recarrega a página.
 
 `js/<perfil>.js` é gerado por `tools/montar.ps1`. **Edite as partes, nunca o pacote**; a CI reprova se divergirem, se um pacote não se restringir ao próprio perfil ou se faltar o estilo dele.
+
+O administrador soma os papéis de colaborador, líder e RH: o pacote dele é o do líder com os arquivos de `partes/admin/` encaixados antes do início, sem cópia na pasta. Os encaixes no líder são a variável `ADM`, que fica vazia para ele. Um ajuste no líder vale também para o RH.
 
 ## O preço da independência
 

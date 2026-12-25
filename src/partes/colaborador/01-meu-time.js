@@ -462,6 +462,7 @@
   }
   document.addEventListener('click', function (ev) {
     var o = ev.target.closest('[data-bv="lider"]'); if (o && !temTime()) { EU = E.eu = 'paula'; salvar(); }
+    if (ev.target.closest('[data-bv="admin"]')) { EU = E.eu = D.base.personaRH; salvar(); }
     var cl = ev.target.closest('[data-bv="colaborador"]'); if (cl && temTime()) { EU = E.eu = 'marina'; salvar(); }
     if (ev.target.closest('[data-acao="pf-aba"][data-id^="time:"]')) LT.det = null;
     var b = ev.target.closest('[data-lt]'); if (!b) return;

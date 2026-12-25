@@ -153,7 +153,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.tr-perfil'); if (!b || b.disabled) return;
     var sel = document.getElementById('tr-pessoa'); if (!sel) return;
-    var nome = b.querySelector('b').textContent; sel.value = nome === 'Líder' ? 'paula' : 'marina';
+    var nome = b.querySelector('b').textContent; sel.value = nome === 'Administrador' ? D.base.personaRH : nome === 'Líder' ? 'paula' : 'marina';
     document.querySelectorAll('.tr-perfil').forEach(function (x) { if (x.disabled) return; x.setAttribute('aria-pressed', x === b); x.querySelector('em').textContent = x === b ? '✓' : ''; });
   });
   // uma janela não precisa de dois "Voltar"

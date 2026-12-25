@@ -85,8 +85,8 @@
   /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
   AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
     oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
-    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador" ou "Líder", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
-    regras: [['Administrador', 'Aparece como "Em breve".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
+    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador", "Líder" ou "Administrador", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
+    regras: [['Administrador', 'É o RH (Gente e Gestão). Além do que o líder tem, ganha o menu "Empresa".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
     demo: [['c-inicio', '.topo [data-acao="trocar"]', 'Este é o botão de trocar perfil.']] });
   AJUDA.push({ id: 'excluir', m: 'comeco', t: 'Como excluo algo sem apagar por engano?', resumo: 'Todo "Excluir" pede um segundo toque no mesmo botão.',
     oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],

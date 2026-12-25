@@ -15,6 +15,7 @@
   }
   function perfilDe(estado) {
     var eu = (estado && estado.eu) || D.base.personaInicial, pessoas = (estado && estado.pessoas) || D.pessoas;
+    if (eu === D.base.personaRH) return 'admin';
     return pessoas.some(function (p) { return p.lider === eu; }) ? 'lider' : 'colaborador';
   }
 

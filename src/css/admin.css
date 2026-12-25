@@ -1,0 +1,42 @@
+/* Só o que é do administrador (RH). O restante vem do estilo do líder. */
+.gaveta .adm-grupo { margin:12px 12px 4px; padding:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.65; }
+main .adm-topo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:20px; }
+main .adm-topo h1, main .adm-topo p { margin:0; }
+main .adm-filtro { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--texto2); }
+main .adm-filtro select { min-width:220px; }
+main .adm-q { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; margin-left:8px; border:1px solid var(--borda); border-radius:50%; background:#fff; font-size:11px; font-weight:400; color:var(--texto2); vertical-align:middle; cursor:help; }
+main .adm-bloco { display:flex; flex-direction:column; gap:12px; margin:0; min-width:0; }
+main .adm-bloco h2 { margin:0; font-size:16px; }
+main .adm-bloco p { margin:0; }
+main .adm-riscos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+main .adm-risco { display:flex; flex-direction:column; gap:8px; padding:16px; border:1px solid var(--borda); border-top:4px solid var(--verde); border-radius:10px; }
+main .adm-risco.alto { border-top-color:#B3261E; }
+main .adm-risco.medio { border-top-color:#E0A100; }
+main .adm-risco .adm-n { font-size:24px; }
+main .adm-risco button { margin-top:auto; align-self:flex-start; }
+main .adm-grade { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start; margin-top:20px; }
+main .adm-preench { display:flex; align-items:center; gap:20px; }
+main .adm-anel { flex:0 0 112px; width:112px; height:112px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--coral) 0 var(--p), var(--cinza-claro) var(--p) 100%); }
+main .adm-anel b { width:88px; height:88px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:24px; }
+main .adm-linha { display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:8px; font-size:13px; }
+main .adm-barra { height:8px; border-radius:4px; background:var(--cinza-claro); overflow:hidden; }
+main .adm-barra i { display:block; height:100%; background:var(--coral); }
+main .adm-comp { display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--borda); }
+main .adm-comp:last-child { border:0; padding-bottom:0; }
+main .adm-comp button { flex:0 0 auto; }
+.adm-janela .adm-gente, .adm-janela .adm-plano { list-style:none; margin:0; padding:0; max-height:50vh; overflow-y:auto; }
+.adm-janela .adm-gente li { display:flex; align-items:center; gap:12px; padding:8px 0; border-bottom:1px solid var(--borda); }
+.adm-janela .adm-gente li > div { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; }
+.adm-janela .adm-gente em { font-style:normal; font-size:12px; color:var(--texto2); white-space:nowrap; }
+.adm-janela .adm-plano li { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:12px 0; border-bottom:1px solid var(--borda); }
+@media (max-width:900px) {
+  main .adm-riscos, main .adm-grade { grid-template-columns:1fr; }
+  main .adm-grade, main .adm-topo { margin-top:0; margin-bottom:16px; }
+  main .adm-grade { margin-top:16px; }
+}
+@media (max-width:600px) {
+  main .adm-filtro, main .adm-filtro select { width:100%; }
+  main .adm-preench { flex-direction:column; align-items:flex-start; }
+  main .adm-linha { grid-template-columns:120px 1fr 48px; }
+  main .adm-comp { flex-direction:column; align-items:flex-start; }
+}

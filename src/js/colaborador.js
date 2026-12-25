@@ -2298,7 +2298,7 @@
   var TR_PERFIS = [
     ['colaborador', 'Colaborador', 'Seu perfil, vagas e rotina', 'pessoa', true],
     ['lider', 'Líder', 'Sua equipe e suas vagas', 'pessoas', false],
-    ['admin', 'Administrador', 'Cadastros e regras da empresa', 'lista', false]
+    ['admin', 'Administrador', 'Cadastros e regras da empresa', 'lista', true]
   ];
   var TR_DESENHOS = {
     web: 'M3 5h18v11H3zM8 20h8M12 16v4',
@@ -2327,7 +2327,7 @@
       return '<button type="button" class="tr-perfil" aria-pressed="' + x[4] + '"' + (x[4] ? '' : ' disabled') + '><i aria-hidden="true">' + icone(x[3]) + '</i>' +
         '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '✓' : 'Em breve') + '</em></button>';
     }).join('');
-    var pessoas = '<label for="tr-pessoa">Pessoa da demonstração</label><select id="tr-pessoa">' + PERSONAS.slice().sort(function (a, b) { return pessoa(a).nome.localeCompare(pessoa(b).nome, 'pt-BR'); }).map(function (id) {
+    var pessoas = '<label for="tr-pessoa">Pessoa da demonstração</label><select id="tr-pessoa">' + PERSONAS.concat(D.base.personaRH).sort(function (a, b) { return pessoa(a).nome.localeCompare(pessoa(b).nome, 'pt-BR'); }).map(function (id) {
       var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>';
     }).join('') + '</select>';
     dialogo({ titulo: 'Trocar perfil', icone: 'trocar', corpo: '<div class="tr-perfis">' + perfis + '</div>' + pessoas +
@@ -4151,6 +4151,7 @@
   }
   document.addEventListener('click', function (ev) {
     var o = ev.target.closest('[data-bv="lider"]'); if (o && !temTime()) { EU = E.eu = 'paula'; salvar(); }
+    if (ev.target.closest('[data-bv="admin"]')) { EU = E.eu = D.base.personaRH; salvar(); }
     var cl = ev.target.closest('[data-bv="colaborador"]'); if (cl && temTime()) { EU = E.eu = 'marina'; salvar(); }
     if (ev.target.closest('[data-acao="pf-aba"][data-id^="time:"]')) LT.det = null;
     var b = ev.target.closest('[data-lt]'); if (!b) return;
@@ -6592,7 +6593,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.tr-perfil'); if (!b || b.disabled) return;
     var sel = document.getElementById('tr-pessoa'); if (!sel) return;
-    var nome = b.querySelector('b').textContent; sel.value = nome === 'Líder' ? 'paula' : 'marina';
+    var nome = b.querySelector('b').textContent; sel.value = nome === 'Administrador' ? D.base.personaRH : nome === 'Líder' ? 'paula' : 'marina';
     document.querySelectorAll('.tr-perfil').forEach(function (x) { if (x.disabled) return; x.setAttribute('aria-pressed', x === b); x.querySelector('em').textContent = x === b ? '✓' : ''; });
   });
   // uma janela não precisa de dois "Voltar"
@@ -6791,8 +6792,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
   AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
     oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
-    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador" ou "Líder", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
-    regras: [['Administrador', 'Aparece como "Em breve".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
+    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador", "Líder" ou "Administrador", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
+    regras: [['Administrador', 'É o RH (Gente e Gestão). Além do que o líder tem, ganha o menu "Empresa".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
     demo: [['c-inicio', '.topo [data-acao="trocar"]', 'Este é o botão de trocar perfil.']] });
   AJUDA.push({ id: 'excluir', m: 'comeco', t: 'Como excluo algo sem apagar por engano?', resumo: 'Todo "Excluir" pede um segundo toque no mesmo botão.',
     oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],

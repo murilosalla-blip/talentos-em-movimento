@@ -21,6 +21,9 @@
   /* ---------- base ---------- */
   function ltDiretos(id) { return E.pessoas.filter(function (p) { return p.lider === (id || EU); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); }); }
   function temTime() { return !!ltDiretos().length; }
+  // encaixe do administrador: só o pacote do RH preenche; para o líder, fica vazio
+  var ADM = null;
+  function ltPerfilNome() { return EU === D.base.personaRH ? 'Administrador' : temTime() ? 'Líder' : 'Colaborador'; }
   function lidMenu_base() { return temTime() ? [MENU[0], ['c-time', 'Meu time', 'time']].concat(MENU.slice(1)) : MENU; }
   function ltPerfis() { return TR_PERFIS.map(function (x) { return x[0] === 'lider' ? x.slice(0, 4).concat(true) : x; }); }
   // o "?" leva ao artigo da aba em que se está
@@ -834,7 +837,8 @@
     });
   }
   document.addEventListener('click', function (ev) {
-    var o = ev.target.closest('[data-bv="lider"]'); if (o && !temTime()) { EU = E.eu = 'paula'; salvar(); }
+    var o = ev.target.closest('[data-bv="lider"]'); if (o && (!temTime() || EU === D.base.personaRH)) { EU = E.eu = 'paula'; salvar(); }
+    if (ev.target.closest('[data-bv="admin"]')) { EU = E.eu = D.base.personaRH; salvar(); }
     var cl = ev.target.closest('[data-bv="colaborador"]'); if (cl && temTime()) { EU = E.eu = 'marina'; salvar(); }
     if (ev.target.closest('[data-acao="pf-aba"][data-id^="time:"]')) LT.det = null;
     var b = ev.target.closest('[data-lt]'); if (!b) return;

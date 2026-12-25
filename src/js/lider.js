@@ -139,7 +139,7 @@
       (semMenu ? '<button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + '<span class="so-largo">Ajuda</span></button>' :
         '<div class="tm-teste" role="group" aria-label="Espaço de teste">' +
         (window.name.indexOf('tm-celular') === 0 ? '' : '<button type="button" class="tr-ver" data-acao="tr-celular" aria-label="Ver no celular ou tablet" data-dica="Espaço de teste: ver a plataforma no celular ou no tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2"/></svg><span class="so-largo">Celular/Tablet</span></button>') +
-        '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: ' + (temTime() ? 'Líder' : 'Colaborador') + ')" data-dica="Espaço de teste: trocar perfil e pessoa">' + icone('trocar') + '<span class="so-largo">' + (temTime() ? 'Líder' : 'Colaborador') + '</span></button></div>' +
+        '<button type="button" data-acao="trocar" aria-label="Trocar perfil (atual: ' + ltPerfilNome() + ')" data-dica="Espaço de teste: trocar perfil e pessoa">' + icone('trocar') + '<span class="so-largo">' + ltPerfilNome() + '</span></button></div>' +
         '<div class="tm-direita"><button type="button" data-acao="ajuda" aria-label="Central de Ajuda" data-dica="Central de Ajuda">' + icone('ajuda') + '</button>' +
         '<button type="button" data-acao="avisos" aria-label="Avisos" data-dica="Avisos: o que precisa de você e as novidades">' + icone('sino') + (n ? '<span class="contador">' + n + '</span>' : '') + '</button>' +
         '<button type="button" class="icone" data-acao="tm-conta" aria-haspopup="true" aria-expanded="false" aria-label="Minha conta"><span class="avatar">' + iniciais(eu().nome) + '</span></button></div>' +
@@ -151,6 +151,7 @@
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + lidMenu().filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
+    if (ADM) ADM.moldura();
   }
 
   /* ---------- boas-vindas ---------- */
@@ -2322,7 +2323,7 @@
   var TR_PERFIS = [
     ['colaborador', 'Colaborador', 'Seu perfil, vagas e rotina', 'pessoa', true],
     ['lider', 'Líder', 'Sua equipe e suas vagas', 'pessoas', false],
-    ['admin', 'Administrador', 'Cadastros e regras da empresa', 'lista', false]
+    ['admin', 'Administrador', 'Cadastros e regras da empresa', 'lista', true]
   ];
   var TR_DESENHOS = {
     web: 'M3 5h18v11H3zM8 20h8M12 16v4',
@@ -2351,7 +2352,7 @@
       return '<button type="button" class="tr-perfil" aria-pressed="' + x[4] + '"' + (x[4] ? '' : ' disabled') + '><i aria-hidden="true">' + icone(x[3]) + '</i>' +
         '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span><em>' + (x[4] ? '✓' : 'Em breve') + '</em></button>';
     }).join('');
-    var pessoas = '<label for="tr-pessoa">Pessoa da demonstração</label><select id="tr-pessoa">' + PERSONAS.slice().sort(function (a, b) { return pessoa(a).nome.localeCompare(pessoa(b).nome, 'pt-BR'); }).map(function (id) {
+    var pessoas = '<label for="tr-pessoa">Pessoa da demonstração</label><select id="tr-pessoa">' + PERSONAS.concat(D.base.personaRH).sort(function (a, b) { return pessoa(a).nome.localeCompare(pessoa(b).nome, 'pt-BR'); }).map(function (id) {
       var q = pessoa(id); return '<option value="' + id + '"' + (id === EU ? ' selected' : '') + '>' + esc(q.nome + ' · ' + pfLinha(q)) + '</option>';
     }).join('') + '</select>';
     dialogo({ titulo: 'Trocar perfil', icone: 'trocar', corpo: '<div class="tr-perfis">' + perfis + '</div>' + pessoas +
@@ -2753,6 +2754,7 @@
   }
   function omMais() {
     var itens = [['c-area', 'Minha área', (lidMenu().filter(function (i) { return i[0] === 'c-area'; })[0] || [])[2] || 'pessoas'], ['c-perfil', 'Perfil', 'pessoa'], ['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
+    if (ADM) ADM.mais(itens);
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
       return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
     }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
@@ -3343,7 +3345,7 @@
     else if ((m = rota.match(/^c-ajuda-(.+)$/))) telaAjuda(m[1]);
     else if (rota === 'l-inicio') telaEmConstrucao('líder');
     else if (rota === 'a-inicio') telaEmConstrucao('administrador');
-    else naoEncontrado();
+    else if (!(ADM && ADM.rota(rota))) naoEncontrado();
     vpDepois(rota);
     if (vagaAberta && janela.innerHTML) janelaVaga(vagaAberta);
     if (mudou) {
@@ -3735,6 +3737,9 @@
   /* ---------- base ---------- */
   function ltDiretos(id) { return E.pessoas.filter(function (p) { return p.lider === (id || EU); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); }); }
   function temTime() { return !!ltDiretos().length; }
+  // encaixe do administrador: só o pacote do RH preenche; para o líder, fica vazio
+  var ADM = null;
+  function ltPerfilNome() { return EU === D.base.personaRH ? 'Administrador' : temTime() ? 'Líder' : 'Colaborador'; }
   function lidMenu_base() { return temTime() ? [MENU[0], ['c-time', 'Meu time', 'time']].concat(MENU.slice(1)) : MENU; }
   function ltPerfis() { return TR_PERFIS.map(function (x) { return x[0] === 'lider' ? x.slice(0, 4).concat(true) : x; }); }
   // o "?" leva ao artigo da aba em que se está
@@ -4548,7 +4553,8 @@
     });
   }
   document.addEventListener('click', function (ev) {
-    var o = ev.target.closest('[data-bv="lider"]'); if (o && !temTime()) { EU = E.eu = 'paula'; salvar(); }
+    var o = ev.target.closest('[data-bv="lider"]'); if (o && (!temTime() || EU === D.base.personaRH)) { EU = E.eu = 'paula'; salvar(); }
+    if (ev.target.closest('[data-bv="admin"]')) { EU = E.eu = D.base.personaRH; salvar(); }
     var cl = ev.target.closest('[data-bv="colaborador"]'); if (cl && temTime()) { EU = E.eu = 'marina'; salvar(); }
     if (ev.target.closest('[data-acao="pf-aba"][data-id^="time:"]')) LT.det = null;
     var b = ev.target.closest('[data-lt]'); if (!b) return;
@@ -8394,7 +8400,7 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
   LT_SUBS.dev = LT_SUBS.dev.filter(function (s) { return s[0] !== 'mapa'; });
   ICONES.area = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z';
   TRILHAS['c-area'] = 'Minha área';
-  function lidMenu() { var m = lidMenu_base().slice(), i = m.map(function (x) { return x[0]; }).indexOf('c-time'); if (i > -1) m.splice(i + 1, 0, ['c-area', 'Minha área', 'area']); return m; }
+  function lidMenu() { var m = lidMenu_base().slice(), i = m.map(function (x) { return x[0]; }).indexOf('c-time'); if (i > -1) m.splice(i + 1, 0, ['c-area', 'Minha área', 'area']); return ADM ? ADM.menu(m) : m; }
 
 function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.visao = 'direto'; telaTime_periodo(); }
   function ltExecutar(acao, x, p, bruto) {
@@ -8534,7 +8540,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   new MutationObserver(function () {
     var cx = janela.querySelector('.tr-perfis'); if (!cx || cx.getAttribute('data-marcado')) return;
     cx.setAttribute('data-marcado', '1');
-    var atual = temTime() ? 'Líder' : 'Colaborador';
+    var atual = ltPerfilNome();
     cx.querySelectorAll('.tr-perfil').forEach(function (b) {
       var nome = b.querySelector('b').textContent; if (b.disabled) return;
       b.setAttribute('aria-pressed', nome === atual); b.querySelector('em').textContent = nome === atual ? '✓' : '';
@@ -8543,7 +8549,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.tr-perfil'); if (!b || b.disabled) return;
     var sel = document.getElementById('tr-pessoa'); if (!sel) return;
-    var nome = b.querySelector('b').textContent; sel.value = nome === 'Líder' ? 'paula' : 'marina';
+    var nome = b.querySelector('b').textContent; sel.value = nome === 'Administrador' ? D.base.personaRH : nome === 'Líder' ? 'paula' : 'marina';
     document.querySelectorAll('.tr-perfil').forEach(function (x) { if (x.disabled) return; x.setAttribute('aria-pressed', x === b); x.querySelector('em').textContent = x === b ? '✓' : ''; });
   });
   // uma janela não precisa de dois "Voltar"
@@ -8757,8 +8763,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
   AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
     oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
-    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador" ou "Líder", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
-    regras: [['Administrador', 'Aparece como "Em breve".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
+    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador", "Líder" ou "Administrador", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
+    regras: [['Administrador', 'É o RH (Gente e Gestão). Além do que o líder tem, ganha o menu "Empresa".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
     demo: [['c-inicio', '.topo [data-acao="trocar"]', 'Este é o botão de trocar perfil.']] });
   AJUDA.push({ id: 'excluir', m: 'comeco', t: 'Como excluo algo sem apagar por engano?', resumo: 'Todo "Excluir" pede um segundo toque no mesmo botão.',
     oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],

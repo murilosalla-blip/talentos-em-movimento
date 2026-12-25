@@ -23,7 +23,7 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 2.11 | Candidatura pelo próprio colaborador | jornadas | construtor-colaborador | qa | ok |
 | 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | ok |
 | 2.13 | Explicação do porquê de cada sugestão | matching | especialista-matching | revisor-ux | ok |
-| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | falta |
+| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | parcial |
 | 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | falta |
 | 3.3 | Colaborador: preenche e atualiza o perfil | jornadas | construtor-colaborador | qa | ok |
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok |
@@ -50,9 +50,9 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | ok |
 | 5.4 | Líder: quem pode ocupar a vaga, com motivos | valor | inteligencia-e-valor | qa | ok |
 | 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | ok |
-| 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | falta |
-| 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | falta |
-| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | falta |
+| 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | ok |
+| 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | ok |
+| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok |
 | 5.9 | Cada informação leva a uma decisão ou ação | valor | inteligencia-e-valor | guardiao-do-case | parcial |
 | 6.1 | Registro de uso de IA com até 1 página | ia | documentador | guardiao-do-case | ok |
 | 6.2 | Ferramentas e em que etapas | ia | documentador | guardiao-do-case | ok |
@@ -83,7 +83,7 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega |
-| 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | parcial |
+| 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok |
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | falta |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok |

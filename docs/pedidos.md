@@ -46,7 +46,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 38 | 25/12 | Ranking e comparativo de times e lideranças por qualificação nas competências, sem nota | feito | Minha área > Times |
 | 39 | 25/12 | Revisão rápida da navegação no celular simulado: menus laterais arrastados com o mouse, aparelhos fechados, abertos e girados | feito | botão Celular/Tablet |
 | 40 | 25/12 | Discutir a visão do administrador: case, mercado, matriz de permissões, papéis somados, preservar o que foi validado | feito | RH Gente e Gestão |
-| 41 | 25/12 | Mockup do menu Empresa, sem tocar no produto | aguardando aprovação | fora do repositório |
+| 41 | 25/12 | Mockup do menu Empresa, sem tocar no produto | feito | aprovado |
+| 42 | 25/12 | Construir a tela Empresa do administrador (mockup aprovado) | feito | menu Empresa, perfil Administrador |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
