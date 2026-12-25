@@ -543,7 +543,7 @@
     var v = vaga(id), r = M.avaliar(eu(), v);
     var linha = function (i) {
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><b aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</b><span>' + esc(nomeItem(i)) +
-        ' <em>' + Math.round(i.parte * 100) + '%</em></span><small><b>' + resultadoItem(i) + '</b>' + quemAvaliou(i) + '</small></li>';
+        ' <em>' + i.pct + '%</em></span><small><b>' + resultadoItem(i) + '</b>' + quemAvaliou(i) + '</small></li>';
     };
     var grupo = function (titulo, itens) {
       return itens.length ? '<h3>' + titulo + ' (' + itens.length + ')</h3><ul class="limpa lista-req">' + itens.map(linha).join('') + '</ul>' : '';
@@ -841,11 +841,11 @@
         : '<button type="button" class="texto" data-acao="pdi" data-id="' + i.competencia + '">Cadastrar ação de PDI</button>';
     };
     var linha = function (i) {
-      if (!compara) return '<li class="simples"><span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
+      if (!compara) return '<li class="simples"><span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + i.pct + '%</span>' +
         (tipoAlcance === 'acima' && !i.atende ? '<span class="acao">' + botaoPdi(i) + '</span>' : '') + '</li>';
       var quem = i.semAvaliacao ? '—' : i.validado ? 'Líder' : 'Autoavaliação';
       return '<li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'A desenvolver') + '">' + (i.atende ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
+        '<span class="nome">' + comp(i.competencia) + '</span><span class="exigencia"' + explica('peso') + '>' + i.pct + '%</span>' +
         '<span class="resultado ' + (pedeMais(i) ? 'n2' : classeNota(i)) + '"' + (i.semAvaliacao ? explica('sem') : dica('Nota ' + i.nota + ' de 4', true)) + '>' + resultadoItem(i) + '</span>' +
         '<span class="quem' + (i.semAvaliacao ? ' ninguem' : '') + '"' + explica(i.semAvaliacao ? 'ninguem' : i.validado ? 'lider' : 'voce') + '>' + quem + '</span>' +
         (i.atende ? '' : '<span class="acao">' + botaoPdi(i) + '</span>') + '</li>';
@@ -863,16 +863,16 @@
     var contagem = [4, 3, 2, 1, 0].map(function (n) { return { n: n, total: r.itens.filter(function (i) { return i.nota === n; }).length }; }).filter(function (c) { return c.total; });
     var placar = '<div class="placar"><div class="barra-placar">' +
       pedacos.map(function (i) {
-        return '<span class="pedaco ' + classeNota(i) + '"' + dica(nomeItem(i) + ' · peso ' + Math.round(i.parte * 100) + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
+        return '<span class="pedaco ' + classeNota(i) + '"' + dica(nomeItem(i) + ' · peso ' + i.pct + '% · ' + 'nota ' + i.nota + ', ' + conceito(i), true) + '>' + i.nota + '</span>';
       }).join('') +
       '<b class="total"' + dica('Média das notas pelo peso, na escala de 1 a 4. Competência não informada conta 0. ' + GARANTIA, true) + '>' + (r.nota === null ? '–' : nota(r.nota)) + ' de 4</b></div><ul class="limpa">' +
       contagem.map(function (c) { return '<li class="' + (c.n ? 'n' + c.n : 'sem') + '">' + (c.n ? ESCALA[c.n - 1] : 'Não informada') + ' <b>(' + c.total + ')</b></li>'; }).join('') + '</ul></div>';
     // formação pedida: conta como mais um item da nota
     var formacao = '';
     r.itens.filter(function (i) { return i.formacao; }).forEach(function (i) {
-      if (!compara) { formacao = '<section>' + cabecalho('Formação') + '<ul class="limpa comps"><li class="simples"><span class="nome">' + formacaoPedida(v) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span></li></ul></section>'; return; }
+      if (!compara) { formacao = '<section>' + cabecalho('Formação') + '<ul class="limpa comps"><li class="simples"><span class="nome">' + formacaoPedida(v) + '</span><span class="exigencia"' + explica('peso') + '>' + i.pct + '%</span></li></ul></section>'; return; }
       formacao = '<section>' + cabecalho('Formação') + '<ul class="limpa comps"><li class="' + (i.atende ? 'ok' : 'falta') + '"><i aria-label="' + (i.atende ? 'Atende' : 'Não informada') + '">' + (i.atende ? '✓' : '!') + '</i>' +
-        '<span class="nome">' + formacaoPedida(v) + '</span><span class="exigencia"' + explica('peso') + '>' + Math.round(i.parte * 100) + '%</span>' +
+        '<span class="nome">' + formacaoPedida(v) + '</span><span class="exigencia"' + explica('peso') + '>' + i.pct + '%</span>' +
         '<span class="resultado ' + classeNota(i) + '"' + (i.atende ? dica('Atende pela sua formação: ' + i.curso, true) : explica('sem')) + '>' + conceito(i) + '</span>' +
         '<span class="quem' + (i.atende ? '' : ' ninguem') + '">' + (i.atende ? 'Perfil' : '—') + '</span>' +
         (i.atende ? '' : '<span class="acao"><a href="#c-perfil">Informar no perfil</a></span>') + '</li></ul></section>';
@@ -2052,7 +2052,7 @@
     if (tipo === 'nota') {
       var x = vagasOrdenadas().filter(function (o) { return alcanceDe(o.v) === 'candidatura'; })[0];
       if (!x) return '';
-      return '<p>Na vaga <a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a>, sua nota é <b>' + nota(x.r.nota) + ' de 4</b>: ' + x.r.faixa.nome.toLowerCase() + '.</p><table class="aj-tabela"><tbody>' + x.r.itens.map(function (i) { return '<tr><th>' + nomeItem(i) + '</th><td>nota ' + i.nota + '</td><td>peso ' + Math.round(i.parte * 100) + '%</td></tr>'; }).join('') + '</tbody></table>';
+      return '<p>Na vaga <a href="#c-vaga-' + x.v.id + '">' + esc(x.v.titulo) + '</a>, sua nota é <b>' + nota(x.r.nota) + ' de 4</b>: ' + x.r.faixa.nome.toLowerCase() + '.</p><table class="aj-tabela"><tbody>' + x.r.itens.map(function (i) { return '<tr><th>' + nomeItem(i) + '</th><td>nota ' + i.nota + '</td><td>peso ' + i.pct + '%</td></tr>'; }).join('') + '</tbody></table>';
     }
     if (tipo === 'meta') {
       var m = p.metas.filter(function (y) { return D.atingimento(y) !== null; })[0];
@@ -2884,7 +2884,7 @@
     var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta; }).length;
     return '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/></svg><b data-conta="' + pct + '">' + pct + '%</b></div>' +
       '<div class="vv-frase"><h2>Sua jornada está em movimento</h2><p>' + (feitos < j.length ? feitos + ' de ' + j.length + ' marcos alcançados. Clique em um marco pendente para resolver.' : 'Todos os marcos alcançados. Clique em um deles para conferir.') + '</p></div></div>' +
-      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
+      '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : (x.id === 'plano' || x.id === 'prazo') && !eu().pdi.length ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
   }
   // o percentual conta até o valor só quando a tela acabou de abrir
   function vvConta() {
@@ -2918,7 +2918,7 @@
     if (b.hasAttribute('data-vv-auto')) { var v = b.getAttribute('data-vv-auto').split(':'), k = p.competencias[v[0]]; k.auto = Number(v[1]); if (k.origem !== 'avaliada') k.nota = k.auto; vvConclui('Autoavaliação registrada.'); }
     if (b.hasAttribute('data-vv-plano')) { var acao = D.acoes[b.getAttribute('data-vv-plano')]; if (p.pdi.indexOf(acao) < 0) p.pdi.push(acao); else dvInfo(p, acao).status = 'aprovacao'; vvConclui('Ação adicionada ao plano.'); }
     if (b.hasAttribute('data-vv-prazo')) { var i = Number(b.getAttribute('data-vv-prazo')), a = dvInfo(p, p.pdi[i]), pct = Number(b.parentNode.querySelector('input').value); a.progresso = pct; a.status = pct === 100 ? 'concluida' : 'andamento'; (a.hist = a.hist || []).push({ data: D.HOJE, pct: pct, obs: '' }); vvConclui(pct < 100 && a.fim < D.HOJE ? 'Andamento atualizado. O prazo continua o mesmo.' : 'Andamento atualizado.'); }
-    if (b.hasAttribute('data-vv-meta')) { var campo = b.parentNode.querySelector('input'); if (campo.value === '' || Number(campo.value) < 0) { if (Number(campo.value) < 0) avisar('Informe um valor de zero para cima.'); campo.focus(); return; } p.metas[Number(b.getAttribute('data-vv-meta'))].lanc.push({ mes: VV_MES, valor: Number(campo.value), obs: '' }); vvConclui('Lançamento registrado.'); }
+    if (b.hasAttribute('data-vv-meta')) { var campo = b.parentNode.querySelector('input'); if (campo.value === '' || Number(campo.value) < 0) { avisar(campo.value === '' ? 'Informe o valor do mês antes de lançar.' : 'Informe um valor de zero para cima.'); campo.focus(); return; } p.metas[Number(b.getAttribute('data-vv-meta'))].lanc.push({ mes: VV_MES, valor: Number(campo.value), obs: '' }); vvConclui('Lançamento registrado.'); }
   });
   // a marcação do menu desliza de um item para o outro
   function vvMenu() {
@@ -3187,7 +3187,7 @@
   }
   function snLido(id) { return (E.lidos || []).indexOf(EU + '|' + id) > -1; }
   function snMarcar(id) { E.lidos = E.lidos || []; if (!snLido(id)) E.lidos.push(EU + '|' + id); salvar(); }
-  function snTotal() { return snPendencias().length + snNovidades().filter(function (x) { return !snLido(x.id); }).length; }
+  function snTotal() { return snPendencias().reduce(function (s, x) { return s + (x.n || 1); }, 0) + snNovidades().filter(function (x) { return !snLido(x.id); }).length; }
   function snItem(x, nova) {
     return '<li><button type="button" class="sn-item' + (nova ? ' nova' : '') + (x.urgente ? ' urgente' : '') + '" data-sn="' + esc(x.id) + '"><i aria-hidden="true">' + icone(x.ic) + '</i><span><b>' + x.t + '</b><small>' + esc(x.d) + '</small>' + (x.acao ? '<em>' + x.acao + '</em>' : '<em class="quando">' + snData(x.quando) + '</em>') + '</span><u aria-hidden="true">›</u></button></li>';
   }
@@ -3212,7 +3212,7 @@
     if (x.tipo === 'marco') { vvAbrirMarco(x.alvo); return; }
     if (x.tipo === 'alinhar') { ACOES.alinhei(x.alvo); return; }
     if (x.tipo === 'vaga') { location.hash = 'c-vaga-' + x.alvo; return; }
-    if (x.tipo === 'cand') { abertos.sit = x.fim ? 'fim' : 'and'; abertos.mais = true; if (location.hash !== '#c-inicio') location.hash = 'c-inicio'; else desenhar(); snDestaque('.cand', function (e) { return !!e.querySelector('a[href="#c-vaga-' + x.alvo + '"]'); }); return; }
+    if (x.tipo === 'cand') { abertos.sit = x.fim ? 'fim' : 'and'; abertos.mais = true; location.hash = 'c-vaga-' + x.alvo; return; }
     if (x.tipo === 'pdi') { snVoltaAqui(); PF.dev = 'pdi'; DV.pdi = 'todas'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); snDestaque('.dv-item', function (e) { return e.querySelector('h3').textContent === x.alvo; }); return; }
     if (x.tipo === 'meta') { snVoltaAqui(); PF.dev = 'metas'; DV.meta = 'metas'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); snDestaque('.dv-item', function (e) { return e.textContent.indexOf(x.d) > -1; }); return; }
     if (x.tipo === 'tempo') { if (location.hash !== '#c-tempo') location.hash = 'c-tempo'; else desenhar(); snDestaque('#pf-tp-pedidos', function () { return true; }); }

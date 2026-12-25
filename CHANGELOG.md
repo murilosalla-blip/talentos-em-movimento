@@ -10,6 +10,9 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Mural de recados redesenhado em cartões claros e coloridos, ancorado no pé da coluna; menu centralizado.
+- Pendências da auditoria: pesos somando 100%, sino somando as decisões do time, histórico salarial desde a admissão, aviso ao lançar vazio, aviso de candidatura abrindo a vaga e "Nenhuma ação" no PDI.
+
 - Segunda auditoria: barras de horas do dia de hoje restauradas (conflito de estilo com a data), ficha da vaga sem resultados de quem olha, histórico dos pedidos com autor e data certos, médias de metas e "Sem avaliação" corrigidas.
 
 - Letreiro de recados da empresa em estilo painel de LED, com recados de exemplo.

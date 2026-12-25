@@ -2842,20 +2842,46 @@ html body .tr-perfis button.tr-perfil:hover { background:#F4F8FD !important; col
 .hoje-lado { align-items:center; text-align:center; padding:6px 2px 8px; font-size:11px; border-bottom:1px solid var(--borda); flex:0 0 auto; }
 .hoje-lado i { display:none; } .hoje-lado b { font-size:12px; } .hoje-lado > span { gap:3px; white-space:nowrap; } .hoje-lado .clima { width:18px; height:18px; }
 
-/* ---------- letreiro de recados, estilo painel de LED ---------- */
-.mural { position:relative; margin:12px 8px; padding:10px 12px 12px; border-radius:12px; background:#14161D; background-image:radial-gradient(#2A2E3A 1px, transparent 1.4px); background-size:6px 6px; border:1px solid #2A2E3A; box-shadow:inset 0 0 18px #000a; color:#FFD166; }
-.mural h2 { margin:0 0 6px; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8FD3FF; }
-.mural ul { list-style:none; margin:0; padding:0; display:grid; height:128px; overflow:hidden; }
-.mural li { grid-area:1 / 1; display:flex; flex-direction:column; gap:3px; opacity:0; animation:mural 42s ease infinite both; }
-.mural li i { font-style:normal; font-size:24px; line-height:1.1; align-self:flex-start; animation:mural-pula 1.6s ease-in-out infinite; }
-.mural li b { font-size:13px; color:#FF8A65; text-shadow:0 0 6px #ff8a6566; }
-.mural li span { font-size:12px; line-height:1.45; text-shadow:0 0 6px #ffd16655; }
-.mural:hover li, .mural:focus-within li, .mural:focus li { animation-play-state:paused; }
-@keyframes mural { 0% { opacity:0; transform:translateY(14px); } 2%, 12.5% { opacity:1; transform:none; } 14.3%, 100% { opacity:0; transform:translateY(-14px); } }
-@keyframes mural-pula { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-3px) rotate(-8deg); } }
+/* ---------- mural de recados: cartões claros e coloridos ---------- */
+.mural { position:relative; display:flex; flex-direction:column; margin:8px 10px; padding:10px 10px 10px; border-radius:16px; background:#fff; border:1px solid var(--borda); box-shadow:0 6px 18px rgba(30,30,50,.08); color:var(--texto); }
+.mural h2, .gaveta .mural h2 { margin:0 0 8px; padding:0 2px; font-size:11px; letter-spacing:.8px; text-transform:uppercase; color:#B3240C; text-align:center; }
+.mural ul { list-style:none; margin:0; padding:0; display:grid; flex:1; min-height:148px; overflow:hidden; border-radius:12px; }
+.mural li { --fundo:#FFEDE7; --forte:#B3240C; --meio:#FF7A50; grid-area:1 / 1; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:10px 10px 16px; text-align:center; border-radius:12px; background:linear-gradient(165deg, var(--fundo), #fff 130%); opacity:0; animation:mural 42s cubic-bezier(.3,.7,.2,1) infinite both; }
+.mural li:nth-child(7n+2) { --fundo:#E6F1FF; --forte:#0A5299; --meio:#4C9BEB; }
+.mural li:nth-child(7n+3) { --fundo:#E5F6EC; --forte:#17693B; --meio:#3DB873; }
+.mural li:nth-child(7n+4) { --fundo:#FFF3D9; --forte:#875300; --meio:#F5A623; }
+.mural li:nth-child(7n+5) { --fundo:#F1EAFF; --forte:#5B32B4; --meio:#9B72F2; }
+.mural li:nth-child(7n+6) { --fundo:#E2F6F6; --forte:#0B6568; --meio:#2FB8BC; }
+.mural li:nth-child(7n) { --fundo:#FFE9F1; --forte:#A31755; --meio:#F0649A; }
+/* bolhas que sobem devagar ao fundo */
+.mural li::before { content:''; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle at 14% 82%, var(--meio) 0 5px, transparent 6px), radial-gradient(circle at 86% 24%, var(--meio) 0 4px, transparent 5px), radial-gradient(circle at 78% 76%, var(--meio) 0 7px, transparent 8px), radial-gradient(circle at 18% 18%, var(--meio) 0 3px, transparent 4px); opacity:.22; animation:mural-bolhas 5s ease-in-out infinite alternate; }
+/* quanto falta para o próximo */
+.mural li::after { content:''; position:absolute; left:10px; right:10px; bottom:7px; height:3px; border-radius:2px; background:var(--meio); transform-origin:left; animation:mural-tempo 42s linear infinite both; animation-delay:inherit; }
+.mural li i { position:relative; font-style:normal; font-size:30px; line-height:1; width:56px; height:56px; flex:0 0 56px; display:grid; place-items:center; border-radius:50%; background:#fff; box-shadow:0 0 0 5px rgba(255,255,255,.55), 0 6px 14px rgba(30,30,50,.12); animation:mural-pula 2.2s ease-in-out infinite; }
+.mural li b { position:relative; font-size:13.5px; font-weight:800; color:var(--forte); }
+.mural li span { position:relative; font-size:12px; line-height:1.45; color:var(--texto); }
+.mural:hover li, .mural:focus-within li, .mural:focus li, .mural:hover li::after, .mural:focus li::after { animation-play-state:paused; }
+@keyframes mural { 0% { opacity:0; transform:translateY(100%); } 2%, 12.8% { opacity:1; transform:none; } 14.8% { opacity:0; transform:translateY(-100%); } 100% { opacity:0; transform:translateY(-100%); } }
+@keyframes mural-tempo { 0% { transform:scaleX(0); } 14.3%, 100% { transform:scaleX(1); } }
+@keyframes mural-pula { 0%,100% { transform:translateY(0) rotate(-6deg); } 50% { transform:translateY(-5px) rotate(8deg); } }
+@keyframes mural-bolhas { from { transform:translateY(6px); } to { transform:translateY(-6px); } }
+/* coluna: data no topo, menu no meio e mural esticado a partir de baixo */
+@media (min-width:901px) {
+  .gaveta { display:flex; flex-direction:column; padding-bottom:0; }
+  .gaveta > * { flex:0 0 auto; }
+  .gaveta > a[href="#c-inicio"] { margin-top:auto; }
+  .gaveta > a[href="#entrada"] { margin-bottom:auto; }
+  .gaveta > a { padding-top:8px; padding-bottom:8px; }
+  .gaveta > .mural { flex:1 1 214px; max-height:330px; margin:10px 10px 12px; }
+}
 .mural-tela { display:none; }
-@media (max-width:900px) { main .mural-tela { display:block; margin:0 0 var(--esp,16px); } .mural-tela ul { height:96px; } }
-@media (prefers-reduced-motion:reduce) { .mural ul { display:block; height:auto; max-height:200px; overflow:auto; } .mural li { opacity:1; animation:none; margin-bottom:10px; } .mural li i { animation:none; } }
-/* o letreiro cabe no menu sem empurrar os itens */
-.gaveta .mural { margin:8px; padding:8px 10px; flex:0 0 auto; } .gaveta .mural ul { height:96px; } .gaveta .mural li i { font-size:20px; } .gaveta .mural li span { font-size:11.5px; line-height:1.4; }
+@media (max-width:900px) {
+  main .mural-tela { display:flex; margin:0 0 var(--esp,16px); }
+  .mural-tela ul { min-height:104px; }
+  .mural-tela li { flex-direction:row; justify-content:flex-start; gap:12px; text-align:left; flex-wrap:wrap; align-content:center; column-gap:14px; row-gap:0; padding:10px 14px 16px; }
+  .mural-tela li i { width:46px; height:46px; flex-basis:46px; font-size:24px; }
+  .mural-tela li b { flex:1 1 calc(100% - 70px); }
+  .mural-tela li span { flex:1 1 100%; padding-left:60px; margin-top:-14px; }
+}
+@media (prefers-reduced-motion:reduce) { .mural ul { display:block; max-height:220px; overflow:auto; } .mural li { opacity:1; animation:none; margin-bottom:8px; } .mural li::before, .mural li::after, .mural li i { animation:none; } }
 @media (min-width:621px) { html body table.lt-tabela th, html body table.lt-tabela td { vertical-align:middle !important; } }

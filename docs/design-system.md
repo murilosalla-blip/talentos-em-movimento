@@ -70,7 +70,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Respiro mínimo:** 8 px entre botões, 10 px do texto à borda do botão ou do quadro, 32 px de altura em controles. Conferido por `tools/conferir-espaco.js`.
 - **Régua do dia:** trabalho, almoço, hora extra e em aberto têm a mesma altura; o almoço é um tom claro do azul do trabalho, para não se confundir com férias.
 - **Tabelas:** toda célula é célula de tabela, alinhada ao meio; a linha divisória vai de ponta a ponta. Nome com avatar não muda o formato da célula.
-- **Letreiro de recados:** painel escuro com pontos, um recado por vez (6 s), emoji animado; para ao passar o mouse ou focar; com menos movimento, vira lista parada. Recados ficam em `dados.js`.
+- **Mural de recados:** cartão claro, um recado por vez (6 s) subindo de baixo, cada um com sua cor, emoji animado e barra de tempo; para ao passar o mouse ou focar; com menos movimento, vira lista parada. Na coluna do computador: data no topo, menu centralizado e mural esticado embaixo. Recados ficam em `dados.js`.
 - **Nomes de estilo:** um componente novo usa nome próprio; "hoje" é do dia nas réguas e calendários, a data do menu é "data-hoje".
 - **Hoje:** a data aparece abaixo do período de gestão, com cidade e temperatura de exemplo; no celular, abaixo da saudação do Início.
 - **Indicador:** todo cartão de número tem "?" no canto (o mesmo ícone de ajuda), com explicação ao passar o mouse, focar ou tocar, escrita para quem nunca viu a tela.

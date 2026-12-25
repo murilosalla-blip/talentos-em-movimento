@@ -46,6 +46,10 @@
         atende: !!curso, semAvaliacao: !curso, validado: false });
     }
     var nota = pesos ? Math.round(soma / pesos * 100) / 100 : null;
+    // peso em número inteiro, somando 100 (maiores restos)
+    var cru = itens.map(function (i) { return i.parte * 100; }), falta = 100;
+    itens.forEach(function (i, n) { i.pct = Math.floor(cru[n]); falta -= i.pct; });
+    cru.map(function (x, n) { return { n: n, r: x - Math.floor(x) }; }).sort(function (a, b) { return b.r - a.r || a.n - b.n; }).slice(0, itens.length ? falta : 0).forEach(function (x) { itens[x.n].pct++; });
     var faixa = nota === null ? FAIXAS.sem : nota >= MINIMO_ACIMA ? FAIXAS.agora : nota >= MINIMO_DENTRO ? FAIXAS.breve : FAIXAS.desenvolvimento;
     return {
       nota: nota, aderencia: nota === null ? 0 : nota / NOTA_MAXIMA, faixa: faixa, itens: itens,

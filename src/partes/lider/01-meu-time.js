@@ -217,7 +217,7 @@
   function ltItensVaga(v) { return M.calcular({}, [], v).itens; }
   function ltFichaVaga_base(v) {
     var itens = ltItensVaga(v);
-    var grupo = function (t, l) { return l.length ? '<h4>' + t + '</h4><table class="lt-tabela"><thead><tr><th>Requisito</th><th>Peso</th><th>Esperado</th></tr></thead><tbody>' + l.map(function (i) { return '<tr><td>' + (i.formacao ? formacaoPedida(v) : comp(i.competencia)) + '</td><td>' + Math.round(i.parte * 100) + '%</td><td>' + (i.formacao ? 'Cursada' : 'Nota ' + i.nivel) + '</td></tr>'; }).join('') + '</tbody></table>' : ''; };
+    var grupo = function (t, l) { return l.length ? '<h4>' + t + '</h4><table class="lt-tabela"><thead><tr><th>Requisito</th><th>Peso</th><th>Esperado</th></tr></thead><tbody>' + l.map(function (i) { return '<tr><td>' + (i.formacao ? formacaoPedida(v) : comp(i.competencia)) + '</td><td>' + i.pct + '%</td><td>' + (i.formacao ? 'Cursada' : 'Nota ' + i.nivel) + '</td></tr>'; }).join('') + '</tbody></table>' : ''; };
     var tipo = function (t) { return itens.filter(function (i) { return !i.formacao && D.tipoDe(i.competencia) === t; }); };
     return ltDl([['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', D.nivelVisivel(v.senioridade)], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider)]]) +
       '<h4>Sobre a vaga</h4><p>' + esc(v.resumo || '') + '</p>' + (v.desafios && v.desafios.length ? '<h4>Desafios</h4><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
@@ -453,7 +453,7 @@
       bloco('Idiomas', (p.idiomas || []).map(function (c) { return '<li><span>' + esc(c[0]) + '</span>' + ltChip(esc(c[1]), 'azul') + '</li>'; }));
   }
   function ltCompTabela(p, itens) {
-    return '<table class="lt-tabela"><thead><tr><th>' + (itens ? 'Requisito da vaga' : 'Competência') + '</th><th>' + (itens ? 'Peso' : 'Nota') + '</th><th>' + (itens ? 'Nota' : 'Avaliado por') + '</th><th>Situação</th></tr></thead><tbody>' + (itens ? itens.map(function (i) { return '<tr><td>' + ltItem(i) + '</td><td>' + Math.round(i.parte * 100) + '%</td><td>' + (i.formacao ? (i.curso ? esc(i.curso) : '–') : i.semAvaliacao ? '–' : i.nota + ' de 4') + '</td><td class="' + (i.atende ? 'ok' : 'falta') + '">' + (i.atende ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('') : Object.keys(p.competencias).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }).map(function (k) { var c = p.competencias[k]; return '<tr><td>' + comp(k) + '</td><td>' + c.nota + ' de 4</td><td>' + (c.origem === 'avaliada' ? 'Liderança' : 'Autoavaliação') + '</td><td class="' + (c.nota >= 3 ? 'ok' : 'falta') + '">' + (c.nota >= 3 ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('')) + '</tbody></table>';
+    return '<table class="lt-tabela"><thead><tr><th>' + (itens ? 'Requisito da vaga' : 'Competência') + '</th><th>' + (itens ? 'Peso' : 'Nota') + '</th><th>' + (itens ? 'Nota' : 'Avaliado por') + '</th><th>Situação</th></tr></thead><tbody>' + (itens ? itens.map(function (i) { return '<tr><td>' + ltItem(i) + '</td><td>' + i.pct + '%</td><td>' + (i.formacao ? (i.curso ? esc(i.curso) : '–') : i.semAvaliacao ? '–' : i.nota + ' de 4') + '</td><td class="' + (i.atende ? 'ok' : 'falta') + '">' + (i.atende ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('') : Object.keys(p.competencias).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }).map(function (k) { var c = p.competencias[k]; return '<tr><td>' + comp(k) + '</td><td>' + c.nota + ' de 4</td><td>' + (c.origem === 'avaliada' ? 'Liderança' : 'Autoavaliação') + '</td><td class="' + (c.nota >= 3 ? 'ok' : 'falta') + '">' + (c.nota >= 3 ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('')) + '</tbody></table>';
   }
   function ltDetalhada_base() {
     var d = LT.det, p = pessoa(d[1]);
@@ -563,7 +563,7 @@
     var ref = ola.nextElementSibling && ola.nextElementSibling.tagName === 'P' ? ola.nextElementSibling : ola;
     ref.insertAdjacentHTML('afterend', '<a class="painel lt-chamada" href="#c-time"><strong>' + n + '</strong><span><b>' + (n === 1 ? 'decisão do seu time' : 'decisões do seu time') + '</b></span><em>Abrir Meu time →</em></a>');
   }
-  function lidSino_base(l) { if (!temTime()) return; var n = ltSoma1(ltPendencias()); if (n) l.push({ id: 'time', ic: 'seguir', t: 'Seu time aguarda você', d: ltPl(n, 'decisão', 'decisões'), acao: 'Abrir Meu time', tipo: 'time', urgente: false }); }
+  function lidSino_base(l) { if (!temTime()) return; var n = ltSoma1(ltPendencias()); if (n) l.push({ id: 'time', n: n, ic: 'seguir', t: 'Seu time aguarda você', d: ltPl(n, 'decisão', 'decisões'), acao: 'Abrir Meu time', tipo: 'time', urgente: false }); }
 
   /* ---------- avaliar, planejar, comparar, agendar ---------- */
   function ltAvaliar_base(id) {

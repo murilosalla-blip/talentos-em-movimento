@@ -352,7 +352,7 @@
     var p = pessoa(id, nome, cargo, area, lider, admissao,
       [feminino ? 'Feminino' : 'Masculino', (2026 - idadeBase - inteiro(0, 14)) + '-' + dois(inteiro(1, 12)) + '-' + dois(inteiro(1, 28)),
         um(feminino ? ['Solteira', 'Casada', 'União estável', 'Divorciada'] : ['Solteiro', 'Casado', 'União estável', 'Divorciado']), degrau === 1 ? 0 : inteiro(0, 3)],
-      '', { historico: historico, formacao: [[degrau === 1 ? 'Graduação em andamento' : 'Graduação em ' + um(['Administração', 'Engenharia de Produção', 'Economia', 'Sistemas de Informação', 'Psicologia', 'Comunicação Social']), um(['Faculdade Horizonte', 'Escola Aurora', 'Instituto Meridiano']), inteiro(2008, 2025)]] });
+      '', { historico: historico, formacao: [[degrau === 1 ? 'Graduação em andamento' : 'Graduação em ' + um(['Administração', 'Engenharia de Produção', 'Economia', 'Sistemas de Informação', 'Psicologia', 'Comunicação Social']), um(['Faculdade Horizonte', 'Escola Aurora', 'Instituto Meridiano']), (function (ano) { return degrau === 1 ? 2027 : ano; })(inteiro(2008, 2025))]] });
     completar(p);
     pessoas.push(p);
     return p;
@@ -828,7 +828,7 @@
   }
   // cada mudança de salário, da admissão até hoje
   function historicoSalarial(p) {
-    var marcos = p.historico.map(function (h, i) { return { data: h[1], motivo: i ? 'Promoção' : 'Admissão', cargo: h[0] }; });
+    var marcos = p.historico.map(function (h, i) { return { data: i ? h[1] : p.admissao, motivo: i ? 'Promoção' : 'Admissão', cargo: h[0] }; });
     for (var a = Number(p.admissao.slice(0, 4)); a <= FOLHA.ano; a++) {
       var d = a + '-0' + FOLHA.mesReajuste + '-01';
       if (d > p.admissao) marcos.push({ data: d, motivo: 'Reajuste anual' });
