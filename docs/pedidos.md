@@ -43,6 +43,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 35 | 25/12 | Cartão de time no mesmo padrão do cartão de pessoa; nome da área na tela | feito | menu Minha área |
 | 36 | 25/12 | Ver também as outras áreas da empresa em Minha área | decisão: depende da regra de quem vê | |
 | 37 | 25/12 | "A desenvolver" abre a proposta de PDI já existente; botão para limpar a seleção de comparação | feito | menu Minha área |
+| 38 | 25/12 | Ranking e comparativo de times e lideranças por qualificação nas competências, sem nota | feito | Minha área > Times |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

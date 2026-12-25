@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Minha área: ranking dos times por qualificação, por competência ou por pessoas que atendem tudo.
+
 - Minha área: "A desenvolver" abre a proposta de PDI; botão "Limpar seleção" na comparação.
 
 - Minha área: o cartão de time segue o mesmo padrão do cartão de pessoa.

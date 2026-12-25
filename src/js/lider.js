@@ -4652,7 +4652,7 @@
   // minha-area: SUBSTITUI o atual
   AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Uma tela com as pessoas, os times e as competências de quem está abaixo do seu nível.',
     oque: ['"Meu time" mostra só quem responde a você. "Minha área" mostra todos abaixo do seu nível na sua área, com o perfil profissional e as competências.', 'O alto da tela resume a área e diz o que pede a sua atenção. Embaixo, os filtros ficam à esquerda e os cartões ao lado.'],
-    passos: ['Comece por "O que pede a sua atenção": cada cartão tem um botão que leva direto a quem ou ao que se trata.', 'Escolha o que ver: "Pessoas", "Times" ou "Competências".', 'Filtre por liderança, cargo, competência e tempo no cargo, ou busque por nome.', 'Em "A desenvolver", toque numa competência de alguém do seu time para propor a ação no PDI.', 'Para comparar, marque "Comparar" em até três pessoas ou times e toque no botão que aparece. "Limpar seleção" desmarca tudo.', 'Em "Competências", toque num cartão para ver quem atende e quem ainda não atende.'],
+    passos: ['Comece por "O que pede a sua atenção": cada cartão tem um botão que leva direto a quem ou ao que se trata.', 'Escolha o que ver: "Pessoas", "Times" ou "Competências".', 'Filtre por liderança, cargo, competência e tempo no cargo, ou busque por nome.', 'Em "Times", o ranking mostra qual time tem mais qualificação. Troque o critério ou escolha uma competência no filtro; toque num time para ver as pessoas.', 'Em "A desenvolver", toque numa competência de alguém do seu time para propor a ação no PDI.', 'Para comparar, marque "Comparar" em até três pessoas ou times e toque no botão que aparece. "Limpar seleção" desmarca tudo.', 'Em "Competências", toque num cartão para ver quem atende e quem ainda não atende.'],
     regras: [['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais.'], ['Coberta', 'Metade ou mais das pessoas que têm a competência atende.'], ['Poucos atendem', 'Menos da metade atende.'], ['Depende de uma pessoa', 'Só uma pessoa atende: é um risco se ela sair.'], ['Ninguém atende', 'É preciso formar ou contratar.'], ['Pronta para o próximo passo', 'Atende tudo o que foi avaliado e está há 2 anos ou mais no mesmo cargo. É um convite à conversa, não uma decisão.']],
     demo: [['c-area', 'main .mk-topo', 'O resumo da área: o anel mostra quantas competências estão cobertas e os cartões dizem o que pede uma ação.'], ['c-area', 'main .mk-filtros', 'Aqui você filtra. A barra de cada opção mostra quantas pessoas há nela.'], ['c-area', 'main .mk-barra', 'Escolha ver pessoas, times ou competências.'], ['c-area', 'main .mk-card', 'Cada cartão é uma pessoa, com o que ela atende e o que falta.', '[data-mk="ver"][data-v="pessoas"]'], ['c-area', 'main .mk-lid', 'Em Times, um cartão por liderança, com o que cada time precisa desenvolver.', '[data-mk="ver"][data-v="lideres"]'], ['c-area', 'main .mk-cartoes li', 'Em Competências, cada cartão diz quantas pessoas atendem e o que fazer.', '[data-mk="ver"][data-v="comps"]']] });
   AJUDA_MODULOS.sort(function (a, b) { return (b.id === 'time') - (a.id === 'time'); });
@@ -8887,7 +8887,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
      Uma tela só: filtros com gráfico à esquerda e, ao lado, cartões de pessoas, lideranças ou competências, com comparação.
      Governança: de quem não é do time direto aparecem perfil profissional e "atende" ou "ainda não"; nunca nota.
      Regra de texto: todo número diz por extenso do que se trata. */
-  var MK = { ver: 'pessoas', lider: '', cargo: '', comp: '', atende: '', tempo: '', q: '', mais: '', tudo: '', sit: '', cmp: [], cmpL: [] };
+  var MK = { ver: 'pessoas', lider: '', cargo: '', comp: '', atende: '', tempo: '', q: '', mais: '', tudo: '', sit: '', rank: 'comp', cmp: [], cmpL: [] };
   EXPLICA_KPI.push(
     ['Pessoas na área', 'Quem está abaixo do seu nível na sua área, somando o seu time e os times de outros líderes.']
   );
@@ -8960,9 +8960,32 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       etiquetas('Todos atendem', cheias, 'sim', 3) + (id === EU && faltam.length ? '<p class="mk-tags"><small>A desenvolver: toque para propor no PDI</small>' + faltam.slice(0, 3).map(function (x) { return '<button type="button" class="nao alvo" data-lt="lote" data-id="pdi:' + x.k + '"' + dica('Propor uma ação de PDI em ' + comp(x.k)) + '>' + comp(x.k) + ' · ' + (x.tem - x.sim) + ' de ' + x.tem + ' <i aria-hidden="true">+</i></button>'; }).join('') + (faltam.length > 3 ? '<em>e mais ' + (faltam.length - 3) + '</em>' : '') + '</p>' : etiquetas('A desenvolver', faltam, 'nao', 3, function (x) { return (x.tem - x.sim) + ' de ' + x.tem; })) +
       '<footer><label><input type="checkbox" data-mkl="' + id + '"' + (marcado ? ' checked' : '') + (!marcado && MK.cmpL.length >= 3 ? ' disabled' : '') + '> Comparar</label><button type="button" class="sec mini" data-mk="time" data-v="' + id + '">Ver as pessoas</button></footer></article>';
   }
+  // ranking dos times por quantidade de qualificação: conta quem atende, sem mostrar nota
+  function mkPontos(g) {
+    if (MK.rank === 'tudo' && !MK.comp) return { sim: g.filter(mkTudo).length, tem: g.length, texto: (g.length === 1 ? 'pessoa atende' : 'pessoas atendem') + ' todas as competências' };
+    var sim = 0, tem = 0;
+    (MK.comp ? [MK.comp] : mkComps(g)).forEach(function (k) { var x = mkSituacao(g, k); sim += x.sim; tem += x.tem; });
+    return { sim: sim, tem: tem, texto: MK.comp ? 'atendem ' + comp(MK.comp) : 'avaliações de competência atendidas' };
+  }
+  function mkRanking(ids, l) {
+    var linhas = ids.map(function (id) { var g = l.filter(function (p) { return p.lider === id; }), x = mkPontos(g); return { id: id, g: g, x: x, pct: x.tem ? Math.round(x.sim / x.tem * 100) : -1 }; })
+      .sort(function (a, b) { return b.pct - a.pct || b.x.sim - a.x.sim; });
+    var lugar = 0, antes = null;
+    linhas.forEach(function (r, i) { if (r.pct !== antes) { lugar = i + 1; antes = r.pct; } r.lugar = lugar; });
+    return linhas;
+  }
+  function mkPainelRanking(linhas) {
+    var titulo = MK.comp ? 'Ranking dos times em ' + comp(MK.comp) : 'Ranking dos times por qualificação';
+    var criterio = MK.comp ? '' : '<div class="seg" role="group" aria-label="Critério">' + [['comp', 'Competências atendidas'], ['tudo', 'Pessoas que atendem tudo']].map(function (c) { return '<button type="button" data-mk="rank" data-v="' + c[0] + '" aria-pressed="' + (MK.rank === c[0]) + '">' + c[1] + '</button>'; }).join('') + '</div>';
+    return '<section class="painel lt-bloco-g mk-ranking">' + ltTitulo(titulo, criterio) + '<ol class="limpa">' + linhas.map(function (r) {
+      var dono = r.id === EU ? eu() : pessoa(r.id);
+      return '<li class="' + (r.lugar === 1 && r.pct > 0 ? 'primeiro' : '') + '"><button type="button" data-mk="time" data-v="' + r.id + '"' + dica('Ver as pessoas deste time', true) + '><span class="mk-lugar">' + (r.pct < 0 ? '—' : r.lugar + 'º') + '</span>' + avatar(dono) + '<span class="mk-quem-r"><b>' + esc(mkNomeLider(r.id)) + '</b><small>' + (r.x.tem ? r.x.sim + ' de ' + r.x.tem + ' ' + r.x.texto : 'ninguém avaliado nesta competência') + (r.g.length === 1 ? ' · time de 1 pessoa' : '') + '</small></span><i><s style="width:' + Math.max(0, r.pct) + '%"></s></i><em>' + (r.pct < 0 ? '—' : r.pct + '%') + '</em></button></li>';
+    }).join('') + '</ol><p class="pequeno">Conta quem atende o nível esperado (nota 3 ou mais). Nenhuma nota individual é mostrada.' + (MK.comp ? '' : ' Para ver o ranking de uma competência, escolha-a no filtro.') + '</p></section>';
+  }
   function mkVerLideres(l) {
     if (!l.length) return '<p class="pf-vazio painel">Ninguém com esses filtros.</p>';
-    return '<div class="mk-grade">' + mkLideres(l).map(function (id) { return mkCartaoTime(id, l.filter(function (p) { return p.lider === id; })); }).join('') + '</div>';
+    var linhas = mkRanking(mkLideres(l), l);
+    return mkPainelRanking(linhas) + '<div class="mk-grade">' + linhas.map(function (r) { return mkCartaoTime(r.id, r.g); }).join('') + '</div>';
   }
   function mkVerComps(l) {
     var comps = mkComps(l).filter(function (k) { var s = mkSituacao(l, k).sit; return !MK.sit || (MK.sit === 'reforco' ? s === 'ninguem' || s === 'poucos' : s === MK.sit); });
@@ -9002,7 +9025,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       '</ul><div class="mk-detalhe" aria-live="polite"><p>Passe o mouse ou toque numa cor do anel para ver o que ela significa e quais são as competências.</p></div></div></section>';
   }
   function mkTela() {
-    var todos = ltDaArea(), lideres = mkLideres(todos), l = mkFiltrados(MK.ver === 'comps');
+    var todos = ltDaArea(), lideres = mkLideres(todos), l = mkFiltrados(MK.ver !== 'pessoas');
     var cargos = todos.map(pfCargo).filter(function (c, i, a) { return a.indexOf(c) === i; });
     var doCargo = function (c) { return todos.filter(function (p) { return pfCargo(p) === c; }).length; };
     cargos.sort(function (a, b) { return doCargo(b) - doCargo(a) || a.localeCompare(b, 'pt-BR'); });
@@ -9095,6 +9118,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (a === 'compararL') return mkCompararTimes();
     if (a === 'desmarcar') { MK.cmp = []; MK.cmpL = []; return mkRedesenhar(); }
     if (a === 'ver') MK.ver = v;
+    else if (a === 'rank') MK.rank = v;
     else if (a === 'time') { MK.lider = v; MK.ver = 'pessoas'; }
     else if (a === 'competencia') { MK.comp = v; MK.atende = ''; MK.ver = 'pessoas'; }
     else if (a === 'situacao') { MK.sit = v; MK.ver = 'comps'; }
