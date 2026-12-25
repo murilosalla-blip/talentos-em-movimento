@@ -10,7 +10,7 @@ Três públicos: colaboradores que testam **sem explicação**, avaliadores e o 
 3. Pedido que envolve tela, janela ou componente: ler `.claude/skills/padrao-da-plataforma/SKILL.md` **antes de escrever qualquer linha** e responder às cinco perguntas (R25). Vale para a conversa principal e para os subagentes.
 
 ## Onde está cada coisa
-- `src/index.html`, `src/js/app.js` (telas), `src/js/dados.js` (todos os dados e textos), `src/js/matching.js` (regras de nota e alcance), `src/css/app.css`
+- `src/index.html`, `src/partes/<perfil>/` (telas; o pacote `src/js/<perfil>.js` é gerado por `tools/montar.ps1`), `src/js/dados.js` (todos os dados e textos), `src/js/matching.js` (regras de nota e alcance), `src/css/<perfil>.css`; cada perfil é independente (ver `src/partes/README.md`)
 - `tests/testes.html`: testes das regras; o resultado precisa ser `FALHAS: 0`
 - `tools/validar.ps1`: confere agentes, matriz e o que não pode subir
 - `.claude/agents/`: equipe (mapa em `docs/agentes.md`)

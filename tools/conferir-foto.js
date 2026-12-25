@@ -26,9 +26,13 @@ window.foto = async () => {
       for (const a of abas) if (await clicar('main .pf-abas [data-id="' + a + '"]')) f[p + ':' + h + '/' + a] = limpo(um('main'));
     }
   };
-  await trocar('marina'); await telas('colab');
+  // cada perfil tem o próprio código e trocar recarrega a página: a foto sai do perfil ativo
+  // (entrar como Paula ou Marina, rodar, trocar de pessoa e rodar de novo)
+  const perfil = window.Perfil && window.Perfil.ativo;
+  if (perfil !== 'lider') { await trocar('marina'); await telas('colab'); }
+  if (perfil === 'colaborador') return f;
   await trocar('paula'); await telas('lider');
-  location.hash = 'c-time'; await espera(); await espera();
+  location.hash = 'c-time';await espera(); await espera();
   for (const a of ['resumo', 'vagas', 'pessoas', 'dev', 'tempo', 'fin', 'pend']) {
     await clicar('[data-id="time:' + a + '"]');
     let subs = [...document.querySelectorAll('.lt-pagina [data-lt="sub"]')].map((b) => ['sub', b.getAttribute('data-id')]);

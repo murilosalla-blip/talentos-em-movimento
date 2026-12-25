@@ -31,6 +31,9 @@ window.alertas = async () => {
     const s = abas.reduce((t, b) => t + Number((b.querySelector('.lt-bola') || {}).textContent || 0), 0);
     if (m && abas.length && s !== m) falhas.push(k + ': menu diz ' + m + ' e as abas somam ' + s);
   };
+  // cada perfil tem o próprio código: confere o que está ativo (rodar como Marina e como Paula)
+  const perfil = window.Perfil && window.Perfil.ativo;
+  if (perfil !== 'lider') {
   await trocar('marina');
   for (const h of ['c-inicio', 'c-vagas', 'c-perfil', 'c-dev', 'c-tempo', 'c-pessoas']) {
     location.hash = h; await espera();
@@ -39,6 +42,8 @@ window.alertas = async () => {
     conferirSoma(h, 'colaborador ' + h);
     if (menu()[h] && !telas['colaborador ' + h + ' '] === false && !(telas['colaborador ' + h + ' '] || []).length && !abas.length && !document.querySelector('main .vv-marcos i.n')) falhas.push('colaborador ' + h + ': menu com número e nada marcado');
   }
+  }
+  if (perfil === 'colaborador') return { telas, falhas };
   await trocar('paula'); location.hash = 'c-time'; await espera();
   for (const aba of ['resumo', 'vagas', 'pessoas', 'dev', 'tempo', 'fin', 'pend']) {
     await clicar('[data-id="time:' + aba + '"]');

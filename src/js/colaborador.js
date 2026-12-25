@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  if (window.Perfil.ativo !== 'colaborador') return; // este arquivo só roda no seu perfil
+
   var D = window.Dados, M = window.Matching;
   var CHAVE = 'talentos-v28';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
@@ -20,11 +22,11 @@
   }
   var E = estadoInicial();
   try {
-    var guardado = JSON.parse(localStorage.getItem(CHAVE));
+    var guardado = window.Perfil.ler(CHAVE);
     if (guardado && guardado.pessoas && guardado.candidaturas) E = guardado;
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
-  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } }
+  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
 
   /* ---------- utilidades ---------- */
   function esc(v) {
@@ -83,7 +85,6 @@
   // a nota aparece só nas vagas que aceitam candidatura
   function alcanceDe(v) { return M.alcance(eu(), v); }
   function selo(v, r) { return alcanceDe(v) === 'candidatura' ? farol(r) : ''; }
-  function privado(texto) { return '<span class="selo privado"' + dica('Sua liderança direta e colegas não veem esta informação.', true) + '>' + (texto || 'Visível só para você') + '</span>'; }
 
   function candidaturasMinhas() { return E.candidaturas.filter(function (c) { return c.pessoa === EU; }); }
   function minhaCandidatura(vagaId) {
@@ -1018,27 +1019,6 @@
     }).join('') + (l.length > 8 ? '<p>e mais ' + (l.length - 8) + '. Digite mais para refinar.</p>' : '') : '<p>Ninguém encontrado.</p>') + '</div>';
   }
   // celular: uma coluna, com a liderança acima e a equipe abaixo
-  function oLista_base() {
-    var item = function (x) {
-      var n = equipe(x.id).length;
-      return '<div class="o-linha ' + oNivel(x)[0] + '"><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + x.id + '">' + avatar(x) + '<span><b>' + esc(x.nome) + '</b><small>' + esc(pfLinha(x)) + '</small>' + (n ? '<small>' + n + (n > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(x.id) - n) + ' indiretas · ' + oTotal(x.id) + ' no total</small>' : '') + '</span></button>' +
-        (n ? '<button type="button" class="o-ir" data-acao="o-foco" data-id="' + x.id + '" aria-label="Ver a equipe de ' + esc(x.nome) + '">' + n + ' ▸</button>' : '') + '</div>';
-    };
-    // com áreas escolhidas, a liderança acima de cada uma vem antes
-    if (OT.areas.length && !OT.minha) return OT.areas.map(function (a) {
-      return '<h2>' + D.areas[a] + '</h2>' + oChefesDeArea(a).map(function (x) {
-        var acima = oCadeia(x);
-        return (acima.length ? '<div class="o-cadeia">' + acima.map(item).join('') + '</div>' : '') + item(x);
-      }).join('');
-    }).join('');
-    var p = pessoa(OT.foco), cadeia = oCadeia(p), chefe = p.lider && pessoa(p.lider);
-    var pares = chefe ? equipe(chefe.id).filter(function (x) { return x.id !== p.id; }) : [];
-    var time = equipe(p.id);
-    return (cadeia.length ? '<h2>Liderança</h2><div class="o-cadeia">' + cadeia.map(item).join('') + '</div>' : '') +
-      '<div class="o-atual">' + oCartao(p) + '</div>' +
-      (time.length ? '<h2>Equipe (' + time.length + ')</h2>' + time.map(item).join('') : '') +
-      (pares.length ? '<h2>Pares (' + pares.length + ')</h2>' + pares.map(item).join('') : '');
-  }
   function telaPessoas(id) {
     if (!pessoa(id)) return naoEncontrado();
     if (OT.eu !== EU) { OT.eu = EU; oFocar(id); }
@@ -1182,7 +1162,6 @@
       return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(valor) ? ' selected' : '') + '>' + esc(o[1]) + '</option>';
     }).join('') + '</select>';
   }
-  function statusAcao(p, acao) { return D.base.statusPdi[(p.pdiAndamento || []).indexOf(acao) > -1 ? 'andamento' : 'pendente']; }
   function competenciaDe(acao) { return Object.keys(D.acoes).filter(function (k) { return D.acoes[k] === acao; })[0] || ''; }
   var PF = { perfil: 'visao', dev: 'passos', filtro: 'todas' };
   var PF_MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -2541,7 +2520,7 @@
     trReler();
     if (rota && rota !== location.hash) location.hash = rota; else desenhar();
   }
-  function trReler() { try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; } } catch (e) { /* segue com o que já está na tela */ } }
+  function trReler() { try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; window.Perfil.conferir(E); } } catch (e) { /* segue com o que já está na tela */ } }
   // o aparelho avisa que carregou ou pede para voltar
   window.addEventListener('message', function (ev) {
     var nosso = [].some.call(document.querySelectorAll('#tr-celular iframe'), function (f) { return f.contentWindow === ev.source; });
@@ -3284,8 +3263,6 @@
     var m;
     if (rota === 'entrada') telaEntrada();
     else if (rota === 'c-inicio' || rota === 'c-candidaturas') { telaInicio(); lidInicio(); }
-    else if (rota === 'c-time') telaTime();
-    else if (rota === 'c-area') telaArea();
     else if (rota === 'c-vagas') telaVagas('');
     else if ((m = rota.match(/^c-vaga-(.+)$/)) && vaga(m[1])) telaVagas(m[1]);
     else if (rota === 'c-pessoas') telaPessoas(EU);
@@ -3339,8 +3316,7 @@
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {}; VP.dono = null; VP.sel = null; VP.volta = null; VT.destino = null; PF.dev = 'passos'; vpEsquecer();
-      fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
+      window.Perfil.reiniciar(CHAVE);
     },
     rumo: janelaRumo,
     'aba-int': function (id) { abaInteresse = id; atualizarRumo(id); },
@@ -3717,7 +3693,6 @@
   function ltSemNota(p) { return Object.keys(p.competencias).filter(function (k) { return p.competencias[k].origem !== 'avaliada'; }); }
   function ltMinhasVagas() { return D.vagas.filter(function (v) { return v.lider === EU && (v.situacao === 'aberta' || v.situacao === 'congelada'); }); }
   function ltCandidatos(v) { return E.candidaturas.filter(function (c) { return c.vaga === v.id && LT_ATIVA.indexOf(c.situacao) > -1; }); }
-  function ltSugeridos_base(v) { return M.sugeridos(E.pessoas, v, E.candidaturas).slice(0, 6); }
   function ltCand(p, v) { return E.candidaturas.filter(function (k) { return k.pessoa === p && k.vaga === v; })[0]; }
   function ltInd(p) {
     var ks = Object.keys(p.competencias), ok = ks.filter(function (k) { return p.competencias[k].nota >= 3; }).length;
@@ -3726,7 +3701,6 @@
   }
   function ltAro(rotulo, v, d) { var cor = v === null ? '#E3E5EA' : v >= 80 ? '#1E8E4E' : v >= 50 ? '#E9A100' : '#D9480F'; return '<div class="lt-aro"' + dica(d, true) + '><span style="--v:' + Math.min(100, v || 0) + '%;--k:' + cor + '"><b>' + (v === null ? '–' : v + '%') + '</b></span><small>' + rotulo + '</small></div>'; }
   function ltAros(p) { var r = ltInd(p); return '<div class="lt-aros">' + ltAro('Competências', r.comp, 'Competências do cargo atual com nota 3 ou mais') + ltAro('PDI', r.pdi, 'Andamento médio das ações') + ltAro('Metas', r.metas, 'Atingimento das metas, pelo peso') + '</div>'; }
-  function ltBarra(rotulo, v, d) { return '<div class="lt-kpi"' + dica(d, true) + '><span>' + rotulo + '</span><i><s class="' + (v === null ? '' : v >= 80 ? 'bom' : v >= 50 ? 'medio' : 'baixo') + '" style="width:' + Math.min(100, v || 0) + '%"></s></i><b>' + (v === null ? '–' : v + '%') + '</b></div>'; }
 
   /* ---------- o que espera o líder ---------- */
   function ltPendencias_base() {
@@ -3767,19 +3741,6 @@
     var ref = id + ':' + x.i;
     return ltBotao(x.tipo + '-nao', ref, 'Recusar', 'sec mini', 'Recusar ' + LT_ART[x.tipo] + ' de ' + x.p.nome) + ltBotao(x.tipo + '-ok', ref, 'Aprovar', 'mini', 'Aprovar ' + LT_ART[x.tipo] + ' de ' + x.p.nome);
   }
-  function ltLinha_base(p, rotulo, texto, lado, i, cor) {
-    return '<li class="lt-dec ' + (cor || '') + '" style="--i:' + (i || 0) + '">' + avatar(p) + '<div class="lt-dec-txt"><span>' + nomeLink(p.id) + ' <em>' + rotulo + '</em></span><small>' + texto + '</small></div><div class="lt-dec-acoes">' + lado + '</div></li>';
-  }
-  function ltLinhaPend_base(x, i) { return ltLinha(x.p, ltRotulo(x), ltOque(x), ltBotao('ver', ltChave(x), 'Ver', 'mini', 'Ver ' + ltRotulo(x) + ' de ' + x.p.nome), i, 't-' + x.tipo); }
-  function ltLista(chave, itens, fn, max, vazio) {
-    if (!itens.length) return ltVazio(vazio);
-    var tudo = LT.tudo[chave];
-    return '<ul class="lt-decs">' + itens.slice(0, tudo ? 99 : max).map(fn).join('') + '</ul>' + (itens.length > max ? '<button type="button" class="texto lt-mais" data-lt="tudo" data-id="' + chave + '">' + (tudo ? 'Mostrar menos' : 'Ver mais ' + (itens.length - max)) + '</button>' : '');
-  }
-  function ltAguardando(area) {
-    var l = ltPendencias().filter(function (x) { return x.a === area; });
-    return l.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Aguardando você' + ' <span class="lt-total">' + l.length + '</span>') + '<ul class="lt-decs duas">' + l.map(ltLinhaPend).join('') + '</ul></section>' : '';
-  }
 
   /* ---------- o que o líder criou e ainda não fechou ---------- */
   function ltMotivo(c) {
@@ -3811,11 +3772,6 @@
   function ltCriados_base(tipos) {
     return E.ltCriados.map(function (c, n) { var s = ltSituacao(c); return s && s[2] && (!tipos || tipos.indexOf(c.tipo) > -1) ? { c: c, s: s, n: n } : null; }).filter(Boolean).sort(function (a, b) { return (b.s[1] === 'alerta') - (a.s[1] === 'alerta'); });
   }
-  function ltLinhaCriado_base(x, i) { var p = pessoa(x.c.p); return ltLinha(p, LT_NOME[x.c.tipo], ltCriadoTexto(x.c) + '<br>' + ltChip(x.s[0], x.s[1]), ltBotao('ver-criado', x.n, 'Ver', 'sec mini', 'Ver ' + LT_NOME[x.c.tipo] + ' de ' + p.nome), i, 't-' + x.c.tipo); }
-  function ltCriadoBloco(titulo, tipos) {
-    var l = ltCriados(tipos);
-    return l.length ? '<section class="painel lt-bloco-g">' + ltTitulo(titulo + ' <span class="lt-total">' + l.length + '</span>') + '<ul class="lt-decs duas">' + l.map(ltLinhaCriado).join('') + '</ul></section>' : '';
-  }
   function ltRegistrar(tipo, p, ref) { E.ltCriados.unshift({ tipo: tipo, p: p, ref: ref, q: D.HOJE }); }
 
   /* ---------- como evoluir: prática, com alguém e curso (70-20-10) ---------- */
@@ -3844,226 +3800,23 @@
     var r = ltRoteiro(k), m = ltMentor(k, menos);
     return '<ol class="lt-passos">' + [['Na prática', '70%', r[0]], ['Com alguém', '20%', r[1] + (m ? ' · ' + nomeLink(m.id) + '' : '')], ['Estudando', '10%', r[2]]].map(function (x) { return '<li><b' + dica('Peso sugerido no desenvolvimento: ' + x[1], true) + '>' + x[0] + '</b><span>' + x[2] + '</span></li>'; }).join('') + '</ol>';
   }
-  function ltPlano_base() {
-    var time = ltDiretos(), l = [], nomes = function (g) { return g.map(function (p) { return ltPrimeiro(p); }).join(', '); };
-    var semNota = time.filter(function (p) { return ltSemNota(p).length; });
-    if (semNota.length) l.push({ cor: 'coral', t: 'Avalie ' + nomes(semNota), porque: 'Sem a sua nota, a plataforma usa só a autoavaliação nas vagas e no plano.', como: ['Compare com fatos do período', 'Converse antes de fechar a nota', 'Registre e combine o que desenvolver'], botao: ltBotao('avaliar', semNota[0].id, 'Avaliar agora') });
-    var mapa = {};
-    time.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { var c = p.competencias[k]; if (c.nota < 3) (mapa[k] = mapa[k] || []).push(p); }); });
-    Object.keys(mapa).sort(function (a, b) { return mapa[b].length - mapa[a].length; }).slice(0, 4).forEach(function (k) {
-      var sem = mapa[k].filter(function (p) { return p.pdi.indexOf(D.acoes[k]) < 0; });
-      if (!sem.length) return;
-      l.push({ cor: 'ambar', t: 'Desenvolver ' + comp(k), porque: ltPl(mapa[k].length, 'pessoa direta está', 'pessoas diretas estão') + ' abaixo do esperado: ' + nomes(mapa[k]) + '.', k: k, menos: mapa[k].map(function (p) { return p.id; }), botao: D.acoes[k] ? ltBotao('plano-time', k, 'Propor PDI para ' + (sem.length === 1 ? ltPrimeiro(sem[0]) : sem.length + ' pessoas')) : '' });
-    });
-    var hora = time.map(function (p) { return { p: p, m: ltHorasMes(p).extra }; }).filter(function (x) { return x.m >= 300; }).sort(function (a, b) { return b.m - a.m; });
-    if (hora.length) l.splice(1, 0, { cor: 'roxo', t: 'Reduza as horas extras', porque: hora.map(function (x) { return ltPrimeiro(x.p) + ' ' + tpHoras(x.m); }).join(', ') + ' no mês. Custo estimado: ' + reais(hora.reduce(function (s, x) { return s + ltCusto(x.p, x.m); }, 0)) + ' dos ' + reais(time.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0)) + ' do time.', como: ['Veja os dias com excesso', 'Redistribua entregas da semana', 'Combine um limite e acompanhe'], botao: ltBotao('ir-pessoa', hora[0].p.id, 'Ver a agenda') });
-    var semVaga = ltMinhasVagas().filter(function (v) { return v.situacao === 'aberta' && !ltCandidatos(v).length && ltSugeridos(v).length; });
-    if (semVaga.length) l.push({ cor: 'azul', t: 'Convide para ' + ltPl(semVaga.length, 'vaga sem candidato', 'vagas sem candidatos'), porque: 'Há pessoas que já atendem o esperado e ainda não se candidataram.', como: ['Abra a vaga e veja os sugeridos', 'Convide quem faz sentido', 'Acompanhe a resposta no Resumo'], botao: ltBotao('ir-vaga', semVaga[0].id, 'Ver sugeridos') });
-    return l;
-  }
-  function ltPlanoCartao(x, i) {
-    return '<article class="lt-plano c-' + x.cor + '" style="--i:' + i + '"><span class="lt-ordem">' + (i + 1) + '</span><div class="lt-plano-txt"><h4>' + x.t + '</h4><p>' + x.porque + '</p>' + (x.k ? ltPassos(x.k, x.menos) : '<ol class="lt-passos">' + x.como.map(function (c) { return '<li><span>' + c + '</span></li>'; }).join('') + '</ol>') + (x.botao ? '<div class="lt-botoes">' + x.botao + '</div>' : '') + '</div></article>';
-  }
 
   /* ---------- Resumo ---------- */
-  function ltResumo_base() {
-    var l = ltPendencias(), n = l.length, cr = ltCriados(), plano = ltPlano(), f = E.ltFeitas.length, total = n + f, pct = total ? Math.round(f / total * 100) : 100;
-    var marcos = [['vagas', 'Vagas', 'vaga'], ['comp', 'Competências', 'pessoa'], ['pdi', 'PDI', 'lista'], ['metas', 'Metas e OKRs', 'seguir'], ['tempo', 'Gestão do tempo', 'relogio']];
-    var topo = '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/>' + (pct ? '<circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/>' : '') + '</svg><b' + dica(f + ' de ' + total + ' resolvidas', true) + '>' + f + '/' + total + '</b></div><div class="vv-frase"><h2>' + (n ? ltPl(n, 'decisão espera', 'decisões esperam') + ' por você' : 'Time em dia') + ' ' + ltAjuda() + '</h2></div></div><ul class="vv-marcos lt-marcos">' + marcos.map(function (m, i) {
-      var q = l.filter(function (x) { return x.a === m[0]; }).length;
-      return '<li class="' + (q ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-lt="abrir" data-id="' + m[0] + '"><span>' + icone(m[2]) + (q ? '<i class="n">' + q + '</i>' : '<i>✓</i>') + '</span><small>' + m[1] + '</small></button></li>';
-    }).join('') + '</ul></section>';
-    var passos = plano.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Próximos passos com o time', ltBotao('abrir', 'plano', 'Ver o plano completo', 'texto')) + '<div class="lt-prox">' + plano.slice(0, 3).map(function (x, i) { return '<article class="lt-plano c-' + x.cor + '" style="--i:' + i + '"><span class="lt-ordem">' + (i + 1) + '</span><div class="lt-plano-txt"><h4>' + x.t + '</h4><p>' + x.porque + '</p><div class="lt-botoes">' + x.botao + '</div></div></article>'; }).join('') + '</div></section>' : '';
-    var coluna = function (titulo, chave, itens, fn, vazio) { return '<section class="painel lt-coluna">' + ltTitulo(titulo + ' <span class="lt-total">' + itens.length + '</span>') + ltLista(chave, itens, fn, 4, vazio) + '</section>'; };
-    return topo + passos + '<div class="lt-duas">' + coluna('Aguardando você', 'voce', l, ltLinhaPend, 'Nada pendente.') + coluna('Aguardando o time', 'time', cr, ltLinhaCriado, 'Tudo o que você criou já foi respondido.') + '</div>' + ltHistorico('');
-  }
-  function ltHistorico_base(area) {
-    var l = E.ltFeitas.filter(function (y) { return !area || y.a === area; });
-    return l.length ? '<details class="painel lt-feitas"><summary>Resolvidas (' + l.length + ')</summary><ul class="lt-ficha">' + l.slice(0, 40).map(function (y) { var p = pessoa(y.p); return '<li><span>' + (p ? '<b>' + esc(p.nome) + '</b> · ' : '') + esc(y.o) + '<small>' + (y.q ? data(y.q) : '') + (y.m ? ' · Motivo: ' + esc(y.m) : '') + '</small></span>' + ltChip(y.r, /Recus|Não|Encerr|Congel/.test(y.r) ? 'alerta' : 'ok') + '</li>'; }).join('') + '</ul></details>' : '';
-  }
 
   /* ---------- a vaga completa: os mesmos campos que o colaborador vê ---------- */
-  function ltItensVaga(v) { return M.calcular({}, [], v).itens; }
-  function ltFichaVaga_base(v) {
-    var itens = ltItensVaga(v);
-    var grupo = function (t, l) { return l.length ? '<h4>' + t + '</h4><table class="lt-tabela"><thead><tr><th>Requisito</th><th>Peso</th><th>Esperado</th></tr></thead><tbody>' + l.map(function (i) { return '<tr><td>' + (i.formacao ? formacaoPedida(v) : comp(i.competencia)) + '</td><td>' + Math.round(i.parte * 100) + '%</td><td>' + (i.formacao ? 'Cursada' : 'Nota ' + i.nivel) + '</td></tr>'; }).join('') + '</tbody></table>' : ''; };
-    var tipo = function (t) { return itens.filter(function (i) { return !i.formacao && D.tipoDe(i.competencia) === t; }); };
-    return ltDl([['Área', D.areas[v.area]], ['Cargo', v.familia], ['Senioridade', D.nivelVisivel(v.senioridade)], ['Tipo de vaga', modelo(v)], ['Gestor da vaga', nomeLink(v.lider)]]) +
-      '<h4>Sobre a vaga</h4><p>' + esc(v.resumo || '') + '</p>' + (v.desafios && v.desafios.length ? '<h4>Desafios</h4><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-      grupo('Formação', itens.filter(function (i) { return i.formacao; })) + grupo('Competências comportamentais', tipo('comportamental')) + grupo('Competências técnicas', tipo('tecnica'));
-  }
 
   /* ---------- Vagas ---------- */
-  function ltPorque(p, v) {
-    var d = v.degrau - M.degrau(p.cargo);
-    return [p.lider === EU ? 'é do seu time' : p.area === v.area ? 'mesma área' : 'vem de ' + D.areas[p.area], d > 0 ? 'seria um passo acima' : d === 0 ? 'mesmo nível' : 'nível abaixo'].join(' · ');
-  }
-  function ltPessoaVaga_base(p, v, res, c, i) {
-    var travada = v.situacao !== 'aberta', acoes, sit;
-    var b = function (a, t) { return travada ? '<button type="button" class="mini" disabled' + dica('Reabra a vaga para continuar') + '>' + t + '</button>' : ltBotao(a, p.id + ':' + v.id, t); };
-    if (!c) {
-      var ja = E.convites.some(function (k) { return k.pessoa === p.id && k.vaga === v.id; });
-      acoes = ja ? '<span class="lt-feito">✓ Convite enviado</span>' : b('convidar', 'Convidar');
-      sit = '<p class="lt-porque"><b>Por que aparece:</b> atende o esperado, ' + ltPorque(p, v) + '</p>';
-    } else {
-      acoes = (c.situacao === 'enviada' || c.situacao === 'analise') ? b('agendar', 'Entrevistar') : b('resultado', 'Resultado');
-      sit = '<p class="lt-porque"><b>Candidatou-se em ' + ltDm(c.data) + '</b> · etapa ' + ETAPAS[ETAPA_DE[c.situacao]][0] + (c.entrevista ? ' · entrevista em ' + ltDm(c.entrevista.data) + ' às ' + c.entrevista.hora : '') + '</p>';
-    }
-    return '<article class="lt-cand' + (c ? '' : ' sugerido') + '" style="--i:' + i + '">' + ltAnel(res, true) + '<div class="lt-cand-corpo"><div class="lt-linha"><h4>' + nomeLink(p.id) + '</h4>' + ltFaixa(res) + '</div><small>' + esc(pfLinha(p)) + ' · liderança: ' + esc(nomeDe(p.lider)) + '</small>' + sit + ltReq(res) + '<div class="lt-botoes">' + acoes + ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Detalhar', 'sec mini', 'Detalhar ' + p.nome) + '</div></div></article>';
-  }
-  function ltSuas_base() {
-    var abertas = ltMinhasVagas().slice().sort(function (a, b) { return ltCandidatos(b).length - ltCandidatos(a).length; });
-    var encerradas = D.vagas.filter(function (v) { return v.lider === EU && v.situacao === 'encerrada'; }), todas = abertas.concat(encerradas);
-    if (!todas.length) return '<div class="painel pf-vazio"><p>Você não tem vaga aberta.</p>' + ltBotao('nova-vaga', '', '+ Abrir vaga') + '</div>';
-    if (!todas.some(function (v) { return v.id === LT.vaga; })) LT.vaga = todas[0].id;
-    var item = function (v) {
-      var c = ltCandidatos(v), s = ltSugeridos(v), enc = v.situacao === 'encerrada';
-      var linha = c.length ? ltPl(c.length, 'candidato', 'candidatos') : enc ? 'Encerrada' : s.length ? 'Sem candidatos · ' + ltPl(s.length, 'sugerido', 'sugeridos') : 'Sem candidatos';
-      var novos = c.filter(function (k) { return k.situacao === 'enviada' || k.situacao === 'analise'; }).length;
-      return '<button type="button" class="lt-item' + (LT.vaga === v.id ? ' on' : '') + '" data-lt="vaga" data-id="' + v.id + '"><span class="lt-item-txt"><b>' + esc(v.titulo) + '</b><small>' + linha + (v.situacao === 'congelada' ? ' · Congelada' : '') + '</small></span>' + ltBola(novos, 'Candidaturas sem resposta') + '</button>';
-    };
-    var grupo = function (t, l) { return l.length ? '<h4 class="lt-divisor">' + t + ' (' + l.length + ')</h4>' + l.map(item).join('') : ''; };
-    var lista = '<section class="painel lt-lista">' + ltTitulo('Suas vagas', ltBotao('nova-vaga', '', '+ Abrir vaga')) + grupo('Com candidatos', abertas.filter(function (v) { return ltCandidatos(v).length; })) + grupo('Sem candidatos', abertas.filter(function (v) { return !ltCandidatos(v).length; })) + grupo('Encerradas', encerradas) + '</section>';
-    var v = vaga(LT.vaga), cands = ltCandidatos(v), sug = v.situacao === 'encerrada' ? [] : ltSugeridos(v);
-    var acoes = v.situacao === 'encerrada' ? '' : ltBotao('editar-vaga', v.id, 'Editar vaga', 'sec mini') + (v.situacao === 'congelada' ? ltBotao('reabrir', v.id, 'Reabrir', 'sec mini') : ltBotao('congelar', v.id, 'Congelar', 'sec mini')) + ltBotao('encerrar', v.id, 'Encerrar', 'sec mini') + (cands.length > 1 ? ltBotao('comparar', v.id, 'Comparar candidatos', 'sec mini') : '');
-    var corpo;
-    if (LT.parte === 'vaga') corpo = ltFichaVaga(v);
-    else if (LT.parte === 'sug') corpo = '<p class="lt-nota">Ainda não se candidataram, aceitam ser sugeridos e já atendem o esperado para <b>' + esc(v.titulo) + '</b>.</p>' + (sug.length ? sug.map(function (x, i) { return ltPessoaVaga(x.pessoa, v, x.resultado, null, i); }).join('') : ltVazio('Ninguém atende o esperado agora.'));
-    else {
-      var fim = E.candidaturas.filter(function (c) { return c.vaga === v.id && (c.situacao === 'aprovada' || c.situacao === 'recusada'); });
-      corpo = (cands.length ? cands.map(function (c, i) { var p = pessoa(c.pessoa); return ltPessoaVaga(p, v, M.avaliar(p, v), c, i); }).join('') : ltVazio(v.situacao === 'encerrada' ? 'Processo finalizado.' : 'Ninguém se candidatou ainda. ' + (sug.length ? '<button type="button" class="texto" data-lt="parte" data-id="sug">Ver ' + ltPl(sug.length, 'pessoa sugerida', 'pessoas sugeridas') + '</button>' : ''))) +
-        (fim.length ? '<h4>Já decididos</h4><ul class="lt-ficha">' + fim.map(function (c) { return '<li><span>' + nomeLink(c.pessoa) + '</span>' + ltChip(c.situacao === 'aprovada' ? 'Aprovada' : 'Não aprovada', c.situacao === 'aprovada' ? 'ok' : 'alerta') + '</li>'; }).join('') + '</ul>' : '');
-    }
-    var detalhe = '<section class="painel lt-detalhe"><button type="button" class="texto lt-volta" data-lt="voltar-lista">← Voltar às vagas</button><div class="lt-vaga-topo"><h2>' + esc(v.titulo) + '</h2><small>' + idVaga(v) + ' · ' + D.areas[v.area] + ' · ' + modelo(v) + (v.situacao === 'congelada' ? ' · Congelada' : v.situacao === 'encerrada' ? ' · Encerrada' : '') + '</small>' + (acoes ? '<div class="lt-botoes">' + acoes + '</div>' : '') + '</div>' + ltSeg('Sobre esta vaga', 'parte', [['cand', 'Candidatos (' + cands.length + ')'], ['sug', 'Sugeridos (' + sug.length + ')'], ['vaga', 'A vaga']], LT.parte) + '<div class="lt-corpo-vaga">' + corpo + '</div></section>';
-    return '<div class="lt-md' + (LT.aberta ? ' aberta' : '') + '">' + lista + detalhe + '</div>' + ltHistorico('vagas');
-  }
-  function ltCalib_base() {
-    var pend = ltPendencias().filter(function (x) { return x.tipo === 'calib'; });
-    var outras = E.candidaturas.filter(function (c) { var p = pessoa(c.pessoa), v = vaga(c.vaga); return p && p.lider === EU && v && v.lider !== EU && LT_ATIVA.indexOf(c.situacao) > -1 && (c.alinhamento === 'sim' || c.liderInformado || c.situacao !== 'enviada') && !(c.situacao === 'alinhamento' && !c.parecer); });
-    return ltAguardandoCalibBloco(pend) + '<section class="painel lt-bloco-g">' + ltTitulo('Seu time em vagas de outros gestores <span class="lt-total">' + outras.length + '</span>', ltAjuda()) + (outras.length ? '<ul class="lt-decs">' + outras.map(function (c, i) { var p = pessoa(c.pessoa), v = vaga(c.vaga); return ltLinha(p, ETAPAS[ETAPA_DE[c.situacao]][0], '<b>' + esc(v.titulo) + '</b> · gestor: ' + nomeLink(v.lider), ltBotao('ver-calib', p.id + ':' + v.id, 'Ver', 'mini', 'Ver candidatura de ' + p.nome), i, 't-calib'); }).join('') + '</ul>' : ltVazio('Ninguém do seu time em outro processo.')) + '</section>' + ltHistorico('vagas');
-  }
-  function ltAguardandoCalibBloco(l) { return '<section class="painel lt-bloco-g">' + ltTitulo('Calibragem: aguardando você <span class="lt-total">' + l.length + '</span>') + '<p class="lt-nota">Antes do resultado, o gestor da vaga conversa com a liderança direta.</p>' + (l.length ? '<ul class="lt-decs">' + l.map(ltLinhaPend).join('') + '</ul>' : ltVazio('Nada pendente.')) + '</section>'; }
 
   /* ---------- Pessoas: só quem responde a você ---------- */
-  function ltPessoas() {
-    var lista = ltDiretos(), cargos = {};
-    lista.forEach(function (p) { var c = pfCargo(p); (cargos[c] = cargos[c] || []).push(p); });
-    var nomes = Object.keys(cargos).sort(function (a, b) { return M.degrau(cargos[b][0].cargo) - M.degrau(cargos[a][0].cargo) || a.localeCompare(b, 'pt-BR'); });
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Quem responde a você <span class="lt-total">' + ltPl(lista.length, 'pessoa', 'pessoas') + '</span>', ltAjuda()) + nomes.map(function (c) {
-      return '<h4 class="lt-cargo">' + esc(c) + ' <span class="lt-total">' + cargos[c].length + '</span></h4><ul class="lt-pessoas">' + cargos[c].map(function (p) {
-        var r = ltInd(p), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; }).length, al = [];
-        if (r.atrasado) al.push(ltChip('PDI atrasado', 'alerta'));
-        if (!p.pdi.length) al.push(ltChip('Sem PDI', 'atencao'));
-        if (ltHorasMes(p).extra >= 300) al.push(ltChip('Muita hora extra', 'alerta'));
-        if (p.proximoPasso) al.push(ltChip('Quer crescer', 'azul', 'Informou o próximo passo'));
-        return '<li class="lt-pessoa">' + ltQuem(p, esc(pfNivel(p) || pfCargo(p))) + '<div class="lt-kpis">' + ltBarra('Competências', r.comp, 'Competências com nota 3 ou mais') + ltBarra('Metas', r.metas, 'Atingimento das metas, pelo peso') + ltBarra('PDI', r.pdi, 'Andamento médio das ações') + '</div><div class="lt-chips">' + al.join('') + '</div><div class="lt-botoes">' + '<span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + ltBola(pend, 'Esperam a sua resposta') + '</span>' + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></li>';
-      }).join('') + '</ul>';
-    }).join('') + '</section>';
-  }
 
   /* ---------- Desenvolvimento ---------- */
-  function ltDonut(ok, baixo, sem, centro) {
-    var n = ok + baixo + sem || 1, a = ok / n * 100, b = a + baixo / n * 100;
-    return '<span class="lt-donut" style="--a:' + a + '%;--b:' + b + '%"' + dica(ok + ' atendem, ' + baixo + ' abaixo do esperado, ' + sem + ' sem avaliação', true) + '><b>' + centro + '</b></span>';
-  }
-  function ltPlanoTela() {
-    var l = ltPlano();
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Seu plano com o time', ltAjuda()) + '<p class="lt-nota">Montado com as notas, o PDI, o ponto e as vagas do seu time, do mais urgente ao menos. Cada ação combina prática, troca e estudo.</p>' + (l.length ? '<div class="lt-planos">' + l.map(ltPlanoCartao).join('') + '</div>' : ltVazio('Nada a fazer agora.')) + '</section>';
-  }
-  function ltComp_base() {
-    var time = ltDiretos(), mapa = {}, soma = { ok: 0, baixo: 0, sem: 0 };
-    time.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { var c = p.competencias[k], m = mapa[k] || (mapa[k] = { ok: [], baixo: [], sem: [] }), t = c.nota < 3 ? 'baixo' : c.origem !== 'avaliada' ? 'sem' : 'ok'; m[t].push(p); soma[t]++; }); });
-    var ks = Object.keys(mapa).filter(function (k) { return mapa[k].baixo.length; }).sort(function (a, b) { return mapa[b].baixo.length - mapa[a].baixo.length; });
-    var total = soma.ok + soma.baixo + soma.sem || 1;
-    return ltAguardando('comp') + '<section class="painel lt-bloco-g">' + ltTitulo('Onde o time precisa evoluir <span class="lt-total">' + ltPl(ks.length, 'competência', 'competências') + '</span>', ltAjuda()) + '<div class="lt-linha lt-resumo-comp">' + ltDonut(soma.ok, soma.baixo, soma.sem, Math.round(soma.ok / total * 100) + '%') + '<div><p>do esperado já confirmado em ' + ltPl(time.length, 'pessoa', 'pessoas') + '</p><ul class="lt-legenda"><li class="ok">Atende</li><li class="baixo">Abaixo do esperado</li><li class="sem">Sem a sua nota</li></ul></div></div>' + ks.map(function (k) {
-      var m = mapa[k];
-      return '<details class="lt-dobra"><summary>' + ltDonut(m.ok.length, m.baixo.length, m.sem.length, m.baixo.length) + '<span><b>' + comp(k) + '</b><small>' + m.baixo.map(function (p) { return ltPrimeiro(p) + ' (' + p.competencias[k].nota + ' de 4)'; }).join(', ') + '</small></span><em>Como evoluir</em></summary>' + ltPassos(k, m.baixo.map(function (p) { return p.id; })) + (D.acoes[k] && m.baixo.some(function (p) { return p.pdi.indexOf(D.acoes[k]) < 0; }) ? '<div class="lt-botoes">' + ltBotao('plano-time', k, 'Propor PDI') + '</div>' : '') + '</details>';
-    }).join('') + '</section>';
-  }
-  function ltDobras(titulo, acoes, linhas, vazio) {
-    return '<section class="painel lt-bloco-g">' + ltTitulo(titulo, acoes) + ltDiretos().map(function (p) {
-      var l = linhas(p), ag = l.filter(function (x) { return x[2]; }).length;
-      return l.length ? '<details class="lt-dobra"' + (ag ? ' open' : '') + '><summary>' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + '</small></span><em>' + ltPl(l.length, 'item', 'itens') + '</em></summary><ul class="lt-ficha">' + l.map(function (x) { return '<li><span>' + x[0] + '</span>' + x[1] + '</li>'; }).join('') + '</ul></details>' : '<div class="lt-dobra vazia">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + vazio + '</small></span>' + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div>';
-    }).join('') + '</section>';
-  }
   function ltBarraItem(t, v) { return t + '<i class="lt-mini-barra"><s style="width:' + Math.min(100, v || 0) + '%"></s></i>'; }
-  function ltPdi_base() {
-    return ltAguardando('pdi') + ltCriadoBloco('Propostas por você, em aberto', ['pdi']) + ltDobras('PDI do time', ltBotao('novo-pdi', '', '+ Nova ação') + ltAjuda(), function (p) {
-      return p.pdi.map(function (t) {
-        var a = dvInfo(p, t), s = dvStatusPdi(a); if (s === 'cancelada') return null;
-        var acc = a.aceite === 'pendente';
-        return [ltBarraItem(esc(t) + '<small>' + ltDm(a.inicio) + ' a ' + ltDm(a.fim) + '</small>', s === 'concluida' ? 100 : a.progresso), ltChip(acc ? 'Aguardando aceite' : s === 'aprovacao' ? 'Aguardando você' : DV_PDI[s], s === 'concluida' ? 'ok' : s === 'atrasada' || s === 'recusada' ? 'alerta' : acc || s === 'aprovacao' ? 'atencao' : 'azul'), acc || s === 'aprovacao' || s === 'atrasada'];
-      }).filter(Boolean);
-    }, 'Sem ações no PDI.');
-  }
-  function ltMetas_base() {
-    return ltAguardando('metas') + ltCriadoBloco('Criadas por você, em aberto', ['meta', 'okr']) + ltDobras('Metas e OKRs do time', ltBotao('nova-meta', '', '+ Nova meta') + ltBotao('novo-okr', '', '+ Atribuir OKR', 'sec mini') + ltAjuda(), function (p) {
-      var m = p.metas.filter(function (x) { return x.status !== 'recusada'; }).map(function (x) { var at = D.atingimento(x), acc = x.aceite === 'pendente'; return [ltBarraItem(esc(x.objetivo) + '<small>Peso ' + x.peso + '% · previsto ' + dvValor(x.previsto, x.unidade) + '</small>', at), ltChip(acc ? 'Aguardando aceite' : x.status === 'aprovacao' ? 'Aguardando você' : at === null ? DV_META[x.status] : at + '%', acc || at === null ? 'atencao' : at >= 80 ? 'ok' : 'alerta'), acc || x.status === 'aprovacao']; });
-      var o = (p.okrs || []).map(function (x) { var y = D.okrEmpresa.filter(function (z) { return z.id === x.id; })[0]; return ['OKR · ' + esc(y.objetivo) + '<small>' + y.krs.map(function (k) { return esc(k[0]); }).join(' · ') + '</small>', ltChip(x.aceite === 'pendente' ? 'Aguardando aceite' : x.status === 'validada' ? 'Validado' : x.status === 'aprovacao' ? 'Aguardando você' : 'Recusado', x.status === 'validada' && x.aceite !== 'pendente' ? 'ok' : 'atencao'), x.status === 'aprovacao']; });
-      return m.concat(o);
-    }, 'Sem metas.');
-  }
   function ltAlvo() {
     var eu_ = eu(), d = M.degrau(eu_.cargo), m = D.vagas.concat(D.vagasFinalizadas).filter(function (v) { return v.area === eu_.area && v.degrau === d; })[0];
     return m || { exigencias: D.exigenciasDe(eu_.area, d, eu_.cargo).map(function (x) { return { competencia: x[0], peso: x[1], nivel: 3 }; }) };
   }
-  function ltSucessao() {
-    var alvo = ltAlvo(), meu = M.degrau(eu().cargo);
-    var l = ltDiretos().filter(function (p) { var g = M.degrau(p.cargo); return g >= meu - 2 && g >= 5; }).map(function (p) { return { p: p, r: M.calcular(p.competencias, p.formacao, alvo) }; }).sort(function (a, b) { return a.r.faixa.ordem - b.r.faixa.ordem || b.r.aderencia - a.r.aderencia; });
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Quem pode ocupar a sua posição de ' + esc(eu().cargo), ltAjuda()) + '<p class="lt-nota">Quem responde a você e está a até dois níveis, do mais ao menos preparado.</p>' + (l.length ? '<div class="lt-grade s">' + l.map(function (x, i) {
-      var f = x.r.itens.filter(function (y) { return !y.atende; });
-      return '<article class="lt-suc" style="--i:' + i + '">' + ltAnel(x.r, true) + '<div><h4>' + (i + 1) + 'º · ' + nomeLink(x.p.id) + '</h4><small>' + esc(pfLinha(x.p)) + '</small>' + ltReq(x.r) + '<p class="lt-porque">' + (f.length ? '<b>Próximo foco:</b> ' + ltItem(f[0]) : 'Atende todos os requisitos.') + '</p><div class="lt-botoes">' + ltBotao('planejar', x.p.id, 'Planejar') + ltBotao('ver-pessoa', x.p.id, 'Ver', 'sec mini', 'Ver ' + x.p.nome) + '</div></div></article>';
-    }).join('') + '</div>' : ltVazio('Ninguém do seu time direto está a até dois níveis da sua posição.')) + '</section>';
-  }
 
   /* ---------- Gestão do tempo ---------- */
-  function ltHorasMes(p, mes) {
-    var m = mes || D.HOJE.slice(0, 7), r = { feito: 0, previsto: 0, extra: 0, banco: 0 };
-    Object.keys(p.pontos || {}).forEach(function (d) { var x = tpDia(p, d); if (x.aberto) return; r.banco += x.saldo; if (d.slice(0, 7) === m) { r.feito += x.feito; r.previsto += x.previsto; if (x.saldo > 0) r.extra += x.saldo; } });
-    return r;
-  }
-  function ltCusto_base(p, min) { return p.salario ? Math.round(p.salario / 220 * 1.5 * min / 60) : 0; }
-  function ltKpi(r, v, x, d) { return '<div class="painel tp-kpi"' + (d ? dica(d, true) : '') + '><small>' + r + '</small><b>' + v + '</b><span>' + x + '</span></div>'; }
-  function ltNav(acao, rotulo) { return '<div class="lt-nav">' + ltBotao(acao, '-1', '‹', 'sec mini', 'Anterior') + '<b>' + rotulo + '</b>' + ltBotao(acao, '1', '›', 'sec mini', 'Próximo') + '</div>'; }
-  function ltAgenda() {
-    var time = ltDiretos(), seg = LT.semana || tpSegunda(D.HOJE), dias = [0, 1, 2, 3, 4].map(function (n) { return D.diaMais(seg, n); });
-    var tot = time.reduce(function (s, p) { var h = ltHorasMes(p); s.extra += h.extra; s.banco += h.banco; s.custo += ltCusto(p, h.extra); return s; }, { extra: 0, banco: 0, custo: 0 });
-    var fora = time.filter(function (p) { return tpAusencia(p, D.HOJE); });
-    var kpis = '<div class="tp-kpis">' + ltKpi('Horas extras no mês', tpHoras(tot.extra), 'do time direto') + ltKpi('Custo estimado das extras', reais(tot.custo), 'no mês', 'Salário ÷ 220 horas, com adicional de 50%. É uma estimativa.') + ltKpi('Banco de horas do time', (tot.banco > 0 ? '+' : '') + tpHoras(tot.banco), 'desde outubro') + ltKpi('Fora hoje', fora.length, fora.map(ltPrimeiro).join(', ') || 'time completo') + '</div>';
-    var cel = function (p, d) {
-      var a = tpAusencia(p, d), x = tpDia(p, d), c = '', t = '', tip = '';
-      if (a) { c = 'aus' + (a.status !== 'aprovada' ? ' pend' : ''); t = a.tipo === 'ferias' ? 'Férias' : 'Ausente'; tip = TP_TIPOS[a.tipo] + ' · ' + TP_STATUS[a.status]; }
-      else if (D.feriados[d]) { c = 'fer'; t = 'Feriado'; tip = D.feriados[d]; }
-      else if (x.marcas) { c = x.aberto ? '' : x.saldo > 0 ? 'ext' : x.saldo < 0 ? 'fal' : 'ok'; t = x.aberto ? 'Em aberto' : tpHoras(x.feito); tip = x.marcas.filter(Boolean).join(' · ') + (x.saldo ? ' · saldo ' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) : ''); }
-      else { t = '–'; tip = d > D.HOJE ? 'Previsto: 8 horas' : 'Sem marcação'; }
-      return '<td class="' + c + '"' + dica(tip, true) + '>' + t + '</td>';
-    };
-    return kpis + '<section class="painel lt-bloco-g">' + ltTitulo('Semana do time', ltNav('semana', ltDm(dias[0]) + ' a ' + ltDm(dias[4])) + ltAjuda()) + '<div class="lt-rola"><table class="lt-agenda"><thead><tr><th>Pessoa</th>' + dias.map(function (d) { return '<th' + (d === D.HOJE ? ' class="hoje"' : '') + '>' + TP_DIAS[D.diaSemana(d)] + ' ' + d.slice(8) + '</th>'; }).join('') + '<th>Extra no mês</th></tr></thead><tbody>' + time.map(function (p) {
-      var h = ltHorasMes(p);
-      return '<tr><th scope="row"><button type="button" class="texto" data-lt="ir-pessoa" data-id="' + p.id + '">' + esc(p.nome) + '</button></th>' + dias.map(function (d) { return cel(p, d); }).join('') + '<td class="' + (h.extra >= 300 ? 'muito' : '') + '"' + dica('Custo estimado: ' + reais(ltCusto(p, h.extra)), true) + '>' + tpHoras(h.extra) + '</td></tr>';
-    }).join('') + '</tbody></table></div><ul class="lt-legenda ag"><li class="ok">Jornada cumprida</li><li class="baixo">Hora extra</li><li class="fal">Horas a menos</li><li class="aus">Ausência</li><li class="fer">Feriado</li><li class="muito">5h ou mais de extra no mês</li><li class="sem">Sem marcação</li></ul></section>';
-  }
-  function ltPorPessoa() {
-    var time = ltDiretos(); if (!time.some(function (p) { return p.id === LT.quem; })) LT.quem = time[0].id;
-    var p = pessoa(LT.quem), cm = LT.mes || D.HOJE.slice(0, 7), h = ltHorasMes(p, cm), f = tpFerias(p), primeiro = cm + '-01', d = D.diaMais(primeiro, -D.diaSemana(primeiro)), cel = '', excesso = [];
-    for (var n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
-      if (n === 35 && d.slice(0, 7) !== cm) break;
-      var a = tpAusencia(p, d), x = tpDia(p, d), dentro = d.slice(0, 7) === cm;
-      var cls = !dentro ? 'fora' : a ? a.tipo + (a.status !== 'aprovada' ? ' pendente' : '') + ' ausente' : D.feriados[d] ? 'feriado' : x.saldo > 0 ? 'extra' : x.saldo < 0 ? 'falta' : x.marcas ? 'ok' : '';
-      var tip = a ? TP_TIPOS[a.tipo] + ' · ' + TP_STATUS[a.status] : D.feriados[d] || (x.marcas ? x.marcas.filter(Boolean).join(' · ') + (x.saldo ? ' · ' + (x.saldo > 0 ? '+' : '') + tpHoras(x.saldo) : '') : 'Sem marcação');
-      if (dentro && x.saldo > 30) excesso.push([d, x]);
-      cel += '<button type="button" class="' + cls + (d === D.HOJE ? ' hoje' : '') + '"' + dica(tip, true) + ' data-lt="nada" data-id="">' + Number(d.slice(8)) + '</button>';
-    }
-    var quem = '<div class="lt-gentes" role="group" aria-label="Pessoa">' + time.map(function (q) { return '<button type="button" data-lt="quem" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '">' + avatar(q) + '<span>' + esc(ltPrimeiro(q)) + '</span></button>'; }).join('') + '</div>';
-    return quem + '<div class="tp-kpis">' + ltKpi('Trabalhadas no mês', tpHoras(h.feito), 'de ' + tpHoras(h.previsto) + ' previstas') + ltKpi('Horas extras no mês', tpHoras(h.extra), reais(ltCusto(p, h.extra)) + ' estimados', 'Salário ÷ 220 horas, com adicional de 50%.') + ltKpi('Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco), 'desde outubro') + ltKpi('Férias disponíveis', f.saldo + ' dias', f.saldo ? 'usar até ' + data(f.vence) : 'novo período a adquirir') + '</div>' +
-      '<div class="lt-duas"><section class="painel pf-bloco tp-mes">' + ltTitulo(esc(p.nome), ltNav('mes', TP_MESES[Number(cm.slice(5)) - 1] + ' ' + cm.slice(0, 4))) + '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + cel + '</div><ul class="lt-legenda ag"><li class="ok">Cumprida</li><li class="baixo">Hora extra</li><li class="fal">Horas a menos</li><li class="aus">Ausência</li><li class="fer">Feriado</li></ul></section><section class="painel lt-coluna">' + ltTitulo('Dias com mais de 30 min extras <span class="lt-total">' + excesso.length + '</span>') + (excesso.length ? '<ul class="lt-ficha">' + excesso.slice(-8).reverse().map(function (e) { return '<li><span>' + data(e[0]) + '<small>' + e[1].marcas.filter(Boolean).join(' · ') + '</small></span>' + ltChip('+' + tpHoras(e[1].saldo), 'atencao') + '</li>'; }).join('') + '</ul>' : ltVazio('Nenhum no período.')) + '</section></div>';
-  }
-  function ltPedidos() {
-    var fora = [];
-    ltDiretos().forEach(function (p) { (p.solicitacoes || []).forEach(function (s) { if (s.tipo !== 'ajuste' && s.status === 'aprovada' && s.fim >= D.HOJE) fora.push({ p: p, s: s }); }); });
-    fora.sort(function (a, b) { return a.s.inicio < b.s.inicio ? -1 : 1; });
-    return (ltAguardando('tempo') || '<section class="painel lt-bloco-g">' + ltTitulo('Aguardando você') + ltVazio('Nada pendente.') + '</section>') + '<section class="painel lt-bloco-g">' + ltTitulo('Ausências aprovadas à frente <span class="lt-total">' + fora.length + '</span>', ltAjuda()) + (fora.length ? '<ul class="lt-decs">' + fora.map(function (x, i) { return ltLinha(x.p, TP_TIPOS[x.s.tipo], ltDm(x.s.inicio) + ' a ' + ltDm(x.s.fim), ltBotao('ir-pessoa', x.p.id, 'Ver a agenda', 'sec mini'), i, 't-aus'); }).join('') + '</ul>' : ltVazio('Nenhuma.')) + '</section>' + ltHistorico('tempo');
-  }
 
   /* ---------- "Ver": o resumo para decidir ---------- */
   function ltX() { return '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>'; }
@@ -4080,24 +3833,6 @@
       ltBloco('Pontos fortes', '<div class="lt-chips">' + (ok.map(function (i) { return ltChip(ltItem(i), 'ok'); }).join('') || 'Nenhum ainda.') + '</div>') +
       ltBloco('A desenvolver', '<div class="lt-chips">' + (f.map(function (i) { return ltChip(ltItem(i), 'atencao'); }).join('') || 'Nada.') + '</div>');
   }
-  function ltVer_base(k) {
-    var x = ltAchar(k); if (!x) return;
-    var p = x.p, corpo = ltPessoaDl(p), destino = 'pessoa:' + p.id + ':' + x.a;
-    if (x.tipo === 'cand' || x.tipo === 'calib') { corpo += ltResumoCand(p, x.v) + (p.lider === EU ? ltAros(p) + ltPasso(p) : ''); destino = 'cand:' + p.id + ':' + x.v.id; }
-    else if (x.tipo === 'comp') corpo += ltAros(p) + ltBloco('Sem a sua nota', '<div class="lt-chips">' + ltSemNota(p).map(function (c) { return ltChip(comp(c) + ' · auto ' + p.competencias[c].nota, 'azul'); }).join('') + '</div>');
-    else if (x.tipo === 'pdi') { var c = x.d.competencia || competenciaDe(x.t); corpo += ltBloco('A ação pedida', '<p><b>' + esc(x.t) + '</b></p>' + ltDl([['Competência', c ? comp(c) : ''], ['Nota hoje', c && p.competencias[c] ? p.competencias[c].nota + ' de 4' : ''], ['Período', ltDm(x.d.inicio) + ' a ' + ltDm(x.d.fim)]])) + (c ? ltBloco('Como apoiar', ltPassos(c, [p.id])) : '') + ltAros(p); }
-    else if (x.tipo === 'meta') corpo += ltBloco('A meta proposta', '<p><b>' + esc(x.m.objetivo) + '</b></p>' + ltDl([['Indicador', esc(x.m.indicador || '')], ['Previsto', dvValor(x.m.previsto, x.m.unidade)], ['Peso', x.m.peso + '%'], ['Soma com as demais', p.metas.filter(function (m) { return m.status !== 'recusada'; }).reduce(function (s, m) { return s + m.peso; }, 0) + '%']])) + ltAros(p);
-    else if (x.tipo === 'okr') corpo += ltBloco('O OKR pedido', '<p><b>' + esc(x.o.objetivo) + '</b></p><ul class="lt-ficha">' + x.o.krs.map(function (kr) { return '<li><span>' + esc(kr[0]) + '</span>' + ltChip(dvValor(kr[1], kr[2]), 'azul') + '</li>'; }).join('') + '</ul>') + ltAros(p);
-    else {
-      var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
-      if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; corpo += ltBloco('Ajuste pedido em ' + data(s.inicio), ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
-      else {
-        var junto = ltDiretos().filter(function (q) { return q.id !== p.id && (q.solicitacoes || []).some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); }), f = tpFerias(p), h = ltHorasMes(p);
-        corpo += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (q) { return esc(q.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias', f.saldo + ' dias'], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)]]));
-      }
-    }
-    ltJanela(p, ltRotulo(x) + ' aguardando você', corpo, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
-  }
   function ltVerCriado_base(n) {
     var c = E.ltCriados[Number(n)], p = pessoa(c.p), s = ltSituacao(c) || ['Encerrado', ''];
     var destino = c.tipo === 'convite' || c.tipo === 'entrevista' ? 'cand:' + p.id + ':' + c.ref : 'pessoa:' + p.id + ':' + (c.tipo === 'pdi' ? 'pdi' : 'metas');
@@ -4106,51 +3841,8 @@
     var acoes = !motivo ? '' : (c.tipo === 'entrevista' ? ltBotao('agendar', p.id + ':' + c.ref, 'Marcar outro horário') : ltBotao('criar', p.id, 'Propor outra')) + ltBotao('arquivar', n, 'Arquivar', 'sec mini');
     ltJanela(p, LT_NOME[c.tipo] + ' que você criou', ltPessoaDl(p) + ltBloco('Situação', '<p>' + ltCriadoTexto(c) + '</p><div class="lt-chips">' + ltChip(s[0], s[1]) + '<small>desde ' + data(c.q) + '</small></div>') + recusa + extra, acoes + ltBotao('detalhar', destino, 'Detalhar', motivo ? 'sec mini' : 'mini'));
   }
-  function ltVerPessoa_base(id) {
-    var p = pessoa(id), falta = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; });
-    var pend = ltPendencias().filter(function (x) { return x.p.id === id; });
-    ltJanela(p, esc(pfLinha(p)), ltPessoaDl(p) + ltAros(p) + ltPasso(p) + (pend.length ? ltBloco('Aguardando você', '<ul class="lt-ficha">' + pend.map(function (x) { return '<li><span><b>' + ltRotulo(x) + '</b><small>' + ltOque(x) + '</small></span>' + ltBotao('ver', ltChave(x), 'Ver', 'sec mini') + '</li>'; }).join('') + '</ul>') : '') +
-      (falta.length ? ltBloco('Comece por ' + comp(falta[0]) + ' · nota ' + p.competencias[falta[0]].nota + ' de 4', ltPassos(falta[0], [id])) : ''), ltBotao('criar', id, '+ Criar') + ltBotao('detalhar', 'pessoa:' + id + ':', 'Detalhar', 'sec mini'));
-  }
 
   /* ---------- "Detalhar": a tela completa, com volta ---------- */
-  function ltPerfilCompleto(p) {
-    var bloco = function (t, l) { return l.length ? '<h4>' + t + '</h4><ul class="lt-ficha">' + l.join('') + '</ul>' : ''; };
-    return bloco('Experiência', (p.historico || []).map(function (h) { return '<li><span>' + esc(h[0]) + '<small>desde ' + data(h[1]) + (h[2] ? ' até ' + data(h[2]) : '') + '</small></span></li>'; })) +
-      bloco('Formação', (p.formacao || []).map(function (f) { return '<li><span>' + esc(f[0]) + '<small>' + esc(f[1] || '') + (f[2] ? ' · ' + f[2] : '') + '</small></span></li>'; })) +
-      bloco('Certificações', (p.certificacoes || []).map(function (c) { return '<li><span>' + esc(typeof c === 'string' ? D.certificacoes && D.certificacoes[c] || c : c[0]) + '</span></li>'; })) +
-      bloco('Idiomas', (p.idiomas || []).map(function (c) { return '<li><span>' + esc(c[0]) + '</span>' + ltChip(esc(c[1]), 'azul') + '</li>'; }));
-  }
-  function ltCompTabela(p, itens) {
-    return '<table class="lt-tabela"><thead><tr><th>' + (itens ? 'Requisito da vaga' : 'Competência') + '</th><th>' + (itens ? 'Peso' : 'Nota') + '</th><th>' + (itens ? 'Nota' : 'Avaliado por') + '</th><th>Situação</th></tr></thead><tbody>' + (itens ? itens.map(function (i) { return '<tr><td>' + ltItem(i) + '</td><td>' + Math.round(i.parte * 100) + '%</td><td>' + (i.formacao ? (i.curso ? esc(i.curso) : '–') : i.semAvaliacao ? '–' : i.nota + ' de 4') + '</td><td class="' + (i.atende ? 'ok' : 'falta') + '">' + (i.atende ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('') : Object.keys(p.competencias).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }).map(function (k) { var c = p.competencias[k]; return '<tr><td>' + comp(k) + '</td><td>' + c.nota + ' de 4</td><td>' + (c.origem === 'avaliada' ? 'Liderança' : 'Autoavaliação') + '</td><td class="' + (c.nota >= 3 ? 'ok' : 'falta') + '">' + (c.nota >= 3 ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('')) + '</tbody></table>';
-  }
-  function ltDetalhada_base() {
-    var d = LT.det, p = pessoa(d[1]);
-    var voltar = '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button>';
-    if (d[0] === 'cand') {
-      var v = vaga(d[2]), c = ltCand(p.id, v.id), r = M.avaliar(p, v), ac = '';
-      if (c && v.lider === EU && LT_ATIVA.indexOf(c.situacao) > -1) ac = c.situacao === 'enviada' || c.situacao === 'analise' ? ltBotao('agendar', p.id + ':' + v.id, 'Entrevistar') : ltBotao('resultado', p.id + ':' + v.id, 'Resultado');
-      else if (c && c.situacao === 'alinhamento' && !c.parecer) ac = ltBotao('calib', p.id + ':' + v.id, 'Já conversamos');
-      else if (!c && v.lider === EU && v.situacao === 'aberta' && !E.convites.some(function (k) { return k.pessoa === p.id && k.vaga === v.id; })) ac = ltBotao('convidar', p.id + ':' + v.id, 'Convidar');
-      return voltar + '<section class="painel lt-bloco-g"><div class="lt-nota-vaga">' + ltAnel(r, true) + '<div><h2>' + esc(p.nome) + ' · ' + esc(v.titulo) + '</h2><div class="lt-linha">' + ltFaixa(r) + (c ? ltChip(ETAPAS[ETAPA_DE[c.situacao]] ? ETAPAS[ETAPA_DE[c.situacao]][0] : c.situacao, 'azul') : ltChip('Sugerida', 'azul')) + (c && c.entrevista ? ltChip('Entrevista ' + ltDm(c.entrevista.data) + ' ' + c.entrevista.hora, 'atencao') : '') + '</div></div></div>' + (ac ? '<div class="lt-botoes">' + ac + '</div>' : '') + '</section><div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('A pessoa') + ltPessoaDl(p) + '<h4>Frente à vaga</h4>' + ltCompTabela(p, r.itens) + (p.sobre ? '<h4>Sobre</h4><p>' + esc(p.sobre) + '</p>' : '') + ltPerfilCompleto(p) + (p.lider === EU ? ltPasso(p) : '') + '</section><section class="painel lt-coluna">' + ltTitulo('A vaga') + '<small>' + idVaga(v) + '</small>' + ltFichaVaga(v) + '</section></div>';
-    }
-    if (d[0] === 'tempo') {
-      var s = p.solicitacoes[Number(d[2])], ajuste = s.tipo === 'ajuste', aberto = s.status === 'lider';
-      var nomeS = ajuste ? 'Ajuste de ponto' : TP_TIPOS[s.tipo], antes = ajuste ? tpDia(p, s.inicio).marcas : null;
-      var dias = []; for (var q = s.inicio; q <= s.fim && dias.length < 45; q = D.diaMais(q, 1)) if (D.diaUtil(q)) dias.push(q);
-      var fora = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); });
-      var hm = ltHorasMes(p), fe = tpFerias(p);
-      var cabeca = '<section class="painel lt-bloco-g">' + ltQuem(p) + '<h2>' + nomeS + ' · ' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) : '') + '</h2>' + ltChip(aberto ? 'Aguardando você' : s.status === 'aprovada' ? 'Aprovada' : 'Recusada', aberto ? 'atencao' : s.status === 'aprovada' ? 'ok' : 'alerta') + (aberto ? '<div class="lt-botoes">' + ltBotao('aus-ok', p.id + ':' + d[2], 'Aprovar') + ltBotao('aus-nao', p.id + ':' + d[2], 'Recusar', 'sec mini') + '</div>' : '') + '</section>';
-      var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Saldo de férias depois deste pedido', fe.saldo + ' dias'], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
-      var time = ajuste || !dias.length ? '' : '<section class="painel lt-coluna">' + ltTitulo('Time no mesmo período') + (fora.length ? '<ul class="lt-ficha">' + fora.map(function (o) { var y = o.solicitacoes.filter(function (z) { return z.tipo !== 'ajuste' && z.status !== 'recusada' && z.inicio <= s.fim && z.fim >= s.inicio; })[0]; return '<li><span>' + esc(o.nome) + '<small>' + ltDm(y.inicio) + ' a ' + ltDm(y.fim) + '</small></span>' + ltChip(TP_TIPOS[y.tipo], 'azul') + '</li>'; }).join('') + '</ul>' : ltVazio('Ninguém mais fora.')) + '</section>';
-      return voltar + cabeca + '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('O pedido') + pedido + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver o mês da pessoa', 'sec mini') + '</div></section>' + time + '</div>';
-    }
-    var pdi = p.pdi.map(function (t) { var a = dvInfo(p, t), s = dvStatusPdi(a); return '<li><span>' + ltBarraItem(esc(t) + '<small>' + ltDm(a.inicio) + ' a ' + ltDm(a.fim) + ' · ' + (a.progresso || 0) + '%</small>', a.progresso) + '</span>' + ltChip(a.aceite === 'pendente' ? 'Aguardando aceite' : s === 'aprovacao' ? 'Aguardando você' : DV_PDI[s], s === 'concluida' ? 'ok' : s === 'atrasada' ? 'alerta' : 'azul') + '</li>'; }).join('');
-    var metas = p.metas.map(function (m) { var at = D.atingimento(m); return '<li><span>' + ltBarraItem(esc(m.objetivo) + '<small>Peso ' + m.peso + '% · previsto ' + dvValor(m.previsto, m.unidade) + '</small>', at) + '</span>' + ltChip(m.aceite === 'pendente' ? 'Aguardando aceite' : m.status === 'aprovacao' ? 'Aguardando você' : at === null ? DV_META[m.status] : at + '%', at === null ? 'atencao' : at >= 80 ? 'ok' : 'alerta') + '</li>'; }).join('') + (p.okrs || []).map(function (x) { var y = D.okrEmpresa.filter(function (z) { return z.id === x.id; })[0]; return '<li><span>OKR · ' + esc(y.objetivo) + '</span>' + ltChip(x.aceite === 'pendente' ? 'Aguardando aceite' : x.status === 'validada' ? 'Validado' : 'Em análise', 'azul') + '</li>'; }).join('');
-    var h = ltHorasMes(p), f = tpFerias(p), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; });
-    return voltar + '<section class="painel lt-bloco-g">' + ltQuem(p) + ltPessoaDl(p) + ltAros(p) + '<div class="lt-botoes">' + ltBotao('criar', p.id, '+ Criar') + (ltSemNota(p).length ? ltBotao('avaliar', p.id, 'Avaliar', 'sec mini') : '') + '</div></section>' + (pend.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Aguardando você <span class="lt-total">' + pend.length + '</span>') + '<ul class="lt-decs duas">' + pend.map(ltLinhaPend).join('') + '</ul></section>' : '') +
-      '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('Competências') + ltCompTabela(p) + ltPasso(p) + ltPerfilCompleto(p) + '</section><section class="painel lt-coluna">' + ltTitulo('PDI') + (pdi ? '<ul class="lt-ficha">' + pdi + '</ul>' : ltVazio('Sem ações.')) + '<h4>Metas e OKRs</h4>' + (metas ? '<ul class="lt-ficha">' + metas + '</ul>' : ltVazio('Sem metas.')) + '<h4>Tempo</h4>' + ltDl([['Extras no mês', tpHoras(h.extra)], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', f.saldo + ' dias']]) + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver a agenda', 'sec mini') + '</div></section></div>';
-  }
 
   /* ---------- tela ---------- */
   // cada bloco de competências pendente conta um; o número da aba é a soma dos blocos
@@ -4163,20 +3855,6 @@
     if (aba === 'tempo') return l.filter(function (x) { return x.a === 'tempo' && (!sub || sub === 'pedidos'); }).length;
     return 0;
   }
-  function telaTime_base() {
-    if (!temTime()) { location.hash = 'c-inicio'; return; }
-    var aba = PF.time || 'resumo';
-    var abas = '<div class="seg pf-abas" role="group" aria-label="Seções">' + LT_ABAS.map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="time:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span>' + ltBola(ltQtd(a[0])) + '</button>'; }).join('') + '</div>';
-    if (LT.det && LT.det.aba !== aba) LT.det = null;
-    var corpo;
-    if (LT.det) corpo = ltDetalhada();
-    else {
-      var sub = LT_SUBS[aba] ? ltSeg(aba, 'sub', LT_SUBS[aba].map(function (x) { return [x[0], x[1], ltQtd(aba, x[0])]; }), LT.sub[aba]) : '';
-      var s = LT.sub[aba];
-      corpo = sub + (aba === 'vagas' ? (s === 'calib' ? ltCalib() : ltSuas()) : aba === 'pessoas' ? ltPessoas() : aba === 'dev' ? (s === 'comp' ? ltComp() : s === 'pdi' ? ltPdi() : s === 'metas' ? ltMetas() : s === 'suc' ? ltSucessao() : ltPlanoTela()) : aba === 'tempo' ? (s === 'pessoa' ? ltPorPessoa() : s === 'pedidos' ? ltPedidos() : ltAgenda()) : ltResumo());
-    }
-    moldura('c-time', '<div class="pf-pagina lt-pagina"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Meu time</h1>' + ltBotao('criar', '', '+ Criar') + '</div>' + abas + corpo + '</div>');
-  }
   function ltIr_base(aba, sub) { PF.time = aba; if (sub) LT.sub[aba] = sub; LT.det = null; LT.aberta = false; if (location.hash !== '#c-time') location.hash = 'c-time'; else desenhar(); window.scrollTo(0, 0); }
 
   /* ---------- bolinhas de pendência nos menus, nas duas visões ---------- */
@@ -4187,21 +3865,6 @@
     (p.okrs || []).forEach(function (o) { if (o.aceite === 'pendente') l.push({ tipo: 'okr', ref: o.id, t: 'OKR', d: D.okrEmpresa.filter(function (y) { return y.id === o.id; })[0].objetivo }); });
     E.candidaturas.forEach(function (c) { if (c.pessoa === p.id && c.entrevista && !c.entrevista.confirmada && !c.entrevista.recusada && c.situacao === 'entrevista') l.push({ tipo: 'entrevista', ref: c.vaga, t: 'Entrevista em ' + ltDm(c.entrevista.data) + ' às ' + c.entrevista.hora, d: vaga(c.vaga).titulo }); });
     return l;
-  }
-  function ltContagemMenu_base() {
-    var n = {}, soma = function (r, q) { n[r] = (n[r] || 0) + (q || 1); };
-    snPendencias().forEach(function (x) { soma(x.tipo === 'cand' ? 'c-inicio' : /^convite/.test(x.id) ? 'c-vagas' : /perfil/.test(x.id) ? 'c-perfil' : 'c-dev'); });
-    ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
-    if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
-    return n;
-  }
-  function ltBolas_base() {
-    var n = ltContagemMenu();
-    app.querySelectorAll('.gaveta a[href^="#c-"], .abas-baixo a[href^="#c-"]').forEach(function (a) { var q = n[a.getAttribute('href').slice(1)]; if (q) a.insertAdjacentHTML('beforeend', ltBola(q)); });
-    // abas do colaborador que mostravam "(n)" passam a mostrar a mesma bolinha
-    app.querySelectorAll('.pf-filtros button[data-id="aprovacao"] em').forEach(function (e) { if (Number(e.textContent)) { e.parentNode.insertAdjacentHTML('beforeend', ltBola(Number(e.textContent))); e.remove(); } });
-    var prop = ltPropostas(eu()), marcos = snPendencias().map(function (x) { return x.id; });
-    app.querySelectorAll('[data-acao="pf-aba"][data-id^="dev:"]').forEach(function (b) { var k = b.getAttribute('data-id').split(':')[1], q = prop.filter(function (x) { return k === 'pdi' ? x.tipo === 'pdi' : k === 'metas' && (x.tipo === 'meta' || x.tipo === 'okr'); }).length + ({ passos: ['passo'], comp: ['auto'], pdi: ['plano', 'prazo'], metas: ['metas'] }[k] || []).filter(function (m) { return marcos.indexOf('marco:' + m) > -1; }).length; if (q) b.insertAdjacentHTML('beforeend', ltBola(q)); });
   }
   // "moldura": a anterior e, em ordem, os passos acrescentados
   function moldura_meu(atual, corpo, semMenu) {
@@ -4219,11 +3882,6 @@
       if (alvo && alvo.nextElementSibling && /Líder direto/.test(alvo.nextElementSibling.textContent) && alvo.nextElementSibling.textContent.length < 200) alvo = alvo.nextElementSibling;
       if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
     }
-    if (rota === 'c-dev' && PF.dev === 'comp') {
-      var p = eu(), falta = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; }).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; });
-      var onde = pag.querySelector('.pf-abas');
-      if (falta.length && onde) onde.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g">' + ltTitulo('Como evoluir <span class="lt-total">' + ltPl(falta.length, 'competência', 'competências') + ' abaixo</span>') + falta.map(function (k, i) { var ja = p.pdi.indexOf(D.acoes[k]) > -1; return '<details class="lt-dobra"' + (i ? '' : ' open') + '><summary><span><b>' + comp(k) + '</b><small>Hoje ' + p.competencias[k].nota + ' de 4 · esperado 3</small></span><em>' + (ja ? 'Já no PDI' : 'Ver como') + '</em></summary>' + ltPassos(k, [p.id]) + (D.acoes[k] && !ja ? '<div class="lt-botoes"><button type="button" class="mini" data-acao="pdi" data-id="' + k + '">Adicionar ao PDI</button></div>' : '') + '</details>'; }).join('') + '</section>');
-    }
   }
   function lidInicio() {
     var ola = app.querySelector('main .ola');
@@ -4235,16 +3893,6 @@
   function lidSino_base(l) { if (!temTime()) return; var n = ltPendencias().length; if (n) l.push({ id: 'time', ic: 'seguir', t: 'Seu time aguarda você', d: ltPl(n, 'decisão', 'decisões'), acao: 'Abrir Meu time', tipo: 'time', urgente: false }); }
 
   /* ---------- avaliar, planejar, comparar, agendar ---------- */
-  function ltAvaliar_base(id) {
-    var p = pessoa(id);
-    if (!LT.av || LT.av.id !== id || !janela.querySelector('.lt-avaliar')) LT.av = { id: id, ks: ltSemNota(p) };
-    var r = janela.querySelector('.lt-corpo'), topo = r ? r.scrollTop : 0, todas = Object.keys(p.competencias).length;
-    ltJanela(p, 'Avaliar competências · ' + (todas - ltSemNota(p).length) + ' de ' + todas, '<p class="pequeno">1 Distante · 2 Parcial · 3 Atende · 4 Supera</p><ul class="lt-avaliar">' + LT.av.ks.map(function (k) {
-      var c = p.competencias[k], auto = c.origem === 'avaliada' ? c.auto : c.nota;
-      return '<li><div><b>' + comp(k) + '</b><small>Autoavaliação: ' + (auto || '–') + '</small></div><div class="vv-notas">' + [1, 2, 3, 4].map(function (n) { var on = c.origem === 'avaliada' && c.nota === n; return '<button type="button" class="sec' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-lt="nota" data-id="' + id + ':' + k + ':' + n + '" aria-label="' + comp(k) + ': nota ' + n + '">' + n + '</button>'; }).join('') + '</div></li>';
-    }).join('') + '</ul>', ltBotao('fim-avaliar', '', 'Concluir'));
-    janela.querySelector('.lt-corpo').scrollTop = topo;
-  }
   function ltPlanejar(id) {
     var p = pessoa(id), r = M.calcular(p.competencias, p.formacao, ltAlvo()), f = r.itens.filter(function (i) { return !i.atende; });
     ltJanela(p, 'Plano para ' + esc(eu().cargo), ltReq(r) + (f.length ? f.map(function (i) {
@@ -4252,22 +3900,6 @@
       var k = i.competencia, t = D.acoes[k], ja = p.pdi.indexOf(t) > -1;
       return ltBloco(comp(k) + (p.competencias[k] ? ' · hoje ' + p.competencias[k].nota + ' de 4' : ''), ltPassos(k, [id]) + (ja ? ltChip('✓ No PDI', 'ok') : t ? ltBotao('plano', id + ':' + k, 'Propor no PDI', 'sec mini') : ''));
     }).join('') : ltVazio('Atende todos os requisitos.')));
-  }
-  function ltComparar(id) {
-    var v = vaga(id), cs = ltCandidatos(v).map(function (c) { var p = pessoa(c.pessoa); return { p: p, r: M.avaliar(p, v) }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia; });
-    ltJanela(null, 'Comparar candidatos', '<p class="pequeno">' + esc(v.titulo) + '</p><table class="lt-comparar"><thead><tr><th>Requisito</th>' + cs.map(function (x) { return '<th>' + ltAnel(x.r) + '<span>' + nomeLink(x.p.id) + '</span></th>'; }).join('') + '</tr></thead><tbody>' + cs[0].r.itens.map(function (it, n) {
-      return '<tr><th scope="row">' + ltItem(it) + '</th>' + cs.map(function (x) { var i = x.r.itens[n]; return '<td class="' + (i.atende ? 'ok' : 'falta') + '">' + (i.atende ? '✓ Atende' : '! Falta') + '</td>'; }).join('') + '</tr>';
-    }).join('') + '</tbody></table>', '', true);
-  }
-  function ltDiasEntrevista() { var l = [], d = D.HOJE; while (l.length < 10) { d = D.diaMais(d, 1); if (D.diaUtil(d)) l.push(d); } return l; }
-  function ltAgendar_base(p, v) {
-    var e = LT.ent && LT.ent.p === p.id && LT.ent.v === v.id ? LT.ent : (LT.ent = { p: p.id, v: v.id, d: '', h: '' });
-    var cal = '<div class="lt-cal-ent">' + ltDiasEntrevista().map(function (d) {
-      var fora = tpAusencia(p, d) || tpAusencia(eu(), d), porque = tpAusencia(p, d) ? ltPrimeiro(p) + ' ausente' : 'você ausente';
-      return '<button type="button" data-lt="ent-dia" data-id="' + d + '" aria-pressed="' + (e.d === d) + '"' + (fora ? ' disabled' + dica(porque, true) : '') + '><small>' + TP_DIAS[D.diaSemana(d)] + '</small><b>' + d.slice(8) + '</b><small>' + LT_MES[Number(d.slice(5, 7)) - 1] + '</small></button>';
-    }).join('') + '</div>';
-    var horas = e.d ? '<h4>Horário</h4><div class="lt-horas">' + ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'].map(function (h) { return '<button type="button" data-lt="ent-hora" data-id="' + h.replace(':', 'h') + '" aria-pressed="' + (e.h === h) + '">' + h + '</button>'; }).join('') + '</div>' : '<p class="pequeno">Escolha o dia para ver os horários.</p>';
-    ltJanela(p, 'Marcar entrevista · ' + esc(v.titulo), cal + horas, '<button type="button" data-lt="ent-ok" data-id=""' + (e.d && e.h ? '' : ' disabled') + '>Marcar entrevista</button>');
   }
 
   /* ---------- criar ---------- */
@@ -4345,51 +3977,37 @@
     dialogo({ titulo: o.titulo, icone: o.icone || 'olho', tom: o.perigo ? 'saida' : '', intro: o.intro, pontos: [['sino', 'Depois de confirmar', o.depois]],
       corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
   }
-  function ltFeito_base(p, o, r) { E.ltFeitas.unshift({ p: p ? p.id : '', o: o, r: r, q: D.HOJE, m: LT.motivo || '', a: LT.area }); LT.motivo = ''; }
   function ltFim(msg) { fecharJanela(); salvar(); desenhar(); avisar(msg); }
   function ltProporPdi(q, t, k, ini, fim) { q.pdi.push(t); q.pdiInfo = q.pdiInfo || {}; q.pdiInfo[t] = { status: 'andamento', aceite: 'pendente', inicio: ini || D.HOJE, fim: fim || '2027-06-30', progresso: 0, competencia: k, hist: [] }; ltRegistrar('pdi', q.id, t); }
   function ltExecutar_base(acao, x, p, bruto) {
     var nome = p ? ltPrimeiro(p) : '', i = x[1];
     if (/^(aus|pdi|meta|okr)-(ok|nao)$/.test(acao)) LT.area = { aus: 'tempo', pdi: 'pdi', meta: 'metas', okr: 'metas' }[acao.split('-')[0]];
     else if (/^(ent-ok|convidar|calib|aprovar-cand|reprovar-cand|congelar|encerrar|reabrir)$/.test(acao)) LT.area = 'vagas';
-    if (acao === 'nada') return;
     if (acao === 'abrir') return /comp|pdi|metas|plano/.test(x[0]) ? ltIr('dev', x[0]) : x[0] === 'tempo' ? ltIr('tempo', 'pedidos') : ltIr('vagas', ltQtd('vagas', 'suas') || !ltQtd('vagas', 'calib') ? 'suas' : 'calib');
     if (acao === 'sub') { LT.sub[PF.time] = x[0]; desenhar(); return; }
     if (acao === 'tudo') { LT.tudo[x[0]] = !LT.tudo[x[0]]; desenhar(); return; }
     if (acao === 'vaga') { LT.vaga = x[0]; LT.aberta = true; LT.parte = 'cand'; desenhar(); window.scrollTo(0, 0); return; }
-    if (acao === 'voltar-lista') { LT.aberta = false; desenhar(); return; }
     if (acao === 'parte') { LT.parte = x[0]; desenhar(); return; }
-    if (acao === 'ir-vaga') { LT.vaga = x[0]; LT.parte = 'sug'; ltIr('vagas', 'suas'); LT.aberta = true; desenhar(); return; }
     if (acao === 'ir-pessoa') { fecharJanela(); LT.quem = x[0]; return ltIr('tempo', 'pessoa'); }
     if (acao === 'quem') { LT.quem = x[0]; desenhar(); return; }
     if (acao === 'semana') { LT.semana = D.diaMais(LT.semana || tpSegunda(D.HOJE), Number(x[0]) * 7); desenhar(); return; }
     if (acao === 'mes') { var m0 = new Date((LT.mes || D.HOJE.slice(0, 7)) + '-15T12:00:00Z'); m0.setUTCMonth(m0.getUTCMonth() + Number(x[0])); LT.mes = m0.toISOString().slice(0, 7); desenhar(); return; }
     if (acao === 'ver') return ltVer(bruto);
     if (acao === 'arquivar') { var cr = E.ltCriados[Number(x[0])], mo = ltMotivo(cr); LT.motivo = mo; LT.area = cr.tipo === 'entrevista' ? 'vagas' : cr.tipo === 'pdi' ? 'pdi' : 'metas'; ltFeito(pessoa(cr.p), ltCriadoTexto(cr).replace(/<[^>]+>/g, ''), 'Recusada'); cr.arquivado = true; return ltFim('Arquivada em Resolvidas.'); }
-    if (acao === 'ver-calib') { var vc = vaga(x[1]); return ltJanela(p, 'Seu time em outra vaga', ltPessoaDl(p) + ltResumoCand(p, vc) + ltBloco('Etapa', '<p>' + ETAPAS[ETAPA_DE[ltCand(x[0], x[1]).situacao]][0] + ' · gestor: ' + nomeLink(vc.lider) + '</p>'), ltBotao('detalhar', 'cand:' + x[0] + ':' + x[1], 'Detalhar')); }
     if (acao === 'ver-criado') return ltVerCriado(x[0]);
     if (acao === 'ver-pessoa') return ltVerPessoa(x[0]);
     if (acao === 'detalhar') { fecharJanela(); var aba = PF.time || 'resumo'; LT.det = [x[0], x[1], x[2]]; LT.det.aba = aba; desenhar(); window.scrollTo(0, 0); return; }
-    if (acao === 'voltar') { LT.det = null; desenhar(); window.scrollTo(0, 0); return; }
     if (acao === 'criar') return ltCriar(x[0]);
     if (acao === 'novo-pdi') return ltNovoPdi(x[0]);
     if (acao === 'nova-meta') return ltNovaMeta(x[0]);
     if (acao === 'novo-okr') return ltNovoOkr(x[0]);
     if (acao === 'nova-vaga') return ltAbrirForm('', '');
-    if (acao === 'editar-vaga') return ltAbrirForm(x[0], '');
     if (acao === 'mais-exig') { ltLerForm(); var usadas = LT.form.exig.map(function (e) { return e.competencia; }); LT.form.exig.push({ competencia: LT.form.opcoes.filter(function (k) { return usadas.indexOf(k) < 0; })[0], peso: 1, nivel: 3 }); return ltFormVaga(); }
     if (acao === 'tirar-exig') { ltLerForm(); LT.form.exig.splice(Number(x[0]), 1); return ltFormVaga(); }
     if (acao === 'salvar-vaga') return ltSalvarVaga();
     if (acao === 'avaliar') return ltAvaliar(x[0]);
-    if (acao === 'planejar') return ltPlanejar(x[0]);
-    if (acao === 'comparar') return ltComparar(x[0]);
-    if (acao === 'fim-avaliar') { fecharJanela(); desenhar(); return; }
     if (acao === 'nota') { var c = p.competencias[x[1]]; p.competencias[x[1]] = { nota: Number(x[2]), origem: 'avaliada', auto: c.auto || c.nota }; salvar(); desenhar(); return ltAvaliar(x[0]); }
     if (acao === 'plano') { ltProporPdi(p, D.acoes[x[1]], x[1]); salvar(); desenhar(); ltPlanejar(x[0]); avisar('Proposta enviada a ' + nome + '.'); return; }
-    if (acao === 'plano-time') {
-      var k = x[0], quem = ltDiretos().filter(function (q) { var c = q.competencias[k]; return c && c.nota < 3 && q.pdi.indexOf(D.acoes[k]) < 0; });
-      return ltConfirmar({ titulo: 'Propor ação de PDI', icone: 'enviar', intro: '<b>' + esc(D.acoes[k]) + '</b><br>' + quem.map(function (q) { return esc(q.nome); }).join(', '), depois: 'Cada pessoa recebe a proposta e aceita no próprio PDI.', botao: 'Enviar' }, function () { quem.forEach(function (q) { ltProporPdi(q, D.acoes[k], k); }); ltFim('Proposta enviada. Acompanhe em "Aguardando o time".'); });
-    }
     if (acao === 'confirma') { if (LT.obriga && !ltVal('lt-motivo')) return ltErro('Escreva o motivo para enviar.'); LT.obriga = false; var fz = LT.fazer; LT.fazer = null; LT.motivo = ltVal('lt-motivo'); if (fz) fz(LT.motivo); return; }
     if (acao === 'recusar') {
       var z = bruto.split('|'), eu_ = eu(), hor = z[0] === 'entrevista';
@@ -4459,9 +4077,7 @@
       return ltConfirmar({ titulo: 'Marcar entrevista', icone: 'enviar', intro: '<b>' + esc(ep.nome) + '</b> · ' + esc(ev.titulo) + '<br>' + data(e.d) + ' às ' + e.h, depois: 'A pessoa recebe o horário para confirmar e a liderança direta é informada.', botao: 'Marcar' }, function () { var cd = ltCand(e.p, e.v); cd.situacao = 'entrevista'; cd.movimento = D.HOJE; cd.entrevista = { data: e.d, hora: e.h }; E.ltCriados = E.ltCriados.filter(function (c) { return !(c.tipo === 'entrevista' && c.p === e.p && c.ref === e.v); }); ltRegistrar('entrevista', e.p, e.v); ltFeito(ep, ev.titulo, 'Entrevista marcada'); LT.ent = null; ltFim('Entrevista marcada com ' + ltPrimeiro(ep) + '.'); });
     }
     var v = vaga(x[1]);
-    if (acao === 'convidar') return ltConfirmar({ titulo: 'Convidar para a vaga', icone: 'enviar', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A pessoa recebe o convite e decide se quer se candidatar.', botao: 'Convidar' }, function () { E.convites.push({ pessoa: x[0], vaga: x[1] }); ltRegistrar('convite', x[0], x[1]); ltFeito(p, v.titulo, 'Convidado'); ltFim('Convite enviado a ' + nome + '.'); });
     if (acao === 'calib') return ltConfirmar({ titulo: 'Registrar a conversa', icone: 'conversa', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A conversa fica registrada na calibragem.', botao: 'Registrar' }, function () { ltCand(x[0], x[1]).parecer = true; ltFeito(p, v.titulo, 'Conversa registrada'); ltFim('Conversa registrada.'); });
-    if (acao === 'resultado') return ltJanela(p, 'Resultado da candidatura', '<p class="pequeno">' + esc(v.titulo) + '</p><div class="lt-opcoes"><button type="button" class="lt-opcao" data-lt="aprovar-cand" data-id="' + x[0] + ':' + x[1] + '"><i>' + icone('seguir') + '</i><b>Aprovar</b><small>Encerra a vaga</small></button><button type="button" class="lt-opcao" data-lt="reprovar-cand" data-id="' + x[0] + ':' + x[1] + '"><i>' + icone('sair') + '</i><b>Não aprovar</b><small>O processo segue</small></button></div>');
     if (acao === 'aprovar-cand') {
       var outros = ltCandidatos(v).filter(function (z) { return z.pessoa !== x[0]; }).length;
       return ltConfirmar({ titulo: 'Aprovar e encerrar a vaga', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A vaga é encerrada e não dá para reabrir.' + (outros ? ' ' + ltPl(outros, 'outro candidato vê', 'outros candidatos veem') + ' "Vaga encerrada".' : ''), botao: 'Aprovar' }, function () {
@@ -4473,7 +4089,6 @@
     var va = vaga(x[0]), cfg = { congelar: ['Congelar vaga', 'Congelar', 'congelada', 'Vaga congelada', 'O processo pausa e os candidatos veem "Vaga congelada".'], encerrar: ['Encerrar vaga', 'Encerrar', 'encerrada', 'Vaga encerrada', 'A vaga sai da lista e não dá para reabrir.'], reabrir: ['Reabrir vaga', 'Reabrir', 'aberta', 'Vaga reaberta', 'A vaga volta a receber candidaturas.'] }[acao];
     if (cfg) return ltConfirmar({ titulo: cfg[0], icone: 'vaga', intro: '<b>' + esc(va.titulo) + '</b>', depois: cfg[4], botao: cfg[1], perigo: acao === 'encerrar' }, function () {
       va.situacao = cfg[2]; E.ltSit[va.id] = cfg[2];
-      if (acao === 'encerrar') E.candidaturas.forEach(function (z) { if (z.vaga === va.id && LT_ATIVA.indexOf(z.situacao) > -1) { z.situacaoAntes = z.situacao; z.situacao = 'encerrada'; z.movimento = D.HOJE; } });
       ltFeito(null, va.titulo, cfg[3]); ltFim(cfg[3] + '.');
     });
   }
@@ -4546,54 +4161,6 @@
     p.motivosExtra = p.motivosExtra || {};
     Object.keys(p.pontos || {}).forEach(function (d) { if (tpDia(p, d).saldo > 10 && !p.motivosExtra[d] && !(p.semMotivo || {})[d]) p.motivosExtra[d] = LT_MOTIVOS[(i + Number(d.slice(8)) % 3 * 2) % LT_MOTIVOS.length]; });
   });
-  function ltExtras_base(periodo) {
-    var r = { total: 0, custo: 0, pessoa: {}, motivo: {}, dia: {}, par: {} };
-    ltDiretos().forEach(function (p) {
-      Object.keys(p.pontos || {}).forEach(function (d) {
-        var x = tpDia(p, d); if (x.aberto || x.saldo <= 0 || (periodo === 'mes' && d.slice(0, 7) !== D.HOJE.slice(0, 7))) return;
-        var m = p.motivosExtra[d] || 'Não informado', s = D.diaSemana(d);
-        r.total += x.saldo; r.custo += ltCusto(p, x.saldo);
-        r.pessoa[p.id] = (r.pessoa[p.id] || 0) + x.saldo; r.motivo[m] = (r.motivo[m] || 0) + x.saldo; r.dia[s] = (r.dia[s] || 0) + x.saldo;
-        r.par[p.id] = r.par[p.id] || {}; r.par[p.id][m] = (r.par[p.id][m] || 0) + x.saldo;
-      });
-    });
-    return r;
-  }
-  function ltMaior(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0]; }
-  function ltRanking(titulo, o, rotulo, total) {
-    var ks = Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }), max = o[ks[0]] || 1;
-    return '<section class="painel lt-coluna">' + ltTitulo(titulo) + (ks.length ? '<ul class="lt-rank">' + ks.map(function (k, i) { return '<li class="' + (i ? '' : 'primeiro') + '"><span>' + rotulo(k) + '</span><i><s style="width:' + Math.round(o[k] / max * 100) + '%"></s></i><b>' + tpHoras(o[k]) + '</b><small>' + Math.round(o[k] / total * 100) + '%</small></li>'; }).join('') + '</ul>' : ltVazio('Sem horas extras no período.')) + '</section>';
-  }
-  function ltExtrasTela_base() {
-    var r = ltExtras(LT.periodo), per = '<div class="seg lt-grupo" role="group" aria-label="Período">' + [['mes', 'Este mês'], ['tudo', 'Desde outubro']].map(function (x) { return '<button type="button" data-lt="periodo" data-id="' + x[0] + '" aria-pressed="' + (LT.periodo === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('') + '</div>';
-    if (!r.total) return per + '<div class="painel pf-vazio"><p>Sem horas extras no período.</p></div>';
-    var q = pessoa(ltMaior(r.pessoa)), mq = ltMaior(r.par[q.id]), mot = ltMaior(r.motivo), dia = ltMaior(r.dia);
-    var empate = Object.keys(r.pessoa).filter(function (k) { return r.pessoa[k] === r.pessoa[q.id]; }).length - 1;
-    var fazer = [
-      ['Converse com ' + ltPrimeiro(q), 'Fez ' + tpHoras(r.pessoa[q.id]) + ', ' + Math.round(r.pessoa[q.id] / r.total * 100) + '% do time. Na maior parte: ' + mq.toLowerCase() + '.' + (empate ? ' Empata com ' + ltPl(empate, 'outra pessoa', 'outras pessoas') + '.' : ''), ltBotao('ver-horas', q.id, 'Ver os dias')],
-      ['Ataque a principal causa', mot + ' responde por ' + Math.round(r.motivo[mot] / r.total * 100) + '% das horas. ' + ({ 'Fechamento de proposta': 'Antecipe o prazo interno das propostas.', 'Reunião com cliente fora do horário': 'Combine janelas de reunião e compense no mesmo dia.', 'Relatório de fim de mês': 'Divida o relatório ao longo do mês.', 'Cobrir ausência de colega': 'Planeje quem cobre antes de aprovar ausências.', 'Demanda urgente de cliente': 'Defina um plantão em rodízio.' }[mot] || ''), ltBotao('sub', 'agenda', 'Ver a agenda', 'sec mini')],
-      ['Alivie a ' + LT_SEMANA[dia], 'É o dia com mais horas extras: ' + tpHoras(r.dia[dia]) + '. Evite marcar entregas e reuniões no fim do dia.', '']
-    ];
-    return per + '<section class="painel lt-bloco-g">' + ltTitulo('O que fazer <span class="lt-total">' + tpHoras(r.total) + ' · ' + reais(r.custo) + ' estimados</span>', ltAjuda()) + '<div class="lt-prox">' + fazer.map(function (f, i) { return '<article class="lt-plano c-roxo"><span class="lt-ordem">' + (i + 1) + '</span><div class="lt-plano-txt"><h4>' + f[0] + '</h4><p>' + f[1] + '</p>' + (f[2] ? '<div class="lt-botoes">' + f[2] + '</div>' : '') + '</div></article>'; }).join('') + '</div></section><div class="lt-tres">' + ltRanking('Quem mais fez', r.pessoa, function (k) { return nomeLink(k); }, r.total) + ltRanking('Por que aconteceu', r.motivo, function (k) { return esc(k); }, r.total) + ltRanking('Em que dia da semana', r.dia, function (k) { return LT_SEMANA[k].charAt(0).toUpperCase() + LT_SEMANA[k].slice(1); }, r.total) + '</div>';
-  }
-  function ltVerHoras_base(id) {
-    var p = pessoa(id), dias = Object.keys(p.pontos).filter(function (d) { var x = tpDia(p, d); return !x.aberto && x.saldo > 0 && (LT.periodo !== 'mes' || d.slice(0, 7) === D.HOJE.slice(0, 7)); }).sort().reverse();
-    var total = dias.reduce(function (s, d) { return s + tpDia(p, d).saldo; }, 0);
-    ltJanela(p, 'Horas extras · ' + tpHoras(total) + ' · ' + reais(ltCusto(p, total)) + ' estimados', '<ul class="lt-ficha">' + dias.map(function (d) { return '<li><span>' + LT_SEMANA[D.diaSemana(d)] + ', ' + ltDm(d) + '<small>' + esc(p.motivosExtra[d] || 'Motivo não informado') + '</small></span>' + ltChip('+' + tpHoras(tpDia(p, d).saldo), 'atencao') + '</li>'; }).join('') + '</ul>', ltBotao('ir-pessoa', id, 'Ver o mês', 'sec mini'));
-  }
-  function ltPlano_aprovacoes() {
-    var l = ltPlano_base(), r = ltExtras('mes');
-    l.forEach(function (x) {
-      if (/^Avalie /.test(x.t)) { var q0 = ltDiretos().filter(function (q) { return ltSemNota(q).length; })[0], tt = Object.keys(q0.competencias).length, fz = tt - ltSemNota(q0).length; if (fz) { x.t = 'Termine a avaliação de ' + ltPrimeiro(q0); x.porque = 'Faltam ' + (tt - fz) + ' de ' + tt + ' competências. As notas já dadas estão salvas.'; x.botao = ltBotao('avaliar', q0.id, 'Continuar'); } }
-      if (x.t !== 'Reduza as horas extras') return;
-      var q = pessoa(ltMaior(r.pessoa));
-      x.t = 'Horas extras: comece por ' + ltPrimeiro(q);
-      x.porque = tpHoras(r.pessoa[q.id]) + ' no mês. Motivo principal: ' + ltMaior(r.par[q.id]).toLowerCase() + '. No time, o dia que mais pesa é ' + LT_SEMANA[ltMaior(r.dia)] + '.';
-      x.como = ['Veja quem fez, por quê e em que dia', 'Combine a causa a atacar', 'Acompanhe na próxima semana'];
-      x.botao = ltBotao('ir-extras', '', 'Analisar as horas');
-    });
-    return l;
-  }
 
   /* ---------- 7, 8 e 16. de quem é a vez ---------- */
   function ltSituacao_aprovacoes(c) {
@@ -4601,26 +4168,7 @@
     var troca = { 'Aguardando aceite': 'Falta aceitar', 'Aguardando confirmação': 'Falta confirmar o horário', 'Sem resposta': 'Falta responder' };
     return [troca[s[0]] || s[0], s[1], s[2]];
   }
-  function ltCategoria(t) { return t === 'aus' ? 'aus' : t; }
   function ltTag(tipo, texto) { return '<em class="lt-tag t-' + tipo + '">' + texto + '</em>'; }
-  function ltLinha(p, rotulo, texto, lado, i, cor) {
-    return '<li class="lt-dec ' + (cor || '') + '">' + avatar(p) + '<div class="lt-dec-txt"><span>' + ltTag((cor || 't-x').slice(2), rotulo) + nomeLink(p.id) + '</span><small>' + texto + '</small></div><div class="lt-dec-acoes">' + lado + '</div></li>';
-  }
-  function ltColunaFiltrada_base(lado, titulo, sub, itens, tipoDe, rotuloDe, linha, vazio) {
-    var cats = {}; itens.forEach(function (x) { var t = tipoDe(x); cats[t] = cats[t] || { n: 0, r: rotuloDe(x) }; cats[t].n++; });
-    var atual = cats[LT.filtro[lado]] ? LT.filtro[lado] : '';
-    var chips = Object.keys(cats).length > 1 ? '<div class="lt-filtros" role="group" aria-label="Categoria"><button type="button" class="lt-cat" data-lt="filtro" data-id="' + lado + ':" aria-pressed="' + !atual + '">Tudo ' + itens.length + '</button>' + Object.keys(cats).map(function (t) { return '<button type="button" class="lt-cat t-' + t + '" data-lt="filtro" data-id="' + lado + ':' + t + '" aria-pressed="' + (atual === t) + '">' + cats[t].r + ' ' + cats[t].n + '</button>'; }).join('') + '</div>' : '';
-    var vis = itens.filter(function (x) { return !atual || tipoDe(x) === atual; });
-    return '<section class="painel lt-coluna">' + ltTitulo(titulo + ' <span class="lt-total">' + itens.length + '</span>') + '<p class="lt-nota">' + sub + '</p>' + chips + (vis.length ? '<div class="lt-rolagem" tabindex="0"><ul class="lt-decs">' + vis.map(linha).join('') + '</ul></div>' : ltVazio(vazio)) + '</section>';
-  }
-  function ltResumo_aprovacoes() {
-    var html = ltResumo_base(), l = ltPendencias(), cr = ltCriados();
-    var colunas = '<div class="lt-duas">' +
-      ltColunaFiltrada('voce', 'Aguardando você', 'Sua vez: abra e responda.', l, function (x) { return x.tipo; }, ltRotulo, ltLinhaPend, 'Nada pendente.') +
-      ltColunaFiltrada('time', 'Aguardando o time', 'Você já fez a sua parte. A etiqueta diz o que falta.', cr, function (x) { return x.c.tipo; }, function (x) { return LT_NOME[x.c.tipo]; }, ltLinhaCriado, 'Tudo respondido.') + '</div>';
-    var i = html.indexOf('<div class="lt-duas">'), j = html.indexOf('<details class="painel lt-feitas">');
-    return html.slice(0, i) + colunas + (j > -1 ? html.slice(j) : '');
-  }
 
   /* ---------- 9. cada assunto mostra só o seu assunto ---------- */
   function ltItensPdi(p) { return '<ul class="lt-ficha">' + p.pdi.map(function (t) { var a = dvInfo(p, t), s = dvStatusPdi(a); return '<li><span>' + ltBarraItem(esc(t) + '<small>' + ltDm(a.inicio) + ' a ' + ltDm(a.fim) + ' · ' + (a.progresso || 0) + '%</small>', a.progresso) + '</span>' + ltChip(a.aceite === 'pendente' ? 'Falta aceitar' : s === 'aprovacao' ? 'Aguardando você' : DV_PDI[s], s === 'concluida' ? 'ok' : s === 'atrasada' || s === 'recusada' ? 'alerta' : 'azul') + '</li>'; }).join('') + '</ul>'; }
@@ -4643,15 +4191,6 @@
     LT.cartao = ['ver', k];
     ltJanela(p, ltRotulo(x) + ' aguardando você', c, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
     return true;
-  }
-  function ltDetalhada_aprovacoes() {
-    var d = LT.det;
-    if (d[0] !== 'pessoa' || !d[2] || d[2] === 'undefined') return ltDetalhada_base();
-    var p = pessoa(d[1]), area = d[2], titulo = { comp: 'Competências', pdi: 'PDI', metas: 'Metas e OKRs' }[area];
-    if (!titulo) return ltDetalhada_base();
-    var pend = ltPendencias().filter(function (x) { return x.p.id === p.id && x.a === area; });
-    var corpo = area === 'comp' ? '<div class="lt-botoes">' + ltBotao('avaliar', p.id, 'Avaliar ou rever notas') + '</div>' + ltCompTabela(p) : area === 'pdi' ? '<div class="lt-botoes">' + ltBotao('novo-pdi', p.id, '+ Nova ação') + '</div>' + ltItensPdi(p) : '<div class="lt-botoes">' + ltBotao('nova-meta', p.id, '+ Nova meta') + ltBotao('novo-okr', p.id, '+ Atribuir OKR', 'sec mini') + '</div>' + ltItensMetas(p);
-    return '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button><section class="painel lt-bloco-g">' + ltQuem(p) + ltPessoaDl(p) + '</section>' + (pend.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Aguardando você <span class="lt-total">' + pend.length + '</span>') + '<ul class="lt-decs">' + pend.map(ltLinhaPend).join('') + '</ul></section>' : '') + '<section class="painel lt-bloco-g">' + ltTitulo(titulo) + corpo + '</section>';
   }
 
   /* ---------- 2 e 3. avaliar sem piscar e sem esconder o que já foi dado ---------- */
@@ -4703,50 +4242,10 @@
   function ltVerCriado(n) { if (!ltSituacao(E.ltCriados[Number(n)])) return false; LT.cartao = ['ver-criado', n]; ltVerCriado_base(n); return true; }
 
   /* ---------- 12. régua de etapas também para quem é gestor ---------- */
-  function ltRegua_base(c) {
-    var atual = c.situacao === 'aprovada' || c.situacao === 'recusada' || c.situacao === 'encerrada' ? 4 : ETAPA_DE[c.situacao];
-    return '<ol class="etapas lt-regua" aria-label="Etapas da candidatura">' + ETAPAS.map(function (e, i) { return '<li class="' + (i <= atual ? 'feita' : '') + '"' + (i === atual ? ' aria-current="step"' : '') + dica(e[1], true) + '>' + e[0] + '</li>'; }).join('') + '</ol>';
-  }
-  function ltNaCalibragem_base(c) { return c.situacao === 'entrevista' || c.situacao === 'alinhamento'; }
   function ltPendencias_aprovacoes() {
     var l = ltPendencias_base();
     ltMinhasVagas().forEach(function (v) { if (v.situacao !== 'aberta') return; ltCandidatos(v).forEach(function (c) { if (ltNaCalibragem(c) && !(c.entrevista && c.entrevista.data >= D.HOJE && c.situacao === 'entrevista')) l.push({ a: 'vagas', tipo: 'calib', p: pessoa(c.pessoa), v: v, c: c }); }); });
     return l;
-  }
-  function ltProximo_base(c, v, p) {
-    if (v.situacao !== 'aberta') return ['A vaga está ' + v.situacao + '.', ''];
-    var id = p.id + ':' + v.id;
-    if (c.situacao === 'enviada' || c.situacao === 'analise') return ['Sua vez: avaliar o perfil e chamar para entrevista.', ltBotao('agendar', id, 'Entrevistar')];
-    if (c.situacao === 'entrevista') return ['Sua vez: depois da entrevista, leve para a calibragem.', ltBotao('calibrar', id, 'Levar para calibragem')];
-    if (p.lider !== EU && !c.parecer) return ['Sua vez: conversar com ' + nomeDe(p.lider) + ', liderança direta.', ltBotao('calib', id, 'Já conversamos')];
-    return ['Sua vez: registrar o resultado.', ltBotao('resultado', id, 'Resultado')];
-  }
-  function ltPessoaVaga_aprovacoes(p, v, res, c, i) {
-    var base = '<article class="lt-cand' + (c ? '' : ' sugerido') + '">' + ltAnel(res, true) + '<div class="lt-cand-corpo"><div class="lt-linha"><h4>' + nomeLink(p.id) + '</h4>' + ltFaixa(res) + '</div><small>' + esc(pfLinha(p)) + ' · liderança: ' + esc(nomeDe(p.lider)) + '</small>';
-    var det = ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Detalhar', 'sec mini', 'Detalhar ' + p.nome);
-    if (!c) {
-      var ja = E.convites.some(function (k) { return k.pessoa === p.id && k.vaga === v.id; });
-      return base + '<p class="lt-porque"><b>Por que aparece:</b> atende o esperado, ' + ltPorque(p, v) + '</p>' + ltReq(res) + '<div class="lt-botoes">' + (ja ? '<span class="lt-feito">✓ Convite enviado</span>' : v.situacao === 'aberta' ? ltBotao('convidar', p.id + ':' + v.id, 'Convidar') : '') + det + '</div></div></article>';
-    }
-    var px = ltProximo(c, v, p);
-    return base + '<p class="lt-porque"><b>Candidatou-se em ' + ltDm(c.data) + '</b>' + (c.entrevista ? ' · entrevista em ' + ltDm(c.entrevista.data) + ' às ' + c.entrevista.hora : '') + '</p>' + ltRegua(c) + ltReq(res) + '<p class="lt-vez">' + px[0] + '</p><div class="lt-botoes">' + px[1] + det + '</div></div></article>';
-  }
-  function ltLinhaEtapa(p, v, c, extra) {
-    return '<li class="lt-etapa">' + avatar(p) + '<div class="lt-dec-txt"><span>' + nomeLink(p.id) + '</span><small>' + extra + '</small></div>' + (c ? ltRegua(c) : '<span></span>') + '<div class="lt-dec-acoes">' + ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Detalhar', 'sec mini') + '</div></li>';
-  }
-  function ltCalib_aprovacoes() {
-    var daqui = function (v) { return ltCandidatos(v).filter(ltNaCalibragem); };
-    var minhas = ltMinhasVagas().filter(function (v) { return daqui(v).length; });
-    var a = '<section class="painel lt-bloco-g">' + ltTitulo('Candidatos nas suas vagas', ltAjuda()) + '<p class="lt-nota">Quem já passou pela entrevista. Antes do resultado, você conversa com a liderança direta.</p>' + (minhas.length ? minhas.map(function (v) {
-      return '<h4 class="lt-cargo">' + esc(v.titulo) + ' <span class="lt-total">' + daqui(v).length + '</span></h4><ul class="lt-etapas">' + daqui(v).map(function (c) { var p = pessoa(c.pessoa), px = ltProximo(c, v, p); return '<li class="lt-etapa">' + avatar(p) + '<div class="lt-dec-txt"><span>' + nomeLink(p.id) + '</span><small>' + px[0] + '</small></div>' + ltRegua(c) + '<div class="lt-dec-acoes">' + px[1] + ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Detalhar', 'sec mini') + '</div></li>'; }).join('') + '</ul>';
-    }).join('') : ltVazio('Ninguém entrevistado aguardando. Novos candidatos ficam em "Suas vagas".')) + '</section>';
-    var meus = ltDiretos().map(function (p) { return p.id; });
-    var cands = E.candidaturas.filter(function (c) { var v = vaga(c.vaga); return meus.indexOf(c.pessoa) > -1 && v && v.lider !== EU && LT_ATIVA.indexOf(c.situacao) > -1; });
-    var convs = E.convites.filter(function (k) { var v = vaga(k.vaga); return meus.indexOf(k.pessoa) > -1 && v && v.lider !== EU && !ltCand(k.pessoa, k.vaga); });
-    var b = '<section class="painel lt-bloco-g">' + ltTitulo('Seu time em vagas de outros gestores <span class="lt-total">' + (cands.length + convs.length) + '</span>') + '<p class="lt-nota">Você acompanha a etapa e é avisado de cada convite.</p>' + (cands.length + convs.length ? '<ul class="lt-etapas">' +
-      cands.map(function (c) { var p = pessoa(c.pessoa), v = vaga(c.vaga), px = c.situacao === 'alinhamento' && !c.parecer ? 'Sua vez: conversar com ' + esc(nomeDe(v.lider)) + '.' : 'Vez do gestor da vaga.'; return '<li class="lt-etapa">' + avatar(p) + '<div class="lt-dec-txt"><span>' + nomeLink(p.id) + '</span><small><b>' + esc(v.titulo) + '</b> · gestor: ' + nomeLink(v.lider) + '<br>' + px + '</small></div>' + ltRegua(c) + '<div class="lt-dec-acoes">' + (c.situacao === 'alinhamento' && !c.parecer ? ltBotao('calib', p.id + ':' + v.id, 'Já conversamos') : '') + ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Detalhar', 'sec mini') + '</div></li>'; }).join('') +
-      convs.map(function (k) { var p = pessoa(k.pessoa), v = vaga(k.vaga); return ltLinhaEtapa(p, v, null, ltTag('convite', 'Convite recebido') + '<b>' + esc(v.titulo) + '</b> · ' + nomeLink(v.lider) + ' convidou. Vez da pessoa: decidir se candidata.'); }).join('') + '</ul>' : ltVazio('Ninguém do seu time em outro processo.')) + '</section>';
-    return a + b + ltHistorico('vagas');
   }
 
   function ltAcoes_aprovacoes(x, classe) { return x.tipo === 'calib' && x.v.lider === EU ? ltProximo(x.c, x.v, x.p)[1] : ltAcoes_base(x, classe); }
@@ -4756,41 +4255,10 @@
   var LT_PORQUE_CONG = ['Aguardando decisão de orçamento', 'Aguardando aprovação da diretoria', 'Revisando o perfil da vaga', 'Outro motivo'];
   var LT_PORQUE_ENC = ['Não vamos mais preencher esta posição', 'Reestruturação da área', 'Outro motivo'];
   function ltMotivoVaga(v) { var m = E.ltMot[v.id]; return v.situacao === 'aberta' || !m ? '' : '<div class="lt-motivo-vaga ' + v.situacao + '"><b>' + (m.contratado ? 'Encerrada por contratação' : v.situacao === 'congelada' ? 'Congelada' : 'Encerrada') + (m.em ? ' em ' + ltDm(m.em) : '') + '</b><span>' + esc(m.motivo) + '</span></div>'; }
-  function ltSuas_aprovacoes() {
-    var todas = D.vagas.filter(function (v) { return v.lider === EU; });
-    if (!todas.length) return '<div class="painel pf-vazio"><p>Você não tem vaga.</p>' + ltBotao('nova-vaga', '', '+ Abrir vaga') + '</div>';
-    var por = function (s) { return todas.filter(function (v) { return v.situacao === s; }).sort(function (a, b) { return ltCandidatos(b).length - ltCandidatos(a).length; }); };
-    var abertas = por('aberta'), cong = por('congelada'), enc = por('encerrada');
-    if (!todas.some(function (v) { return v.id === LT.vaga; })) LT.vaga = (abertas[0] || todas[0]).id;
-    var item = function (v) {
-      var c = ltCandidatos(v), s = v.situacao === 'aberta' ? ltSugeridos(v) : [], m = E.ltMot[v.id];
-      var novos = v.situacao !== 'aberta' ? 0 : c.filter(function (k) { return k.situacao === 'enviada' || k.situacao === 'analise'; }).length;
-      var linha = v.situacao !== 'aberta' ? (m ? esc(m.motivo) : v.situacao === 'congelada' ? 'Congelada' : 'Encerrada') : c.length ? ltPl(c.length, 'candidato', 'candidatos') : 'Sem candidatos' + (s.length ? ' · <em class="lt-sug">' + ltPl(s.length, 'sugerido', 'sugeridos') + '</em>' : '');
-      return '<button type="button" class="lt-item' + (LT.vaga === v.id ? ' on' : '') + '" data-lt="vaga" data-id="' + v.id + '"><span class="lt-item-txt"><b>' + esc(v.titulo) + '</b><small>' + linha + '</small></span>' + ltBola(novos, 'Candidaturas sem resposta') + '</button>';
-    };
-    var grupo = function (t, l) { return l.length ? '<h4 class="lt-divisor">' + t + ' (' + l.length + ')</h4>' + l.map(item).join('') : ''; };
-    var lista = '<section class="painel lt-lista">' + ltTitulo('Suas vagas', ltBotao('nova-vaga', '', '+ Abrir vaga')) + grupo('Abertas', abertas) + grupo('Congeladas', cong) + grupo('Encerradas', enc) + '</section>';
-    var v = vaga(LT.vaga), m = E.ltMot[v.id] || {}, cands = ltCandidatos(v), sug = v.situacao === 'aberta' ? ltSugeridos(v) : [];
-    var acoes = (v.situacao === 'aberta' ? ltBotao('editar-vaga', v.id, 'Editar vaga', 'sec mini') + ltBotao('congelar', v.id, 'Congelar', 'sec mini') + ltBotao('encerrar', v.id, 'Encerrar', 'sec mini') : v.situacao === 'congelada' ? ltBotao('reabrir', v.id, 'Reabrir') + ltBotao('encerrar', v.id, 'Encerrar', 'sec mini') : m.contratado ? '' : ltBotao('reabrir', v.id, 'Reabrir')) + ltBotao('copiar', v.id, 'Copiar como nova vaga', 'sec mini') + (cands.length > 1 ? ltBotao('comparar', v.id, 'Comparar candidatos', 'sec mini') : '');
-    var corpo;
-    if (LT.parte === 'vaga') corpo = ltFichaVaga(v);
-    else if (LT.parte === 'sug') corpo = '<p class="lt-nota">Ainda não se candidataram, aceitam ser sugeridos e já atendem o esperado para <b>' + esc(v.titulo) + '</b>.</p>' + (sug.length ? sug.map(function (x, i) { return ltPessoaVaga(x.pessoa, v, x.resultado, null, i); }).join('') : ltVazio(v.situacao === 'aberta' ? 'Ninguém para sugerir agora.' : 'Vaga ' + v.situacao + ': convites pausados.'));
-    else {
-      var fim = E.candidaturas.filter(function (c) { return c.vaga === v.id && (c.situacao === 'aprovada' || c.situacao === 'recusada'); });
-      corpo = (cands.length ? cands.map(function (c, i) { var p = pessoa(c.pessoa); return ltPessoaVaga(p, v, M.avaliar(p, v), c, i); }).join('') : ltVazio(v.situacao === 'aberta' ? 'Ninguém se candidatou ainda.' : 'Nenhum processo em andamento.')) +
-        (fim.length ? '<h4>Já decididos</h4><ul class="lt-etapas">' + fim.map(function (c) { var p = pessoa(c.pessoa); return ltLinhaEtapa(p, v, c, c.situacao === 'aprovada' ? 'Aprovada' : 'Não aprovada'); }).join('') + '</ul>' : '');
-    }
-    var chamada = sug.length && LT.parte !== 'sug' ? '<div class="lt-chama"><span><b>' + ltPl(sug.length, 'pessoa atende', 'pessoas atendem') + ' esta vaga</b> e ainda não ' + (sug.length === 1 ? 'se candidatou' : 'se candidataram') + '.</span><button type="button" data-lt="parte" data-id="sug">Ver sugeridos e convidar</button></div>' : '';
-    var detalhe = '<section class="painel lt-detalhe"><button type="button" class="texto lt-volta" data-lt="voltar-lista">← Voltar às vagas</button><div class="lt-vaga-topo"><h2>' + esc(v.titulo) + '</h2><small>' + idVaga(v) + ' · ' + D.areas[v.area] + ' · ' + modelo(v) + '</small>' + ltMotivoVaga(v) + '<div class="lt-botoes">' + acoes + '</div></div>' + chamada + ltSeg('Sobre esta vaga', 'parte', [['cand', 'Candidatos (' + cands.length + ')'], ['sug', 'Sugeridos (' + sug.length + ')'], ['vaga', 'A vaga']], LT.parte) + '<div class="lt-corpo-vaga">' + corpo + '</div></section>';
-    return '<div class="lt-md' + (LT.aberta ? ' aberta' : '') + '">' + lista + detalhe + '</div>' + ltHistorico('vagas');
-  }
   function detalheVaga_aprovacoes(v, emJanela) { var h = detalheVaga_base(v, emJanela), m = ltMotivoVaga(v); return m ? h.replace('<dl class="ficha">', m + '<dl class="ficha">') : h; }
   function ltParar(acao, v) {
     var cong = acao === 'congelar';
     ltJanela(null, cong ? 'Congelar vaga' : 'Encerrar vaga', '<p class="pequeno"><b>' + esc(v.titulo) + '</b></p><p class="pequeno">' + (cong ? 'O processo pausa e pode ser retomado com o mesmo ID.' : 'A posição sai do ar. Sem contratação, ainda pode ser reaberta.') + ' Quem se candidatou vê o motivo.</p>' + ltCampo('Motivo', ltSel('lt-porque', [['', 'Escolha o motivo']].concat((cong ? LT_PORQUE_CONG : LT_PORQUE_ENC).map(function (x) { return [x, x]; })), ''), true) + ltCampo('Detalhe (opcional)', '<textarea id="lt-detalhe" rows="2" maxlength="160"></textarea>', true) + '<p class="lt-erro" role="alert"></p>', ltBotao('parar', acao + ':' + v.id, cong ? 'Congelar' : 'Encerrar'));
-  }
-  function ltCopiar(v) {
-    ltAbrirForm(v.id, ''); LT.form.id = ''; LT.form.copia = v.titulo; ltFormVaga();
   }
   function ltFormVaga_aprovacoes() {
     var f = LT.form; if (f.dias === undefined) f.dias = f.base.diasPresenciais || 3;
@@ -4808,51 +4276,6 @@
   }
 
   /* ---------- 15. PDI e metas por etapa ---------- */
-  function ltEtapas(lista, quem, acaoQuem) {
-    var gente = '<div class="lt-gentes" role="group" aria-label="Pessoa"><button type="button" data-lt="' + acaoQuem + '" data-id="" aria-pressed="' + !quem + '"><span>Todo o time</span></button>' + ltDiretos().map(function (p) { return '<button type="button" data-lt="' + acaoQuem + '" data-id="' + p.id + '" aria-pressed="' + (quem === p.id) + '">' + avatar(p) + '<span>' + esc(ltPrimeiro(p)) + '</span></button>'; }).join('') + '</div>';
-    var vis = lista.filter(function (x) { return !quem || x.p.id === quem; });
-    var grupos = [['voce', 'Sua vez: aprovar ou recusar', 't-voce'], ['time', 'Vez da pessoa: aceitar a sua proposta', 't-time'], ['alerta', 'Precisa de atenção: converse e combine', 't-alerta'], ['andando', 'Em execução: a pessoa atualiza', 't-andando'], ['feito', 'Concluído', 't-feito']];
-    return gente + '<div class="lt-resumo-etapas">' + grupos.map(function (g) { var n = vis.filter(function (x) { return x.g === g[0]; }).length; return '<div class="' + g[2] + '"><b>' + n + '</b><span>' + g[1].split(':')[0] + '</span></div>'; }).join('') + '</div>' + grupos.map(function (g) {
-      var l = vis.filter(function (x) { return x.g === g[0]; });
-      return l.length ? '<section class="painel lt-bloco-g lt-etapa-g ' + g[2] + '">' + ltTitulo(g[1] + ' <span class="lt-total">' + l.length + '</span>') + '<div class="lt-rolagem" tabindex="0"><ul class="lt-itens">' + l.map(function (x) {
-        return '<li>' + avatar(x.p) + '<div class="lt-dec-txt"><span>' + nomeLink(x.p.id) + (x.tag ? ltTag(x.tag[0], x.tag[1]) : '') + '</span><small><b>' + esc(x.t) + '</b><br>' + x.sub + '</small></div><div class="lt-prog">' + (x.pct === null ? '' : '<i class="lt-mini-barra"><s style="width:' + Math.min(100, x.pct) + '%"></s></i><small>' + x.pct + '%</small>') + '</div><div class="lt-dec-acoes">' + x.botao + '</div></li>';
-      }).join('') + '</ul></div></section>' : '';
-    }).join('') + (vis.length ? '' : ltVazio('Nada para essa pessoa.'));
-  }
-  function ltPdi() {
-    var l = [];
-    ltDiretos().forEach(function (p) {
-      p.pdi.forEach(function (t, i) {
-        var a = dvInfo(p, t), s = dvStatusPdi(a); if (s === 'cancelada' || s === 'recusada') return;
-        var k = a.competencia || competenciaDe(t), g = s === 'aprovacao' ? 'voce' : a.aceite === 'pendente' ? 'time' : s === 'atrasada' ? 'alerta' : s === 'concluida' ? 'feito' : 'andando';
-        l.push({ p: p, t: t, g: g, pct: g === 'voce' || g === 'time' ? null : s === 'concluida' ? 100 : a.progresso || 0, sub: (k ? comp(k) + ' · ' : '') + 'prazo ' + ltDm(a.fim), botao: g === 'voce' ? ltBotao('ver', 'pdi:' + p.id + ':' + i, 'Ver') : ltBotao('ver-item', 'pdi:' + p.id + ':' + i, 'Ver', 'sec mini') });
-      });
-    });
-    return '<div class="lt-botoes lt-filtro">' + ltBotao('novo-pdi', '', '+ Nova ação') + ltAjuda() + '</div>' + ltEtapas(l, LT.quemPdi, 'quem-pdi') + ltHistorico('pdi');
-  }
-  function ltMetas() {
-    var l = [];
-    ltDiretos().forEach(function (p) {
-      p.metas.forEach(function (m, i) {
-        if (m.status === 'recusada') return;
-        var at = D.atingimento(m), g = m.status === 'aprovacao' ? 'voce' : m.aceite === 'pendente' ? 'time' : at !== null && at < 80 ? 'alerta' : at !== null && at >= 100 ? 'feito' : 'andando';
-        l.push({ p: p, t: m.objetivo, g: g, tag: ['meta', 'Meta'], pct: g === 'voce' || g === 'time' ? null : at, sub: 'Peso ' + m.peso + '% · previsto ' + dvValor(m.previsto, m.unidade), botao: g === 'voce' ? ltBotao('ver', 'meta:' + p.id + ':' + i, 'Ver') : ltBotao('ver-item', 'meta:' + p.id + ':' + i, 'Ver', 'sec mini') });
-      });
-      (p.okrs || []).forEach(function (o, i) {
-        if (o.status === 'recusada') return;
-        var y = D.okrEmpresa.filter(function (z) { return z.id === o.id; })[0], g = o.status === 'aprovacao' ? 'voce' : o.aceite === 'pendente' ? 'time' : 'andando';
-        l.push({ p: p, t: y.objetivo, g: g, tag: ['okr', 'OKR'], pct: null, sub: y.krs.map(function (k) { return esc(k[0]); }).join(' · '), botao: g === 'voce' ? ltBotao('ver', 'okr:' + p.id + ':' + i, 'Ver') : ltBotao('ver-item', 'okr:' + p.id + ':' + i, 'Ver', 'sec mini') });
-      });
-    });
-    return '<div class="lt-botoes lt-filtro">' + ltBotao('nova-meta', '', '+ Nova meta') + ltBotao('novo-okr', '', '+ Atribuir OKR', 'sec mini') + ltAjuda() + '</div>' + ltEtapas(l, LT.quemMeta, 'quem-meta') + ltHistorico('metas');
-  }
-  function ltVerItem(tipo, id) {
-    var p = pessoa(id);
-    ltJanela(p, tipo === 'pdi' ? 'PDI' : 'Metas e OKRs', ltPessoaDl(p) + (tipo === 'pdi' ? ltItensPdi(p) : ltItensMetas(p)), (tipo === 'pdi' ? ltBotao('novo-pdi', id, '+ Nova ação') : ltBotao('nova-meta', id, '+ Nova meta')) + ltBotao('detalhar', 'pessoa:' + id + ':' + (tipo === 'pdi' ? 'pdi' : 'metas'), 'Detalhar', 'sec mini'));
-  }
-  function ltComp_aprovacoes() {
-    return ltComp_base() + '<section class="painel lt-bloco-g">' + ltTitulo('Suas notas por pessoa') + '<ul class="lt-itens">' + ltDiretos().map(function (p) { var t = Object.keys(p.competencias).length, f = t - ltSemNota(p).length; return '<li>' + avatar(p) + '<div class="lt-dec-txt"><span>' + nomeLink(p.id) + '</span><small>' + f + ' de ' + t + ' com a sua nota</small></div><div class="lt-prog"><i class="lt-mini-barra"><s style="width:' + Math.round(f / t * 100) + '%"></s></i></div><div class="lt-dec-acoes">' + ltBotao('avaliar', p.id, f < t ? 'Avaliar' : 'Rever', f < t ? 'mini' : 'sec mini') + '</div></li>'; }).join('') + '</ul></section>';
-  }
 
   /* ---------- 17. o número do menu é a soma do que há dentro, e cada tela diz o que falta ---------- */
   function ltFaltas() {
@@ -4911,10 +4334,6 @@
     if (mesmo) { window.scrollTo(0, y); app.querySelectorAll('.lt-rolagem').forEach(function (e, i) { e.scrollTop = rolagens[i] || 0; }); }
   }
   // "telaTime": a anterior e, em ordem, os passos acrescentados
-  function telaTime_aprovacoes() {
-    telaTime_base.apply(this, arguments);
-    (function () { if ((PF.time || '') === 'tempo' && LT.sub.tempo === 'extras' && !LT.det) { var k = app.querySelector('.lt-pagina > .lt-partes'); while (k.nextSibling) k.nextSibling.remove(); k.insertAdjacentHTML('afterend', ltExtrasTela()); } }).apply(this, arguments);
-  }
   // "tpJanelaDia": a anterior e, em ordem, os passos acrescentados
   function tpJanelaDia(d) {
     tpJanelaDia_base.apply(this, arguments);
@@ -4928,25 +4347,13 @@
     if (dentro && LT.cartao && /^(ver|avaliar|criar|agendar|planejar|novo-pdi|nova-meta|novo-okr|resultado|convidar|calib|calibrar|arquivar|aus-ok|aus-nao|pdi-ok|pdi-nao|meta-ok|meta-nao|okr-ok|okr-nao)$/.test(acao)) { LT.pilha.push(LT.cartao); LT.cartao = null; }
     if (acao === 'nota') return ltDarNota(p, x[1], Number(x[2]), LT.botao);
     if (acao === 'detalhar') { LT.retorno = LT.cartao; ltSair(); var aba = PF.time || 'resumo'; LT.det = [x[0], x[1], x[2]]; LT.det.aba = aba; desenhar(); window.scrollTo(0, 0); return; }
-    if (acao === 'voltar') { LT.det = null; var r = LT.retorno; LT.retorno = null; desenhar(); window.scrollTo(0, 0); if (r) ltReabrir(r); return; }
     if (acao === 'ir-pessoa') { ltSair(); LT.quem = x[0]; return ltIr('tempo', 'pessoa'); }
-    if (acao === 'ir-extras') { ltSair(); return ltIr('tempo', 'extras'); }
     if (acao === 'periodo') { LT.periodo = x[0]; desenhar(); return; }
-    if (acao === 'filtro') { LT.filtro[x[0]] = x[1]; desenhar(); return; }
-    if (acao === 'quem-pdi') { LT.quemPdi = x[0]; desenhar(); return; }
-    if (acao === 'quem-meta') { LT.quemMeta = x[0]; desenhar(); return; }
-    if (acao === 'ver-item') return ltVerItem(x[0], x[1]);
-    if (acao === 'ver-horas') return ltVerHoras(x[0]);
     if (acao === 'marco') return vvAbrirMarco(x[0]);
     if (acao === 'motivo') return tpJanelaDia(x[0]);
     if (acao === 'pf-ir') { var f = pfPendentes(eu()).filter(function (y) { return y.id.split(':')[0] === (x[0] === 'destaque' ? 'experiencia' : x[0]); })[0]; return pfForm(f ? f.id : x[0]); }
-    if (acao === 'ver-calib') return;
     var v = x[1] && vaga(x[1]);
     if (acao === 'calibrar') return ltConfirmar({ titulo: 'Levar para calibragem', icone: 'seguir', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A candidatura vai para Calibragem e a liderança direta entra na conversa.', botao: 'Levar' }, function () { var c = ltCand(x[0], x[1]); c.situacao = 'alinhamento'; c.movimento = D.HOJE; ltFeito(p, v.titulo, 'Em calibragem'); ltFim('Candidatura em calibragem.'); });
-    if (acao === 'convidar') {
-      var chefe = p.lider !== EU ? nomeDe(p.lider) : '';
-      return ltConfirmar({ titulo: 'Convidar para a vaga', icone: 'enviar', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: (chefe ? 'A liderança direta (' + esc(chefe) + ') recebe o aviso, e a pessoa recebe o convite.' : 'A pessoa recebe o convite e decide se quer se candidatar.'), botao: chefe ? 'Avisar e convidar' : 'Convidar' }, function () { E.convites.push({ pessoa: x[0], vaga: x[1], avisado: p.lider }); ltRegistrar('convite', x[0], x[1]); ltFeito(p, v.titulo + (chefe ? ' · liderança avisada: ' + chefe : ''), 'Convidado'); ltFim(chefe ? 'Convite enviado. ' + chefe + ' recebeu o aviso.' : 'Convite enviado.'); });
-    }
     var va = x[0] && vaga(x[0]);
     if (acao === 'congelar' || acao === 'encerrar') return ltParar(acao, va);
     if (acao === 'parar') {
@@ -4960,8 +4367,6 @@
         ltFeito(null, alvo.titulo + ' · ' + motivo, cong ? 'Vaga congelada' : 'Vaga encerrada'); LT.area = 'vagas'; ltFim(cong ? 'Vaga congelada.' : 'Vaga encerrada.');
       });
     }
-    if (acao === 'reabrir') return ltConfirmar({ titulo: 'Reabrir vaga', icone: 'vaga', intro: '<b>' + esc(va.titulo) + '</b> · ' + idVaga(va), depois: 'A vaga volta a receber candidaturas com o mesmo ID, e quem estava no processo volta à etapa em que estava.', botao: 'Reabrir' }, function () { va.situacao = 'aberta'; E.ltSit[va.id] = 'aberta'; delete E.ltMot[va.id]; E.candidaturas.forEach(function (z) { if (z.vaga === va.id && z.porVaga) { z.situacao = z.situacaoAntes; delete z.porVaga; } }); ltFeito(null, va.titulo, 'Vaga reaberta'); ltFim('Vaga reaberta.'); });
-    if (acao === 'copiar') return ltCopiar(va);
     if (acao === 'aprovar-cand') { var antes = LT.fazer; ltExecutar_base(acao, x, p, bruto); var feito = LT.fazer; LT.fazer = function (m) { E.ltMot[x[1]] = { motivo: 'Posição preenchida por ' + p.nome + '.', em: D.HOJE, contratado: true }; feito(m); }; return; }
     return ltExecutar_base(acao, x, p, bruto);
   }
@@ -5045,7 +4450,6 @@
     ltMinhasVagas().forEach(function (v) { if (v.situacao !== 'aberta') return; ltCandidatos(v).forEach(function (c) { if (c.situacao === 'proposta' && !c.proposta) l.push({ a: 'vagas', tipo: 'calib', p: pessoa(c.pessoa), v: v, c: c }); }); });
     return l;
   }
-  function ltNaCalibragem_aprovacoes(c) { return c.situacao === 'entrevista' || c.situacao === 'alinhamento' || c.situacao === 'proposta'; }
   function ltRotulo_aprovacoes(x) { return x.tipo === 'calib' && x.v.lider === EU ? ETAPAS[ETAPA_DE[x.c.situacao]][0] : ltRotulo_base(x); }
   function ltAcoes_aprovacoes2(x, classe) { return (x.tipo === 'cand' || x.tipo === 'calib') && x.v.lider === EU ? ltProximo(x.c, x.v, x.p)[1] : ltAcoes_aprovacoes(x, classe); }
   function ltOque_aprovacoes3(x) { return x.tipo === 'calib' && x.v.lider === EU ? '<b>' + esc(x.v.titulo) + '</b>' : ltOque_aprovacoes2(x); }
@@ -5068,12 +4472,6 @@
   }
 
   /* ---------- convite entre lideranças ---------- */
-  function ltConvidar(p, v) {
-    var chefe = p.lider !== EU ? pessoa(p.lider) : null;
-    ltJanela(p, 'Convidar para ' + esc(v.titulo), chefe ?
-      '<div class="lt-aviso-chefe"><b>' + esc(chefe.nome) + ' também recebe este aviso</b><p>' + esc(chefe.nome) + ' é a liderança direta de ' + esc(ltPrimeiro(p)) + '. Como o convite parte de uma liderança, vocês precisam ter conversado antes.</p></div><label class="lt-check"><input type="checkbox" id="lt-alinhei"><span>Já alinhei este convite com ' + esc(chefe.nome) + '.</span></label><p class="lt-erro" role="alert"></p>' :
-      '<p class="pequeno">' + esc(ltPrimeiro(p)) + ' recebe o convite e decide se quer se candidatar.</p>', ltBotao('convite-ok', p.id + ':' + v.id, 'Enviar convite'));
-  }
 
   /* ---------- propor para uma, várias ou todas as pessoas ---------- */
   function ltLote(tipo, k) {
@@ -5093,10 +4491,6 @@
     }
     ltJanela(null, titulo, '<p class="pequeno">A plataforma marca quem mais precisa. A escolha é sua.</p>' + corpo + '<p class="lt-erro" role="alert"></p>', ltBotao('lote-ok', tipo + ':' + k, 'Enviar para aceite'));
   }
-  function ltPlano() {
-    return ltPlano_aprovacoes().map(function (x) { if (x.k && D.acoes[x.k]) x.botao = ltBotao('lote', 'pdi:' + x.k, 'Propor PDI · escolher pessoas'); return x; });
-  }
-  function ltComp() { return ltComp_aprovacoes().replace(/data-lt="plano-time" data-id="([^"]+)"/g, 'data-lt="lote" data-id="pdi:$1"'); }
 
   /* ---------- "Ver" de candidatura, com histórico ---------- */
   function ltVer_aprovacoes2(k) {
@@ -5104,28 +4498,11 @@
     if (ok && x && (x.tipo === 'cand' || x.tipo === 'calib')) { var c = janela.querySelector('.lt-corpo'); if (c) c.insertAdjacentHTML('beforeend', '<details class="lt-bloco"><summary><b>Histórico do processo</b></summary>' + ltHistoricoProc(x.c, x.v) + '</details>'); }
     return ok;
   }
-  function ltDetalhada_aprovacoes2() {
-    var h = ltDetalhada_aprovacoes(), d = LT.det;
-    if (d[0] !== 'cand') return h;
-    var c = ltCand(d[1], d[2]), v = vaga(d[2]), p = pessoa(d[1]);
-    if (!c) return h;
-    var px = v.lider === EU && LT_ATIVA.indexOf(c.situacao) > -1 ? ltProximo(c, v, p) : null;
-    h = h.replace(/<div class="lt-botoes">[\s\S]*?<\/div><\/section><div class="lt-duas">/, '</section><div class="lt-duas">');
-    return h.replace('<div class="lt-duas">', '<section class="painel lt-bloco-g">' + ltTitulo('Etapas') + ltRegua(c) + (px ? '<p class="lt-vez">' + px[0] + '</p><div class="lt-botoes">' + px[1] + '</div>' : '') + '<details class="lt-dobra" open><summary><span><b>Histórico do processo</b></span></summary>' + ltHistoricoProc(c, v) + '</details></section><div class="lt-duas">');
-  }
 
   /* ---------- idiomas: campo da vaga, lido pelo colaborador ---------- */
   var LT_IDIOMAS = ['Inglês', 'Espanhol', 'Francês', 'Alemão', 'Italiano', 'Libras'];
   E.ltIdi = E.ltIdi || {};
   D.vagas.forEach(function (v) { if (E.ltIdi[v.id]) v.idiomas = E.ltIdi[v.id]; else if (!v.idiomas) v.idiomas = v.id === 'intel' || v.degrau >= 6 ? [['Inglês', 'Intermediário']] : []; });
-  function ltIdiomas_base(v, p) {
-    if (!v.idiomas || !v.idiomas.length) return '<p class="pequeno">Não pede idioma.</p>';
-    return '<ul class="lt-ficha">' + v.idiomas.map(function (i) {
-      var tem = p && (p.idiomas || []).filter(function (y) { return y[0] === i[0]; })[0], basta = tem && PF_NIVEL_IDIOMA.indexOf(tem[1]) >= PF_NIVEL_IDIOMA.indexOf(i[1]);
-      return '<li><span>' + esc(i[0]) + ' · ' + esc(i[1]) + (p ? '<small>' + (tem ? 'No perfil: ' + esc(tem[1]) : 'Não informado no perfil') + '</small>' : '') + '</span>' + (p ? ltChip(basta ? '✓ Atende' : tem ? 'Abaixo' : 'Sem informação', basta ? 'ok' : 'atencao') : ltChip('Informativo', 'azul')) + '</li>';
-    }).join('') + '</ul><p class="pequeno">Idioma é informativo e não entra na nota.</p>';
-  }
-  function ltFichaVaga_aprovacoes(v) { return ltFichaVaga_base(v) + '<h4>Idiomas</h4>' + ltIdiomas(v, null); }
   function detalheVaga_aprovacoes2(v, emJanela) {
     var h = detalheVaga_aprovacoes(v, emJanela), i = h.lastIndexOf('</article>');
     return h.slice(0, i) + '<section><h3 class="titulo-grupo">Idiomas</h3>' + ltIdiomas(v, eu()) + '</section>' + h.slice(i);
@@ -5145,43 +4522,6 @@
   function ltSalvarVaga() { ltLerForm(); var idi = LT.form.idiomas || []; ltSalvarVaga_aprovacoes(); if (janela.querySelector('#lt-resumo')) return; var v = vaga(LT.vaga); v.idiomas = idi; E.ltIdi[v.id] = idi; salvar(); desenhar(); }
 
   /* ---------- as telas do colaborador, vistas pela liderança ---------- */
-  function ltComo(id, fn) { var a = EU, g = modoGestor; EU = id; modoGestor = true; var h = ''; try { h = fn(); } finally { EU = a; modoGestor = g; } return h; }
-  function ltGentes_base(atual, acao, todos) {
-    return '<div class="lt-gentes" role="group" aria-label="Pessoa">' + (todos ? '<button type="button" data-lt="' + acao + '" data-id="" aria-pressed="' + !atual + '"><span>' + todos + '</span></button>' : '') + ltDiretos().map(function (p) { return '<button type="button" data-lt="' + acao + '" data-id="' + p.id + '" aria-pressed="' + (atual === p.id) + '">' + avatar(p) + '<span>' + esc(ltPrimeiro(p)) + '</span></button>'; }).join('') + '</div>';
-  }
-  function ltPassosDe(p) {
-    var x = p.proximoPasso, falta = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; });
-    return ltPasso(p) + '<section class="painel lt-bloco-g">' + ltTitulo('Como apoiar ' + esc(ltPrimeiro(p))) + (falta.length ? falta.map(function (k, i) { return '<details class="lt-dobra"' + (i ? '' : ' open') + '><summary><span><b>' + comp(k) + '</b><small>Nota ' + p.competencias[k].nota + ' de 4</small></span><em>Como evoluir</em></summary>' + ltPassos(k, [p.id]) + '<div class="lt-botoes">' + ltBotao('lote', 'pdi:' + k, 'Propor PDI') + '</div></details>'; }).join('') : ltVazio('Atende o esperado no cargo atual.')) + '</section>';
-  }
-  function ltDoColab_base(sub, p) {
-    var barra = '<div class="lt-vista">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + ' · visão da liderança</small></span>' + (sub === 'pdi' ? ltBotao('novo-pdi', p.id, '+ Propor ação') : sub === 'metas' ? ltBotao('nova-meta', p.id, '+ Propor meta') + ltBotao('lote', 'okr:o1', '+ Atribuir OKR', 'sec mini') : '') + '</div>';
-    if (sub === 'passos') return barra + ltPassosDe(p);
-    var fn = { comp: pfCompetencias, pdi: pfPdi, metas: pfMetas, desempenho: pfDesempenho }[sub];
-    return barra + '<div class="lt-como" data-como="' + p.id + '">' + ltComo(p.id, fn) + '</div>';
-  }
-  function ltTimeTodo(sub) {
-    if (sub === 'passos') return '<section class="painel lt-bloco-g">' + ltTitulo('Para onde o time quer ir', ltAjuda()) + '<ul class="lt-decs">' + ltDiretos().map(function (p) { var x = p.proximoPasso; return ltLinha(p, x ? 'Informou' : 'Não informou', x ? '<b>' + esc(x.familia) + '</b> · ' + esc(x.nivel) : 'Vale puxar essa conversa.', ltBotao('dev-quem', p.id, 'Ver', 'sec mini'), 0, x ? 't-meta' : 't-x'); }).join('') + '</ul></section>';
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Desempenho do time em 2026', ltAjuda()) + '<table class="lt-tabela"><thead><tr><th>Pessoa</th><th>Competências</th><th>Metas</th><th>PDI</th></tr></thead><tbody>' + ltDiretos().map(function (p) { var r = ltInd(p); return '<tr><td><button type="button" class="texto" data-lt="dev-quem" data-id="' + p.id + '">' + esc(p.nome) + '</button></td><td>' + (r.comp === null ? '–' : r.comp + '%') + '</td><td>' + (r.metas === null ? '–' : r.metas + '%') + '</td><td>' + (r.pdi === null ? '–' : r.pdi + '%') + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  }
-  function telaTime_aprovacoes2() {
-    if (LT.real) { EU = LT.real; LT.real = null; modoGestor = false; }
-    telaTime_aprovacoes();
-    var aba = PF.time || 'resumo', sub = LT.sub[aba];
-    if (LT.det) return;
-    var k = app.querySelector('.lt-pagina > .lt-partes'); if (!k) return;
-    var troca = function (html) { while (k.nextSibling) k.nextSibling.remove(); k.insertAdjacentHTML('afterend', html); };
-    if (aba === 'dev' && sub !== 'plano' && sub !== 'suc') {
-      var p = LT.devQuem && pessoa(LT.devQuem), conteudo;
-      if (p) conteudo = ltDoColab(sub, p);
-      else if (sub === 'passos' || sub === 'desempenho') conteudo = ltTimeTodo(sub);
-      else { var tmp = []; while (k.nextSibling) { tmp.push(k.nextSibling); k.nextSibling.remove(); } var w = document.createElement('div'); tmp.forEach(function (n) { w.appendChild(n); }); [].forEach.call(w.querySelectorAll('.lt-gentes'), function (g) { g.remove(); }); conteudo = w.innerHTML; }
-      troca(ltGentes(LT.devQuem, 'dev-quem', 'Todo o time') + conteudo);
-    }
-    if (aba === 'tempo' && sub === 'pessoa') {
-      if (!ltDiretos().some(function (q) { return q.id === LT.quem; })) LT.quem = ltDiretos()[0].id;
-      troca(ltGentes(LT.quem, 'quem') + '<div class="lt-como" data-como="' + LT.quem + '">' + ltComo(LT.quem, pfTempo) + '</div>');
-    }
-  }
   // dentro da tela de outra pessoa, o clique age sobre os dados dela
   function ltImpersonar(ev) {
     var alvo = ev.target.closest && ev.target.closest('.lt-como, #janela');
@@ -5216,7 +4556,6 @@
     if (acao === 'propor') return ltConfirmar({ titulo: 'Aprovar e enviar a proposta', icone: 'enviar', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A pessoa aceita ou recusa. A vaga só encerra se ela aceitar.', botao: 'Aprovar' }, function () { var z = ltCand(x[0], x[1]); z.proposta = true; z.movimento = D.HOJE; LT.area = 'vagas'; ltRegistrar('oferta', x[0], x[1]); ltFeito(p, v.titulo, 'Proposta enviada'); ltFim('Proposta enviada.'); });
     if (acao === 'aceitar' && bruto.split('|')[0] === 'oferta') { var vid = bruto.split('|')[1]; return ltConfirmar({ titulo: 'Aceitar a proposta', intro: '<b>' + esc(vaga(vid).titulo) + '</b>', depois: 'A vaga é encerrada com a sua contratação.', botao: 'Aceitar' }, function () { ltAceitarProposta(vid); ltFim('Proposta aceita. Parabéns!'); }); }
     if (acao === 'recusar' && bruto.split('|')[0] === 'oferta') { var vo = bruto.split('|')[1]; return ltConfirmar({ titulo: 'Recusar a proposta', intro: '<b>' + esc(vaga(vo).titulo) + '</b>', depois: 'Quem lidera a vaga vê o motivo e a vaga segue aberta.', botao: 'Enviar', motivo: 'obrigatorio' }, function (mt) { var z = ltCand(EU, vo); z.situacaoAntes = z.situacao; z.situacao = 'recusada'; z.motivoRecusa = 'Proposta recusada: ' + mt; z.movimento = D.HOJE; LT.motivo = ''; ltFim('Resposta enviada.'); }); }
-    if (acao === 'convidar') return ltConvidar(p, v);
     if (acao === 'convite-ok') {
       var ch = p.lider !== EU ? nomeDe(p.lider) : '', ok = janela.querySelector('#lt-alinhei');
       if (ch && !(ok && ok.checked)) return ltErro('Confirme que o convite foi alinhado com ' + ch + '.');
@@ -5282,14 +4621,6 @@
   }
   function ltOque_aprovacoes4(x) { return x.tipo === 'cand' && x.c.situacao === 'entrevista' ? 'Entrevista feita para <b>' + esc(x.v.titulo) + '</b>' : ltOque_aprovacoes3(x); }
   // "telaTime": a anterior e, em ordem, os passos acrescentados
-  function telaTime_aprovacoes3() {
-    telaTime_aprovacoes2.apply(this, arguments);
-    (function () { var chama = app.querySelector('.lt-chama'); if (chama) chama.remove();
-    var sug = app.querySelector('.lt-corpo-vaga, .lt-detalhe'); if (!sug) return;
-    var bt = app.querySelector('.lt-detalhe [data-lt="parte"][data-id="sug"]');
-    if (bt) { var v = vaga(LT.vaga), n = v && v.situacao === 'aberta' ? ltSugeridos(v).length : 0; bt.querySelector('span').textContent = 'Sugeridos'; } }).apply(this, arguments);
-    (function () { var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como')); }).apply(this, arguments);
-  }
 
   // 2 e 3: o histórico só mostra o que aconteceu, com quem de fato registrou
   SITUACOES.proposta = 'Falta responder';
@@ -5335,7 +4666,6 @@
     return h.replace('<dl class="ficha">', '<div class="lt-aviso-chefe"><b>Você recebeu a proposta para esta vaga</b><div class="lt-botoes">' + ltBotao('aceitar', 'oferta|' + v.id, 'Aceitar') + ltBotao('recusar', 'oferta|' + v.id, 'Recusar', 'sec mini') + '</div></div><dl class="ficha">');
   }
 
-  function ltSugeridos_aprovacoes(v) { return ltSugeridos_base(v).filter(function (s) { return !E.candidaturas.some(function (c) { return c.pessoa === s.pessoa.id && c.situacao === 'aprovada'; }); }); }
 
   // 5: a mesma lista de idiomas no perfil e na vaga
   ['Português', 'Mandarim', 'Japonês'].forEach(function (i) { if (LT_IDIOMAS.indexOf(i) < 0) LT_IDIOMAS.push(i); });
@@ -5380,110 +4710,22 @@
     if (x.s) return x.s.criada || D.HOJE;
     var k = ltChave(x); return E.ltDesde[k] || (E.ltDesde[k] = D.diaMais(D.HOJE, -(1 + ltSemente(k) % 16)));
   }
-  function ltIdade_base(iso) { var n = diasDesde(iso); return '<em class="lt-idade' + (n > 7 ? ' atrasado' : '') + '"' + dica(n > 7 ? 'Passou do retorno esperado de 7 dias.' : 'Tempo de espera.', true) + '>' + (n ? 'há ' + ltPl(n, 'dia', 'dias') : 'hoje') + '</em>'; }
   function ltPendencias_espelho() { var l = ltPendencias_aprovacoes3(); if (LT.ordem === 'antigo') l.sort(function (a, b) { return ltDesde(a) < ltDesde(b) ? -1 : ltDesde(a) > ltDesde(b) ? 1 : 0; }); return l; }
   function ltCriados(tipos) { var l = ltCriados_base(tipos); if (LT.ordem === 'antigo') l.sort(function (a, b) { return a.c.q < b.c.q ? -1 : a.c.q > b.c.q ? 1 : 0; }); return l; }
 
   /* ---------- carimbo: quem não se enquadra na vaga ---------- */
-  function ltFora(p, v) {
-    var r = M.avaliar(p, v), m = [];
-    if (r.faixa.ordem > 1) { var f = r.itens.filter(function (i) { return !i.atende; }); m.push(ltPl(f.length, 'requisito a desenvolver', 'requisitos a desenvolver') + ' (nota ' + nota(r.nota) + ' de 4)'); }
-    var fc = M.foraDoCriterio(p, v, D.HOJE, 6);
-    if (fc.indexOf('nivel') > -1) m.push('nível do cargo fora do alcance da vaga');
-    if (fc.indexOf('tempo') > -1) m.push('menos de 6 meses no cargo atual');
-    return m;
-  }
-  function ltCarimbo(p, v) { var m = ltFora(p, v); return m.length ? '<span class="lt-carimbo"' + dica('Não se enquadra: ' + m.join('; ') + '. É um apoio: a decisão é sua.', true) + '>Não se enquadra</span>' : ''; }
-  function ltAvaliavel(c) { return c.situacao === 'enviada' || c.situacao === 'analise'; }
-  function ltPessoaVaga_espelho(p, v, res, c, i) {
-    var h = ltPessoaVaga_aprovacoes(p, v, res, c, i), m = c && ltAvaliavel(c) ? ltFora(p, v) : [];
-    if (!c && p.lider !== EU) return h.replace('<p class="lt-porque">', '<p class="lt-nota">Liderança direta: ' + esc(nomeDe(p.lider)) + ', que é avisada no convite.</p><p class="lt-porque">');
-    if (!m.length) return h;
-    return h.replace('<div class="lt-cand-corpo">', '<div class="lt-cand-corpo"><div class="lt-fora"><span class="lt-carimbo">Não se enquadra</span><span>' + m.join(' · ') + '</span>' + (v.situacao === 'aberta' ? ltBotao('recusar-direto', p.id + ':' + v.id, 'Recusar direto', 'sec mini') : '') + '</div>');
-  }
 
   /* ---------- aguardando: idade, ordem e carimbo ---------- */
-  function ltLinhaPend_espelho(x, i) {
-    return ltLinha(x.p, ltRotulo(x), ltOque(x) + '<br>' + ltIdade(ltDesde(x)) + (x.tipo === 'cand' && ltAvaliavel(x.c) ? ltCarimbo(x.p, x.v) : ''), ltBotao('ver', ltChave(x), 'Ver', 'mini', 'Ver ' + ltRotulo(x) + ' de ' + x.p.nome), i, 't-' + x.tipo);
-  }
-  function ltLinhaCriado_espelho(x, i) {
-    var p = pessoa(x.c.p), lem = E.ltLembretes['c:' + x.c.tipo + ':' + x.c.p + ':' + x.c.ref];
-    var falta = /^Falta|Recusada|outro horário/.test(x.s[0]);
-    return ltLinha(p, LT_NOME[x.c.tipo], ltCriadoTexto(x.c) + '<br>' + ltChip(x.s[0], x.s[1]) + ' ' + ltIdade(x.c.q) + (lem ? ' <em class="lt-idade">lembrado em ' + ltDm(lem) + '</em>' : ''), (falta && /^Falta/.test(x.s[0]) ? ltBotao('lembrar', 'c:' + x.c.tipo + ':' + x.c.p + ':' + x.c.ref, 'Lembrar', 'sec mini', 'Enviar lembrete a ' + p.nome) : '') + ltBotao('ver-criado', x.n, 'Ver', 'sec mini', 'Ver ' + LT_NOME[x.c.tipo] + ' de ' + p.nome), i, 't-' + x.c.tipo);
-  }
 
   /* ---------- Resumo ganha o que o Início tem: as candidaturas, com a régua ---------- */
-  function ltCandidaturasTime() {
-    var meus = ltDiretos().map(function (p) { return p.id; });
-    var todas = E.candidaturas.filter(function (c) { return meus.indexOf(c.pessoa) > -1 && c.situacao !== 'retirada'; });
-    var and = todas.filter(function (c) { return LT_ATIVA.indexOf(c.situacao) > -1; }), fim = todas.filter(function (c) { return LT_ATIVA.indexOf(c.situacao) < 0; });
-    var l = LT.cand === 'fim' ? fim : and;
-    return '<section class="painel"><div class="cab-painel"><h2>Candidaturas do time</h2><div class="seg" role="group" aria-label="Situação">' + [['and', 'Em andamento', and.length], ['fim', 'Finalizadas', fim.length]].map(function (x) { return '<button type="button" data-lt="cand-aba" data-id="' + x[0] + '" aria-pressed="' + (LT.cand === x[0]) + '"><span>' + x[1] + '</span><em>' + x[2] + '</em></button>'; }).join('') + '</div></div>' +
-      (l.length ? '<div class="lt-rolagem" tabindex="0">' + l.map(function (c) {
-        var p = pessoa(c.pessoa), v = vaga(c.vaga), r = M.avaliar(p, v);
-        return '<article class="cand lt-cand-time">' + anel(r, v) + '<div class="cand-vaga"><h3>' + nomeLink(p.id) + '</h3><p class="pequeno">' + esc(v.titulo) + ' · ' + idVaga(v) + (v.lider === EU ? ' · sua vaga' : ' · gestor: ' + esc(nomeDe(v.lider))) + '</p>' + selo(v, r) + '</div>' + ltRegua(c) + '<div class="cand-lado">' + ltBotao('detalhar', 'cand:' + p.id + ':' + v.id, 'Ver', 'sec mini', 'Ver candidatura de ' + p.nome) + '<p class="pequeno">' + ltIdade(c.movimento || c.data) + '</p></div></article>';
-      }).join('') + '</div>' : '<p class="sem-itens">Nenhuma candidatura aqui.</p>') + '</section>';
-  }
-  function ltResumo_espelho() {
-    var h = ltResumo_aprovacoes(), ordem = '<div class="lt-ordem-bar"><span>Ordem:</span><div class="seg" role="group" aria-label="Ordem das pendências">' + [['antigo', 'Mais antigas primeiro'], ['tipo', 'Por categoria']].map(function (x) { return '<button type="button" data-lt="ordem" data-id="' + x[0] + '" aria-pressed="' + (LT.ordem === x[0]) + '"><span>' + x[1] + '</span></button>'; }).join('') + '</div></div>';
-    return h.replace('<div class="lt-duas">', ltCandidaturasTime() + ordem + '<div class="lt-duas">');
-  }
 
   /* ---------- Vagas: a mesma tela do colaborador, com a gestão por cima ---------- */
-  function ltSuas_espelho() {
-    var minhas = D.vagas.filter(function (v) { return v.lider === EU; }), f = LT.vf;
-    var sits = [['aberta', 'Abertas'], ['congelada', 'Congeladas'], ['encerrada', 'Encerradas'], ['todas', 'Todas']];
-    var campo = function (k, rotulo, fn) { var ops = []; minhas.forEach(function (v) { var o = fn(v); if (o && ops.indexOf(o) < 0) ops.push(o); }); return '<label class="v-filtro lt-sel' + (f[k] ? ' on' : '') + '"><span>' + rotulo + '</span><select data-vft="' + k + '"><option value="">Todas</option>' + ops.sort().map(function (o) { return '<option' + (f[k] === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select></label>'; };
-    var area = function (v) { return D.areas[v.area]; }, sen = function (v) { return D.nivelVisivel(v.senioridade); }, tipo = function (v) { return v.modelo; };
-    var barra = '<section class="painel v-barra"><div class="v-linha"><input id="lt-busca" type="search" placeholder="Buscar por cargo ou ID" aria-label="Buscar por cargo ou ID" value="' + esc(f.q) + '">' + ltBotao('nova-vaga', '', '+ Abrir vaga') + '</div><div class="v-linha"><div class="seg">' + sits.map(function (s) { var n = minhas.filter(function (v) { return s[0] === 'todas' || v.situacao === s[0]; }).length; return '<button type="button" data-lt="vsit" data-id="' + s[0] + '" aria-pressed="' + (f.sit === s[0]) + '"><span>' + s[1] + '</span><em>' + n + '</em></button>'; }).join('') + '</div><span class="v-divisor" aria-hidden="true"></span>' + campo('area', 'Área', area) + campo('sen', 'Senioridade', sen) + campo('tipo', 'Tipo de vaga', tipo) + '</div></section>';
-    var q = vSem(f.q.trim()), lista = minhas.filter(function (v) { return (f.sit === 'todas' || v.situacao === f.sit) && (!q || vSem(v.titulo + ' ' + v.codigo).indexOf(q) > -1) && (!f.area || area(v) === f.area) && (!f.sen || sen(v) === f.sen) && (!f.tipo || tipo(v) === f.tipo); }).sort(function (a, b) { return ltCandidatos(b).length - ltCandidatos(a).length; });
-    var aberta = lista.filter(function (v) { return v.id === LT.vaga; })[0] || lista[0];
-    if (aberta) LT.vaga = aberta.id;
-    var itens = lista.map(function (v) {
-      var c = ltCandidatos(v), s = v.situacao === 'aberta' ? ltSugeridos(v) : [], m = E.ltMot[v.id];
-      var melhor = c.map(function (k) { return { p: pessoa(k.pessoa) }; }).map(function (k) { return M.avaliar(k.p, v); }).sort(function (a, b) { return b.aderencia - a.aderencia; })[0] || (s[0] && s[0].resultado);
-      var marca = melhor ? ltAnel(melhor) : '<span class="lt-sem-anel">–</span>';
-      return '<div class="v-item' + (v.id === LT.vaga ? ' on' : '') + '">' + marca + '<button type="button" class="lt-item" data-lt="vaga" data-id="' + v.id + '"><h3>' + esc(v.titulo) + '</h3><p class="pequeno">' + idVaga(v) + ' · ' + D.areas[v.area] + ' · ' + modelo(v) + '</p><span class="selo">' + (v.situacao !== 'aberta' ? (v.situacao === 'congelada' ? 'Congelada' : 'Encerrada') + (m ? ': ' + esc(m.motivo) : '') : c.length ? ltPl(c.length, 'candidatura', 'candidaturas') : 'Sem candidaturas') + '</span></button></div>';
-    }).join('');
-    var detalhe = '<p class="sem-itens">Nenhuma vaga com esses filtros.</p>';
-    if (aberta) {
-      var v = aberta, m2 = E.ltMot[v.id] || {}, cands = ltCandidatos(v), sug = v.situacao === 'aberta' ? ltSugeridos(v) : [];
-      var acoes = (v.situacao === 'aberta' ? ltBotao('editar-vaga', v.id, 'Editar vaga', 'sec mini') + ltBotao('congelar', v.id, 'Congelar', 'sec mini') + ltBotao('encerrar', v.id, 'Encerrar', 'sec mini') : v.situacao === 'congelada' ? ltBotao('reabrir', v.id, 'Reabrir') + ltBotao('encerrar', v.id, 'Encerrar', 'sec mini') : m2.contratado ? '' : ltBotao('reabrir', v.id, 'Reabrir')) + ltBotao('copiar', v.id, 'Copiar', 'sec mini') + (cands.length > 1 ? ltBotao('comparar', v.id, 'Comparar', 'sec mini') : '');
-      var corpo;
-      if (LT.parte === 'sug') corpo = '<p class="lt-nota">Ainda não se candidataram, aceitam ser sugeridos e já atendem o esperado.</p>' + (sug.length ? sug.map(function (x, i) { return ltPessoaVaga(x.pessoa, v, x.resultado, null, i); }).join('') : ltVazio(v.situacao === 'aberta' ? 'Ninguém para sugerir agora.' : 'Vaga ' + v.situacao + ': convites pausados.'));
-      else if (LT.parte === 'cand') { var fim = E.candidaturas.filter(function (c) { return c.vaga === v.id && (c.situacao === 'aprovada' || c.situacao === 'recusada'); }); corpo = (cands.length ? cands.map(function (c, i) { var p = pessoa(c.pessoa); return ltPessoaVaga(p, v, M.avaliar(p, v), c, i); }).join('') : ltVazio('Nenhuma candidatura em andamento.')) + (fim.length ? '<h4>Já decididos</h4><ul class="lt-etapas">' + fim.map(function (c) { return ltLinhaEtapa(pessoa(c.pessoa), v, c, c.situacao === 'aprovada' ? 'Aprovada' : 'Não aprovada' + (c.motivoRecusa ? ': ' + esc(c.motivoRecusa) : '')); }).join('') + '</ul>' : ''); }
-      else {
-        var d = document.createElement('div'); d.innerHTML = detalheVaga(v, true);
-        [].forEach.call(d.querySelectorAll('.status-vaga, .acao, .lt-motivo-vaga, .lt-aviso-chefe'), function (e) { e.remove(); });
-        corpo = d.innerHTML;
-      }
-      detalhe = '<div class="v-topo lt-v-topo"><button type="button" class="texto lt-volta" data-lt="voltar-lista">← Voltar às vagas</button><div><h2>' + esc(v.titulo) + '</h2><p class="v-id">' + idVaga(v) + '</p></div><div class="lt-botoes">' + acoes + '</div></div>' + ltMotivoVaga(v) + ltSeg('Sobre esta vaga', 'parte', [['vaga', 'A vaga'], ['cand', 'Candidatos (' + cands.length + ')'], ['sug', 'Sugeridos']], LT.parte) + '<div class="lt-corpo-vaga">' + corpo + '</div>';
-    }
-    return '<div class="v-tela lt-vtela' + (LT.aberta ? ' aberta' : '') + '">' + barra + '<div class="v-duas"><section class="painel v-lista"><div class="v-itens">' + (itens || '<p class="sem-itens">Nenhuma vaga.</p>') + '</div></section><section class="v-detalhe painel lt-detalhe">' + detalhe + '</section></div></div>' + ltHistorico('vagas');
-  }
   document.addEventListener('input', function (ev) { if (ev.target.id === 'lt-busca') { LT.vf.q = ev.target.value; desenhar(); var b = document.getElementById('lt-busca'); b.focus({ preventScroll: true }); b.setSelectionRange(b.value.length, b.value.length); } });
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-vft'); if (k) { LT.vf[k] = ev.target.value; desenhar(); } });
 
   /* ---------- Perfil: a mesma tela do colaborador, só para leitura ---------- */
-  function ltPerfilDe_base(id) {
-    var p = pessoa(id);
-    var d = document.createElement('div');
-    d.innerHTML = ltComo(id, function () { return pfCabecalho() + pfVisao(); });
-    [].forEach.call(d.querySelectorAll('[data-acao="ver-avaliacao"]'), function (e) { e.outerHTML = '<button type="button" class="texto" data-lt="dev-comp" data-id="' + id + '">Ver avaliação</button>'; });
-    [].forEach.call(d.querySelectorAll('.pf-vazio'), function (e) { e.innerHTML = '<p>Ainda não informado.</p>'; });
-    [].forEach.call(d.querySelectorAll('[data-acao]'), function (e) { if (!/^(o-linkedin)$/.test(e.getAttribute('data-acao'))) e.remove(); });
-    [].forEach.call(d.querySelectorAll('.pf-topo-acoes, .vv-faixa, .pf-linkedin, .pf-forca'), function (e) { e.remove(); });
-    var passo = p.proximoPasso ? '<section class="painel lt-bloco-g">' + ltTitulo('Próximo passo que quer dar') + '<p><b>' + esc(p.proximoPasso.familia) + '</b> · ' + esc(p.proximoPasso.nivel) + '</p></section>' : '';
-    return '<div class="lt-vista">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>Perfil visto pela liderança: dados pessoais não aparecem.</small></span>' + ltBotao('avaliar', id, 'Avaliar competências', 'sec mini') + ltBotao('criar', id, '+ Criar') + '</div>' + passo + '<div class="lt-como" data-como="' + id + '">' + d.innerHTML + '</div>';
-  }
 
   /* ---------- Organograma do meu time ---------- */
-  function ltOrg() {
-    var eu_ = eu(); OT.abertos[eu_.id] = OT.abertos[eu_.id] === undefined ? true : OT.abertos[eu_.id];
-    var d = document.createElement('div'); d.innerHTML = '<ul>' + oRamo(eu_) + '</ul>';
-    [].forEach.call(d.querySelectorAll('.o-corpo'), function (b) { var id = b.getAttribute('data-id'); if (pessoa(id).lider === EU) { b.setAttribute('data-lt', 'ver-pessoa'); b.removeAttribute('data-acao'); } });
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Organograma do seu time', ltAjuda()) + '<p class="lt-nota">Toque em quem responde a você para acompanhar e criar ações.</p><div class="o-tela lt-org"><div class="o-arvore">' + d.innerHTML + '</div></div></section>';
-  }
 
   /* ---------- Pendências: tudo o que o time ainda precisa fazer ---------- */
   function ltDoTime() {
@@ -5498,13 +4740,6 @@
       Object.keys(p.pontos || {}).forEach(function (d) { var x = tpDia(p, d); if (d.slice(0, 7) === D.HOJE.slice(0, 7) && !x.aberto && x.saldo > 10 && !(p.motivosExtra || {})[d]) add('aus', 'Hora extra', d, '<b>Motivo da hora extra de ' + ltDm(d) + '</b>', 'Falta informar'); });
     });
     return l.sort(function (a, b) { return a.desde < b.desde ? -1 : 1; });
-  }
-  function ltPendTela() {
-    var todas = ltDoTime(), cats = {}; todas.forEach(function (x) { cats[x.cat] = cats[x.cat] || { n: 0, r: x.r }; cats[x.cat].n++; });
-    var vis = todas.filter(function (x) { return !LT.pf || x.cat === LT.pf; }), n = vis.filter(function (x) { return LT.sel[x.k]; }).length;
-    var chips = '<div class="lt-filtros"><button type="button" class="lt-cat" data-lt="pfiltro" data-id="" aria-pressed="' + !LT.pf + '">Tudo ' + todas.length + '</button>' + Object.keys(cats).map(function (c) { return '<button type="button" class="lt-cat t-' + c + '" data-lt="pfiltro" data-id="' + c + '" aria-pressed="' + (LT.pf === c) + '">' + cats[c].r + ' ' + cats[c].n + '</button>'; }).join('') + '</div>';
-    return '<section class="painel lt-bloco-g">' + ltTitulo('O que o time ainda precisa fazer <span class="lt-total">' + todas.length + '</span>', ltAjuda()) + '<p class="lt-nota">Da espera mais antiga para a mais nova. Marque e envie um lembrete de uma vez.</p>' + chips + '<div class="lt-lote"><label class="lt-check"><input type="checkbox" id="lt-todas"' + (vis.length && n === vis.length ? ' checked' : '') + '><span>Selecionar todas</span></label><button type="button" data-lt="lembrar-sel" data-id=""' + (n ? '' : ' disabled') + '>Enviar lembrete' + (n ? ' (' + n + ')' : '') + '</button></div>' +
-      (vis.length ? '<ul class="lt-itens pend">' + vis.map(function (x) { var p = pessoa(x.p), lem = E.ltLembretes[x.k]; return '<li><input type="checkbox" data-pend="' + esc(x.k) + '"' + (LT.sel[x.k] ? ' checked' : '') + ' aria-label="Selecionar pendência de ' + esc(p.nome) + '">' + avatar(p) + '<div class="lt-dec-txt"><span>' + ltTag(x.cat, x.r) + nomeLink(p.id) + '</span><small>' + x.t + '<br>' + ltChip(x.falta, 'atencao') + ' ' + ltIdade(x.desde) + (lem ? ' <em class="lt-idade">lembrado em ' + ltDm(lem) + '</em>' : '') + '</small></div><div class="lt-dec-acoes">' + ltBotao('lembrar', x.k, 'Lembrar', 'sec mini', 'Enviar lembrete a ' + p.nome) + '</div></li>'; }).join('') + '</ul>' : ltVazio('Nada pendente com o time.')) + '</section>';
   }
   document.addEventListener('change', function (ev) {
     var k = ev.target.getAttribute && ev.target.getAttribute('data-pend');
@@ -5527,34 +4762,11 @@
   }
 
   /* ---------- tela ---------- */
-  function telaTime_espelho() {
-    var aba = PF.time || 'resumo';
-    if (LT.devQuem === null) LT.devQuem = '';
-    telaTime_aprovacoes3();
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    var abas = pag.querySelector('.pf-abas'), depois = function (el, html) { while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    // Pendências é o que o time deve: não é alerta seu; o total aparece no título do quadro
-    if (aba === 'org') depois(abas, ltOrg());
-    else if (aba === 'pend') depois(abas, ltPendTela());
-    else if (aba === 'pessoas') depois(abas, ltGentes(LT.perfilQuem, 'perfil-quem', 'Todo o time') + (LT.perfilQuem ? ltPerfilDe(LT.perfilQuem) : ltPessoas()));
-    else if (aba === 'dev' && LT.sub.dev === 'passos' && LT.devQuem) {
-      var como = pag.querySelector('.lt-como'), p = pessoa(LT.devQuem);
-      if (como) { var d = document.createElement('div'); VP.dono = null; d.innerHTML = ltComo(p.id, function () { vpDono(); return vpTela(); }); VP.dono = null; VP.sel = null;
-        [].forEach.call(d.querySelectorAll('select, input'), function (e) { e.disabled = true; }); [].forEach.call(d.querySelectorAll('button[data-vp], button[data-acao]'), function (e) { e.remove(); });
-        como.innerHTML = (p.proximoPasso ? '' : '<p class="lt-nota">' + esc(ltPrimeiro(p)) + ' ainda não escolheu o próximo passo.</p>') + '<div class="vp-tela">' + d.innerHTML + '</div>' + como.innerHTML; }
-    }
-    var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como'));
-  }
 
   /* ---------- ações ---------- */
   function ltExecutar_espelho(acao, x, p, bruto) {
     if (acao === 'perfil-quem') { LT.perfilQuem = x[0]; desenhar(); return; }
-    if (acao === 'dev-comp') { LT.devQuem = x[0]; return ltIr('dev', 'comp'); }
-    if (acao === 'cand-aba') { LT.cand = x[0]; desenhar(); return; }
-    if (acao === 'ordem') { LT.ordem = x[0]; desenhar(); return; }
-    if (acao === 'vsit') { LT.vf.sit = x[0]; desenhar(); return; }
     if (acao === 'vaga') { LT.vaga = x[0]; LT.aberta = true; LT.parte = ltCandidatos(vaga(x[0])).length ? 'cand' : 'vaga'; desenhar(); return; }
-    if (acao === 'pfiltro') { LT.pf = x[0]; desenhar(); return; }
     if (acao === 'lembrar' || acao === 'lembrar-sel') {
       var ks = acao === 'lembrar' ? [bruto] : ltDoTime().filter(function (y) { return LT.sel[y.k] && (!LT.pf || y.cat === LT.pf); }).map(function (y) { return y.k; });
       if (!ks.length) return;
@@ -5592,29 +4804,8 @@
 
   /* ================= líder: convite e sugeridos ================= */
   // sugeridos separados: do seu time (sem aviso) e de outros times (com aviso à liderança)
-  function ltSuas_espelho2() {
-    var h = ltSuas_espelho();
-    if (LT.parte !== 'sug') return h;
-    var d = document.createElement('div'); d.innerHTML = h;
-    var corpo = d.querySelector('.lt-corpo-vaga'), cards = corpo ? [].slice.call(corpo.querySelectorAll('.lt-cand')) : [];
-    if (!cards.length) return h;
-    var doTime = [], outros = [];
-    cards.forEach(function (c) { var b = c.querySelector('[data-lt="detalhar"]'), id = b && b.getAttribute('data-id').split(':')[1]; (id && pessoa(id).lider === EU ? doTime : outros).push(c); });
-    var grupo = function (titulo, texto, l, vazio) {
-      return '<section class="lt-grupo-sug"><h4>' + titulo + ' <span class="lt-total">' + l.length + '</span></h4><p class="lt-nota">' + texto + '</p>' + (l.length ? l.map(function (c) { var n = c.querySelector('.lt-cand-corpo > .lt-nota'); if (n && titulo === 'Do seu time') n.remove(); return c.outerHTML; }).join('') : ltVazio(vazio)) + '</section>';
-    };
-    var intro = corpo.querySelector('.lt-nota');
-    corpo.innerHTML = (intro ? intro.outerHTML : '') + grupo('Do seu time', 'Respondem a você: é só convidar.', doTime, 'Ninguém do seu time atende o esperado para esta vaga.') + grupo('De outros times', 'O convite avisa a liderança direta, e vocês precisam ter conversado antes.', outros, 'Ninguém de outros times atende o esperado agora.');
-    return d.innerHTML;
-  }
 
   // a sugestão considera todos os que atendem, para o seu time não sumir atrás dos outros
-  function ltSugeridos(v) {
-    var jaTem = {}; E.candidaturas.forEach(function (c) { if (c.vaga === v.id || c.situacao === 'aprovada') jaTem[c.pessoa] = true; });
-    var todos = M.rankear(E.pessoas, v).filter(function (l) { return !jaTem[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= v.nivel && l.resultado.faixa.ordem <= 1; });
-    var meus = todos.filter(function (l) { return l.pessoa.lider === EU; }).slice(0, 6), outros = todos.filter(function (l) { return l.pessoa.lider !== EU; }).slice(0, 6);
-    return meus.concat(outros);
-  }
 
   // Próximos passos de uma pessoa: a mesma tela do colaborador, só para leitura
 
@@ -5657,157 +4848,36 @@
     LT.motivo = '';
   }
   function ltExecutar_espelho2(acao, x, p, bruto) {
-    if (acao === 'ver-feito') return ltVerFeito(Number(x[0]));
     if (acao !== 'confirma' && !/^(ent-dia|ent-hora|marcar)$/.test(acao)) { try { LT.ctx = { acao: acao, x: x }; LT.retrato = /^((aus|pdi|meta|okr)-(ok|nao)|convite-ok|calib|calibrar|propor|recusar-ok|ent-ok|parar|reabrir|aprovar-cand|reprovar-cand)$/.test(acao) ? ltRetrato(acao === 'parar' ? { acao: acao, x: [x[1]] } : LT.ctx) : null; } catch (e) { LT.retrato = null; } }
     return ltExecutar_espelho(acao, x, p, bruto);
   }
   var LT_COR = { 'Candidatura': 'cand', 'Calibragem': 'calib', 'Convite': 'convite', 'PDI': 'pdi', 'Meta': 'meta', 'OKR': 'okr', 'Ausência': 'aus', 'Ajuste de ponto': 'aus', 'Vaga': 'entrevista' };
-  function ltFrase(y) { return (y.p ? '' : '') + esc(y.assunto || y.o); }
-  function ltHistorico_espelho(area) {
-    var l = E.ltFeitas.map(function (y, i) { return { y: y, i: i }; }).filter(function (z) { return !area || z.y.a === area; });
-    if (!l.length) return '';
-    return '<details class="painel lt-feitas"><summary>Decisões já tomadas (' + l.length + ')</summary><ul class="lt-decs">' + l.slice(0, 40).map(function (z) {
-      var y = z.y, p = pessoa(y.p), tipo = y.tipo || 'Vaga';
-      return '<li class="lt-dec so t-' + (LT_COR[tipo] || 'x') + '"><div class="lt-dec-txt"><span>' + ltTag(LT_COR[tipo] || 'x', tipo) + (p ? nomeLink(p.id) : '') + ' ' + ltChip(y.r, /Recus|Não|Encerr|Congel/.test(y.r) ? 'alerta' : 'ok') + '</span><small><b>' + ltFrase(y) + '</b><br>' + y.r + ' por ' + (y.por === EU || !y.por ? 'você' : esc(nomeDe(y.por))) + ' em ' + data(y.q) + (y.h ? ' às ' + y.h : '') + (y.m ? '<br>Motivo: ' + esc(y.m) : '') + '</small></div><div class="lt-dec-acoes">' + ltBotao('ver-feito', z.i, 'Ver', 'sec mini', 'Ver ' + tipo + (p ? ' de ' + p.nome : '')) + '</div></li>';
-    }).join('') + '</ul></details>';
-  }
-  function ltVerFeito_base(i) {
-    var y = E.ltFeitas[i], p = pessoa(y.p), tipo = y.tipo || 'Vaga';
-    var linhas = [['O que foi', tipo + ' · ' + esc(y.assunto || y.o)], ['Decisão', y.r], ['Quem decidiu', y.por === EU || !y.por ? 'Você' : esc(nomeDe(y.por))], ['Quando', data(y.q) + (y.h ? ' às ' + y.h : '')], ['Motivo', y.m ? esc(y.m) : '']].concat(y.det || []);
-    var c = y.p && y.vaga && ltCand(y.p, y.vaga);
-    ltJanela(p || null, p ? tipo + ' · registro' : tipo + ' · ' + esc(y.assunto || y.o), '<p class="pequeno">Retrato de como estava no dia da decisão.</p><dl class="lt-registro">' + linhas.filter(function (l) { return l[1]; }).map(function (l) { return '<div><dt>' + l[0] + '</dt><dd>' + l[1] + '</dd></div>'; }).join('') + '</dl>' + (c ? ltBloco('Onde a candidatura está hoje', ltRegua(c) + ltHistoricoProc(c, vaga(y.vaga))) : ''), c ? ltBotao('detalhar', 'cand:' + y.p + ':' + y.vaga, 'Detalhar', 'mini') : '');
-  }
   /* ================= líder: "Todo o time" com os componentes do colaborador ================= */
   LT.tf = 'todas'; LT.tc = 'todas'; LT.tm = 'metas'; LT.dia = ''; LT.quemTempo = ''; LT.abertas10 = {};
-  function ltDoc(html) { var d = document.createElement('div'); d.innerHTML = html; return d; }
-  function ltDono(p) { return '<div class="lt-dono">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + '</small></span></div>'; }
-  function ltPills(lista, atual, acao) { return '<div class="pf-filtros">' + lista.map(function (f) { return '<button type="button" data-lt="' + acao + '" data-id="' + f[0] + '" aria-pressed="' + (atual === f[0]) + '">' + f[1] + ' <em>' + f[2] + '</em></button>'; }).join('') + '</div>'; }
 
   // PDI: os cartões do colaborador, um por ação, com o nome de quem é
-  function ltPdiTodos() {
-    var antes = DV.pdi, itens = []; DV.pdi = 'todas';
-    ltDiretos().forEach(function (p) {
-      var cards = ltDoc(ltComo(p.id, pfPdi)).querySelectorAll('.dv-grade > article');
-      var lista = p.pdi.map(function (t) { return { t: t, a: dvInfo(p, t) }; }).sort(function (x, y) { return x.a.fim < y.a.fim ? -1 : 1; });
-      [].forEach.call(cards, function (c, i) { var x = lista[i]; if (!x) return; var s = dvStatusPdi(x.a), g = x.a.aceite === 'pendente' ? 'aceite' : s;
-        if (g === 'aceite') { var chipE = c.querySelector('.dv-item-topo > span'); if (chipE) chipE.textContent = 'Falta aceitar'; [].forEach.call(c.querySelectorAll('[data-acao="dv-andamento"]'), function (b) { b.remove(); }); }
-        itens.push({ p: p, g: g, html: c.outerHTML, fim: x.a.fim }); });
-    });
-    DV.pdi = antes;
-    var tipos = [['todas', 'Todas'], ['aprovacao', 'Aguardando você'], ['aceite', 'Falta aceitar'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']];
-    var pills = ltPills(tipos.map(function (t) { return [t[0], t[1], itens.filter(function (x) { return t[0] === 'todas' || x.g === t[0]; }).length]; }), LT.tf, 'tf');
-    var vis = itens.filter(function (x) { return LT.tf === 'todas' || x.g === LT.tf; }).sort(function (a, b) { return a.fim < b.fim ? -1 : 1; });
-    var sem = ltDiretos().filter(function (p) { return !p.pdi.length; });
-    return '<div class="dv-topo">' + pills + '<span class="lt-botoes">' + ltBotao('lote-pdi', '', '+ Nova ação para o time') + ltAjuda() + '</span></div>' +
-      (vis.length ? '<div class="dv-grade">' + vis.map(function (x) { return '<div class="lt-como lt-bloco-pessoa" data-como="' + x.p.id + '">' + ltDono(x.p) + x.html + '</div>'; }).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
-      (sem.length ? pfBloco('sugestoes', 'Sem ação no PDI', '', '<ul class="pf-lista">' + sem.map(function (p) { return '<li><div><h3>' + esc(p.nome) + '</h3><p class="pequeno">' + esc(pfLinha(p)) + '</p></div>' + ltBotao('novo-pdi', p.id, '+ Propor ação', 'sec mini') + '</li>'; }).join('') + '</ul>') : '');
-  }
 
   // Metas e OKRs: o mesmo placar e os mesmos cartões
-  function ltMetasTodos() {
-    var okr = LT.tm === 'okrs', itens = [], soma = [], antes = DV.meta;
-    DV.meta = okr ? 'okrs' : 'metas';
-    ltDiretos().forEach(function (p) {
-      var d = ltDoc(ltComo(p.id, pfMetas));
-      [].forEach.call(d.querySelectorAll('.dv-grade > article'), function (c) { itens.push({ p: p, html: c.outerHTML }); });
-      var m = okr ? null : D.mediaMetas(p.metas); if (m !== null) soma.push(m);
-      if (okr) p.okrs.filter(function (o) { return o.status === 'validada'; }).forEach(function (o) { soma.push(dvOkrAting(o)); });
-    });
-    DV.meta = antes;
-    var geral = soma.length ? Math.round(soma.reduce(function (a, b) { return a + b; }, 0) / soma.length) : null;
-    var n = function (k) { return ltDiretos().reduce(function (s, p) { return s + p[k].length; }, 0); };
-    var sub = '<div class="seg dv-sub" role="group" aria-label="Metas ou OKRs">' + [['metas', 'Metas', n('metas')], ['okrs', 'OKRs', n('okrs')]].map(function (a) { return '<button type="button" data-lt="tm" data-id="' + a[0] + '" aria-pressed="' + (LT.tm === a[0]) + '"><span>' + a[1] + '</span><em>' + a[2] + '</em></button>'; }).join('') + '</div>';
-    var placar = '<section class="painel dv-placar"><div class="dv-placar-num"><small>' + (okr ? 'Atingimento dos OKRs' : 'Atingimento das metas') + ' do time no ciclo 2026</small>' + dvPct(geral) + '</div><div class="dv-placar-regua">' + dvRegua(geral, true) + '<ul class="dv-legenda"><li class="vermelho">Até 49%</li><li class="amarelo">50 a 79%</li><li class="azul">80 a 99%</li><li class="verde">100% ou mais</li></ul></div></section>';
-    return '<div class="dv-topo">' + sub + '<span class="lt-botoes">' + (okr ? ltBotao('lote', 'okr:o1', '+ Atribuir OKR') : ltBotao('nova-meta', '', '+ Nova meta para o time')) + ltAjuda() + '</span></div>' + placar + (itens.length ? '<div class="dv-grade' + (okr ? ' larga' : '') + '">' + itens.map(function (x) { return '<div class="lt-como lt-bloco-pessoa" data-como="' + x.p.id + '">' + ltDono(x.p) + x.html + '</div>'; }).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nada cadastrado ainda.</p></div>');
-  }
 
   // Competências: a mesma tabela, com uma linha por competência que abre as pessoas
-  function ltCompTodos() {
-    var mapa = {}; ltDiretos().forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { (mapa[k] = mapa[k] || []).push({ p: p, c: p.competencias[k] }); }); });
-    var testes = { todas: function () { return true; }, avaliada: function (x) { return x.c.origem === 'avaliada'; }, aguarda: function (x) { return x.c.origem !== 'avaliada'; }, falta: function (x) { return !x.c.auto; }, desenvolver: function (x) { return x.c.nota < 3; } };
-    var chaves = Object.keys(mapa).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
-    var total = function (t) { return chaves.reduce(function (s, k) { return s + mapa[k].filter(testes[t]).length; }, 0); };
-    var pills = ltPills([['todas', 'Todas'], ['avaliada', 'Avaliadas por você'], ['aguarda', 'Aguardando você'], ['falta', 'Falta autoavaliação'], ['desenvolver', 'Abaixo do esperado']].map(function (f) { return [f[0], f[1], total(f[0])]; }), LT.tc, 'tc');
-    var grupo = function (titulo, tipo) {
-      var l = chaves.filter(function (k) { return D.tipoDe(k) === tipo && mapa[k].some(testes[LT.tc]); });
-      if (!l.length) return '';
-      return pfBloco('dv-t-' + tipo, titulo, '', '<table class="dv-tabela lt-comp-time"><thead><tr><th>Competência</th><th>Autoavaliação do time</th><th>Sua avaliação</th><th>Situação</th></tr></thead><tbody>' + l.map(function (k) {
-        var vis = mapa[k].filter(testes[LT.tc]), auto = mapa[k].filter(function (x) { return x.c.auto; }), aval = mapa[k].filter(function (x) { return x.c.origem === 'avaliada'; }), baixo = mapa[k].filter(function (x) { return x.c.nota < 3; }).length, ab = LT.abertas10[k];
-        var media = function (xs, f) { return xs.length ? dvConceito(Math.round(xs.reduce(function (s, x) { return s + f(x.c); }, 0) / xs.length)) : '<span class="dv-vazio">Sem nota</span>'; };
-        var linha = '<tr class="lt-comp-linha"><th scope="row"><button type="button" class="texto" data-lt="abre-comp" data-id="' + k + '" aria-expanded="' + !!ab + '">' + (ab ? '▾ ' : '▸ ') + comp(k) + '</button><small>' + ltPl(mapa[k].length, 'pessoa', 'pessoas') + '</small></th><td data-r="Autoavaliação do time">' + media(auto, function (c) { return c.auto; }) + '</td><td data-r="Sua avaliação">' + media(aval, function (c) { return c.nota; }) + '<small>' + aval.length + ' de ' + mapa[k].length + '</small></td><td data-r="Situação">' + (baixo ? ltChip(ltPl(baixo, 'abaixo', 'abaixo') + ' do esperado', 'alerta') : ltChip('No esperado', 'ok')) + '</td></tr>';
-        return linha + (ab ? vis.map(function (x) {
-          return '<tr class="lt-como lt-comp-pessoa" data-como="' + x.p.id + '"><th scope="row">' + nomeLink(x.p.id) + '</th><td data-r="Autoavaliação">' + (x.c.auto ? dvConceito(x.c.auto) : '<span class="dv-vazio">Não informou</span>') + '</td><td data-r="Sua avaliação">' + ltComo(x.p.id, function () { return dvEscolha('gestor', k, x.c.origem === 'avaliada' ? x.c.nota : 0, 'avaliação do líder'); }) + '</td><td data-r="Situação">' + dvChip(x.c.origem === 'avaliada' ? 'avaliada' : x.c.auto ? 'aguarda' : 'falta', x.c.origem === 'avaliada' ? 'Avaliada' : x.c.auto ? 'Aguardando você' : 'Falta autoavaliação') + '</td></tr>';
-        }).join('') : '');
-      }).join('') + '</tbody></table>');
-    };
-    return pills + '<p class="pequeno dv-escala">' + ESCALA.map(function (e, n) { return '<b>' + (n + 1) + '</b> ' + e; }).join(' · ') + '. O esperado para o cargo é 3. Toque na competência para ver e avaliar cada pessoa.</p>' + (grupo('Comportamentais', 'comportamental') + grupo('Técnicas', 'tecnica') || '<div class="painel pf-vazio"><p>Nenhuma competência neste filtro.</p></div>');
-  }
 
   // Desempenho: os mesmos indicadores, na média do time
-  function ltDesempTodos_base() {
-    var ds = ltDiretos().map(function (p) { return { p: p, r: ltInd(p), okr: p.okrs.filter(function (o) { return o.status === 'validada'; }).map(dvOkrAting) }; });
-    var media = function (l) { return l.length ? Math.round(l.reduce(function (a, b) { return a + b; }, 0) / l.length) : null; };
-    var val = function (k) { return media(ds.map(function (x) { return x.r[k]; }).filter(function (v) { return v !== null; })); };
-    var bloco = function (r, v) { return '<div class="painel dv-kpi"><small>' + r + '</small><b>' + (v === null ? '—' : v + '%') + '</b><div class="dv-barra"><i style="width:' + Math.min(100, v || 0) + '%"></i></div></div>'; };
-    var okrs = media(ds.reduce(function (s, x) { return s.concat(x.okr); }, []));
-    return '<div class="dv-kpis">' + bloco('Competências no esperado', val('comp')) + bloco('Metas', val('metas')) + bloco('OKRs', okrs) + bloco('Andamento do PDI', val('pdi')) + '</div>' +
-      pfBloco('evolucao', 'Por pessoa no ciclo 2026', '', '<table class="dv-evolucao"><thead><tr><th>Pessoa</th><th>Competências</th><th>Metas</th><th>OKRs</th><th>PDI</th></tr></thead><tbody>' + ds.map(function (x) { var c = function (v) { return v === null ? '—' : v + '%'; }; return '<tr><th scope="row"><button type="button" class="texto" data-lt="dev-quem" data-id="' + x.p.id + '">' + esc(x.p.nome) + '</button></th><td data-r="Competências">' + c(x.r.comp) + '</td><td data-r="Metas">' + c(x.r.metas) + '</td><td data-r="OKRs">' + c(media(x.okr)) + '</td><td data-r="PDI">' + c(x.r.pdi) + '</td></tr>'; }).join('') + '</tbody></table>');
-  }
 
   // Próximos passos: a mesma faixa "onde está → onde quer chegar" do Perfil
-  function ltPassosTodos() {
-    return '<div class="lt-passos-time">' + ltDiretos().map(function (p) {
-      var d = ltDoc(ltComo(p.id, function () { VP.dono = null; return vpFaixaPerfil(); })); VP.dono = null; VP.sel = null;
-      [].forEach.call(d.querySelectorAll('[data-vp], [data-acao]'), function (e) { e.removeAttribute('data-vp'); e.removeAttribute('data-acao'); e.setAttribute('data-lt', 'dev-quem'); e.setAttribute('data-id', p.id); });
-      return '<section class="painel lt-como" data-como="' + p.id + '">' + ltDono(p) + d.innerHTML + '</section>';
-    }).join('') + '</div>';
-  }
 
   // Gestão do tempo: os mesmos indicadores e a mesma linha do tempo, uma por pessoa
-  function ltTempoTodos() {
-    var ds = ltDiretos(), dia = LT.dia || D.HOJE, t = ds.reduce(function (s, p) { var h = ltHorasMes(p); s.f += h.feito; s.pr += h.previsto; s.e += h.extra; s.b += h.banco; return s; }, { f: 0, pr: 0, e: 0, b: 0 });
-    var kpis = '<div class="tp-kpis">' + tpCartao('Trabalhadas no mês', tpHoras(t.f), '<span>de ' + tpHoras(t.pr) + ' previstas</span>') + tpCartao('Horas extras no mês', tpHoras(t.e), '<span>' + reais(ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0)) + ' estimados</span>') + tpCartao('Banco de horas', '<em class="' + (t.b < 0 ? 'neg' : 'pos') + '">' + (t.b > 0 ? '+' : '') + tpHoras(t.b) + '</em>', '<span>soma do time</span>') + tpCartao('Fora no dia', ds.filter(function (p) { return tpAusencia(p, dia); }).length + ' de ' + ds.length, '<span>' + ltDm(dia) + '</span>') + '</div>';
-    var antes = TP.semana; TP.semana = tpSegunda(dia); var escala = '';
-    var linhas = ds.map(function (p) {
-      var d = ltDoc(ltComo(p.id, pfTempo)); if (!escala) { var e = d.querySelector('.tp-escala'); escala = e ? e.outerHTML : ''; }
-      var l = d.querySelector('.tp-dia[data-id="' + dia + '"]');
-      if (l) { var r = l.querySelector('.tp-rotulo'); if (r) r.innerHTML = esc(ltPrimeiro(p)); }
-      return '<div class="lt-como lt-dia-pessoa" data-como="' + p.id + '">' + (l ? l.outerHTML : '<p class="pequeno">' + esc(ltPrimeiro(p)) + ': sem expediente neste dia.</p>') + '</div>';
-    }).join('');
-    TP.semana = antes;
-    var nav = '<div class="lt-nav">' + ltBotao('dia', '-1', '‹', 'sec mini', 'Dia anterior') + '<b>' + TP_DIAS[D.diaSemana(dia)] + ', ' + ltDm(dia) + '</b>' + ltBotao('dia', '1', '›', 'sec mini', 'Próximo dia') + '</div>';
-    return kpis + '<section class="painel pf-bloco tp-semana"><div class="lt-tit"><h3>Dia do time</h3>' + nav + ltAjuda() + '</div>' + escala + linhas + '<ul class="tp-legenda"><li class="l-bloco">Trabalho</li><li class="l-aberto">Em aberto</li><li class="l-extra">Hora extra</li><li class="l-ferias">Férias</li><li class="l-ausencia">Ausência</li><li class="l-feriado">Feriado</li></ul></section>';
-  }
 
   // Perfil: o cabeçalho do perfil do colaborador, um por pessoa
-  function ltPerfilTodos_base() {
-    return '<div class="lt-perfis">' + ltDiretos().map(function (p) {
-      var d = ltDoc(ltComo(p.id, function () { VP.dono = null; return pfCabecalho(); })); VP.dono = null; VP.sel = null;
-      [].forEach.call(d.querySelectorAll('.pf-topo-acoes'), function (e) { e.remove(); });
-      [].forEach.call(d.querySelectorAll('[data-vp], [data-acao]'), function (e) { e.removeAttribute('data-vp'); e.removeAttribute('data-acao'); e.setAttribute('data-lt', 'perfil-quem'); e.setAttribute('data-id', p.id); });
-      var pend = ltPendencias().filter(function (x) { return x.p.id === p.id; }).length;
-      return '<div class="lt-como lt-perfil-card" data-como="' + p.id + '">' + d.innerHTML + '<div class="lt-botoes"><span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + '</span>' + ltBotao('perfil-quem', p.id, 'Abrir perfil', 'sec mini') + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></div>';
-    }).join('') + '</div>';
-  }
 
   function ltExecutar_espelho3(acao, x, p, bruto) {
-    if (acao === 'tf') { LT.tf = x[0]; desenhar(); return; }
-    if (acao === 'tc') { LT.tc = x[0]; desenhar(); return; }
     if (acao === 'tm') { LT.tm = x[0]; desenhar(); return; }
     if (acao === 'abre-comp') { LT.abertas10[x[0]] = !LT.abertas10[x[0]]; desenhar(); return; }
     if (acao === 'dia') { var d = LT.dia || D.HOJE; do { d = D.diaMais(d, Number(x[0])); } while (!(D.diaSemana(d) % 6)); LT.dia = d; desenhar(); return; }
-    if (acao === 'quem-tempo') { LT.quemTempo = x[0]; if (x[0]) LT.quem = x[0]; desenhar(); return; }
     if (acao === 'ir-pessoa') LT.quemTempo = x[0];
-    if (acao === 'lote-pdi') { var k = Object.keys(D.acoes).map(function (c) { return { c: c, n: ltDiretos().filter(function (q) { var y = q.competencias[c]; return y && y.nota < 3; }).length }; }).sort(function (a, b) { return b.n - a.n; })[0].c; return ltLote('pdi', k); }
     return ltExecutar_espelho2(acao, x, p, bruto);
   }
 
   /* ---------- escolher a pessoa: lista suspensa, que aguenta um time grande ---------- */
-  function ltGentes(atual, acao, todos) {
-    var ds = ltDiretos(), pend = ltPendencias();
-    var opcao = function (p) { var n = pend.filter(function (x) { return x.p.id === p.id; }).length; return '<option value="' + p.id + '"' + (atual === p.id ? ' selected' : '') + '>' + esc(p.nome) + ' · ' + esc(pfCargo(p)) + (n ? ' (' + ltPl(n, 'pendência', 'pendências') + ')' : '') + '</option>'; };
-    return '<div class="lt-gentes"><label for="lt-quem-sel">Ver</label><select id="lt-quem-sel" data-gentes="' + acao + '">' + (todos ? '<option value=""' + (atual ? '' : ' selected') + '>' + todos + ' (' + ds.length + ')</option>' : '') + ds.map(opcao).join('') + '</select></div>';
-  }
   document.addEventListener('change', function (ev) {
     var a = ev.target.getAttribute && ev.target.getAttribute('data-gentes'); if (!a) return;
     ltExecutar(a, [ev.target.value], pessoa(ev.target.value), ev.target.value);
@@ -5917,12 +4987,6 @@
   }
 
   // "ltVerFeito": a anterior e, em ordem, os passos acrescentados
-  function ltVerFeito(i) {
-    ltVerFeito_base.apply(this, arguments);
-    (function (i) { var y = E.ltFeitas[i], c = janela.querySelector('.lt-corpo'); if (!c || !y.p) return;
-    var chaves = Object.keys(E.ltTrilha).filter(function (k) { var z = k.split('|'); return z[1] === y.p && ((y.assunto || '').indexOf(z[2]) > -1 || (y.o || '').indexOf(z[2]) > -1); });
-    if (chaves.length) c.insertAdjacentHTML('beforeend', ltBloco('Histórico do pedido', ltTrilhaHtml(chaves[0]))); }).apply(this, arguments);
-  }
   ltRegistrarMudancas(); salvar_base();
   /* ================= líder: histórico, pendências e sinais ================= */
   // 1. celular: o resumo da competência fala de quem está sendo visto
@@ -5938,57 +5002,15 @@
   }
 
   // 10. custo calculado sem arredondar no meio, para as somas baterem
-  function ltCusto(p, min) { return p.salario ? p.salario / 220 * 1.5 * min / 60 : 0; }
 
   // 3, 4 e 8. a tela de uma pessoa: um status só, voz certa e o que ela também vê
-  function ltAjustarPessoa(c) {
-    var p = pessoa(c.getAttribute('data-como')); if (!p) return;
-    c.querySelectorAll('.dv-item').forEach(function (card) {
-      var h = card.querySelector('h3'); if (!h) return; var t = h.textContent, a = p.pdiInfo && p.pdiInfo[t], m = p.metas.filter(function (x) { return x.objetivo === t; })[0];
-      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m;
-      if (alvo && alvo.aceite === 'pendente') { var chip_ = card.querySelector('.dv-item-topo > span'); if (chip_) chip_.textContent = 'Falta aceitar'; card.querySelectorAll('[data-acao="dv-andamento"], [data-acao="dv-lanc"]').forEach(function (b) { b.remove(); }); }
-      if (m && alvo === m && !card.querySelector('.lt-lancs')) { var rod = card.querySelector('.dv-rodape'); if (rod) rod.insertAdjacentHTML('beforebegin', '<p class="pequeno lt-lancs">' + (m.lanc.length ? ltPl(m.lanc.length, 'lançamento', 'lançamentos') + ' da pessoa · último: ' + dvValor(m.lanc[m.lanc.length - 1].valor, m.unidade) : 'Sem lançamentos da pessoa.') + '</p>'); }
-    });
-  }
-  function ltExtrasPessoa(sub, p) {
-    var falta = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; });
-    if (sub === 'comp' && falta.length) return '<section class="painel lt-bloco-g lt-extra-p">' + ltTitulo('Como evoluir <span class="lt-total">' + ltPl(falta.length, 'competência abaixo', 'competências abaixo') + '</span>') + falta.map(function (k, i) { return '<details class="lt-dobra"' + (i ? '' : ' open') + '><summary><span><b>' + comp(k) + '</b><small>Nota ' + p.competencias[k].nota + ' de 4 · esperado 3</small></span><em>Ver como</em></summary>' + ltPassos(k, [p.id]) + (D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0 ? '<div class="lt-botoes">' + ltBotao('lote', 'pdi:' + k, 'Propor no PDI') + '</div>' : '') + '</details>'; }).join('') + '</section>';
-    var sug = falta.filter(function (k) { return D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; });
-    if (sub === 'pdi' && sug.length) return pfBloco('sugestoes', 'Sugestões para o que está abaixo do esperado', '', '<ul class="pf-lista">' + sug.map(function (k) { return '<li><div><h3>' + comp(k) + '</h3><p class="pequeno">' + esc(D.acoes[k]) + '</p></div>' + ltBotao('lote', 'pdi:' + k, 'Propor', 'sec mini') + '</li>'; }).join('') + '</ul>');
-    return '';
-  }
 
   // 2. próximos passos de outra pessoa: a mesma faixa, só para leitura, na terceira pessoa
-  function ltPassosPessoa(p) {
-    var d = document.createElement('div'); VP.dono = null; VP.sel = null;
-    d.innerHTML = ltComo(p.id, function () { return vpFaixaPerfil(); }); VP.dono = null; VP.sel = null;
-    d.querySelectorAll('[data-vp], [data-acao]').forEach(function (e) { e.removeAttribute('data-vp'); e.removeAttribute('data-acao'); e.setAttribute('disabled', ''); });
-    var faixa = d.innerHTML.replace('Escolher para onde quero ir', 'Ainda não escolheu').replace('Monte o seu plano', 'Vale puxar essa conversa');
-    return '<div class="lt-vista">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + ' · visão da liderança</small></span></div><section class="painel lt-bloco-g">' + faixa + '</section>' + ltPassosDe(p).replace(/<section class="lt-bloco lt-passo">[\s\S]*?<\/section>/, '');
-  }
 
   // 4. perfil: sem convites que são só da própria pessoa, e a liderança com nome
-  function ltPerfilDe(id) {
-    var p = pessoa(id), h = ltPerfilDe_base(id), d = document.createElement('div'); d.innerHTML = h;
-    d.querySelectorAll('.lt-como .painel').forEach(function (s) { if (/LinkedIn/.test(s.textContent) && /Preencha/.test(s.textContent)) s.remove(); });
-    var ident = d.querySelector('.pf-nome'); if (ident) ident.querySelectorAll('p').forEach(function (x) { if (/^Líder direto:/.test(x.textContent.trim())) x.textContent = 'Líder direto: ' + (p.lider === EU ? 'você' : nomeDe(p.lider)); });
-    return d.innerHTML.replace('Escolher para onde quero ir', 'Ainda não escolheu').replace('Monte o seu plano', 'Vale puxar essa conversa');
-  }
-  function ltPerfilTodos() {
-    var d = document.createElement('div'); d.innerHTML = ltPerfilTodos_base();
-    d.querySelectorAll('.lt-perfil-card').forEach(function (c) { var p = pessoa(c.getAttribute('data-como')); c.querySelectorAll('.pf-nome p').forEach(function (x) { if (/^Líder direto:/.test(x.textContent.trim())) x.textContent = 'Líder direto: ' + (p.lider === EU ? 'você' : nomeDe(p.lider)); }); });
-    return d.innerHTML.replace(/Escolher para onde quero ir/g, 'Ainda não escolheu').replace(/Monte o seu plano/g, 'Vale puxar essa conversa');
-  }
 
   // 5. o mesmo organograma do colaborador, dentro do Meu time
   var LT_DESVIO = null; // o organograma do colaborador é desenhado dentro do Meu time
-  function ltOrgCompleto_base() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag) return;
-    var casca = document.createElement('div'); casca.appendChild(pag.querySelector('.lt-cab-pag').cloneNode(true)); casca.appendChild(pag.querySelector('.pf-abas').cloneNode(true));
-    var topo = casca.innerHTML;
-    LT_DESVIO = function (corpo) { LT_DESVIO = null; moldura('c-time', '<div class="pf-pagina lt-pagina">' + topo + '<div class="lt-org-full">' + corpo.replace(/<div class="cab-pagina">[\s\S]*?<\/div>/, '') + '</div></div>'); };
-    try { if (OT.eu !== EU) { OT.eu = EU; oFocar(EU); } telaPessoas(EU); } finally { LT_DESVIO = null; }
-  }
 
   // 7. lembretes que se explicam e levam ao lugar certo
   function ltArrumarLembretes() {
@@ -6004,33 +5026,12 @@
   document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('[data-ir-dev]'); if (a) PF.dev = a.getAttribute('data-ir-dev'); }, true);
 
   // o organograma abre na posição de quem está olhando; no time direto, o toque abre o resumo de liderança
-  function ltOrgCompleto() {
-    var entrando = LT.ultimaAba !== 'org'; if (entrando) oFocar(EU);
-    ltOrgCompleto_base();
-    app.querySelectorAll('.lt-org-full .o-corpo, .lt-org-full .o-lista [data-acao="ver-perfil"]').forEach(function (b) { var p = pessoa(b.getAttribute('data-id')); if (p && p.lider === EU) { b.setAttribute('data-lt', 'ver-pessoa'); b.removeAttribute('data-acao'); } });
-    if (entrando) oCentrar(EU);
-  }
 
   /* ================= líder: alinhamento de convite e remuneração ================= */
   // 1. sai a seção "Candidaturas do time" e o controle de ordem que valia para as duas colunas
   LT.ordem = 'tipo'; LT.ordemCol = { voce: 'antigo', time: 'antigo' };
-  function ltResumo() {
-    var d = document.createElement('div'); d.innerHTML = ltResumo_espelho();
-    d.querySelectorAll('.lt-ordem-bar').forEach(function (e) { e.remove(); });
-    d.querySelectorAll('.cab-painel h2').forEach(function (h) { if (h.textContent === 'Candidaturas do time') h.closest('section').remove(); });
-    return d.innerHTML;
-  }
 
   // 2. cada coluna tem a sua ordem, e cada cartão mostra a data
-  function ltIdade(iso) { var n = diasDesde(iso); return '<em class="lt-idade' + (n > 7 ? ' atrasado' : '') + '"' + dica(n > 7 ? 'Passou do retorno esperado de 7 dias.' : 'Tempo de espera.', true) + '>' + data(iso) + ' · ' + (n ? 'há ' + ltPl(n, 'dia', 'dias') : 'hoje') + '</em>'; }
-  function ltColunaFiltrada(lado, titulo, sub, itens, tipoDe, rotuloDe, linha, vazio) {
-    var quando = function (x) { return lado === 'voce' ? ltDesde(x) : x.c.q; };
-    var porData = function (a, b) { return quando(a) < quando(b) ? -1 : quando(a) > quando(b) ? 1 : 0; };
-    var l = itens.slice().sort(LT.ordemCol[lado] === 'antigo' ? porData : function (a, b) { return rotuloDe(a).localeCompare(rotuloDe(b), 'pt-BR') || porData(a, b); });
-    var h = ltColunaFiltrada_base(lado, titulo, sub, l, tipoDe, rotuloDe, linha, vazio);
-    var ordem = '<label class="lt-ordem-col">Ordem <select data-ordem="' + lado + '">' + [['antigo', 'Mais antigas primeiro'], ['tipo', 'Por categoria']].map(function (o) { return '<option value="' + o[0] + '"' + (LT.ordemCol[lado] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
-    return h.replace('<p class="lt-nota">', ordem + '<p class="lt-nota">');
-  }
   document.addEventListener('change', function (ev) { var l = ev.target.getAttribute && ev.target.getAttribute('data-ordem'); if (l) { LT.ordemCol[l] = ev.target.value; desenhar(); } });
 
   // 5. a conversa entre lideranças registra com quem foi
@@ -6056,13 +5057,7 @@
     return ltExecutar_espelho4(acao, x, p, bruto);
   }
   function ltHistoricoProc_vagas(c, v) { var t = ltConversaTexto(c); return ltHistoricoProc_base(c, v) + (t ? '<p class="lt-conversa">' + esc(t) + '</p>' : ''); }
-  function ltPessoaVaga_vagas(p, v, res, c, i) { var h = ltPessoaVaga_espelho(p, v, res, c, i), t = c && ltConversaTexto(c); return t ? h.replace('<p class="lt-vez">', '<p class="lt-conversa">' + esc(t) + '</p><p class="lt-vez">') : h; }
 
-  function ltCalib_vagas() {
-    var d = document.createElement('div'); d.innerHTML = ltCalib_aprovacoes();
-    d.querySelectorAll('.lt-etapa').forEach(function (li) { var b = li.querySelector('[data-lt="detalhar"]'), s = li.querySelector('.lt-dec-txt small'); if (!b || !s) return; var z = b.getAttribute('data-id').split(':'), c = ltCand(z[1], z[2]), t = c && ltConversaTexto(c); if (t) s.insertAdjacentHTML('beforeend', '<br>' + esc(t)); });
-    return d.innerHTML;
-  }
   /* ---------- nada de "(n)" em aba: o alerta é a bolinha em cima do nome, e o número não se repete ---------- */
   function ltSemParenteses(raiz) {
     raiz.querySelectorAll('.seg button, summary').forEach(function (b) {
@@ -6089,17 +5084,7 @@
   }
 
   // a linha da decisão já diz com quem foi a conversa
-  function ltHistorico_vagas(area) {
-    var d = document.createElement('div'); d.innerHTML = ltHistorico_espelho(area);
-    d.querySelectorAll('[data-lt="ver-feito"]').forEach(function (b) {
-      var y = E.ltFeitas[Number(b.getAttribute('data-id'))], quem = y && (y.det || []).filter(function (x) { return x[0] === 'Conversa com'; })[0];
-      var s = quem && b.closest('li').querySelector('.lt-dec-txt small');
-      if (s) s.insertAdjacentHTML('beforeend', '<br>Conversa com <b>' + quem[1] + '</b>');
-    });
-    return d.innerHTML;
-  }
   /* ================= líder: vagas, entrevista e extrato ================= */
-  function ltHtml(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
   function ltRh() { return E.pessoas.filter(function (p) { return p.area === 'rh' && p.id !== EU; }); }
   function ltRep(v) { var r = ltRh(); return v.representante && pessoa(v.representante) ? v.representante : (v.representante = r[ltSemente(v.id) % r.length].id); }
   function ltAbertaEm(v) { return v.aberta || (v.aberta = D.diaMais(D.HOJE, -(ltSemente(v.id + 'x') % 75))); }
@@ -6154,12 +5139,6 @@ function ltAcoes(x, c) { return x.tipo === 'alinha' ? ltBotao('alinhou', x.p.id 
     if (v.situacao === 'aberta' && LT_ANTERIOR[c.situacao]) r = [r[0], r[1] + ltBotao('voltar-etapa', p.id + ':' + v.id, 'Voltar etapa', 'sec mini', 'Voltar ' + p.nome + ' para a etapa anterior')];
     return r;
   }
-  function ltPessoaVaga(p, v, res, c, i) {
-    var h = ltPessoaVaga_vagas(p, v, res, c, i);
-    if (!c || v.lider !== EU || c.situacao === 'enviada') return h;
-    var txt = [c.anotacoes, c.obsGestor].filter(Boolean);
-    return h.replace('<p class="lt-vez">', '<div class="lt-privado"><span><b>Suas anotações</b> · só o gestor da vaga vê</span>' + (txt.length ? txt.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') : '<p>Nada anotado.</p>') + ltBotao('anotar', p.id + ':' + v.id, 'Editar anotações', 'texto') + '</div><p class="lt-vez">');
-  }
 
   /* ---------- entrevista só nos horários que a pessoa informou ---------- */
   var LT_HORAS = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00'];
@@ -6193,7 +5172,6 @@ function ltAcoes(x, c) { return x.tipo === 'alinha' ? ltBotao('alinhou', x.p.id 
     }
     return h;
   }
-function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>', ltDlRep(v) + '</dl>'); }
 
   /* ---------- tempo de vaga aberta, nas duas visões ---------- */
   function vFiltrar(todas, ignora) {
@@ -6205,44 +5183,10 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   /* ---------- remuneração e desempenho ---------- */
   function ltMeio(deg) { var l = E.pessoas.filter(function (p) { return M.degrau(p.cargo) === deg && p.salario; }).map(function (p) { return p.salario; }).sort(function (a, b) { return a - b; }); return l.length ? l[Math.floor(l.length / 2)] : 0; }
   function ltFaixaSal(deg) { var m = ltMeio(deg); return [m * 0.85, m, m * 1.2]; }
-  function ltPosicao(p) { var f = ltFaixaSal(M.degrau(p.cargo)); return f[2] === f[0] ? 50 : Math.max(0, Math.min(100, Math.round((p.salario - f[0]) / (f[2] - f[0]) * 100))); }
   function ltNotaDesemp(p) { var r = ltInd(p), l = [r.comp, r.metas].filter(function (v) { return v !== null; }); return l.length ? Math.round(l.reduce(function (a, b) { return a + b; }, 0) / l.length) : 0; }
   function ltRanking2() { return ltDiretos().slice().sort(function (a, b) { return ltNotaDesemp(b) - ltNotaDesemp(a); }); }
-  function ltFin_base() {
-    var ds = ltDiretos(), massa = ds.reduce(function (s, p) { return s + p.salario; }, 0), extra = ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0), meu = M.degrau(eu().cargo);
-    var kpis = '<div class="tp-kpis">' + tpCartao('Salários do time no mês', reais(massa), '<span>' + ltPl(ds.length, 'pessoa', 'pessoas') + '</span>') + tpCartao('Horas extras no mês', reais(extra), '<span>estimativa com adicional de 50%</span>') + tpCartao('Reserva mensal de 13º', reais(massa / 12), '<span>um doze avos</span>') + tpCartao('Custo anual estimado', reais(massa * 13 + massa / 3 + extra * 12), '<span>salários, 13º, férias e extras; sem encargos</span>') + '</div>';
-    var pessoas = '<section class="painel lt-bloco-g">' + ltTitulo('Salário por pessoa', ltAjuda()) + '<div class="lt-limite"><table class="lt-tabela"><thead><tr><th>Pessoa</th><th>Grade</th><th>Salário</th><th>Posição na faixa</th><th>Extras no mês</th></tr></thead><tbody>' + ds.slice().sort(function (a, b) { return b.salario - a.salario; }).map(function (p) { return '<tr><td>' + nomeLink(p.id) + '<small class="lt-bl">' + esc(pfCargo(p)) + '</small></td><td>G' + M.degrau(p.cargo) + '</td><td>' + reais(p.salario) + '</td><td><i class="lt-mini-barra"><s style="width:' + ltPosicao(p) + '%"></s></i><small>' + ltPosicao(p) + '% da faixa</small></td><td>' + reais(ltCusto(p, ltHorasMes(p).extra)) + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-    var linhas = ''; for (var g = meu - 1; g >= 1; g--) { var f = ltFaixaSal(g); if (!f[1]) continue; linhas += '<tr><td>G' + g + '</td><td>' + reais(f[0]) + '</td><td>' + reais(f[1]) + '</td><td>' + reais(f[2]) + '</td><td>' + ds.filter(function (p) { return M.degrau(p.cargo) === g; }).length + '</td></tr>'; }
-    var matriz = '<section class="painel lt-bloco-g">' + ltTitulo('Matriz salarial') + '<p class="lt-nota">Grades abaixo do seu nível.</p><div class="lt-limite"><table class="lt-tabela"><thead><tr><th>Grade</th><th>Início</th><th>Meio</th><th>Teto</th><th>No time</th></tr></thead><tbody>' + linhas + '</tbody></table></div></section>';
-    var rank = '<section class="painel lt-bloco-g">' + ltTitulo('Ranking de desempenho') + '<p class="lt-nota">Média entre competências no esperado e metas atingidas.</p><ul class="lt-rank">' + ltRanking2().map(function (p, i) { return '<li class="' + (i ? '' : 'primeiro') + '"><span>' + (i + 1) + 'º ' + nomeLink(p.id) + '</span><i><s style="width:' + Math.min(100, ltNotaDesemp(p)) + '%"></s></i><b>' + ltNotaDesemp(p) + '%</b><small></small></li>'; }).join('') + '</ul></section>';
-    return kpis + '<div class="lt-par">' + pessoas + '<div>' + matriz + rank + '</div></div>';
-  }
-  function ltDadosProf(p) {
-    var g = M.degrau(p.cargo), f = ltFaixaSal(g), h = ltHorasMes(p), fe = tpFerias(p);
-    var hist = D.historicoSalarial ? D.historicoSalarial(p) : [];
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Dados profissionais e remuneração') + ltDl([['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['Cargo', esc(pfCargo(p))], ['Grade', 'G' + g], ['Salário', reais(p.salario)], ['Faixa do grade', reais(f[0]) + ' a ' + reais(f[2])], ['Posição na faixa', ltPosicao(p) + '%'], ['Extras no mês', tpHoras(h.extra) + ' · ' + reais(ltCusto(p, h.extra))], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', fe.saldo + ' dias']]) + (hist.length ? '<h4>Histórico salarial</h4><div class="lt-limite baixo"><table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Cargo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (m) { return '<tr><td>' + data(m.data) + '</td><td>' + m.motivo + '</td><td>' + esc(m.cargo) + '</td><td>' + reais(m.valor) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
-  }
-  function ltDesempTodos_vagas() {
-    var ds = ltRanking2(), media = function (k) { var l = ds.map(function (p) { return ltInd(p)[k]; }).filter(function (v) { return v !== null; }); return l.length ? Math.round(l.reduce(function (a, b) { return a + b; }, 0) / l.length) : null; };
-    return '<div class="lt-desemp-topo painel">' + ltAro('Competências', media('comp'), 'Média do time') + ltAro('Metas', media('metas'), 'Média do time') + ltAro('PDI', media('pdi'), 'Média do andamento') + '<div class="lt-destaque"><small>Destaque do ciclo</small><b>' + esc(ds[0].nome) + '</b><span>' + ltNotaDesemp(ds[0]) + '% de desempenho</span></div></div><div class="lt-desemp">' + ds.map(function (p, i) {
-      return '<article class="painel lt-desemp-card' + (i < 3 ? ' top' + (i + 1) : '') + '"><header><span class="lt-pos">' + (i + 1) + 'º</span>' + ltQuem(p) + '</header>' + ltAros(p) + '<div class="lt-botoes">' + ltBotao('dev-quem', p.id, 'Ver desempenho', 'sec mini') + '</div></article>';
-    }).join('') + '</div>';
-  }
 
   /* ---------- plano de ação: do time ou de uma pessoa ---------- */
-  function ltPlanoDe(p) {
-    var l = [], falta = ltSemNota(p).length, x = ltExtras('mes');
-    if (falta) l.push({ cor: 'coral', t: 'Avaliar ' + ltPl(falta, 'competência', 'competências'), porque: 'Sem a sua nota, vale a autoavaliação.', botao: ltBotao('avaliar', p.id, 'Avaliar') });
-    if (x.pessoa[p.id] >= 300) l.push({ cor: 'roxo', t: 'Conversar sobre horas extras', porque: tpHoras(x.pessoa[p.id]) + ' no mês. Motivo principal: ' + ltMaior(x.par[p.id]).toLowerCase() + '.', botao: ltBotao('ver-horas', p.id, 'Ver os dias') });
-    Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; }).forEach(function (k) { l.push({ cor: 'ambar', t: 'Desenvolver ' + comp(k), porque: 'Nota ' + p.competencias[k].nota + ' de 4; o esperado é 3.', k: k, menos: [p.id], botao: p.pdi.indexOf(D.acoes[k]) > -1 ? ltChip('✓ No PDI', 'ok') : ltBotao('lote', 'pdi:' + k, 'Propor PDI') }); });
-    l.forEach(function (a) { if (!a.k && !a.como) a.como = []; });
-    return l;
-  }
-  function ltPlanoEscolha_base() {
-    var p = LT.planoQuem && pessoa(LT.planoQuem), l = p ? ltPlanoDe(p) : ltPlano();
-    var etiqueta = p ? 'Individual · ' + esc(ltPrimeiro(p)) : 'Para o time';
-    return ltGentes(LT.planoQuem, 'plano-quem', 'Plano do time') + '<section class="painel lt-bloco-g">' + ltTitulo(p ? 'Plano individual de ' + esc(ltPrimeiro(p)) : 'Plano do time', ltAjuda()) + '<p class="lt-nota">' + (p ? 'Ações que valem só para esta pessoa.' : 'Ações que envolvem o time. Para o que é de cada um, escolha a pessoa.') + '</p>' + (l.length ? '<div class="lt-planos grade">' + l.map(function (a, i) { return ltPlanoCartao(a, i).replace('<h4>', '<em class="lt-escopo' + (p ? ' um' : '') + '">' + etiqueta + '</em><h4>'); }).join('') + '</div>' : ltVazio('Nada a fazer agora.')) + '</section>';
-  }
 
   /* ---------- acabamento: o que vale para qualquer tela ---------- */
   function ltAcabar() {
@@ -6268,33 +5212,17 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       if (barra.closest('.lt-vtela')) barra.querySelectorAll('.lt-sel').forEach(function (l) { l.className = 'lt-f'; });
     }
   }
-  function ltSeletorNoCartao(pag) {
-    var g = pag.querySelector('.lt-gentes'); if (!g || g.closest('.lt-vista')) return;
-    var sel = g.querySelector('select'), vista = g.nextElementSibling && g.nextElementSibling.matches('.lt-vista') ? g.nextElementSibling : pag.querySelector('.lt-como > .lt-vista'), p = sel.value && pessoa(sel.value);
-    var novo = document.createElement('div'); novo.className = 'lt-vista';
-    novo.innerHTML = (p ? avatar(p) : '<span class="avatar">' + icone('pessoas') + '</span>') + '<span class="lt-vista-txt"></span>';
-    novo.querySelector('.lt-vista-txt').appendChild(sel);
-    novo.querySelector('.lt-vista-txt').insertAdjacentHTML('beforeend', '<small>' + (p ? esc(pfLinha(p)) : 'Quem responde a você') + '</small>');
-    if (vista) vista.remove(); g.replaceWith(novo);
-  }
 
   document.addEventListener('change', function (ev) {
     var t = ev.target;
     if (t.hasAttribute && t.hasAttribute('data-vordem')) { LT.vordem = t.value; desenhar(); }
     if (t.getAttribute && t.getAttribute('data-disp')) { var c = ltCand(EU, t.getAttribute('data-vaga')), k = t.getAttribute('data-disp'), val = k === 'dias' ? Number(t.value) : t.value, d = ltDisp(c); if (t.checked) d[k].push(val); else d[k] = d[k].filter(function (x) { return x !== val; }); salvar(); avisar('Horários salvos.'); }
   });
-  function ltSuas() {
-    var h = ltSuas_espelho2(); if (!LT.vordem) return h;
-    var d = ltHtml(h), l = d.querySelector('.v-itens'); if (!l) return h;
-    [].slice.call(l.querySelectorAll('.v-item')).sort(function (a, b) { var x = ltAbertaEm(vaga(a.querySelector('.lt-item').getAttribute('data-id'))), y = ltAbertaEm(vaga(b.querySelector('.lt-item').getAttribute('data-id'))), s = LT.vordem === 'novas' ? -1 : 1; return x < y ? -s : x > y ? s : 0; }).forEach(function (e) { l.appendChild(e); });
-    return d.innerHTML;
-  }
 
   /* ---------- ações ---------- */
   function ltExecutar_vagas2(acao, x, p, bruto) {
     var v = x[1] && vaga(x[1]), c = v && p && ltCand(x[0], x[1]);
     var guarda = function () { if (LT.dentro && LT.cartao) { LT.pilha.push(LT.cartao); LT.cartao = null; } LT.dentro = false; };
-    if (acao === 'plano-quem') { LT.planoQuem = x[0]; desenhar(); return; }
     if (acao === 'alinhou') {
       var k = E.convites.filter(function (z) { return z.pessoa === x[0] && z.vaga === x[1]; })[0], sim = x[2] === 'sim', obs = ltVal('lt-obs-al');
       k.alinhamento = sim ? 'sim' : 'nao'; k.obs = obs; k.em = D.HOJE; LT.motivo = obs; LT.area = 'vagas'; LT.ctx = null;
@@ -6313,7 +5241,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     }
     if (acao === 'avaliar-cand') { guarda(); return ltJanela(p, 'Iniciar avaliação · ' + esc(v.titulo), ltResumoCand(p, v) + ltPrivado('Anotações (opcional)', 'lt-anot', c.anotacoes), ltBotao('avaliar-ok', x[0] + ':' + x[1], 'Iniciar avaliação')); }
     if (acao === 'avaliar-ok') { c.anotacoes = ltVal('lt-anot'); c.situacao = 'analise'; c.movimento = D.HOJE; c.registros = c.registros || {}; c.registros[1] = { por: EU, data: D.HOJE }; return ltFim('Avaliação iniciada.'); }
-    if (acao === 'anotar') { guarda(); return ltJanela(p, 'Anotações · ' + esc(v.titulo), ltPrivado('Anotações', 'lt-anot', [c.anotacoes, c.obsGestor].filter(Boolean).join('\n')), ltBotao('anotar-ok', x[0] + ':' + x[1], 'Salvar')); }
     if (acao === 'anotar-ok') { c.anotacoes = ltVal('lt-anot'); c.obsGestor = ''; return ltFim('Anotações salvas.'); }
     if (acao === 'voltar-etapa') { guarda(); var ant = c.situacao === 'proposta' && p.lider === v.lider ? 'entrevista' : LT_ANTERIOR[c.situacao]; return ltJanela(p, 'Voltar etapa · ' + esc(v.titulo), '<p class="pequeno">De <b>' + ETAPAS[ETAPA_DE[c.situacao]][0] + '</b> para <b>' + ETAPAS[ETAPA_DE[ant]][0] + '</b>.' + (c.proposta ? ' A proposta enviada é cancelada.' : '') + '</p>' + ltCampo('Motivo da correção', '<textarea id="lt-porque" rows="2" maxlength="200"></textarea>', true) + '<p class="lt-erro" role="alert"></p>', ltBotao('voltar-ok', x[0] + ':' + x[1], 'Voltar etapa')); }
     if (acao === 'voltar-ok') {
@@ -6328,18 +5255,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   }
 
   // o que envolve uma pessoa só é individual, mesmo no plano do time
-  function ltPlanoEscolha() {
-    var p = LT.planoQuem && pessoa(LT.planoQuem), cartao = function (a, i, rot, um) { return ltPlanoCartao(a, i).replace('<h4>', '<em class="lt-escopo' + (um ? ' um' : '') + '">' + rot + '</em><h4>'); };
-    var corpo;
-    if (p) { var l = ltPlanoDe(p); corpo = l.length ? '<div class="lt-planos grade">' + l.map(function (a, i) { return cartao(a, i, 'Individual · ' + esc(ltPrimeiro(p)), true); }).join('') + '</div>' : ltVazio('Nada a fazer agora.'); }
-    else {
-      var todos = ltPlano(), deQuem = function (a) { var nomes = ltDiretos().filter(function (q) { return (a.t + ' ' + (a.menos && a.menos.length === 1 ? q.id === a.menos[0] ? ltPrimeiro(q) : '' : '')).indexOf(ltPrimeiro(q)) > -1; }); return a.menos && a.menos.length === 1 ? pessoa(a.menos[0]) : nomes.length === 1 ? nomes[0] : null; };
-      var time = todos.filter(function (a) { return !deQuem(a); }), um = todos.filter(deQuem);
-      var bloco = function (t, lista, f) { return lista.length ? '<h4 class="lt-cargo">' + t + ' <span class="lt-total">' + lista.length + '</span></h4><div class="lt-planos grade">' + lista.map(f).join('') + '</div>' : ''; };
-      corpo = bloco('Para o time', time, function (a, i) { return cartao(a, i, 'Para o time', false); }) + bloco('Individuais', um, function (a, i) { return cartao(a, i, 'Individual · ' + esc(ltPrimeiro(deQuem(a))), true); }) || ltVazio('Nada a fazer agora.');
-    }
-    return ltGentes(LT.planoQuem, 'plano-quem', 'Plano do time') + '<section class="painel lt-bloco-g">' + ltTitulo(p ? 'Plano individual de ' + esc(ltPrimeiro(p)) : 'Plano de ação', ltAjuda()) + corpo + '</section>';
-  }
   // salários de exemplo variam dentro do grade
   if (!E.ltSalarios) { E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar(); }
   /* ================= líder: bônus ligado às metas e FGTS
@@ -6353,20 +5268,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     var p = pessoa(id), b = E.ltBonus, total = ltBonusDe(p), a = D.mediaMetas(p.metas);
     var linhas = p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso; }).map(function (m) { var at = D.atingimento(m); return '<tr><td>' + esc(m.objetivo) + '</td><td>' + m.peso + '%</td><td>' + (at === null ? 'Sem lançamento' : at + '%') + '</td></tr>'; }).join('');
     ltJanela(p, 'Extrato do bônus · simulação', ltDl([['Salário', reais(p.salario)], ['Bônus alvo', b.alvo + ' salário(s)'], ['Atingimento das metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus simulado', reais(total)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : ltVazio('Sem metas com peso.')) + '<p class="pequeno">Abaixo de ' + b.gatilho + '% não há pagamento. Acima de ' + b.teto + '% o valor não cresce.</p>', '');
-  }
-  function ltSimulacao() {
-    var b = E.ltBonus, ds = ltDiretos(), total = ds.reduce(function (s, p) { return s + ltBonusDe(p); }, 0);
-    var campo = function (r, k, lista, sufixo) { return '<label class="lt-f"><span>' + r + '</span><select data-bonus="' + k + '">' + lista.map(function (v) { return '<option value="' + v + '"' + (String(E.ltBonus[k]) === String(v) ? ' selected' : '') + '>' + v + sufixo + '</option>'; }).join('') + '</select></label>'; };
-    var cen = '<label class="lt-f"><span>Cenário</span><select data-bonus="cenario">' + [['', 'Metas como estão'], ['80', 'Todos em 80%'], ['100', 'Todos em 100%'], ['120', 'Todos em 120%']].map(function (o) { return '<option value="' + o[0] + '"' + (LT.cenario === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Simulação de bônus pelas metas <span class="lt-total">' + reais(total) + ' no time</span>', ltAjuda()) + '<div class="lt-botoes lt-filtro">' + cen + campo('Bônus alvo', 'alvo', [0.5, 1, 1.5, 2], ' salário') + campo('Mínimo para pagar', 'gatilho', [70, 80, 90], '%') + campo('Teto', 'teto', [100, 120, 150], '%') + '</div><p class="lt-nota">Simulação com parâmetros de exemplo; não é valor a pagar.</p><div class="lt-limite"><table class="lt-tabela"><thead><tr><th>Pessoa</th><th>Metas</th><th>Bônus simulado</th><th></th></tr></thead><tbody>' + ds.map(function (p) { var a = ltAting(p); return '<tr><td>' + nomeLink(p.id) + '</td><td>' + (a === null ? 'Sem lançamento' : a + '%') + '</td><td>' + reais(ltBonusDe(p)) + '</td><td>' + ltBotao('extrato', p.id, 'Ver extrato', 'texto') + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-  }
-  function ltFin_vagas() {
-    var ds = ltDiretos(), massa = ds.reduce(function (s, p) { return s + p.salario; }, 0), extra = ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0);
-    var anual = massa * 13 + massa / 3 + extra * 12, fgts = anual * 0.08;
-    var d = document.createElement('div'); d.innerHTML = ltFin_base();
-    var kpis = d.querySelector('.tp-kpis'), ultimo = kpis.lastElementChild;
-    ultimo.outerHTML = tpCartao('FGTS no ano', reais(fgts), '<span>8% sobre salários, 13º, férias e extras</span>') + tpCartao('Custo anual estimado', reais(anual + fgts), '<span>com FGTS; sem INSS patronal e outros encargos</span>');
-    return d.innerHTML + ltSimulacao();
   }
   function ltExecutar_vagas3(acao, x, p, bruto) { if (acao === 'extrato') return ltExtrato(x[0]); return ltExecutar_vagas2(acao, x, p, bruto); }
   document.addEventListener('change', function (ev) {
@@ -6402,11 +5303,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     d.querySelectorAll('.cab-comps span').forEach(function (s) { if (s.textContent === 'Peso') s.textContent = 'Peso · Esperado'; });
     return d.innerHTML;
   }
-  function ltFichaVaga(v) {
-    var d = document.createElement('div'); d.innerHTML = detalheVaga(v, true);
-    d.querySelectorAll('.status-vaga, .acao, .placar, .lt-disp, .lt-aviso-chefe').forEach(function (e) { e.remove(); });
-    return d.innerHTML;
-  }
 
   // 7. o sino para de pedir quando o alinhamento já foi respondido
   function lidSino_vagas(l) {
@@ -6416,7 +5312,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
 
   // 22. o alerta diz o que fazer
   var LT_VERBO = { cand: 'Avaliar a candidatura', calib: 'Avançar a candidatura', comp: 'Dar a sua nota', pdi: 'Aprovar, devolver ou recusar', meta: 'Aprovar, devolver ou recusar', okr: 'Aprovar, devolver ou recusar', aus: 'Aprovar, devolver ou recusar', alinha: 'Informar se houve alinhamento' };
-  function ltLinhaPend(x, i) { return ltLinhaPend_espelho(x, i).replace('</small></div><div class="lt-dec-acoes">', '<br><em class="lt-verbo">O que fazer: ' + LT_VERBO[x.tipo] + '</em></small></div><div class="lt-dec-acoes">'); }
 
   /* ---------- acabamento ---------- */
   function ltAcabar15() {
@@ -6469,119 +5364,22 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     var nota_ = [LT.cenario !== '' ? 'Cenário: ' + LT_CENARIO[LT.cenario] + '.' : '', ltAvisoBase(p)].filter(Boolean).join(' ');
     if (nota_) dl.insertAdjacentHTML('afterend', '<p class="pequeno"><b>' + esc(nota_) + '</b></p>'); }).apply(this, arguments);
   }
-  function ltFin() {
-    var d = document.createElement('div'); d.innerHTML = ltFin_vagas();
-    d.querySelectorAll('select[data-bonus="alvo"] option').forEach(function (o) { var v = Number(o.value); o.textContent = String(v).replace('.', ',') + (v > 1 ? ' salários' : ' salário'); });
-    d.querySelectorAll('.tp-kpi').forEach(function (k) { var s = k.querySelector('small'), x = k.querySelector('span'); if (s && x && s.textContent === 'Custo anual estimado') x.textContent = 'com FGTS; sem bônus, INSS patronal e outros encargos'; });
-    d.querySelectorAll('.lt-bloco-g tbody tr').forEach(function (tr) { var b = tr.querySelector('[data-lt="extrato"]'); if (!b) return; var a = ltAvisoBase(pessoa(b.getAttribute('data-id'))); if (a && LT.cenario === '') tr.children[1].insertAdjacentHTML('beforeend', '<small class="lt-bl">' + a + '</small>'); });
-    return d.innerHTML;
-  }
 
-  function ltLinhaCriado(x, i) {
-    var falta = /^Falta/.test(x.s[0]), o = falta ? 'Lembrar a pessoa' : 'Abrir e decidir o próximo passo';
-    return ltLinhaCriado_espelho(x, i).replace('</small></div><div class="lt-dec-acoes">', '<br><em class="lt-verbo">O que fazer: ' + o + '</em></small></div><div class="lt-dec-acoes">');
-  }
   // "lidSino": a anterior e, em ordem, os passos acrescentados
   function lidSino(l) {
     lidSino_vagas.apply(this, arguments);
     (function (l) { var q = ltPropostas(eu()).length; if (q) l.push({ id: 'proposta-lider', ic: 'conversa', t: 'Sua liderança aguarda a sua resposta', d: ltPl(q, 'proposta', 'propostas'), acao: 'Responder no Início', tipo: 'inicio', urgente: true }); }).apply(this, arguments);
   }
   // "telaTime": a anterior e, em ordem, os passos acrescentados
-  function telaTime_vagas() {
-    telaTime_espelho.apply(this, arguments);
-    (function () { if ((PF.time || '') !== 'dev' || LT.sub.dev !== 'passos' || LT.det || !LT.devQuem) return;
-    var pag = app.querySelector('.lt-pagina'), gentes = pag && pag.querySelector('.lt-gentes'), p = pessoa(LT.devQuem); if (!gentes || !p) return;
-    var d = document.createElement('div'); VP.dono = null; VP.sel = null;
-    d.innerHTML = ltComo(p.id, function () { vpDono(); return vpTela(); }); VP.dono = null; VP.sel = null;
-    [].forEach.call(d.querySelectorAll('select, input'), function (e) { e.disabled = true; });
-    [].forEach.call(d.querySelectorAll('button[data-vp], button[data-acao]'), function (e) { e.remove(); });
-    while (gentes.nextSibling) gentes.nextSibling.remove();
-    gentes.insertAdjacentHTML('afterend', '<div class="lt-vista">' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(pfLinha(p)) + ' · visão da liderança</small></span></div>' + (p.proximoPasso ? '' : '<p class="lt-nota">' + esc(ltPrimeiro(p)) + ' ainda não escolheu o próximo passo.</p>') + '<div class="lt-como" data-como="' + p.id + '"><div class="vp-tela">' + d.innerHTML + '</div></div>');
-    ltAdaptar(app.querySelector('.lt-como'), p.id); }).apply(this, arguments);
-    (function () { var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    var sub = LT.sub[aba], gentes = pag.querySelector('.lt-gentes');
-    var trocar = function (el, html) { while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    if (aba === 'dev' && !LT.devQuem && gentes) { var f = { passos: ltPassosTodos, comp: ltCompTodos, pdi: ltPdiTodos, metas: ltMetasTodos, desempenho: ltDesempTodos }[sub]; if (f) trocar(gentes, f()); }
-    if (aba === 'pessoas' && !LT.perfilQuem && gentes) trocar(gentes, ltPerfilTodos());
-    if (aba === 'tempo' && sub === 'pessoa') {
-      var partes = pag.querySelector('.lt-partes');
-      if (!LT.quemTempo) trocar(partes, ltGentes('', 'quem-tempo', 'Todo o time') + ltTempoTodos());
-      else { var g = pag.querySelector('.lt-gentes'); if (g) g.outerHTML = ltGentes(LT.quemTempo, 'quem-tempo', 'Todo o time'); }
-    }
-    [].forEach.call(app.querySelectorAll('.lt-como'), function (c) { ltAdaptar(c, c.getAttribute('data-como')); }); }).apply(this, arguments);
-    (function () { var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    if (aba === 'org') return ltOrgCompleto();
-    var sub = LT.sub[aba], gentes = pag.querySelector('.lt-gentes');
-    if (aba === 'dev' && LT.devQuem && gentes) {
-      var p = pessoa(LT.devQuem);
-      if (sub === 'passos') { while (gentes.nextSibling) gentes.nextSibling.remove(); gentes.insertAdjacentHTML('afterend', ltPassosPessoa(p)); }
-      else { var extra = ltExtrasPessoa(sub, p), como = pag.querySelector('.lt-como'); if (extra && como && !pag.querySelector('.lt-extra-p, [id*="sugestoes"]')) como.insertAdjacentHTML('afterend', extra); }
-    }
-    app.querySelectorAll('.lt-como').forEach(ltAjustarPessoa); }).apply(this, arguments);
-    LT.ultimaAba = PF.time || 'resumo';
-    ltSemParenteses(app);
-    (function () { var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag) return;
-    var abas = pag.querySelector('.pf-abas'), depois = function (el, html) { while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    if (!abas.querySelector('[data-id="time:fin"]')) abas.querySelector('[data-id="time:pend"]').insertAdjacentHTML('beforebegin', '<button type="button" data-acao="pf-aba" data-id="time:fin" aria-pressed="' + (aba === 'fin') + '"><span>Remuneração</span></button>');
-    if (LT.det) return ltAcabar();
-    if (aba === 'fin') depois(abas, ltFin());
-    var partes = pag.querySelector('.lt-pagina > .lt-partes') || pag.querySelector('.lt-partes');
-    if (aba === 'dev' && LT.sub.dev === 'plano' && partes) depois(partes, ltPlanoEscolha());
-    if (aba === 'pessoas') {
-      if (LT.perfilQuem) {
-        var p = pessoa(LT.perfilQuem), g = pag.querySelector('.lt-gentes, .lt-vista'), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; });
-        pag.querySelectorAll('.lt-vista button').forEach(function (b) { b.remove(); });
-        ltSeletorNoCartao(pag);
-        var cartao = pag.querySelector('.lt-vista');
-        if (cartao && !pag.querySelector('.lt-atencao')) cartao.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-atencao">' + ltTitulo('Precisa da sua atenção' + (pend.length ? ' ' + ltBola(pend.length, 'Esperam a sua resposta') : '')) + (pend.length ? '<ul class="lt-decs duas">' + pend.map(ltLinhaPend).join('') + '</ul>' : ltVazio('Nada pendente.')) + '</section>');
-        var como = pag.querySelector('.lt-como'); if (como) como.insertAdjacentHTML('afterend', ltDadosProf(p));
-      }
-    }
-    ltSeletorNoCartao(pag);
-    // competências: a tabela e o "como evoluir" lado a lado
-    if (aba === 'dev' && LT.sub.dev === 'comp') {
-      var alvo = LT.devQuem ? pag.querySelector('.lt-como:not(tr)') : null, extra = pag.querySelector('.lt-extra-p');
-      if (!LT.devQuem) {
-        var tab = [].slice.call(pag.querySelectorAll('.lt-comp-time')).map(function (t) { return t.closest('.painel'); });
-        if (tab.length) {
-          var falta = {}; ltDiretos().forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (p.competencias[k].nota < 3) (falta[k] = falta[k] || []).push(p); }); });
-          var caixa = document.createElement('div'); caixa.className = 'lt-par'; var esq = document.createElement('div'); tab[0].parentNode.insertBefore(caixa, tab[0]); tab.forEach(function (t) { esq.appendChild(t); }); caixa.appendChild(esq);
-          caixa.insertAdjacentHTML('beforeend', '<section class="painel lt-bloco-g lt-lado">' + ltTitulo('Como evoluir o time') + Object.keys(falta).sort(function (a, b) { return falta[b].length - falta[a].length; }).map(function (k, i) { return '<details class="lt-dobra"' + (i ? '' : ' open') + '><summary><span><b>' + comp(k) + '</b><small>' + falta[k].map(ltPrimeiro).join(', ') + '</small></span><em>Ver como</em></summary>' + ltPassos(k, falta[k].map(function (q) { return q.id; })) + '<div class="lt-botoes">' + ltBotao('lote', 'pdi:' + k, 'Propor no PDI', 'sec mini') + '</div></details>'; }).join('') + '</section>');
-        }
-      } else if (alvo && extra) { var par = document.createElement('div'); par.className = 'lt-par'; alvo.parentNode.insertBefore(par, alvo); par.appendChild(alvo); extra.classList.add('lt-lado'); par.appendChild(extra); }
-    }
-    ltAcabar(); }).apply(this, arguments);
-    ltAcabar15();
-    app.querySelectorAll('.lt-vtela .v-barra button').forEach(function (b) { if (/^Filtros/.test(b.textContent.trim())) b.remove(); });
-  }
   /* ================= líder: calendário, ponto e agenda ================= */
   function ltEl(h) { var d = document.createElement('div'); d.innerHTML = h; return d; }
 
   // 5 e 9. sem seção "Decisões já tomadas": o registro vive no histórico de cada coisa
-  function ltHistorico() { return ''; }
 
   /* ---------- histórico do convite, só para a liderança ---------- */
   function ltConvite(pid, vid) { return E.convites.filter(function (k) { return k.pessoa === pid && k.vaga === vid; })[0]; }
   function ltPodeVerAlinhamento(pid, vid) { var p = pessoa(pid), v = vaga(vid); return pid !== EU && p && v && (p.lider === EU || v.lider === EU); }
-  function ltHistConvite_base(pid, vid) {
-    var k = ltConvite(pid, vid), v = vaga(vid), p = pessoa(pid); if (!k || !ltPodeVerAlinhamento(pid, vid)) return '';
-    var ev = [{ t: 'Convite enviado', s: data(k.data || D.HOJE) + ' · ' + (v.lider === EU ? 'você' : esc(nomeDe(v.lider))) }];
-    (k.hist || []).forEach(function (h) { ev.push({ t: h.ev, s: data(h.q) + ' às ' + h.h + ' · você · só a liderança vê' + (h.obs ? '<br>Observação: ' + esc(h.obs) : '') }); });
-    var corrigir = p.lider === EU && k.alinhamento ? '<div class="lt-botoes">' + ltBotao('corrigir-alinhamento', pid + ':' + vid, 'Corrigir registro', 'sec mini') + '</div>' : '';
-    return '<ol class="limpa processo">' + ev.map(function (e, i) { return '<li class="' + (i === ev.length - 1 ? 'atual' : 'feita') + '"><b>' + e.t + '</b><span>' + e.s + '</span></li>'; }).join('') + '</ol>' + corrigir;
-  }
   function ltHistoricoProc_vagas2(c, v) { var h = ltHistConvite(c.pessoa, c.vaga); return (h ? '<h4>Convite e alinhamento</h4>' + h + '<h4>Candidatura</h4>' : '') + ltHistoricoProc_vagas(c, v); }
-  function ltDetalhada_vagas() {
-    var h = ltDetalhada_aprovacoes2(), d = LT.det; if (d[0] !== 'cand') return h;
-    var w = ltEl(h); w.querySelectorAll('.lt-passo').forEach(function (e) { e.remove(); });
-    if (!ltCand(d[1], d[2])) { var hc = ltHistConvite(d[1], d[2]), par = w.querySelector('.lt-duas'); if (hc && par) par.insertAdjacentHTML('beforebegin', '<section class="painel lt-bloco-g">' + ltTitulo('Histórico do processo') + hc + '</section>'); }
-    return w.innerHTML;
-  }
-  function ltCalib() {
-    var w = ltEl(ltCalib_vagas());
-    w.querySelectorAll('.lt-etapa').forEach(function (li) { var b = li.querySelector('[data-lt="detalhar"]'), s = li.querySelector('.lt-dec-txt small'); if (!b || !s) return; var z = b.getAttribute('data-id').split(':'), k = ltConvite(z[1], z[2]); if (k && k.alinhamento && ltPodeVerAlinhamento(z[1], z[2])) s.insertAdjacentHTML('beforeend', '<br>' + ltChip(k.alinhamento === 'sim' ? 'Alinhamento confirmado' : 'Sem alinhamento', k.alinhamento === 'sim' ? 'ok' : 'alerta')); });
-    return w.innerHTML;
-  }
   function ltJanelaAlinhar(pid, vid) {
     var p = pessoa(pid), v = vaga(vid);
     ltJanela(p, 'Convite recebido pelo seu time', ltDl([['Vaga', esc(v.titulo) + ' · ' + idVaga(v)], ['Quem convidou', esc(nomeDe(v.lider))]]) + ltCampo('Observação · só você vê', '<textarea id="lt-obs-al" rows="2" maxlength="200"></textarea>', true) + '<p class="pequeno">Este registro aparece só para você. A pessoa convidada não vê.</p>', ltBotao('alinhou', pid + ':' + vid + ':nao', 'Não houve', 'sec mini') + ltBotao('alinhou', pid + ':' + vid + ':sim', 'Houve alinhamento'));
@@ -6605,57 +5403,11 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
 function ltQtd(a, s) { return a === 'tempo' && s ? (s === 'pessoa' ? ltPendencias().filter(function (x) { return x.a === 'tempo'; }).length : 0) : ltQtd_base(a, s); }
 function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agenda')) s = 'pessoa'; return ltIr_base(a, s); }
   LT.cal = D.HOJE.slice(0, 7);
-  function ltCalendarioTime_base() {
-    var ds = ltDiretos(), m = LT.cal, primeiro = m + '-01', d = D.diaMais(primeiro, -D.diaSemana(primeiro)), cel = '';
-    for (var n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
-      if (n === 35 && d.slice(0, 7) !== m) break;
-      var fora = d.slice(0, 7) === m ? ds.filter(function (p) { return tpAusencia(p, d) && D.diaUtil(d); }) : [];
-      cel += '<button type="button" class="' + (d.slice(0, 7) !== m ? 'fora' : fora.length ? 'ferias ausente' : D.feriados[d] ? 'feriado' : '') + (d === D.HOJE ? ' hoje' : '') + '" data-lt="nada" data-id=""' + dica(fora.length ? fora.map(ltPrimeiro).join(', ') + ' fora' : D.feriados[d] || 'Time completo', true) + '>' + Number(d.slice(8)) + (fora.length ? '<small>' + fora.length + '</small>' : '') + '</button>';
-    }
-    return '<section class="painel pf-bloco tp-mes">' + ltTitulo('Mês do time', ltNav('cal', TP_MESES[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4))) + '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + cel + '</div><p class="pequeno">O número é quantas pessoas estão fora no dia.</p></section>';
-  }
-  function ltSolicitacoesTime() {
-    var l = []; ltDiretos().forEach(function (p) { p.solicitacoes.forEach(function (s, i) { if (s.status === 'lider' || s.status === 'devolvida' || s.fim >= D.HOJE) l.push({ p: p, s: s, i: i }); }); });
-    l.sort(function (a, b) { return (b.s.status === 'lider') - (a.s.status === 'lider') || (a.s.inicio < b.s.inicio ? -1 : 1); });
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Solicitações do time <span class="lt-total">' + l.length + '</span>') + (l.length ? '<div class="lt-rolagem"><ul class="lt-decs">' + l.map(function (x) { var pend = x.s.status === 'lider'; return ltLinha(x.p, x.s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[x.s.tipo], ltDm(x.s.inicio) + (x.s.fim !== x.s.inicio ? ' a ' + ltDm(x.s.fim) : '') + ' ' + ltChip(pend ? 'Aguardando você' : TP_STATUS[x.s.status] || x.s.status, pend ? 'atencao' : x.s.status === 'aprovada' ? 'ok' : 'alerta'), (pend ? ltBotao('ver', 'aus:' + x.p.id + ':' + x.i, 'Responder') : '') + ltBotao('ver-pedido', x.p.id + ':' + x.i, 'Ver histórico', 'sec mini'), 0, 't-aus'); }).join('') + '</ul></div>' : ltVazio('Nenhuma solicitação em aberto.')) + '</section>';
-  }
 
   /* ---------- 21. horas extras por mês escolhido ---------- */
   LT.periodo = D.HOJE.slice(0, 7);
-  function ltExtras_vagas(per) {
-    if (per === 'mes' || per === 'tudo') return ltExtras_base(per);
-    var r = { total: 0, custo: 0, pessoa: {}, motivo: {}, dia: {}, par: {} };
-    ltDiretos().forEach(function (p) { Object.keys(p.pontos || {}).forEach(function (d) { var x = tpDia(p, d); if (x.aberto || x.saldo <= 0 || d.slice(0, 7) !== per) return; var m = p.motivosExtra[d] || 'Não informado', s = D.diaSemana(d); r.total += x.saldo; r.custo += ltCusto(p, x.saldo); r.pessoa[p.id] = (r.pessoa[p.id] || 0) + x.saldo; r.motivo[m] = (r.motivo[m] || 0) + x.saldo; r.dia[s] = (r.dia[s] || 0) + x.saldo; r.par[p.id] = r.par[p.id] || {}; r.par[p.id][m] = (r.par[p.id][m] || 0) + x.saldo; }); });
-    return r;
-  }
-  function ltExtrasTela_vagas() {
-    var w = ltEl(ltExtrasTela_base()), g = w.querySelector('.lt-grupo'), meses = ['2026-12', '2026-11', '2026-10'];
-    if (g) g.outerHTML = '<label class="lt-f lt-mes-sel"><span>Mês</span><select data-periodo>' + meses.map(function (m) { return '<option value="' + m + '"' + (LT.periodo === m ? ' selected' : '') + '>' + TP_MESES[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4) + '</option>'; }).join('') + '<option value="tudo"' + (LT.periodo === 'tudo' ? ' selected' : '') + '>Desde outubro</option></select></label>';
-    return w.innerHTML;
-  }
-  function ltVerHoras_vagas(id) {
-    var p = pessoa(id), dias = Object.keys(p.pontos).filter(function (d) { var x = tpDia(p, d); return !x.aberto && x.saldo > 0 && (LT.periodo === 'tudo' || d.slice(0, 7) === (LT.periodo === 'mes' ? D.HOJE.slice(0, 7) : LT.periodo)); }).sort().reverse(), total = dias.reduce(function (s, d) { return s + tpDia(p, d).saldo; }, 0);
-    ltJanela(p, 'Horas extras · ' + tpHoras(total) + ' · ' + reais(ltCusto(p, total)) + ' estimados', '<ul class="lt-ficha">' + dias.map(function (d) { return '<li><span>' + LT_SEMANA[D.diaSemana(d)] + ', ' + ltDm(d) + '<small>' + esc(p.motivosExtra[d] || 'Motivo não informado') + '</small></span>' + ltChip('+' + tpHoras(tpDia(p, d).saldo), 'atencao') + '</li>'; }).join('') + '</ul>');
-  }
 
   /* ---------- 16. PDI: o que evolui à esquerda, o que está parado à direita ---------- */
-  function ltPdiDuas(pid) {
-    var quem = ltDiretos().filter(function (p) { return !pid || p.id === pid; }), g = { exec: [], fim: [], voce: [], time: [], corrigir: [], sem: [] };
-    quem.forEach(function (p) {
-      var ativas = 0;
-      p.pdi.forEach(function (t, i) { var a = dvInfo(p, t), s = dvStatusPdi(a); if (s === 'cancelada' || s === 'recusada') return; ativas++; var item = { p: p, t: t, i: i, a: a, s: s }; (s === 'aprovacao' ? g.voce : a.aceite === 'pendente' ? g.time : s === 'devolvido' ? g.corrigir : s === 'concluida' ? g.fim : g.exec).push(item); });
-      if (!ativas) g.sem.push(p);
-    });
-    var linha = function (x, botoes, barra) { var k = x.a.competencia || competenciaDe(x.t); return '<li class="lt-pdi-item"><div class="lt-pdi-txt">' + (pid ? '' : '<span>' + nomeLink(x.p.id) + '</span>') + '<b>' + esc(x.t) + '</b><small>' + (k ? comp(k) + ' · ' : '') + 'prazo ' + data(x.a.fim) + (x.s === 'atrasada' ? ' ' + ltChip('Atrasada', 'alerta') : '') + '</small>' + (barra ? '<div class="lt-prog"><i class="lt-mini-barra"><s style="width:' + (x.a.progresso || 0) + '%"></s></i><small>' + (x.a.progresso || 0) + '%</small></div>' : '') + '</div><div class="lt-dec-acoes">' + botoes + ltBotaoTrilha('pdi|' + x.p.id + '|' + x.t) + '</div></li>'; };
-    var bloco = function (titulo, l, fn, vazio, cls) { return '<section class="painel lt-bloco-g ' + (cls || '') + '">' + ltTitulo(titulo + ' <span class="lt-total">' + l.length + '</span>') + (l.length ? '<ul class="lt-itens-pdi">' + l.map(fn).join('') + '</ul>' : '<p class="pequeno">' + vazio + '</p>') + '</section>'; };
-    var exec = bloco('Em execução', g.exec, function (x) { return linha(x, ltBotao('ver-item', 'pdi:' + x.p.id + ':' + x.i, 'Ver', 'sec mini'), true); }, 'Nenhuma ação em andamento.');
-    var fim = '<details class="painel lt-bloco-g lt-concl"><summary>Concluídas (' + g.fim.length + ')</summary><ul class="lt-itens-pdi">' + g.fim.map(function (x) { return linha(x, ltBotao('ver-item', 'pdi:' + x.p.id + ':' + x.i, 'Ver', 'sec mini'), false); }).join('') + '</ul></details>';
-    var voce = bloco('Aguardando a sua aprovação', g.voce, function (x) { return linha(x, ltBotao('ver', 'pdi:' + x.p.id + ':' + x.i, 'Responder'), false); }, 'Nada para aprovar.', 'lt-b-voce');
-    var time = bloco('Sugeridas por você, sem aceite', g.time, function (x) { return linha(x, ltBotao('lembrar', 'c:pdi:' + x.p.id + ':' + x.t, 'Lembrar', 'sec mini'), false); }, 'O time já aceitou o que você sugeriu.', 'lt-b-time');
-    var corr = g.corrigir.length ? bloco('Devolvidas para correção', g.corrigir, function (x) { return linha(x, '', false); }, '') : '';
-    var sem = g.sem.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Sem ação no PDI <span class="lt-total">' + g.sem.length + '</span>') + '<ul class="lt-itens-pdi">' + g.sem.map(function (p) { return '<li class="lt-pdi-item"><div class="lt-pdi-txt"><span>' + nomeLink(p.id) + '</span><small>' + esc(pfLinha(p)) + '</small></div><div class="lt-dec-acoes">' + ltBotao('novo-pdi', p.id, '+ Sugerir ação', 'sec mini') + '</div></li>'; }).join('') + '</ul></section>' : '';
-    return '<div class="lt-botoes lt-filtro">' + (pid ? ltBotao('novo-pdi', pid, '+ Sugerir ação') : ltBotao('lote-pdi', '', '+ Sugerir ação ao time')) + ltAjuda() + '</div><div class="lt-pdi"><div>' + exec + fim + sem + '</div><div>' + voce + time + corr + '</div></div>';
-  }
 
   /* ---------- 23. mérito e promoção (docs/referencias.md) ---------- */
   LT_SUBS.dev = [['passos', 'Próximos passos'], ['comp', 'Competências'], ['pdi', 'PDI'], ['metas', 'Metas e OKRs'], ['desempenho', 'Desempenho'], ['plano', 'Plano de ação'], ['suc', 'Sucessão'], ['merito', 'Mérito e promoção']];
@@ -6664,39 +5416,9 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     var d = ltNotaDesemp(p), c = ltCompa(p), nivel = d >= 90 ? 0 : d >= 70 ? 1 : 2, pos = c < 0.95 ? 0 : c <= 1.05 ? 1 : 2;
     return { d: d, c: c, pct: [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]][nivel][pos] };
   }
-  function ltPromo_base(p) {
-    var g = M.degrau(p.cargo), meu = M.degrau(eu().cargo); if (g + 1 >= meu) return { ok: false, t: 'O próximo nível é o seu: ver em Sucessão.' };
-    var req = D.exigenciasDe(p.area, g + 1, p.cargo).map(function (x) { return { competencia: x[0], peso: x[1] }; }), r = M.calcular(p.competencias, p.formacao, { exigencias: req });
-    var falta = r.itens.filter(function (i) { return !i.atende; }), atual = (p.historico || []).filter(function (h) { return !h[2]; }).slice(-1)[0], meses = mesesEntre(atual ? atual[1] : p.admissao, D.HOJE);
-    if (meses < 12) return { ok: false, t: 'Menos de 12 meses no cargo atual.' };
-    if (ltNotaDesemp(p) >= 90 && falta.length <= 2) return { ok: true, t: 'pronta para conversar' + (falta.length ? '; ' + (falta.length > 1 ? 'faltam ' : 'falta ') + falta.map(ltItem).join(', ') + '.' : '.') };
-    return { ok: false, t: falta.length ? 'Desenvolver antes: ' + falta.slice(0, 3).map(ltItem).join(', ') + (falta.length > 3 ? ' e mais ' + (falta.length - 3) : '') + '.' : 'Desempenho abaixo de 90%.' };
-  }
-  function ltMeritoTela_base() {
-    var ds = ltRanking2(), total = ds.reduce(function (s, p) { return s + p.salario * ltMerito(p).pct / 100; }, 0), prontos = ds.filter(function (p) { return ltPromo(p).ok; }).length;
-    return '<div class="tp-kpis">' + tpCartao('Indicados a mérito', ds.filter(function (p) { return ltMerito(p).pct; }).length + ' de ' + ds.length, '<span>pelo desempenho e pela faixa</span>') + tpCartao('Impacto mensal', reais(total), '<span>se todas as sugestões forem aplicadas</span>') + tpCartao('Conversas de promoção', String(prontos), '<span>desempenho alto e requisitos quase completos</span>') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Sugestões para a calibração', ltAjuda()) + '<p class="lt-nota">É apoio para a conversa: quem decide é a calibração. Os percentuais são de exemplo.</p><div class="lt-grade s">' + ds.map(function (p) {
-      var m = ltMerito(p), pr = ltPromo(p);
-      return '<article class="lt-suc lt-merito' + (m.pct ? ' sim' : '') + '"><div class="lt-pct-m"><b>' + (m.pct ? '+' + String(m.pct).replace('.', ',') + '%' : '0%') + '</b><small>mérito</small></div><div><h4>' + nomeLink(p.id) + '</h4><small>' + esc(pfLinha(p)) + '</small><div class="lt-chips">' + ltChip('Desempenho ' + m.d + '%', m.d >= 90 ? 'ok' : m.d >= 70 ? 'azul' : 'alerta') + ltChip(Math.round(m.c * 100) + '% do meio da faixa', 'azul', 'Salário dividido pelo meio da faixa do grade') + '</div><p class="lt-porque"><b>' + (pr.ok ? '★ ' : '') + 'Promoção:</b> ' + pr.t + '</p></div></article>';
-    }).join('') + '</div></section>';
-  }
 
   /* ---------- 22. remuneração em abas, com vida ---------- */
   LT.fin = 'geral';
-  function ltFinTela_base() {
-    var w = ltEl(ltFin()), ds = ltDiretos(), massa = ds.reduce(function (s, p) { return s + p.salario; }, 0), extra = ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0);
-    var partes = [['Salários', massa * 12, '#006FD0'], ['13º', massa, '#6227EB'], ['1/3 de férias', massa / 3, '#8A3FB8'], ['Horas extras', extra * 12, '#FF6B00'], ['FGTS', (massa * 13 + massa / 3 + extra * 12) * 0.08, '#1E8E4E']], total = partes.reduce(function (s, x) { return s + x[1]; }, 0), ac = 0;
-    var conic = partes.map(function (x) { var de = ac / total * 100; ac += x[1]; return x[2] + ' ' + de + '% ' + (ac / total * 100) + '%'; }).join(',');
-    var maior = Math.max.apply(null, ds.map(function (p) { return p.salario; }));
-    var seg = ltSeg('Remuneração', 'fin-sub', [['geral', 'Visão geral'], ['salarios', 'Salários'], ['matriz', 'Matriz salarial'], ['bonus', 'Bônus']], LT.fin), pega = function (titulo) { return [].filter.call(w.querySelectorAll('.lt-bloco-g'), function (s) { var h = s.querySelector('h3'); return h && h.textContent.indexOf(titulo) === 0; })[0]; };
-    if (LT.fin === 'salarios') return seg + (pega('Salário por pessoa') || {}).outerHTML;
-    if (LT.fin === 'bonus') return seg + (pega('Simulação de bônus') || {}).outerHTML;
-    if (LT.fin === 'matriz') {
-      var meu = M.degrau(eu().cargo), top = ltFaixaSal(meu - 1)[2] || 1, faixas = '';
-      for (var g = meu - 1; g >= 1; g--) { var f = ltFaixaSal(g); if (!f[1]) continue; faixas += '<li><b>G' + g + '</b><div class="lt-faixa-barra"><i style="left:' + (f[0] / top * 100) + '%;width:' + ((f[2] - f[0]) / top * 100) + '%"></i>' + ds.filter(function (p) { return M.degrau(p.cargo) === g; }).map(function (p) { return '<span style="left:' + Math.min(100, p.salario / top * 100) + '%"' + dica(p.nome + ': ' + reais(p.salario), true) + '>' + iniciais(p.nome) + '</span>'; }).join('') + '</div><small>' + reais(f[0]) + ' · ' + reais(f[1]) + ' · ' + reais(f[2]) + '</small></li>'; }
-      return seg + '<section class="painel lt-bloco-g">' + ltTitulo('Matriz salarial', ltAjuda()) + '<p class="lt-nota">Grades abaixo do seu nível: início, meio e teto. Os círculos são as pessoas do time.</p><ul class="lt-faixas">' + faixas + '</ul></section>';
-    }
-    return seg + w.querySelector('.tp-kpis').outerHTML + '<div class="lt-duas"><section class="painel lt-bloco-g">' + ltTitulo('Para onde vai o custo no ano') + '<div class="lt-comp-custo"><span class="lt-rosca" style="background:conic-gradient(' + conic + ')"><b>' + reais(total).replace(/,\d\d$/, '') + '</b></span><ul>' + partes.map(function (x) { return '<li><i style="background:' + x[2] + '"></i>' + x[0] + '<b>' + Math.round(x[1] / total * 100) + '%</b></li>'; }).join('') + '</ul></div></section><section class="painel lt-bloco-g">' + ltTitulo('Salário e desempenho') + '<ul class="lt-rank">' + ltRanking2().map(function (p) { return '<li><span>' + nomeLink(p.id) + ' · ' + reais(p.salario) + '</span><i><s style="width:' + Math.round(p.salario / maior * 100) + '%"></s></i><b>' + ltNotaDesemp(p) + '%</b><small>desempenho</small></li>'; }).join('') + '</ul></section></div>';
-  }
 
   /* ---------- 12. o próximo passo de alguém, aberto ---------- */
   function ltVerPasso(id) {
@@ -6709,37 +5431,8 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
 
   /* ---------- 10 e 11. perfil da pessoa: duas abas, sem repetir o nome ---------- */
   LT.perfilAba = 'visao';
-  function ltPerfilAbas_base(pag, p) {
-    var como = pag.querySelector('.lt-como'), cartao = pag.querySelector('.lt-vista'); if (!como || !cartao) return;
-    var sm = cartao.querySelector('.lt-vista-txt small'); if (sm) sm.textContent = pfLinha(p) + ' · ' + tempoDeCasa(p) + ' de empresa';
-    pag.querySelectorAll('.lt-bloco-g h3').forEach(function (h) { if (h.textContent.indexOf('Dados profissionais') === 0) h.closest('section').remove(); });
-    como.querySelectorAll('.pf-faixa, .pf-ident').forEach(function (e) { e.remove(); });
-    var seg = '<div class="seg lt-partes lt-perfil-abas" role="group" aria-label="Perfil">' + [['visao', 'Visão geral'], ['prof', 'Dados profissionais']].map(function (a) { return '<button type="button" data-lt="perfil-aba" data-id="' + a[0] + '" aria-pressed="' + (LT.perfilAba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>';
-    cartao.insertAdjacentHTML('afterend', seg);
-    if (LT.perfilAba !== 'prof') return;
-    var abas = pag.querySelector('.lt-perfil-abas'); while (abas.nextSibling) abas.nextSibling.remove();
-    var c = p.contato, prof = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', pfNivel(p)], ['Líder direto', p.lider === EU ? 'Você' : esc(nomeDe(p.lider))], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)]]);
-    abas.insertAdjacentHTML('afterend', '<div class="lt-duas">' + pfBloco('profissionais', 'Dados profissionais', '', prof) + ltDadosProf(p) + '</div>');
-  }
 
   /* ---------- montagem das telas ---------- */
-  function telaTime_vagas2() {
-    if (LT.sub.tempo !== 'extras') LT.sub.tempo = 'pessoa';
-    telaTime_vagas();
-    var aba = PF.time || 'resumo', pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return ltPolir();
-    var partes = pag.querySelector('.lt-partes:not(.lt-perfil-abas)'), sel = pag.querySelector('.lt-vista');
-    var depois = function (el, html) { if (!el) return; while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    var corpoDe = function () { return sel && sel.parentNode === pag ? sel : partes && (partes.closest('.lt-fixo') || partes); };
-    if (aba === 'fin') depois(pag.querySelector('.lt-fixo') || pag.querySelector('.pf-abas'), ltFinTela());
-    if (aba === 'dev' && LT.sub.dev === 'pdi') depois(corpoDe(), ltPdiDuas(LT.devQuem));
-    if (aba === 'dev' && LT.sub.dev === 'merito') depois(partes && (partes.closest('.lt-fixo') || partes), ltMeritoTela());
-    if (aba === 'pessoas' && LT.perfilQuem) ltPerfilAbas(pag, pessoa(LT.perfilQuem));
-    if (aba === 'tempo' && LT.sub.tempo === 'pessoa') {
-      if (!LT.quemTempo) { var fim = pag.querySelector('.tp-semana'); if (fim && !pag.querySelector('.tp-mes')) fim.insertAdjacentHTML('afterend', '<div class="lt-duas">' + ltCalendarioTime() + ltSolicitacoesTime() + '</div>'); }
-      else { var como = pag.querySelector('.lt-como'); if (como) ltBotoesPedido(como, LT.quemTempo); }
-    }
-    ltPolir();
-  }
 
   function ltPolir() {
     // 1. filtros lado a lado
@@ -6762,8 +5455,6 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   }
 
   function ltExecutar_vagas4(acao, x, p, bruto) {
-    if (acao === 'fin-sub') { LT.fin = x[0]; desenhar(); return; }
-    if (acao === 'perfil-aba') { LT.perfilAba = x[0]; desenhar(); return; }
     if (acao === 'cal') { var m = new Date(LT.cal + '-15T12:00:00Z'); m.setUTCMonth(m.getUTCMonth() + Number(x[0])); LT.cal = m.toISOString().slice(0, 7); desenhar(); return; }
     if (acao === 'ver-passo') return ltVerPasso(x[0]);
     if (acao === 'ver-pedido') return ltVerPedido(x[0], Number(x[1]));
@@ -6781,25 +5472,9 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
 
   /* ================= líder: abas e navegação ================= */
   // 1. nada que deixe a líder deduzir o próprio nível; concordância certa
-  function ltPromo(p) {
-    var r = ltPromo_base(p);
-    if (/é o seu/.test(r.t)) return { ok: false, t: 'Avaliar na calibragem.' };
-    r.t = r.t.replace(/faltam ([^,]+?)\.$/, function (_m, um) { return 'falta ' + um + '.'; });
-    return r;
-  }
   // 7. a matriz que gera o percentual fica à vista
   var LT_FAIXA_D = ['90% ou mais', '70 a 89%', 'abaixo de 70%'], LT_FAIXA_S = ['abaixo de 95% do meio', '95 a 105% do meio', 'acima de 105% do meio'];
-  function ltMeritoTela_vagas() {
-    var w = ltEl(ltMeritoTela_base()), sec = w.querySelector('.lt-bloco-g'), m = [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]];
-    sec.querySelector('.lt-nota').insertAdjacentHTML('afterend', '<table class="lt-tabela lt-matriz-m"><thead><tr><th>Desempenho \\ salário na faixa</th>' + LT_FAIXA_S.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + m.map(function (l, i) { return '<tr><td>' + LT_FAIXA_D[i] + '</td>' + l.map(function (v) { return '<td>' + String(v).replace('.', ',') + '%</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
-    return w.innerHTML;
-  }
   // 8. a barra mede o desempenho; o salário é rótulo
-  function ltFinTela_vagas() {
-    var w = ltEl(ltFinTela_base());
-    if (LT.fin === 'geral') { var u = [].filter.call(w.querySelectorAll('.lt-bloco-g'), function (s) { return /^Salário e desempenho/.test(s.querySelector('h3').textContent); })[0]; if (u) { var ord = ltRanking2(); u.querySelectorAll('.lt-rank li').forEach(function (li, i) { var s = li.querySelector('s'); if (s && ord[i]) s.style.width = Math.min(100, ltNotaDesemp(ord[i])) + '%'; }); u.querySelector('h3').insertAdjacentHTML('afterend', '<span class="lt-total">barra = desempenho</span>'); } }
-    return w.innerHTML;
-  }
 
   // 2. a conversa da calibragem também avisa quem vê e pode ser corrigida
 
@@ -6827,7 +5502,6 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   // 6 e 11. um só cartão de dados profissionais; sem blocos e nomes repetidos
 
   // abas que só a liderança tem não são tela do colaborador
-  function ltDoColab(sub, p) { return /^(comp|pdi|metas|desempenho|passos)$/.test(sub) ? ltDoColab_base(sub, p) : ''; }
   /* ================= líder: layout oficial: o do colaborador (R31) ================= */
   // o que a liderança passa a ver dos dados pessoais: aniversário (sem o ano) e contato de emergência
   (function () {
@@ -6837,60 +5511,9 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   })();
 
   /* ---------- perfil de uma pessoa do time: o mesmo cabeçalho, as mesmas abas, os mesmos blocos ---------- */
-  function ltPerfilAbas_layout(pag, p) {
-    var cartao = pag.querySelector('.lt-vista'), sel = cartao && cartao.querySelector('select'); if (!sel) return;
-    var atencao = pag.querySelector('.lt-atencao');
-    while (cartao.nextSibling) cartao.nextSibling.remove();
-    var topo = ltEl(ltComo(p.id, pfCabecalho));
-    var h2 = topo.querySelector('.pf-nome h2'), caixa = document.createElement('span'); caixa.className = 'lt-vista-txt lt-nome-sel'; caixa.appendChild(sel); h2.replaceWith(caixa); if (sel.selectedOptions[0]) sel.selectedOptions[0].textContent = p.nome;
-    var passo = topo.querySelector('.vp-perfil');
-    if (passo) {
-      passo.removeAttribute('data-vp'); passo.setAttribute('data-lt', 'ver-passo'); passo.setAttribute('data-id', p.id);
-      if (!p.proximoPasso) { var u = passo.querySelectorAll('span')[1]; u.querySelector('b').textContent = 'Ainda não escolheu'; u.querySelector('em').textContent = 'Vale puxar essa conversa'; }
-    }
-    cartao.replaceWith(topo.firstElementChild);
-    var cab = pag.querySelector('.pf-topo'), aba = LT.perfilAba === 'dados' ? 'dados' : 'visao';
-    var abas = '<div class="seg pf-abas lt-perfil-abas" role="group" aria-label="Seções">' + [['visao', 'Visão geral'], ['dados', 'Dados']].map(function (a) { return '<button type="button" data-lt="perfil-aba" data-id="' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div>';
-    (cab.closest('.lt-como') || cab).insertAdjacentHTML('afterend', abas);
-    var fim = pag.querySelector('.lt-perfil-abas');
-    if (aba === 'dados') {
-      var s = p.pessoais, e = s.emergencia || {}, c = p.contato;
-      var pessoais = '<p class="pf-intro"><button type="button" class="texto" data-acao="pf-protege">Como protegemos esses dados</button></p>' + pfFichas([['Nome', esc(p.nome)], ['Aniversário', data(s.nascimento).slice(0, 5)]]) + '<h3 class="pf-sub">Contato de emergência</h3>' + pfFichas([['Nome', esc(e.nome || '—')], ['Parentesco ou relação', esc(e.relacao || '—')], ['Celular', esc(e.celular || '—')], ['Telefone fixo', esc(e.fixo || '—')]]);
-      var prof = pfFichas([['Cargo', esc(pfCargo(p))], ['Área', D.areas[p.area]], ['Senioridade', pfNivel(p)], ['Líder direto', 'Você'], ['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['E-mail corporativo', esc(c.email)], ['Celular corporativo', esc(c.celular)], ['Salário', reais(p.salario)]]);
-      fim.insertAdjacentHTML('afterend', '<div class="pf-duas meio">' + pfBloco('pessoais', 'Dados pessoais', '', pessoais) + pfBloco('profissionais', 'Dados profissionais', '', prof) + '</div>');
-      return;
-    }
-    var v = ltEl(ltComo(p.id, pfVisao)), duas = v.querySelector('.pf-duas');
-    duas.querySelectorAll('.pf-mais, .pf-add, .pf-vazio button, [data-acao="pf-form"], [data-acao="pf-remover"]').forEach(function (b) { b.remove(); });
-    duas.querySelectorAll('.pf-vazio p').forEach(function (x) { x.textContent = 'Nada informado.'; });
-    var ver = duas.querySelector('[data-acao="ver-avaliacao"]'); if (ver) ver.outerHTML = '<button type="button" class="texto" data-lt="dev-quem" data-id="' + p.id + '">Ver avaliação</button>';
-    var como = document.createElement('div'); como.className = 'lt-como'; como.setAttribute('data-como', p.id); como.appendChild(duas);
-    fim.insertAdjacentHTML('afterend', como.outerHTML);
-    if (atencao && atencao.querySelector('.lt-decs')) { atencao.querySelector('.lt-decs').classList.remove('duas'); var lado = pag.querySelector('.pf-lado'); if (lado) lado.insertBefore(atencao, lado.firstChild); }
-  }
 
   /* ---------- calendário do time: o mesmo calendário do colaborador ---------- */
-  function ltDiaTime(d) {
-    var r = { ferias: [], ausente: [], extra: [], falta: [], ok: [] };
-    ltDiretos().forEach(function (p) { var a = tpAusencia(p, d), x = tpDia(p, d); if (a && D.diaUtil(d)) r[a.tipo === 'ferias' ? 'ferias' : 'ausente'].push(ltPrimeiro(p)); else if (x.saldo > 0) r.extra.push(ltPrimeiro(p)); else if (x.saldo < 0) r.falta.push(ltPrimeiro(p)); else if (x.marcas) r.ok.push(ltPrimeiro(p)); });
-    return r;
-  }
   var LT_CORES = [['ferias', 'Férias'], ['ausente', 'Ausência ou day off'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ok', 'Jornada completa']];
-  function ltDiaTexto(d) { var r = ltDiaTime(d), t = LT_CORES.filter(function (c) { return r[c[0]].length; }).map(function (c) { return c[1] + ': ' + r[c[0]].join(', '); }); return D.feriados[d] ? 'Feriado: ' + D.feriados[d] : t.join(' · ') || 'Sem marcações'; }
-  function ltCalendarioTime() {
-    var m = LT.cal, primeiro = m + '-01', d = D.diaMais(primeiro, -D.diaSemana(primeiro)), cel = '';
-    for (var n = 0; n < 42; n++, d = D.diaMais(d, 1)) {
-      if (n === 35 && d.slice(0, 7) !== m) break;
-      var classe = '';
-      if (d.slice(0, 7) !== m) classe = 'fora';
-      else if (D.feriados[d]) classe = 'feriado';
-      else { var r = ltDiaTime(d), c = LT_CORES.filter(function (x) { return r[x[0]].length; })[0]; classe = c ? c[0] + (c[0] === 'ferias' || c[0] === 'ausente' ? ' ausente' : '') : D.diaSemana(d) % 6 ? '' : 'folga'; }
-      cel += '<button type="button" class="' + classe + (d === D.HOJE ? ' hoje' : '') + '" data-lt="cal-dia" data-id="' + d + '"' + dica(ltDiaTexto(d), true) + '>' + Number(d.slice(8)) + '</button>';
-    }
-    var nav = tpNav('cal', -1, 1, TP_MESES[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4), 'Mês anterior', 'Próximo mês', 'cal-escolher', 'Escolher o mês').replace(/data-acao="/g, 'data-lt="').replace('data-lt="cal-escolher"', 'data-lt="cal-escolher" data-id=""');
-    var cores = [['ok', 'Jornada completa'], ['extra', 'Com hora extra'], ['falta', 'Horas a menos'], ['ausente', 'Ausência ou day off'], ['ferias', 'Férias'], ['feriado', 'Feriado'], ['hoje', 'Hoje']];
-    return pfBloco('tp-mes', 'Mês do time', nav, '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<small>' + s + '</small>'; }).join('') + cel + '</div><ul class="tp-cores">' + cores.map(function (c) { return '<li class="' + c[0] + '">' + c[1] + '</li>'; }).join('') + '</ul>');
-  }
 
   /* ---------- convite: identificado, com etapas e alinhamento dentro da vaga ---------- */
   function ltAvisoConvite_base(pid, vid) {
@@ -6900,35 +5523,9 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     return '<aside class="lt-convite" data-convite="' + id + '"><span class="lt-convite-i">' + icone('pessoas') + '</span><div><b>' + (meu ? 'Convite recebido por ' : 'Convite enviado a ') + esc(p.nome) + '</b><small>Por ' + esc(v.lider === EU ? 'você' : nomeDe(v.lider)) + ' em ' + data(k.data || D.HOJE) + (meu ? ' · o registro de alinhamento aparece só para a liderança' : '') + '</small>' + st + '</div>' + (acoes ? '<div class="lt-convite-acoes">' + acoes + '</div>' : '') + '</aside>';
   }
   function ltReguaConvite(passo) { return '<ol class="etapas lt-regua" aria-label="Etapas">' + ['Convite'].concat(ETAPAS.map(function (e) { return e[0]; })).map(function (n, i) { return '<li class="' + (i <= passo ? 'feita' : '') + '"' + (i === passo ? ' aria-current="step"' : '') + '>' + n + '</li>'; }).join('') + '</ol>'; }
-  function ltDetalhada_layout() {
-    var h = ltDetalhada_vagas(), d = LT.det; if (d[0] !== 'cand') return h;
-    var aviso = ltAvisoConvite(d[1], d[2]); if (!ltConvite(d[1], d[2]) || !ltPodeVerAlinhamento(d[1], d[2])) return h;
-    var w = ltEl(h), c = ltCand(d[1], d[2]), topo = w.querySelector('.lt-voltar');
-    topo.insertAdjacentHTML('afterend', aviso);
-    if (!c) {
-      w.querySelectorAll('section.lt-bloco-g').forEach(function (s) { var t = s.querySelector('h3'); if (t && t.textContent === 'Histórico do processo') s.remove(); });
-      var par = w.querySelector('.lt-duas'), sec = '<section class="painel lt-bloco-g">' + ltTitulo('Etapas') + ltReguaConvite(0) + '<p class="lt-vez">Próximo: ' + esc(ltPrimeiro(pessoa(d[1]))) + ' decide se vai se candidatar.</p><details class="lt-dobra" open><summary><span><b>Histórico do processo</b></span></summary>' + ltHistConvite(d[1], d[2]) + '</details></section>';
-      if (par) par.insertAdjacentHTML('beforebegin', sec); else w.insertAdjacentHTML('beforeend', sec);
-    } else { var r = w.querySelector('.lt-regua'); if (r) r.outerHTML = ltReguaConvite((c.situacao === 'aprovada' || c.situacao === 'recusada' || c.situacao === 'encerrada' ? 4 : ETAPA_DE[c.situacao]) + 1); }
-    return w.innerHTML;
-  }
-  function ltConvitesNaVaga_base() {
-    app.querySelectorAll('.v-detalhe').forEach(function (e) {
-      if (e.querySelector('.lt-convite')) return; var id = e.querySelector('.v-id'); if (!id) return;
-      var v = D.vagas.filter(function (x) { return id.textContent.indexOf(x.codigo) > -1; })[0]; if (!v) return;
-      var h = E.convites.filter(function (k) { return k.vaga === v.id && ltPodeVerAlinhamento(k.pessoa, v.id); }).map(function (k) { return ltAvisoConvite(k.pessoa, v.id) + (ltCand(k.pessoa, v.id) ? '' : ltReguaConvite(0)); }).join('');
-      if (!h) return;
-      var topo = id; while (topo.parentNode !== e) topo = topo.parentNode;
-      topo.insertAdjacentHTML('afterend', '<div class="lt-convite-caixa">' + h + '</div>');
-      if (!E.convites.some(function (k) { return k.vaga === v.id && pessoa(k.pessoa).lider === EU; })) return;
-      e.querySelectorAll('button').forEach(function (b) { if (/^\s*(Salvar|Salva)\s*$/.test(b.textContent)) b.remove(); });
-      [].filter.call(e.querySelectorAll('div, p, aside, section'), function (x) { return /não recomendada para (o )?seu plano/i.test(x.textContent) && !x.querySelector('.lt-convite') && x.textContent.length < 400; }).slice(0, 1).forEach(function (x) { x.remove(); });
-    });
-  }
 
   /* ---------- mérito salarial e promoção, em telas separadas ---------- */
   LT_SUBS.dev = LT_SUBS.dev.filter(function (s) { return s[0] !== 'merito'; }).concat([['merito', 'Mérito salarial'], ['promo', 'Promoção']]);
-  function ltNaFaixa(sal, g) { var f = ltFaixaSal(g), x = Math.round((sal - f[0]) / (f[2] - f[0]) * 100); return x > 100 ? 'acima do teto da faixa G' + g : x < 0 ? 'abaixo do início da faixa G' + g : x + '% da faixa G' + g; }
   function ltArredonda(v) { return Math.round(v / 10) * 10; }
   function ltMesesCargo(p) { var a = (p.historico || []).filter(function (h) { return !h[2]; }).slice(-1)[0]; return mesesEntre(a ? a[1] : p.admissao, D.HOJE); }
   function ltProm(p) {
@@ -6938,46 +5535,10 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     var novo = null; if (g + 1 < meu) { var f = ltFaixaSal(g + 1); if (f[1]) novo = ltArredonda(Math.max(f[0], p.salario * 1.08)); }
     return { g: g, r: r, falta: falta, crit: crit, ok: crit.every(function (c) { return c[1]; }), novo: novo };
   }
-  function ltDeRecomendado(p, rotulo, hoje, hojeSub, rec, recSub) { return '<div class="lt-de-para"><div><small>Hoje</small><b>' + hoje + '</b><span>' + hojeSub + '</span></div><i aria-hidden="true">→</i><div class="lt-rec"><small>' + rotulo + '</small><b>' + rec + '</b><span>' + recSub + '</span></div></div>'; }
-  function ltCartaoMer(p, chip, corpo, falta, tipo) { return '<article class="lt-suc lt-mer"><header>' + ltQuem(p) + chip + '</header>' + corpo + (falta ? '<p class="lt-porque"><b>Para a próxima calibragem:</b> ' + falta + '</p>' : '') + '<div class="lt-botoes">' + ltBotao('mer-det', tipo + ':' + p.id, 'Detalhar', 'sec mini', 'Detalhar ' + p.nome) + '</div></article>'; }
-  function ltMeritoTela_layout() {
-    var promo = LT.sub.dev === 'promo', ds = ltRanking2(), cards, kpis;
-    if (promo) {
-      var aptos = 0, soma = 0;
-      cards = ds.map(function (p) {
-        var x = ltProm(p); if (x.ok) aptos++; if (x.ok && x.novo) soma += x.novo - p.salario;
-        var rec = x.novo ? reais(x.novo) : 'Na calibragem', sub = x.novo ? ltNaFaixa(x.novo, x.g + 1) : 'valor definido em conjunto';
-        return ltCartaoMer(p, ltChip(x.ok ? 'Atende os requisitos' : 'Ainda não atende', x.ok ? 'ok' : 'atencao'), ltDeRecomendado(p, x.ok ? 'Recomendado' : 'Quando atender', reais(p.salario), ltNaFaixa(p.salario, x.g), rec, sub), x.ok ? '' : x.crit.filter(function (c) { return !c[1]; }).map(function (c) { return c[0].toLowerCase() + ' (' + c[2] + ')'; }).join('; ') + '.', 'promo');
-      }).join('');
-      kpis = tpCartao('Atendem os requisitos', aptos + ' de ' + ds.length, '<span>desempenho, tempo e competências</span>') + tpCartao('Impacto mensal', reais(soma), '<span>onde há valor recomendado</span>');
-    } else {
-      var n = 0, total = 0;
-      cards = ds.map(function (p) {
-        var m = ltMerito(p), g = M.degrau(p.cargo), novo = ltArredonda(p.salario * (1 + m.pct / 100)); if (m.pct) { n++; total += novo - p.salario; }
-        return ltCartaoMer(p, ltChip(m.pct ? '+' + String(m.pct).replace('.', ',') + '%' : 'Manter', m.pct ? 'ok' : 'atencao'), ltDeRecomendado(p, 'Recomendado', reais(p.salario), ltNaFaixa(p.salario, g), reais(m.pct ? novo : p.salario), ltNaFaixa(m.pct ? novo : p.salario, g)), m.pct ? '' : 'desempenho de 70% ou mais (hoje ' + m.d + '%).', 'merito');
-      }).join('');
-      kpis = tpCartao('Indicados a mérito', n + ' de ' + ds.length, '<span>pelo desempenho e pela posição na faixa</span>') + tpCartao('Impacto mensal', reais(total), '<span>se todas forem aplicadas</span>');
-    }
-    return '<div class="tp-kpis">' + kpis + '</div><section class="painel lt-bloco-g">' + ltTitulo(promo ? 'Promoção, todo o time' : 'Mérito salarial, todo o time', ltAjuda()) + '<p class="lt-nota">Apoio para a calibragem, que é quem decide. Os percentuais são de exemplo.</p><div class="lt-grade s">' + cards + '</div></section>';
-  }
-  function ltDetMer(tipo, id) {
-    var p = pessoa(id), i = ltInd(p), pc = function (v) { return v === null ? 'sem dado' : v + '%'; };
-    var ind = ltDl([['Desempenho geral', ltNotaDesemp(p) + '%'], ['Competências no esperado', pc(i.comp)], ['Metas atingidas', pc(i.metas)], ['Andamento do PDI', pc(i.pdi)], ['Tempo no cargo', ltMesesCargo(p) + ' meses'], ['Salário na faixa', ltNaFaixa(p.salario, M.degrau(p.cargo))]]), extra;
-    if (tipo === 'promo') {
-      var x = ltProm(p);
-      extra = ltBloco('Requisitos para a promoção', '<ul class="limpa lt-crit">' + x.crit.map(function (c) { return '<li class="' + (c[1] ? 'sim' : 'nao') + '"><i aria-hidden="true">' + (c[1] ? '✓' : '✕') + '</i><span><b>' + c[0] + '</b><small>' + c[2] + '</small></span></li>'; }).join('') + '</ul>') + ltBloco('Competências do próximo nível', ltReq(x.r));
-    } else {
-      var m = ltMerito(p), col = m.c < 0.95 ? 0 : m.c <= 1.05 ? 1 : 2, lin = m.d >= 90 ? 0 : m.d >= 70 ? 1 : 2;
-      extra = ltBloco('De onde vem o percentual', '<table class="lt-tabela lt-matriz-m"><thead><tr><th>Desempenho</th>' + ['Abaixo do meio', 'No meio', 'Acima do meio'].map(function (t) { return '<th>' + t + '</th>'; }).join('') + '</tr></thead><tbody>' + [[8, 6, 4], [5, 3.5, 2], [0, 0, 0]].map(function (l, a) { return '<tr><td>' + ['90% ou mais', '70 a 89%', 'Abaixo de 70%'][a] + '</td>' + l.map(function (v, b) { return '<td' + (a === lin && b === col ? ' class="aqui"' : '') + '>' + String(v).replace('.', ',') + '%</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
-    }
-    ltJanela(p, tipo === 'promo' ? 'Indicadores de promoção' : 'Indicadores de mérito', ind + extra);
-  }
 
   /* ---------- montagem ---------- */
 
   function ltExecutar_layout(acao, x, p, bruto) {
-    if (acao === 'mer-det') return ltDetMer(x[0], x[1]);
-    if (acao === 'cal-dia') return ltJanela(null, TP_DIAS[D.diaSemana(x[0])] + ', ' + data(x[0]), '<p>' + esc(ltDiaTexto(x[0])) + '</p>');
     if (acao === 'cal-escolher') return ltJanela(null, 'Escolher o mês', '<div class="lt-botoes">' + TP_MESES.map(function (n, i) { return ltBotao('cal-mes', D.HOJE.slice(0, 4) + '-' + ('0' + (i + 1)).slice(-2), n, 'sec mini'); }).join('') + '</div>');
     if (acao === 'cal-mes') { LT.cal = x[0]; var f = janela.querySelector('.fechar-x'); if (f) f.click(); desenhar(); return; }
     return ltExecutar_vagas5(acao, x, p, bruto);
@@ -7074,16 +5635,8 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   /* ================= líder: metas, reconhecimento, vaga, perfil e seletor ================= */
   var LT_MES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   function ltN(v) { return String(v).replace('.', ','); }
-  function ltVal2(v, u) { return v === null || v === undefined ? '—' : u === 'dias' ? ltN(v) + ' dias' : dvValor(v, u); }
-  function ltAtg(prev, real, sentido) { return real === null || !prev ? null : Math.round((sentido === 'menor' ? (real ? prev / real : 1) : real / prev) * 100); }
   function ltCorA(v) { return v === null ? '#C7CAD1' : v >= 100 ? '#1E8E4E' : v >= 80 ? '#006FD0' : v >= 50 ? '#E9A100' : '#D9480F'; }
   // realizado e previsto de um conjunto de meses, conforme a forma de acumular
-  function ltJunta(m, meses) {
-    var l = m.lanc.filter(function (x) { return meses.indexOf(Number(x.mes.slice(5))) > -1; }), n = l.length; if (!n) return { real: null, prev: null, at: null, obs: [] };
-    var soma = l.reduce(function (s, x) { return s + x.valor; }, 0), alvoMes = m.agreg === 'soma' ? (m.anual || m.previsto) / 12 : m.previsto;
-    var real = m.agreg === 'soma' ? soma : m.agreg === 'media' ? ltArred(soma / n, m.unidade === 'reais' ? 'reais' : 'pct') : l[n - 1].valor, prev = m.agreg === 'soma' ? alvoMes * n : m.previsto;
-    return { real: real, prev: prev, at: ltAtg(prev, real, m.sentido), obs: l.filter(function (x) { return x.obs; }).map(function (x) { return [x.mes, x.obs]; }) };
-  }
   var LT_CORTES = {
     mes: LT_MES.map(function (n, i) { return [n, [i + 1]]; }),
     tri: [['1º tri', [1, 2, 3]], ['2º tri', [4, 5, 6]], ['3º tri', [7, 8, 9]], ['4º tri', [10, 11, 12]]],
@@ -7091,47 +5644,10 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     ano: [['2026', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]]]
   };
   LT.mp = '';
-  function ltBarrasMeta(m, cortes) {
-    var d = cortes.map(function (c) { var j = ltJunta(m, c[1]); return { r: c[0], j: j }; }), max = Math.max.apply(null, d.map(function (x) { return Math.max(x.j.real || 0, x.j.prev || 0); })) * 1.12 || 1;
-    return '<div class="lt-graf" role="img" aria-label="Realizado e previsto por período">' + d.map(function (x) {
-      return '<div class="lt-col"' + dica(x.j.real === null ? x.r + ': sem lançamento' : x.r + ': ' + ltVal2(x.j.real, m.unidade) + ' de ' + ltVal2(ltArred(x.j.prev, m.unidade), m.unidade) + ' (' + x.j.at + '%)', true) + '><b style="color:' + ltCorA(x.j.at) + '">' + (x.j.at === null ? '' : x.j.at + '%') + '</b><div class="lt-col-area"><i style="height:' + ((x.j.real || 0) / max * 100) + '%;background:' + ltCorA(x.j.at) + '"></i>' + (x.j.prev === null ? '' : '<u style="bottom:' + (x.j.prev / max * 100) + '%"></u>') + '</div><small>' + x.r + '</small></div>';
-    }).join('') + '</div><p class="pequeno lt-graf-leg"><i class="lt-leg-b"></i>Realizado <i class="lt-leg-l"></i>Previsto' + (m.sentido === 'menor' ? ' · quanto menor, melhor' : '') + '</p>';
-  }
-  function ltMetaSubtela(pid, i) {
-    var p = pessoa(pid), m = p.metas[i], per = LT.mp || (m.periodicidade === 'trimestral' ? 'tri' : 'mes'), cortes = LT_CORTES[per];
-    var ano = ltJunta(m, LT_CORTES.ano[0][1]), meses = LT_CORTES.mes.map(function (c) { return { r: c[0], j: ltJunta(m, c[1]) }; }).filter(function (x) { return x.j.at !== null; });
-    var melhor = meses.slice().sort(function (a, b) { return b.j.at - a.j.at; })[0], u3 = meses.slice(-3), a3 = meses.slice(-6, -3), med = function (l) { return l.length ? l.reduce(function (s, x) { return s + x.j.at; }, 0) / l.length : 0; }, dif = Math.round(med(u3) - med(a3));
-    var total = p.metas.reduce(function (s, x) { return s + x.peso; }, 0);
-    var tend = dif > 3 ? ['Subindo', '+' + dif + ' pontos'] : dif < -3 ? ['Caindo', dif + ' pontos'] : ['Estável', (dif > 0 ? '+' : '') + dif + (Math.abs(dif) === 1 ? ' ponto' : ' pontos')];
-    var kpis = '<div class="tp-kpis">' + tpCartao('Atingimento no ano', ano.at === null ? '—' : ano.at + '%', '<span>' + ltVal2(ano.real, m.unidade) + ' de ' + ltVal2(ltArred(ano.prev, m.unidade), m.unidade) + '</span>') + tpCartao('Melhor mês', melhor ? melhor.r + ' · ' + melhor.j.at + '%' : '—', '<span>' + (melhor ? ltVal2(melhor.j.real, m.unidade) : '') + '</span>') + tpCartao('Tendência', tend[0], '<span>' + tend[1] + ' nos últimos 3 meses</span>') + tpCartao('Peso no resultado', m.peso + '%', '<span>entrega ' + (ano.at === null ? '—' : Math.round(Math.min(ano.at, 120) * m.peso / total)) + ' pontos do total</span>') + '</div>';
-    var chips = ltSeg('Ver por', 'meta-per', [['mes', 'Mês'], ['tri', 'Trimestre'], ['sem', 'Semestre'], ['ano', 'Ano']], per);
-    var linhas = cortes.map(function (c) { var j = ltJunta(m, c[1]); return '<tr><th scope="row">' + c[0] + '</th><td>' + (j.prev === null ? '—' : ltVal2(ltArred(j.prev, m.unidade), m.unidade)) + '</td><td>' + ltVal2(j.real, m.unidade) + '</td><td><b style="color:' + ltCorA(j.at) + '">' + (j.at === null ? '—' : j.at + '%') + '</b></td><td class="lt-obs-t">' + (j.obs.length ? j.obs.map(function (o) { return (per === 'mes' ? '' : '<small>' + LT_MES[Number(o[0].slice(5)) - 1] + '</small> ') + esc(o[1]); }).join('<br>') : '<span class="dv-vazio">' + (j.real === null ? 'Período sem lançamento' : 'Sem registro') + '</span>') + '</td></tr>'; }).join('');
-    var sug = ano.at === null ? '' : ano.at < 80 ? 'Abaixo do combinado. Vale marcar uma conversa, revisar o que trava e registrar uma ação no PDI.' : dif < -3 ? 'Ainda perto da meta, mas caindo. Converse antes que o ano feche abaixo.' : ano.at >= 100 ? 'Acima do combinado. Reconheça e registre o que funcionou para o time repetir.' : 'Perto da meta. Combine o que falta para fechar.';
-    return '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button><section class="painel lt-bloco-g">' + ltQuem(p) + '<h2>' + esc(m.objetivo) + '</h2>' + ltDl([['Indicador', esc(m.indicador)], ['Como se mede', esc(m.como || '—')], ['De onde vem o número', esc(m.fonte || '—')], ['Alvo do ano', ltVal2(m.anual || m.previsto, m.unidade)], ['Fechamento', m.periodicidade === 'trimestral' ? 'Trimestral' : 'Mensal'], ['Situação', DV_META[m.status] || m.status]]) + '</section>' + kpis +
-      '<section class="painel lt-bloco-g">' + ltTitulo('Evolução', chips) + ltBarrasMeta(m, cortes) + '</section><section class="painel lt-bloco-g">' + ltTitulo('O que foi feito e o resultado de cada período') + (sug ? '<p class="lt-insight">' + sug + '</p>' : '') + '<div class="lt-limite"><table class="lt-tabela lt-per"><thead><tr><th>Período</th><th>Previsto</th><th>Realizado</th><th>Atingimento</th><th>O que ' + esc(ltPrimeiro(p)) + ' fez</th></tr></thead><tbody>' + linhas + '</tbody></table></div><div class="lt-botoes">' + ltBotao('novo-pdi', p.id, '+ Sugerir ação no PDI', 'sec mini') + ltBotao('nova-meta', p.id, '+ Nova meta', 'sec mini') + '</div></section>';
-  }
-  function ltMetasSubtela(pid) {
-    var p = pessoa(pid), geral = D.mediaMetas(p.metas);
-    return '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button><section class="painel lt-bloco-g">' + ltQuem(p) + ltTitulo('Metas do ano: ' + (geral === null ? '—' : geral + '%'), ltBotao('nova-meta', p.id, '+ Nova meta', 'sec mini')) + '<ul class="limpa lt-metas-l">' + p.metas.map(function (m, i) {
-      var at = D.atingimento(m);
-      return '<li><button type="button" data-lt="detalhar" data-id="meta:' + p.id + ':' + i + '"><span><b>' + esc(m.objetivo) + '</b><small>' + esc(m.indicador) + ' · peso ' + m.peso + '% · ' + (m.periodicidade === 'trimestral' ? 'trimestral' : 'mensal') + '</small></span>' + ltMini(m) + '<em style="color:' + ltCorA(at) + '">' + (at === null ? '—' : at + '%') + '</em><u aria-hidden="true">›</u></button></li>';
-    }).join('') + '</ul></section>';
-  }
-  function ltMini(m) { return '<span class="lt-spark" aria-hidden="true">' + m.lanc.map(function (x) { var a = ltAtg(m.agreg === 'soma' ? (m.anual || m.previsto) / 12 : m.previsto, x.valor, m.sentido) || 0; return '<i style="height:' + Math.max(8, Math.min(100, a / 1.3)) + '%;background:' + ltCorA(a) + '"></i>'; }).join('') + '</span>'; }
 
   /* ---------- desempenho do time: três indicadores, pessoa a pessoa, clicáveis ---------- */
   var LT_IND = [['comp', 'Competências', 'no esperado'], ['metas', 'Metas', 'atingimento ponderado'], ['pdi', 'PDI', 'andamento médio']];
   function ltAlvoInd(p, k) { return k === 'metas' ? 'metas:' + p.id + ':x' : 'pessoa:' + p.id + ':' + k; }
-  function ltDesempTodos() {
-    var ds = ltRanking2(), cards = LT_IND.map(function (t) {
-      var l = ds.map(function (p) { return { p: p, v: ltInd(p)[t[0]] }; }).sort(function (a, b) { return (b.v === null ? -1 : b.v) - (a.v === null ? -1 : a.v); }), com = l.filter(function (x) { return x.v !== null; }), med = com.length ? Math.round(com.reduce(function (s, x) { return s + x.v; }, 0) / com.length) : null;
-      var alto = com.filter(function (x) { return x.v >= 80; }).length;
-      return '<section class="painel lt-bloco-g lt-ind">' + ltTitulo(t[1]) + '<div class="lt-ind-topo"><b style="color:' + ltCorA(med) + '">' + (med === null ? '—' : med + '%') + '</b><span>média do time<small>' + t[2] + '</small></span></div><p class="pequeno">' + alto + ' de ' + ds.length + ' com 80% ou mais</p><ul class="limpa">' + l.map(function (x) { return '<li><button type="button" data-lt="detalhar" data-id="' + ltAlvoInd(x.p, t[0]) + '"><span>' + esc(ltPrimeiro(x.p)) + '</span><i><s style="width:' + Math.min(100, x.v || 0) + '%;background:' + ltCorA(x.v) + '"></s></i><b>' + (x.v === null ? '—' : x.v + '%') + '</b></button></li>'; }).join('') + '</ul></section>';
-    }).join('');
-    var tri = LT_CORTES.tri.map(function (c) { var v = ds.map(function (p) { var l = p.metas.map(function (m) { var j = ltJunta(m, c[1]); return j.at === null ? null : { at: Math.min(j.at, 120), peso: m.peso }; }).filter(Boolean), w = l.reduce(function (s, x) { return s + x.peso; }, 0); return w ? l.reduce(function (s, x) { return s + x.at * x.peso; }, 0) / w : null; }).filter(function (x) { return x !== null; }); return [c[0], v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null]; });
-    var evol = '<section class="painel lt-bloco-g">' + ltTitulo('Metas do time por trimestre') + '<div class="lt-graf baixo">' + tri.map(function (t) { return '<div class="lt-col"><b style="color:' + ltCorA(t[1]) + '">' + (t[1] === null ? '—' : t[1] + '%') + '</b><div class="lt-col-area"><i style="height:' + Math.min(100, (t[1] || 0) / 1.2) + '%;background:' + ltCorA(t[1]) + '"></i><u style="bottom:83.3%"></u></div><small>' + t[0] + (t[0] === '4º tri' ? ' (até nov)' : '') + '</small></div>'; }).join('') + '</div><p class="pequeno lt-graf-leg"><i class="lt-leg-l"></i>Meta: 100%</p></section>';
-    return '<div class="lt-tres">' + cards + '</div>' + evol + '<div class="lt-desemp">' + ds.map(function (p, i) { return '<article class="painel lt-desemp-card' + (i < 3 ? ' top' + (i + 1) : '') + '"><header><span class="lt-pos">' + (i + 1) + 'º</span>' + ltQuem(p) + '</header>' + ltAros(p) + '<div class="lt-botoes">' + ltBotao('dev-quem', p.id, 'Ver desempenho', 'sec mini') + '</div></article>'; }).join('') + '</div>';
-  }
 
   /* ---------- reconhecimento: mérito e promoção no mesmo formato ---------- */
   LT.rec = 'merito';
@@ -7162,44 +5678,8 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     var como = tipo === 'merito' ? 'Quem entrega mais e ganha mais perto do mínimo da faixa recebe o maior aumento.' : 'Para ser promovido: desempenho de 90% ou mais, um ano no cargo e no máximo duas competências a desenvolver.';
     return ltSeg('Reconhecimento', 'rec', [['merito', 'Mérito salarial'], ['promo', 'Promoção']], tipo === 'merito' ? 'merito' : 'promo') + '<div class="tp-kpis">' + tpCartao(tipo === 'merito' ? 'Indicados a mérito' : 'Atendem os requisitos', n + ' de ' + ds.length, '<span>do seu time</span>') + tpCartao('Impacto por mês', reais(total), '<span>se todos os valores forem aplicados</span>') + tpCartao('Impacto por ano', reais(total * 13.33), '<span>com 13º e um terço de férias; sem encargos</span>') + '</div><section class="painel lt-bloco-g">' + ltTitulo(tipo === 'merito' ? 'Mérito salarial' : 'Promoção', ltAjuda()) + '<p class="lt-insight">' + como + ' Os percentuais são de exemplo; quem decide é a calibragem.</p><div class="lt-grade s">' + cards + '</div></section>';
   }
-  function ltRecSubtela_base(pid, tipo) {
-    var p = pessoa(pid), r = ltRec(p, tipo), i = ltInd(p), pc = function (v) { return v === null ? '—' : v + '%'; }, hist = D.holerite(p).historico.slice(0, 5);
-    var ind = '<div class="tp-kpis">' + tpCartao('Desempenho geral', ltNotaDesemp(p) + '%', '<span>competências e metas</span>') + tpCartao('Metas', pc(i.metas), '<button type="button" class="texto" data-lt="detalhar" data-id="metas:' + p.id + ':x">Ver mês a mês</button>') + tpCartao('Competências', pc(i.comp), '<button type="button" class="texto" data-lt="detalhar" data-id="pessoa:' + p.id + ':comp">Ver notas</button>') + tpCartao('PDI', pc(i.pdi), '<button type="button" class="texto" data-lt="detalhar" data-id="pessoa:' + p.id + ':pdi">Ver ações</button>') + '</div>';
-    var falta = r.crit.filter(function (c) { return !c[1]; });
-    return '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button><section class="painel lt-bloco-g">' + ltQuem(p) + ltTitulo(tipo === 'merito' ? 'Mérito salarial' : 'Promoção', ltChip(r.ok ? (tipo === 'merito' ? 'Indicado' : 'Atende os requisitos') : 'Ainda não', r.ok ? 'ok' : 'atencao')) + ltValores(p, r) + ltRegSal(p, r) + (r.nota ? '<p class="pequeno">' + r.nota + '</p>' : '') + '</section>' + ind +
-      '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('Critérios') + '<ul class="limpa lt-crit">' + r.crit.map(function (c) { return '<li class="' + (c[1] ? 'sim' : 'nao') + '"><i aria-hidden="true">' + (c[1] ? '✓' : '✕') + '</i><span><b>' + c[0] + '</b><small>' + c[2] + '</small></span></li>'; }).join('') + '</ul><p class="lt-insight">' + (falta.length ? 'Para a próxima calibragem: ' + falta.map(function (c) { return c[0].toLowerCase(); }).join('; ') + '.' : 'Todos os critérios atendidos. Leve os resultados abaixo para a calibragem.') + '</p></section><section class="painel lt-coluna">' + ltTitulo('Evolução salarial') + '<table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (h) { return '<tr><td>' + data(h.data) + '</td><td>' + h.motivo + '</td><td>' + reais(h.valor) + '</td></tr>'; }).join('') + '</tbody></table></section></div><section class="painel lt-bloco-g">' + ltTitulo('Entregas do ano para citar na calibragem') + '<ul class="pf-lista">' + p.metas.map(function (m, k) { var at = D.atingimento(m), ult = m.lanc.filter(function (l) { return l.obs; }).slice(-1)[0]; return '<li><div><h3><button type="button" class="texto" data-lt="detalhar" data-id="meta:' + p.id + ':' + k + '">' + esc(m.objetivo) + '</button> · <b style="color:' + ltCorA(at) + '">' + (at === null ? '—' : at + '%') + '</b></h3><p class="pequeno">' + (ult ? esc(ult.obs) : '') + '</p></div></li>'; }).join('') + '</ul></section>';
-  }
 
   /* ---------- a vaga como o colaborador vê, ao lado de quem é a pessoa ---------- */
-  function ltSobrePessoa_base(p, v) {
-    var r = M.avaliar(p, v), i = ltInd(p), atende = r.itens.filter(function (x) { return x.atende && !x.formacao; }), falta = r.itens.filter(function (x) { return !x.atende; });
-    var nomes = function (l) { return l.map(function (x) { return x.formacao ? 'formação' : comp(x.competencia); }).join(', '); };
-    var exp = p.historico.slice().reverse().map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + pfMes(h[1]) + ' – ' + pfMes(h[2]) + ' · ' + pfDuracao(h[1], h[2]) + '</small></li>'; }).join('');
-    var pergunta = falta.length ? 'O que você já fez envolvendo ' + nomes(falta.slice(0, 1)) + ', e o que falta para assumir?' : 'O que você quer aprender nesta vaga que hoje não consegue?';
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Sobre ' + esc(ltPrimeiro(p))) + ltDl([['Cargo atual', esc(pfCargo(p))], ['No cargo há', ltMesesCargo(p) + ' meses'], ['Na empresa há', tempoDeCasa(p)], ['Próximo passo', p.proximoPasso ? esc(p.proximoPasso.familia + ' ' + p.proximoPasso.nivel) : 'Ainda não escolheu']]) + ltAros(p) + '</section>' +
-      '<section class="painel lt-bloco-g">' + ltTitulo('Pessoa e vaga') + '<p class="lt-porque"><b class="lt-ok-t">Pontos fortes:</b> ' + (atende.length ? nomes(atende) : 'nenhum requisito atendido ainda') + '.</p><p class="lt-porque"><b class="lt-al-t">A desenvolver:</b> ' + (falta.length ? nomes(falta) : 'nada; atende a todos os requisitos') + '.</p><p class="lt-insight">Para a conversa: “' + pergunta + '”</p></section>' +
-      '<section class="painel lt-bloco-g">' + ltTitulo('Entregas do ano') + '<ul class="limpa lt-metas-l">' + p.metas.map(function (m, k) { var at = D.atingimento(m); return '<li><button type="button" data-lt="detalhar" data-id="meta:' + p.id + ':' + k + '"><span><b>' + esc(m.objetivo) + '</b><small>' + esc(m.indicador) + '</small></span><em style="color:' + ltCorA(at) + '">' + (at === null ? '—' : at + '%') + '</em><u aria-hidden="true">›</u></button></li>'; }).join('') + '</ul></section>' +
-      '<section class="painel lt-bloco-g">' + ltTitulo('Trajetória') + '<ul class="limpa lt-traj">' + exp + '</ul>' + ltDl([['Formação', p.formacao.map(function (f) { return esc(f[0]); }).join('<br>')], ['Idiomas', p.idiomas.map(function (x) { return esc(x[0]) + ' (' + x[1] + ')'; }).join(', ') || '—'], ['Certificações', p.certificacoes.map(function (k) { return esc(D.certificacoes[k] || k); }).join(', ') || '—']]) + '</section>';
-  }
-  function ltVagaOficial_base(p, v) {
-    var w = ltEl(ltComo(p.id, function () { return detalheVaga(v, true); }));
-    w.querySelectorAll('[data-acao="pdi"]').forEach(function (b) { b.outerHTML = '<button type="button" class="texto" data-lt="novo-pdi" data-id="' + p.id + '">Sugerir ação de PDI</button>'; });
-    w.querySelectorAll('[data-acao="remover-pdi"], [data-acao="candidatar"]').forEach(function (b) { b.remove(); });
-    // o processo já está acima, na voz da liderança; horários e histórico da pessoa não se repetem
-    var ficha = w.querySelector('dl.ficha'); while (ficha && ficha.nextElementSibling && !/^Sobre a vaga/.test(ficha.nextElementSibling.textContent)) ficha.nextElementSibling.remove();
-    return '<section class="v-detalhe painel lt-oficial">' + w.innerHTML.replace(/convidou você/g, 'convidou ' + esc(ltPrimeiro(p))) + '</section>';
-  }
-  function ltDetalhada_layout2() {
-    var d = LT.det;
-    if (d[0] === 'meta') return ltMetaSubtela(d[1], Number(d[2]));
-    if (d[0] === 'metas') return ltMetasSubtela(d[1]);
-    if (d[0] === 'rec') return ltRecSubtela(d[1], d[2]);
-    var h = ltDetalhada_layout(); if (d[0] !== 'cand') return h;
-    var w = ltEl(h), p = pessoa(d[1]), v = vaga(d[2]), par = w.querySelector(':scope > .lt-duas');
-    if (par) par.outerHTML = '<div class="lt-vaga-duas"><div>' + ltVagaOficial(p, v) + '</div><aside>' + ltSobrePessoa(p, v) + '</aside></div>';
-    var chips = w.querySelector('.lt-nota-vaga .lt-linha'); if (chips && ltConvite(p.id, v.id) && p.lider === EU) { chips.insertAdjacentHTML('afterbegin', '<span class="lt-tag t-convite">Convite recebido</span>'); [].forEach.call(chips.querySelectorAll('.lt-chip'), function (c) { if (c.textContent === 'Sugerida') c.remove(); }); }
-    return w.innerHTML;
-  }
 
   /* ---------- convite: o cartão some depois da escolha; no histórico, cor e um lápis ---------- */
   function ltHistConvite(pid, vid) {
@@ -7254,15 +5734,6 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     PF_QUEM.sort(function (a, b) { return a[0].localeCompare(b[0], 'pt-BR'); });
   })();
   // "ltPerfilAbas": a anterior e, em ordem, os passos acrescentados
-  function ltPerfilAbas(pag, p) {
-    ltPerfilAbas_layout.apply(this, arguments);
-    (function (pag, p) { var como = pag.querySelector('.pf-duas.meio'); if (!como || LT.perfilAba !== 'dados') return;
-    como.querySelectorAll('dt').forEach(function (dt) {
-      if (dt.textContent === 'Aniversário') { dt.textContent = 'Data de nascimento'; dt.nextElementSibling.textContent = data(p.pessoais.nascimento) + ' · ' + idade(p) + ' anos'; }
-      if (dt.textContent === 'Salário') dt.nextElementSibling.insertAdjacentHTML('beforeend', '<button type="button" class="texto hl-abrir" data-acao="holerite">Ver holerite</button>');
-    });
-    var cx = document.createElement('div'); cx.className = 'lt-como'; cx.setAttribute('data-como', p.id); como.parentNode.insertBefore(cx, como); cx.appendChild(como); }).apply(this, arguments);
-  }
 
   /* ---------- acabamento de todas as telas do time ---------- */
   function ltAcabar21() {
@@ -7292,70 +5763,13 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   }
 
   function ltExecutar_layout2(acao, x, p, bruto) {
-    if (acao === 'meta-per') { LT.mp = x[0]; desenhar(); return; }
     if (acao === 'rec') { LT.rec = x[0]; desenhar(); return; }
     return ltExecutar_layout(acao, x, p, bruto);
   }
 
   /* ================= líder: leitura por aba, remuneração e dia do time ================= */
   // um componente só: o que merece atenção, por quê e o que fazer
-  function ltAlcance(quem) { return ltDiretos().filter(function (p) { return !quem || p.id === quem; }); }
   function ltItemL(tom, titulo, porque, botao) { return { tom: tom, t: titulo, p: porque, b: botao || '' }; }
-  function ltPior(ds) {
-    var l = []; ds.forEach(function (p) { p.metas.forEach(function (m, i) { var at = D.atingimento(m); if (at !== null) l.push({ p: p, m: m, i: i, at: at }); }); });
-    return l.sort(function (a, b) { return a.at - b.at; });
-  }
-  function ltTendencia(m) { var l = m.lanc.map(function (x) { return ltAtg(m.agreg === 'soma' ? (m.anual || m.previsto) / 12 : m.previsto, x.valor, m.sentido) || 0; }), md = function (a) { return a.reduce(function (s, x) { return s + x; }, 0) / (a.length || 1); }; return Math.round(md(l.slice(-3)) - md(l.slice(-6, -3))); }
-  function ltLeituraDe_base(aba, sub, quem) {
-    var ds = ltAlcance(quem), l = [], nome = function (p) { return ltPrimeiro(p); }, verMeta = function (x, t) { return ltBotao('detalhar', 'meta:' + x.p.id + ':' + x.i, t || 'Ver mês a mês', 'sec mini'); };
-    if (aba === 'dev' && sub === 'metas') {
-      var pior = ltPior(ds), cai = []; ds.forEach(function (p) { p.metas.forEach(function (m, i) { var t = ltTendencia(m); if (t <= -8) cai.push({ p: p, m: m, i: i, t: t }); }); }); cai.sort(function (a, b) { return a.t - b.t; });
-      if (pior.length && pior[0].at < 90) l.push(ltItemL('al', nome(pior[0].p) + ': ' + pior[0].at + '% em “' + pior[0].m.objetivo + '”', 'É o resultado mais distante do alvo' + (quem ? '' : ' no time') + '.', verMeta(pior[0])));
-      if (cai.length) l.push(ltItemL('at', nome(cai[0].p) + ' está caindo em “' + cai[0].m.objetivo + '”', cai[0].t + ' pontos nos últimos 3 meses contra os 3 anteriores.', verMeta(cai[0], 'Ver a queda')));
-      var topo = pior[pior.length - 1]; if (topo && topo.at >= 100) l.push(ltItemL('ok', nome(topo.p) + ': ' + topo.at + '% em “' + topo.m.objetivo + '”', 'Acima do alvo. Vale reconhecer e registrar o que funcionou.', verMeta(topo)));
-    }
-    if (aba === 'dev' && sub === 'comp') {
-      var falta = {}; ds.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (p.competencias[k].nota < 3) (falta[k] = falta[k] || []).push(p); }); });
-      var k = Object.keys(falta).sort(function (a, b) { return falta[b].length - falta[a].length; })[0];
-      if (k) l.push(ltItemL('al', comp(k) + ' é o que mais falta', falta[k].map(nome).join(', ') + ' com nota abaixo de 3.', quem ? ltBotao('novo-pdi', quem, 'Sugerir ação no PDI', 'sec mini') : ltBotao('lote', 'pdi:' + k, 'Propor PDI ao grupo', 'sec mini')));
-      var sn = ds.filter(function (p) { return ltSemNota(p).length; }).sort(function (a, b) { return ltSemNota(b).length - ltSemNota(a).length; })[0];
-      if (sn) l.push(ltItemL('at', nome(sn) + ' espera ' + ltPl(ltSemNota(sn).length, 'nota sua', 'notas suas'), 'Sem a sua nota, a vaga e a calibragem usam só a autoavaliação.', ltBotao('avaliar', sn.id, 'Avaliar', 'sec mini')));
-    }
-    if (aba === 'dev' && sub === 'pdi') {
-      var sem = ds.filter(function (p) { return !p.pdi.length; }), parado = ds.map(function (p) { return { p: p, v: ltInd(p).pdi }; }).filter(function (x) { return x.v !== null && x.v < 30; }).sort(function (a, b) { return a.v - b.v; });
-      if (sem.length) l.push(ltItemL('al', sem.map(nome).join(', ') + (sem.length > 1 ? ' estão' : ' está') + ' sem ação no PDI', 'Sem plano, a competência em falta não evolui.', ltBotao('novo-pdi', sem[0].id, 'Sugerir ação', 'sec mini')));
-      if (parado.length) l.push(ltItemL('at', nome(parado[0].p) + ' tem o PDI em ' + parado[0].v + '%', 'Pergunte o que está travando e ajuste o prazo se preciso.', ltBotao('detalhar', 'pessoa:' + parado[0].p.id + ':pdi', 'Ver ações', 'sec mini')));
-    }
-    if (aba === 'dev' && sub === 'desempenho') {
-      var baixo = ds.filter(function (p) { return ltNotaDesemp(p) < 85; }).sort(function (a, b) { return ltNotaDesemp(a) - ltNotaDesemp(b); })[0], risco = ds.filter(function (p) { var f = ltFaixaSal(M.degrau(p.cargo)); return ltNotaDesemp(p) >= 90 && p.salario < f[1]; })[0];
-      if (baixo) { var pm = ltPior([baixo])[0]; l.push(ltItemL('al', nome(baixo) + ' está com ' + ltNotaDesemp(baixo) + '% de desempenho', pm ? 'O que mais pesa: “' + pm.m.objetivo + '”, ' + pm.at + '%.' : 'Veja competências e metas.', pm ? verMeta(pm) : '')); }
-      if (risco) l.push(ltItemL('at', nome(risco) + ': entrega alta e salário abaixo do meio da faixa', ltNotaDesemp(risco) + '% de desempenho. Risco de perder a pessoa se não houver reconhecimento.', ltBotao('detalhar', 'rec:' + risco.id + ':merito', 'Ver mérito', 'sec mini')));
-      var alto = ds.slice().sort(function (a, b) { return ltNotaDesemp(b) - ltNotaDesemp(a); })[0]; if (!quem && alto && ltProm(alto).ok) l.push(ltItemL('ok', nome(alto) + ' atende os requisitos de promoção', 'Prepare os resultados do ano para a calibragem.', ltBotao('detalhar', 'rec:' + alto.id + ':promo', 'Ver critérios', 'sec mini')));
-    }
-    if (aba === 'tempo' && sub === 'pessoa') {
-      var menos = ds.map(function (p) { var n = 0, min = 0; Object.keys(p.pontos).forEach(function (d) { if (d.slice(0, 7) !== D.HOJE.slice(0, 7)) return; var x = tpDia(p, d); if (!x.aberto && x.saldo < 0) { n++; min -= x.saldo; } }); return { p: p, n: n, min: min }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.min - a.min; })[0];
-      var ex = ds.map(function (p) { return { p: p, v: ltHorasMes(p).extra }; }).sort(function (a, b) { return b.v - a.v; })[0];
-      var ped = []; ds.forEach(function (p) { p.solicitacoes.forEach(function (s, i) { if (s.status === 'lider') ped.push({ p: p, s: s, i: i }); }); }); ped.sort(function (a, b) { return a.s.inicio < b.s.inicio ? -1 : 1; });
-      if (ped.length) l.push(ltItemL('al', ltPl(ped.length, 'pedido espera você', 'pedidos esperam você'), 'O mais próximo é de ' + nome(ped[0].p) + ', para ' + data(ped[0].s.inicio) + '.', ltBotao('ver', 'aus:' + ped[0].p.id + ':' + ped[0].i, 'Responder', 'sec mini')));
-      if (ex && ex.v > 240) l.push(ltItemL('at', nome(ex.p) + ' fez ' + tpHoras(ex.v) + ' extras no mês', 'Vale conversar sobre prioridades antes que vire rotina.', ltBotao('ir-pessoa', ex.p.id, 'Ver o mês', 'sec mini')));
-      if (menos) l.push(ltItemL('at', nome(menos.p) + ' teve ' + ltPl(menos.n, 'dia', 'dias') + ' com horas a menos', tpHoras(menos.min) + ' no mês. Confira se falta um ajuste de ponto.', ltBotao('ir-pessoa', menos.p.id, 'Ver os dias', 'sec mini')));
-    }
-    if (aba === 'vagas') {
-      var abertas = ltMinhasVagas().filter(function (v) { return v.situacao === 'aberta'; });
-      var esp = []; abertas.forEach(function (v) { ltCandidatos(v).forEach(function (c) { if (c.situacao === 'enviada' || c.situacao === 'analise') esp.push({ c: c, v: v }); }); });
-      if (sub === 'suas' && esp.length) l.push(ltItemL('al', ltPl(esp.length, 'candidatura espera', 'candidaturas esperam') + ' a sua avaliação', 'A mais antiga é de ' + data(esp.map(function (x) { return x.c.data; }).sort()[0]) + '.', ltBotao('detalhar', 'cand:' + esp[0].c.pessoa + ':' + esp[0].v.id, 'Avaliar', 'sec mini')));
-      var vazia = abertas.filter(function (v) { return !ltCandidatos(v).length; })[0]; if (sub === 'suas' && vazia) l.push(ltItemL('at', '“' + vazia.titulo + '” sem candidaturas', 'Olhe os perfis sugeridos e convide.', ''));
-      var semAl = E.convites.filter(function (k) { return pessoa(k.pessoa) && pessoa(k.pessoa).lider === EU && !k.alinhamento; });
-      if (sub === 'calib' && semAl.length) l.push(ltItemL('at', ltPl(semAl.length, 'convite ao seu time', 'convites ao seu time') + ' sem registro de alinhamento', 'Converse com quem convidou e registre.', ltBotao('detalhar', 'cand:' + semAl[0].pessoa + ':' + semAl[0].vaga, 'Abrir convite', 'sec mini')));
-    }
-    if (aba === 'pessoas' && !quem) {
-      var semPasso = ds.filter(function (p) { return !p.proximoPasso; });
-      if (semPasso.length) l.push(ltItemL('at', ltPl(semPasso.length, 'pessoa ainda não escolheu', 'pessoas ainda não escolheram') + ' o próximo passo', semPasso.map(nome).join(', ') + '. Puxe essa conversa no próximo 1:1.', ''));
-      var tempo = ds.filter(function (p) { return ltMesesCargo(p) >= 24; }).sort(function (a, b) { return ltMesesCargo(b) - ltMesesCargo(a); })[0];
-      if (tempo) l.push(ltItemL('at', nome(tempo) + ' está há ' + ltMesesCargo(tempo) + ' meses no mesmo cargo', 'Converse sobre o que vem depois.', ltBotao('detalhar', 'rec:' + tempo.id + ':promo', 'Ver critérios', 'sec mini')));
-    }
-    return l.slice(0, 3);
-  }
   function ltLeitura(l) {
     return l.length ? '<section class="painel lt-bloco-g lt-leitura">' + ltTitulo('O que merece atenção') + '<ul class="limpa">' + l.map(function (x) { return '<li class="' + x.tom + '"><b>' + esc(x.t) + '</b><p>' + esc(x.p) + '</p>' + x.b + '</li>'; }).join('') + '</ul></section>' : '';
   }
@@ -7364,59 +5778,9 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   LT.rp = { per: 'ano', mes: Number(D.HOJE.slice(5, 7)), quem: '' };
   var LT_CUSTO = [['sal', 'Salários', '#006FD0'], ['ext', 'Horas extras', '#FF6B00'], ['dec', '13º (reserva)', '#6227EB'], ['fer', '1/3 de férias', '#B0479B'], ['fgts', 'FGTS', '#1E8E4E']];
   var ltHistCache = {};
-  function ltSalarioEm_base(p, m) { var h = ltHistCache[p.id] || (ltHistCache[p.id] = D.holerite(p).historico), ref = D.HOJE.slice(0, 4) + '-' + ('0' + m).slice(-2) + '-28', x = h.filter(function (y) { return y.data <= ref; })[0]; return x ? x.valor : 0; }
-  function ltCustoMes_base(ds, m) {
-    var r = { sal: 0, ext: 0, dec: 0, fer: 0, fgts: 0 }, ref = D.HOJE.slice(0, 4) + '-' + ('0' + m).slice(-2);
-    ds.forEach(function (p) { var s = ltSalarioEm(p, m), min = 0; Object.keys(p.pontos).forEach(function (d) { if (d.slice(0, 7) === ref) { var x = tpDia(p, d); if (!x.aberto && x.saldo > 0) min += x.saldo; } }); var e = ltCusto(p, min); r.sal += s; r.ext += e; r.dec += s / 12; r.fer += s / 36; r.fgts += (s + e + s / 12 + s / 36) * 0.08; });
-    r.total = r.sal + r.ext + r.dec + r.fer + r.fgts; return r;
-  }
-  function ltSomaMeses(ds, meses) { return meses.reduce(function (a, m) { var c = ltCustoMes(ds, m); Object.keys(c).forEach(function (k) { a[k] = (a[k] || 0) + c[k]; }); return a; }, {}); }
-  function ltMesesDoPeriodo_base() { var m = LT.rp.mes; if (LT.rp.per === 'mes') return [m]; if (LT.rp.per === 'tri') { var i = Math.floor((m - 1) / 3) * 3; return [i + 1, i + 2, i + 3]; } return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; }
-  function ltSelR(k, rotulo, ops, v) { return '<label class="lt-f"><span>' + rotulo + '</span><select data-rp="' + k + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === String(o[0]) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; }
-  function ltFiltrosR_base() { return '<div class="lt-barra">' + ltSelR('per', 'Período', [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']], LT.rp.per) + (LT.rp.per === 'ano' ? '' : ltSelR('mes', LT.rp.per === 'mes' ? 'Qual mês' : 'Qual trimestre', LT.rp.per === 'mes' ? LT_MES.map(function (n, i) { return [i + 1, n + ' ' + D.HOJE.slice(0, 4)]; }) : [1, 2, 3, 4].map(function (t) { return [t * 3, t + 'º trimestre']; }), LT.rp.per === 'mes' ? LT.rp.mes : Math.ceil(LT.rp.mes / 3) * 3)) + ltSelR('quem', 'Pessoa', [['', 'Todo o time']].concat(ltDiretos().map(function (p) { return [p.id, p.nome]; })), LT.rp.quem) + '</div>'; }
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-rp'); if (!k) return; LT.rp[k] = k === 'mes' ? Number(ev.target.value) : ev.target.value; desenhar(); });
-  function ltKpiCor(cor, titulo, valor, sub) { return '<div class="painel tp-kpi lt-kpi-c" style="--c:' + cor + '"><small>' + titulo + '</small><b>' + valor + '</b><span>' + sub + '</span></div>'; }
-  function ltFinGeral_base() {
-    var ds = ltAlcance(LT.rp.quem), meses = ltMesesDoPeriodo(), c = ltSomaMeses(ds, meses), ant = meses[0] > meses.length - 1 && LT.rp.per !== 'ano' ? ltSomaMeses(ds, meses.map(function (m) { return m - meses.length; })) : null;
-    var rotulo = LT.rp.per === 'ano' ? 'no ano' : LT.rp.per === 'mes' ? 'em ' + LT_MES[meses[0] - 1] : 'no trimestre';
-    var delta = function (k) { if (!ant || !ant[k] || meses[0] - meses.length < 1) return rotulo; var d = Math.round((c[k] / ant[k] - 1) * 100); return (d > 0 ? '▲ ' : d < 0 ? '▼ ' : '● ') + Math.abs(d) + '% sobre o período anterior'; };
-    var kpis = '<div class="tp-kpis">' + ltKpiCor('#232838', 'Custo total ' + rotulo, reais(c.total), delta('total')) + ltKpiCor('#006FD0', 'Salários', reais(c.sal), delta('sal')) + ltKpiCor('#FF6B00', 'Horas extras', reais(c.ext), delta('ext')) + ltKpiCor('#6227EB', '13º e férias', reais(c.dec + c.fer), 'reserva do período') + ltKpiCor('#1E8E4E', 'FGTS', reais(c.fgts), '8% sobre o que se paga') + '</div>';
-    var porMes = LT_MES.map(function (n, i) { return ltCustoMes(ds, i + 1); }), max = Math.max.apply(null, porMes.map(function (x) { return x.total; })) || 1, hoje = Number(D.HOJE.slice(5, 7));
-    var barras = '<div class="lt-graf lt-pilha">' + porMes.map(function (x, i) { var m = i + 1; return '<button type="button" class="lt-col' + (meses.indexOf(m) > -1 ? ' sel' : '') + (m > hoje ? ' prev' : '') + '" data-lt="rp-mes" data-id="' + m + '"' + dica(LT_MES[i] + ': ' + reais(x.total) + (x.ext ? ' · extras ' + reais(x.ext) : ''), true) + '><div class="lt-col-area">' + LT_CUSTO.map(function (t) { return '<i style="height:' + (x[t[0]] / max * 100) + '%;background:' + t[2] + '"></i>'; }).join('') + '</div><small>' + LT_MES[i] + '</small></button>'; }).join('') + '</div><ul class="limpa lt-leg">' + LT_CUSTO.map(function (t) { return '<li><i style="background:' + t[2] + '"></i>' + t[1] + '</li>'; }).join('') + '</ul><p class="pequeno">Toque num mês para ver só ele. Horas extras aparecem a partir de outubro, quando começa o ponto.</p>';
-    var ac = 0, conic = LT_CUSTO.map(function (t) { var de = ac / c.total * 100; ac += c[t[0]]; return t[2] + ' ' + de + '% ' + (ac / c.total * 100) + '%'; }).join(',');
-    var rosca = '<div class="lt-comp-custo"><span class="lt-rosca" style="background:conic-gradient(' + conic + ')"><b>' + reais(c.total).replace(/,\d\d$/, '') + '</b></span><ul>' + LT_CUSTO.map(function (t) { return '<li><i style="background:' + t[2] + '"></i>' + t[1] + '<b>' + reais(c[t[0]]).replace(/,\d\d$/, '') + ' · ' + ltN(Math.round(c[t[0]] / c.total * 1000) / 10) + '%</b></li>'; }).join('') + '</ul></div>';
-    var pes = ds.map(function (p) { return { p: p, c: ltSomaMeses([p], meses) }; }).sort(function (a, b) { return b.c.total - a.c.total; }), mp = pes[0] ? pes[0].c.total : 1;
-    var lista = '<ul class="limpa lt-custo-p">' + pes.map(function (x) { return '<li><button type="button" data-lt="detalhar" data-id="rec:' + x.p.id + ':merito">' + avatar(x.p) + '<span><b>' + esc(x.p.nome) + '</b><small>' + esc(pfCargo(x.p)) + ' · desempenho ' + ltNotaDesemp(x.p) + '%</small></span><i>' + LT_CUSTO.map(function (t) { return '<s style="width:' + (x.c[t[0]] / mp * 100) + '%;background:' + t[2] + '"></s>'; }).join('') + '</i><em>' + reais(x.c.total) + '</em></button></li>'; }).join('') + '</ul>';
-    var at = [], risco = ds.filter(function (p) { var f = ltFaixaSal(M.degrau(p.cargo)); return ltNotaDesemp(p) >= 90 && p.salario < f[1]; }), acima = ds.filter(function (p) { return p.salario > ltFaixaSal(M.degrau(p.cargo))[2]; });
-    var ex = ds.map(function (p) { return { p: p, v: ltSomaMeses([p], meses).ext }; }).sort(function (a, b) { return b.v - a.v; })[0];
-    if (risco.length) at.push(ltItemL('al', risco.map(ltPrimeiro).join(', ') + ': entrega alta e salário abaixo do meio', 'É quem tem mais chance de ser chamado para fora. Veja o mérito sugerido.', ltBotao('detalhar', 'rec:' + risco[0].id + ':merito', 'Ver mérito', 'sec mini')));
-    if (ex && c.ext && ex.v / c.ext > 0.3) at.push(ltItemL('at', ltPrimeiro(ex.p) + ' concentra ' + Math.round(ex.v / c.ext * 100) + '% das horas extras', reais(ex.v) + ' no período. Redistribuir custa menos que manter.', ltBotao('ver-horas', ex.p.id, 'Ver os dias', 'sec mini')));
-    if (acima.length) at.push(ltItemL('at', acima.map(ltPrimeiro).join(', ') + ' acima do teto da faixa', 'Novo aumento pede mudança de cargo, não mérito.', ltBotao('detalhar', 'rec:' + acima[0].id + ':promo', 'Ver promoção', 'sec mini')));
-    return ltFiltrosR() + kpis + ltLeitura(at) + '<section class="painel lt-bloco-g">' + ltTitulo('Custo mês a mês') + barras + '</section><div class="lt-duas"><section class="painel lt-bloco-g">' + ltTitulo('Para onde vai o custo ' + rotulo) + rosca + '</section><section class="painel lt-bloco-g">' + ltTitulo('Custo por pessoa ' + rotulo) + lista + '</section></div><p class="pequeno">Estimativa sem bônus, INSS patronal e outros encargos.</p>';
-  }
   LT.ordSal = 'sal';
-  function ltFinSalarios() {
-    var ds = ltDiretos().slice(), ord = { sal: function (a, b) { return b.salario - a.salario; }, desemp: function (a, b) { return ltNotaDesemp(b) - ltNotaDesemp(a); }, faixa: function (a, b) { return ltPosicao(a) - ltPosicao(b); }, nome: function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); } };
-    ds.sort(ord[LT.ordSal]);
-    var soma = ds.reduce(function (s, p) { return s + p.salario; }, 0);
-    return '<div class="lt-barra"><label class="lt-f"><span>Ordem</span><select data-ordsal>' + [['sal', 'Maior salário'], ['desemp', 'Maior desempenho'], ['faixa', 'Mais perto do mínimo da faixa'], ['nome', 'Nome']].map(function (o) { return '<option value="' + o[0] + '"' + (LT.ordSal === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div><div class="tp-kpis">' + ltKpiCor('#006FD0', 'Folha do mês', reais(soma), ltPl(ds.length, 'pessoa', 'pessoas')) + ltKpiCor('#6227EB', 'Salário médio', reais(soma / ds.length), 'do time') + ltKpiCor('#1E8E4E', 'Desempenho médio', Math.round(ds.reduce(function (s, p) { return s + ltNotaDesemp(p); }, 0) / ds.length) + '%', 'competências e metas') + '</div><div class="lt-grade s">' + ds.map(function (p) {
-      var g = M.degrau(p.cargo), h = D.holerite(p).historico, u = h[0], a = h[1];
-      return '<article class="painel lt-suc lt-mer lt-como" data-como="' + p.id + '"><header>' + ltQuem(p) + ltChip('Desempenho ' + ltNotaDesemp(p) + '%', ltNotaDesemp(p) >= 90 ? 'ok' : ltNotaDesemp(p) >= 70 ? 'azul' : 'alerta') + '</header><div class="lt-sal"><b>' + reais(p.salario) + '</b><small>' + (u && a ? 'último aumento em ' + data(u.data) + ' (+' + ltN(Math.round((u.valor / a.valor - 1) * 1000) / 10) + '%, ' + u.motivo.toLowerCase() + ')' : 'desde a admissão') + '</small></div>' + ltRegSal(p, { gRec: g }) + '<div class="lt-botoes"><button type="button" class="sec mini" data-acao="holerite">Ver holerite</button>' + ltBotao('detalhar', 'rec:' + p.id + ':merito', 'Detalhar', 'sec mini') + '</div></article>';
-    }).join('') + '</div>';
-  }
   document.addEventListener('change', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-ordsal')) { LT.ordSal = ev.target.value; desenhar(); } });
-  function ltFinMatriz() {
-    var ds = ltDiretos(), meu = M.degrau(eu().cargo), top = ltFaixaSal(meu - 1)[2] || 1, rows = '';
-    for (var g = meu - 1; g >= 1; g--) { var f = ltFaixaSal(g); if (!f[1]) continue; var q = ds.filter(function (p) { return M.degrau(p.cargo) === g; });
-      rows += '<li class="' + (q.length ? 'tem' : '') + '"><div class="lt-g"><b>G' + g + '</b><small>' + (q.length ? ltPl(q.length, 'pessoa', 'pessoas') : 'ninguém') + '</small></div><div class="lt-faixa-barra"><i style="left:' + (f[0] / top * 100) + '%;width:' + ((f[2] - f[0]) / top * 100) + '%"></i>' + q.map(function (p) { return '<button type="button" data-lt="detalhar" data-id="rec:' + p.id + ':merito" style="left:' + Math.min(100, p.salario / top * 100) + '%"' + dica(p.nome + ': ' + reais(p.salario), true) + '>' + iniciais(p.nome) + '</button>'; }).join('') + '</div><div class="lt-g-v"><small>mínimo ' + reais(f[0]) + '</small><small>máximo ' + reais(f[2]) + '</small></div></li>'; }
-    var abaixo = ds.filter(function (p) { var f = ltFaixaSal(M.degrau(p.cargo)); return p.salario < f[1]; }).length;
-    return '<div class="tp-kpis">' + ltKpiCor('#006FD0', 'Abaixo do meio da faixa', abaixo + ' de ' + ds.length, 'têm mais espaço para mérito') + ltKpiCor('#6227EB', 'Do meio para cima', (ds.length - abaixo) + ' de ' + ds.length, 'aumento maior pede promoção') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Matriz salarial', ltAjuda()) + '<p class="lt-nota">Cada faixa vai do mínimo ao máximo do grade. Os círculos são as pessoas do time: toque para detalhar. G é o nível do cargo: quanto maior o número, maior a faixa. Aparecem só os níveis abaixo do seu.</p><ul class="lt-faixas lt-faixas-r">' + rows + '</ul></section>';
-  }
-  function ltFinTela() {
-    if (LT.fin === 'bonus') { var w = ltEl(ltFinTela_vagas()), ds = ltDiretos().map(function (p) { return { p: p, v: ltBonusDe(p) }; }).sort(function (a, b) { return b.v - a.v; }), max = ds[0] && ds[0].v || 1, tot = ds.reduce(function (s, x) { return s + x.v; }, 0); w.querySelector('.lt-partes').insertAdjacentHTML('afterend', '<div class="tp-kpis">' + ltKpiCor('#6227EB', 'Bônus simulado do time', reais(tot), 'no ano') + ltKpiCor('#1E8E4E', 'Recebem', ds.filter(function (x) { return x.v; }).length + ' de ' + ds.length, 'acima do gatilho') + '</div><section class="painel lt-bloco-g">' + ltTitulo('Bônus por pessoa') + '<ul class="lt-rank">' + ds.map(function (x) { return '<li><span>' + nomeLink(x.p.id) + '</span><i><s style="width:' + (x.v / max * 100) + '%"></s></i><b>' + reais(x.v) + '</b><small></small></li>'; }).join('') + '</ul></section>'); return w.innerHTML; }
-    var seg = ltSeg('Remuneração', 'fin-sub', [['geral', 'Visão geral'], ['salarios', 'Salários'], ['matriz', 'Matriz salarial'], ['bonus', 'Bônus']], LT.fin);
-    return seg + (LT.fin === 'salarios' ? ltFinSalarios() : LT.fin === 'matriz' ? ltFinMatriz() : ltFinGeral());
-  }
 
   /* ---------- um dia do time, pessoa a pessoa ---------- */
   function ltDiaJanela(d) {
@@ -7437,35 +5801,12 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   }
 
   /* ---------- montagem: a leitura entra no mesmo lugar em toda aba ---------- */
-  function ltPorLeitura() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || pag.querySelector(':scope > .lt-leitura')) return;
-    var aba = PF.time || 'resumo'; if (aba === 'fin' || aba === 'resumo') return;
-    var sub = aba === 'dev' ? LT.sub.dev : aba === 'tempo' ? LT.sub.tempo : aba === 'vagas' ? LT.sub.vagas : '', quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : aba === 'pessoas' ? LT.perfilQuem : '';
-    var h = ltLeitura(ltLeituraDe(aba, sub, quem)); if (!h) return;
-    var ref = pag.querySelector(':scope > .lt-vista') || pag.querySelector(':scope > .lt-partes') || pag.querySelector(':scope > .lt-fixo') || pag.querySelector(':scope > .pf-abas'); if (ref) ref.insertAdjacentHTML('afterend', h);
-  }
 
   function ltExecutar_layout3(acao, x, p, bruto) {
-    if (acao === 'cal-dia') return ltDiaJanela(x[0]);
-    if (acao === 'rp-mes') { LT.rp.per = 'mes'; LT.rp.mes = Number(x[0]); desenhar(); return; }
     return ltExecutar_layout2(acao, x, p, bruto);
   }
 
   /* metas do time: o nome aparece uma vez, com as metas da pessoa embaixo */
-  function ltAgruparMetas() {
-    app.querySelectorAll('.lt-pagina .dv-grade').forEach(function (g) {
-      var itens = [].slice.call(g.querySelectorAll(':scope > .lt-bloco-pessoa')); if (!itens.length || g.classList.contains('lt-grupos')) return;
-      var grupos = {}, ordem = [];
-      itens.forEach(function (e) { var id = e.getAttribute('data-como'); if (!grupos[id]) { grupos[id] = []; ordem.push(id); } grupos[id].push(e); });
-      g.classList.add('lt-grupos');
-      ordem.forEach(function (id) {
-        var cx = document.createElement('div'); cx.className = 'lt-como lt-grupo-p'; cx.setAttribute('data-como', id);
-        cx.innerHTML = '<div class="lt-grupo-t">' + ltQuem(pessoa(id)) + '</div>';
-        grupos[id].forEach(function (e) { var c = e.querySelector('article'); if (c) cx.appendChild(c); e.remove(); });
-        g.appendChild(cx);
-      });
-    });
-  }
 
   /* ================= líder: retoques de listas e filtros ================= */
   function ltRetoque_base() {
@@ -7490,7 +5831,6 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   })();
   /* ================= líder: cada pessoa em um só reconhecimento ================= */
   function ltTipoRec(p) { return ltProm(p).ok ? 'promo' : 'merito'; }
-  function ltRecSubtela(pid) { return ltRecSubtela_base(pid, ltTipoRec(pessoa(pid))); }
   function ltMeritoTela() {
     var tipo = LT.rec, ds = ltDiretos(), fora = ds.filter(function (p) { return ltTipoRec(p) !== tipo; }), w = ltEl(ltMeritoTela_layout2()), total = 0, n = 0, aqui = ds.length - fora.length;
     w.querySelectorAll('.lt-mer').forEach(function (card) {
@@ -7510,33 +5850,12 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
 
   /* ================= líder: ajustes de convite e promoção ================= */
   // calibragem: o detalhe oferece as mesmas ações da linha
-  function ltDetalhada_navegacao() {
-    var h = ltDetalhada_layout2(), d = LT.det; if (d[0] !== 'cand') return h;
-    var w = ltEl(h), regua = w.querySelector('.lt-regua');
-    if (regua && !regua.parentNode.querySelector('.lt-botoes [data-lt]')) {
-      var lista = ltEl(ltCalib()), id = 'cand:' + d[1] + ':' + d[2], b = lista.querySelector('[data-lt="detalhar"][data-id="' + id + '"]'), li = b && b.closest('.lt-etapa, li, article');
-      var acoes = li ? [].filter.call(li.querySelectorAll('button[data-lt]'), function (x) { return !/detalhar|ver-pessoa/.test(x.getAttribute('data-lt')); }) : [];
-      if (acoes.length) regua.insertAdjacentHTML('afterend', '<div class="lt-botoes">' + acoes.map(function (x) { return x.outerHTML; }).join('') + '</div>');
-    }
-    w.querySelectorAll('.lt-dobra[open]').forEach(function (x) { x.removeAttribute('open'); });
-    w.querySelectorAll('.lt-oficial .status-vaga').forEach(function (x) { x.remove(); });
-    return w.innerHTML;
-  }
   // faixa do próximo nível dita como tal
   function ltRegSal(p, r) {
     var h = ltRegSal_base(p, r); if (r.gRec <= M.degrau(p.cargo)) return h;
     return h.replace('faixa do cargo', 'faixa do próximo nível' + (p.salario < ltFaixaSal(r.gRec)[0] ? ' · hoje abaixo do mínimo dela' : ''));
   }
   // orientação também em sucessão, salários e matriz
-  function ltLeituraDe_navegacao(aba, sub, quem) {
-    var l = ltLeituraDe_base(aba, sub, quem), ds = ltAlcance(quem);
-    if (aba === 'dev' && sub === 'suc') {
-      var prontos = ds.filter(function (p) { return ltProm(p).ok; }), quase = ds.filter(function (p) { var x = ltProm(p); return !x.ok && x.falta.length <= 3; });
-      if (prontos.length) l.push(ltItemL('ok', prontos.map(ltPrimeiro).join(', ') + (prontos.length > 1 ? ' atendem' : ' atende') + ' os requisitos do próximo nível', 'São os primeiros nomes para assumir mais responsabilidade.', ltBotao('detalhar', 'rec:' + prontos[0].id + ':promo', 'Ver critérios', 'sec mini')));
-      if (quase.length) l.push(ltItemL('at', ltPrimeiro(quase[0]) + ' pode chegar lá no próximo ciclo', 'Falta pouco; um plano no PDI encurta o caminho.', ltBotao('novo-pdi', quase[0].id, 'Sugerir ação', 'sec mini')));
-    }
-    return l;
-  }
   // "ltRetoque": a anterior e, em ordem, os passos acrescentados
   function ltRetoque() {
     ltRetoque_base.apply(this, arguments);
@@ -7554,47 +5873,10 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     } }).apply(this, arguments);
   }
   /* ================= líder: todo aviso leva à tela onde se resolve ================= */
-  function ltLeituraDe_navegacao2(aba, sub, quem) {
-    var l = ltLeituraDe_navegacao(aba, sub, quem);
-    l.forEach(function (x) {
-      if (x.b) return;
-      if (aba === 'vagas') {
-        var v = ltMinhasVagas().filter(function (y) { return y.situacao === 'aberta' && x.t.indexOf(y.titulo) > -1; })[0];
-        if (v) x.b = ltSugeridos(v).length ? ltBotao('ir-vaga', v.id, 'Ver sugeridos', 'sec mini') : ltBotao('vaga', v.id, 'Abrir a vaga', 'sec mini');
-      } else if (aba === 'pessoas') {
-        var p = ltAlcance(quem).filter(function (y) { return !y.proximoPasso; })[0];
-        if (p) x.b = ltBotao('perfil-quem', p.id, 'Começar por ' + esc(ltPrimeiro(p)), 'sec mini');
-      } else {
-        var q = ltAlcance(quem).filter(function (y) { return x.t.indexOf(ltPrimeiro(y)) === 0; })[0];
-        if (q) x.b = ltBotao('dev-quem', q.id, 'Abrir', 'sec mini');
-      }
-    });
-    return l;
-  }
   /* ================= líder: ação no cabeçalho; "avaliar" abre a lista ================= */
   // as etapas mostram só a régua e o histórico; a vez e os botões ficam junto do nome
-  function ltDetalhada() {
-    var h = ltDetalhada_navegacao(), d = LT.det; if (d[0] !== 'cand') return h;
-    var w = ltEl(h), topo = w.querySelector('.lt-nota-vaga'), regua = w.querySelector('.lt-regua'); if (!topo || !regua) return h;
-    var sec = regua.closest('section'), vez = sec.querySelector('.lt-vez'), bts = sec.querySelector(':scope > .lt-botoes');
-    if (vez || bts) { var cx = document.createElement('div'); cx.className = 'lt-acao-topo'; if (vez) cx.appendChild(vez); if (bts) cx.appendChild(bts); topo.appendChild(cx); }
-    sec.querySelectorAll('.lt-dobra').forEach(function (x) { x.removeAttribute('open'); });
-    return w.innerHTML;
-  }
   // um aviso sobre várias coisas leva à lista, para a pessoa escolher
-  function ltLeituraDe(aba, sub, quem) {
-    var l = ltLeituraDe_navegacao2(aba, sub, quem);
-    if (aba === 'vagas' && sub === 'suas') {
-      var esp = ltMinhasVagas().filter(function (v) { return v.situacao === 'aberta'; }).map(function (v) { return { v: v, n: ltCandidatos(v).filter(function (c) { return c.situacao === 'enviada' || c.situacao === 'analise'; }).length }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.n - a.n; });
-      l.forEach(function (x) { if (!esp.length || !/a sua avaliação$/.test(x.t)) return; if (esp.length > 1) x.p += ' Comece por “' + esp[0].v.titulo + '”, com ' + esp[0].n + '.'; x.b = ltBotao('ver-cands', esp[0].v.id, 'Ver candidatos', 'sec mini'); });
-    }
-    if (aba === 'tempo') l.forEach(function (x) { if (/^\d+ pedidos esperam/.test(x.t)) x.b = ltBotao('ver-pedidos', '', 'Ver pedidos', 'sec mini'); });
-    return l;
-  }
-  function ltMostrar(el) { if (el) el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -130); }
   function ltExecutar_navegacao(acao, x, p, bruto) {
-    if (acao === 'ver-cands') { LT.vaga = x[0]; LT.aberta = true; LT.parte = 'cand'; desenhar(); ltMostrar(app.querySelector('.lt-detalhe')); return; }
-    if (acao === 'ver-pedidos') { ltMostrar([].filter.call(app.querySelectorAll('.lt-pagina section h3'), function (h) { return /^Solicitações do time/.test(h.textContent); })[0]); return; }
     return ltExecutar_layout3(acao, x, p, bruto);
   }
   // todo histórico recolhido mostra que abre
@@ -7611,12 +5893,6 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     }).join('') + '</ul><p class="pequeno">Idioma é informativo e não entra na nota.</p>';
   }
   // os dois lados da comparação têm título: "A vaga" e "Sobre a pessoa"
-  function ltVagaOficial(p, v) {
-    var w = ltEl(ltVagaOficial_base(p, v)), s = w.firstElementChild;
-    [].forEach.call(s.querySelectorAll('h3'), function (h) { if (h.textContent === 'Sobre a vaga') h.textContent = 'Descrição'; });
-    s.insertAdjacentHTML('afterbegin', ltTitulo('A vaga') + '<p class="lt-nota">O que a vaga pede e como ' + esc(ltPrimeiro(p)) + ' atende cada item.</p>');
-    return w.innerHTML;
-  }
   /* ================= líder: cada Voltar é uma tela atrás ================= */
   LT.trilha = [];
   function ltAqui() { return { f: ltFoto(), y: window.scrollY, c: LT.cartao || null, abertos: [].map.call(app.querySelectorAll('details'), function (x) { return x.open; }) }; }
@@ -7638,11 +5914,6 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     var w = ltEl(h); w.querySelectorAll('.lt-idi-l .lt-chip').forEach(function (c) { c.remove(); }); return w.innerHTML;
   }
   var LT_ORDEM_PESSOA = [/^Sobre /, /^Trajetória/, /^Entregas do ano/, /^Pessoa e vaga/];
-  function ltSobrePessoa(p, v) {
-    var w = ltEl(ltSobrePessoa_base(p, v)), l = [].slice.call(w.children), pos = function (s) { var t = (s.querySelector('h3') || {}).textContent || ''; for (var i = 0; i < LT_ORDEM_PESSOA.length; i++) if (LT_ORDEM_PESSOA[i].test(t)) return i; return 9; };
-    l.sort(function (a, b) { return pos(a) - pos(b); }).forEach(function (s) { w.appendChild(s); });
-    return w.innerHTML;
-  }
   /* ================= líder: a tela lembra o que a pessoa fez ================= */
   // o que estava aberto e a altura da página ficam, sempre que a tela recarregada é a mesma
   function ltMarcas(raiz) {
@@ -7769,16 +6040,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
   setTimeout(ltUnirLinhas, 0);
   /* ================= líder: filtro de período em calendário ================= */
   var LT_ANOS = ['2024', '2025', '2026'];
-  function ltNomePer(v) {
-    if (!v) return 'Escolher';
-    if (v.length === 4) return 'Ano de ' + v;
-    if (/T/.test(v)) return v.slice(6) + 'º trimestre de ' + v.slice(0, 4);
-    if (v.length === 7) return TP_MESES[Number(v.slice(5)) - 1] + ' de ' + v.slice(0, 4);
-    return data(v);
-  }
   function ltMesesDe(v) { if (v.length === 4) return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; if (/T/.test(v)) { var i = (Number(v.slice(6)) - 1) * 3; return [i + 1, i + 2, i + 3]; } return [Number(v.slice(5, 7))]; }
-  function ltNoPeriodo(d, v) { return v === 'tudo' || (d.slice(0, 4) === v.slice(0, 4) && (v.length === 4 || (/T/.test(v) ? ltMesesDe(v).indexOf(Number(d.slice(5, 7))) > -1 : d.indexOf(v) === 0))); }
-  function ltCampoPeriodo(chave, valor, rotulo) { return '<div class="lt-f lt-per"><span>' + (rotulo || 'Período') + '</span><button type="button" class="lt-per-b" data-per="' + chave + '" data-val="' + valor + '" aria-haspopup="dialog">' + ltNomePer(valor) + '<i aria-hidden="true">▾</i></button></div>'; }
 
   var ltPer = null;
   function ltFecharPer() { if (ltPer) { ltPer.pop.remove(); ltPer = null; } }
@@ -7828,38 +6090,8 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
 
   /* ---------- remuneração ---------- */
   LT.rp.ano = D.HOJE.slice(0, 4); LT.rp.val = D.HOJE.slice(0, 4);
-  function ltSalarioEm(p, m) { var h = ltHistCache[p.id] || (ltHistCache[p.id] = D.holerite(p).historico), ref = LT.rp.ano + '-' + ('0' + m).slice(-2) + '-28', x = h.filter(function (y) { return y.data <= ref; })[0]; return x ? x.valor : 0; }
-  function ltCustoMes(ds, m) {
-    var r = { sal: 0, ext: 0, dec: 0, fer: 0, fgts: 0 }, ref = LT.rp.ano + '-' + ('0' + m).slice(-2), dia = LT.rp.per === 'dia' && LT.rp.dia.indexOf(ref) === 0 ? LT.rp.dia : '';
-    ds.forEach(function (p) { var s = ltSalarioEm(p, m), min = 0; Object.keys(p.pontos).forEach(function (d) { if (d.indexOf(dia || ref) === 0) { var x = tpDia(p, d); if (!x.aberto && x.saldo > 0) min += x.saldo; } }); var f = dia ? 1 / 30 : 1, e = ltCusto(p, min); s = s * f; var dec = s / 12, fer = s / 36; r.sal += s; r.ext += e; r.dec += dec; r.fer += fer; r.fgts += (s + e + dec + fer) * 0.08; });
-    r.total = r.sal + r.ext + r.dec + r.fer + r.fgts; return r;
-  }
-  function ltMesesDoPeriodo() { return ltMesesDe(LT.rp.val); }
-  function ltFiltrosR() { return '<div class="lt-barra">' + ltCampoPeriodo('fin', LT.rp.val) + ltSelR('quem', 'Pessoa', [['', 'Todo o time']].concat(ltDiretos().map(function (p) { return [p.id, p.nome]; })), LT.rp.quem) + '</div>'; }
-  function ltFinGeral() {
-    var h = ltFinGeral_base(), v = LT.rp.val, em = v.length === 4 ? 'em ' + v : v.length === 10 ? 'em ' + data(v) : /T/.test(v) ? 'no ' + v.slice(6) + 'º tri de ' + v.slice(0, 4) : 'em ' + ltNomePer(v).toLowerCase();
-    h = h.replace(/(Custo total|Para onde vai o custo|Custo por pessoa) (no ano|no trimestre|em [A-Z][a-z]{2})/g, '$1 ' + em);
-    // num dia não há período anterior comparável
-    if (v.length === 10) h = h.replace(/[▲▼●] \d+% sobre o período anterior/g, 'estimativa do dia').replace(/>no trimestre</g, '>no dia<');
-    return h;
-  }
 
   /* ---------- horas extras ---------- */
-  function ltExtras(per) {
-    var v = per === 'mes' ? D.HOJE.slice(0, 7) : per, r = { total: 0, custo: 0, pessoa: {}, motivo: {}, dia: {}, par: {} };
-    ltDiretos().forEach(function (p) { Object.keys(p.pontos || {}).forEach(function (d) { var x = tpDia(p, d); if (x.aberto || x.saldo <= 0 || !ltNoPeriodo(d, v)) return; var m = p.motivosExtra[d] || 'Não informado', s = D.diaSemana(d); r.total += x.saldo; r.custo += ltCusto(p, x.saldo); r.pessoa[p.id] = (r.pessoa[p.id] || 0) + x.saldo; r.motivo[m] = (r.motivo[m] || 0) + x.saldo; r.dia[s] = (r.dia[s] || 0) + x.saldo; r.par[p.id] = r.par[p.id] || {}; r.par[p.id][m] = (r.par[p.id][m] || 0) + x.saldo; }); });
-    return r;
-  }
-  function ltVerHoras(id) {
-    var p = pessoa(id), per = LT.periodo === 'mes' ? D.HOJE.slice(0, 7) : LT.periodo, dias = Object.keys(p.pontos).filter(function (d) { var x = tpDia(p, d); return !x.aberto && x.saldo > 0 && ltNoPeriodo(d, per); }).sort().reverse(), total = dias.reduce(function (s, d) { return s + tpDia(p, d).saldo; }, 0);
-    ltJanela(p, 'Horas extras · ' + tpHoras(total) + ' · ' + reais(ltCusto(p, total)) + ' estimados', dias.length ? '<ul class="lt-ficha">' + dias.map(function (d) { return '<li><span>' + LT_SEMANA[D.diaSemana(d)] + ', ' + ltDm(d) + '<small>' + esc(p.motivosExtra[d] || 'Motivo não informado') + '</small></span>' + ltChip('+' + tpHoras(tpDia(p, d).saldo), 'atencao') + '</li>'; }).join('') + '</ul>' : '<p>Sem horas extras no período. O ponto começa em outubro de 2026.</p>');
-  }
-  function ltExtrasTela() {
-    var w = ltEl(ltExtrasTela_vagas()), s = w.querySelector('.lt-mes-sel, .lt-grupo');
-    if (s) s.outerHTML = '<div class="lt-barra">' + ltCampoPeriodo('extras', LT.periodo === 'mes' || LT.periodo === 'tudo' ? D.HOJE.slice(0, 7) : LT.periodo) + '</div>';
-    var vazio = w.querySelector('.pf-vazio p'); if (vazio && /^Sem horas extras/.test(vazio.textContent)) vazio.textContent = 'Sem horas extras no período. O ponto começa em outubro de 2026.';
-    return w.innerHTML;
-  }
 
   /* ---------- calendários do time: o título abre o mesmo seletor ---------- */
   function ltLigarCalendarios() {
@@ -7878,14 +6110,6 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   function ltAtendeN(p) { var k = Object.keys(p.competencias); return [k.filter(function (c) { return p.competencias[c].nota >= 3; }).length, k.length]; }
 
   /* ---------- perfis da área ---------- */
-  function ltAreaPessoas_base() {
-    var l = ltGente(), cargos = l.map(function (p) { return pfCargo(p); }).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort();
-    var sel = function (k, rot, ops) { return '<label class="lt-f"><span>' + rot + '</span><select data-fa="' + k + '">' + ops.map(function (o) { return '<option value="' + o[0] + '"' + (LT.fa[k] === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>'; };
-    return '<div class="lt-barra"><label class="lt-f lt-busca"><span>Buscar</span><input type="search" data-fa="q" placeholder="Nome ou competência" value="' + esc(LT.fa.q) + '"></label>' + sel('cargo', 'Cargo', [['', 'Todos']].concat(cargos.map(function (c) { return [c, c]; }))) + sel('quem', 'Liderança', [['', 'Todos'], ['meu', 'Meu time direto'], ['outros', 'Outras lideranças']]) + '</div><p class="lt-nota">De quem não é do seu time direto aparecem só o perfil profissional e as competências.</p><div class="lt-grade s lt-area-g">' + l.map(function (p) {
-      var n = ltAtendeN(p), fortes = Object.keys(p.competencias).filter(function (c) { return p.competencias[c].nota >= 3; }).slice(0, 3);
-      return '<article class="lt-suc lt-pessoa-a" data-busca="' + esc((p.nome + ' ' + Object.keys(p.competencias).map(comp).join(' ')).toLowerCase()) + '" data-cargo="' + esc(pfCargo(p)) + '" data-quem="' + (ltDireto(p) ? 'meu' : 'outros') + '"><div class="lt-quem">' + avatar(p) + '<div><h4><button type="button" class="nome-link" data-acao="ver-perfil" data-id="' + p.id + '">' + esc(p.nome) + '</button></h4><small>' + esc(pfLinha(p)) + '</small></div></div><p class="pequeno">Liderança: ' + (ltDireto(p) ? 'você' : esc(nomeDe(p.lider))) + ' · ' + n[0] + ' de ' + n[1] + ' competências no esperado</p>' + (fortes.length ? '<div class="lt-chips">' + fortes.map(function (c) { return ltChip(comp(c), 'ok'); }).join('') + '</div>' : '') + '<div class="lt-botoes">' + (ltDireto(p) ? ltBotao('perfil-quem', p.id, 'Ver perfil', 'sec mini') : '<button type="button" class="sec mini" data-acao="ver-perfil" data-id="' + p.id + '">Ver perfil</button>') + '</div></article>';
-    }).join('') + '</div><p class="pf-vazio painel lt-sem" hidden>Ninguém com esses filtros.</p>';
-  }
   function ltFiltrarArea_base() {
     var sem = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }, q = sem(LT.fa.q.toLowerCase()), n = 0;
     app.querySelectorAll('.lt-pessoa-a').forEach(function (c) { var ok = (!q || sem(c.getAttribute('data-busca')).indexOf(q) > -1) && (!LT.fa.cargo || c.getAttribute('data-cargo') === LT.fa.cargo) && (!LT.fa.quem || c.getAttribute('data-quem') === LT.fa.quem); c.hidden = !ok; if (ok) n++; });
@@ -7935,7 +6159,6 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   }
 
   function ltExecutar_periodo(acao, x, p, bruto) {
-    if (acao === 'escopo') { LT.escopo = x[0]; desenhar(); return; }
     if (acao === 'mapa') { LT.mapa = x[0]; desenhar(); return; }
     if (acao === 'mapa-comp') return ltMapaJanela(x[0]);
     if (acao === 'ver-colega') { LT.voltaMapa = LT_VOLTA_MAPA; fecharJanela(); return verPerfil(x[0]); }
@@ -7944,16 +6167,6 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
 
   /* ================= líder: itens que esperam ação ================= */
   // o que a bolinha da aba ou subaba conta, aparece na própria tela, com o botão para resolver
-  function ltEsperamAqui() {
-    var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
-    var l = ltPendencias();
-    if (aba === 'vagas') l = l.filter(function (x) { return x.a === 'vagas' && (sub === 'calib') === ltEmCalibragem(x); });
-    else if (aba === 'dev') l = l.filter(function (x) { return x.a === sub; });
-    else if (aba === 'tempo') l = sub === 'pessoa' ? l.filter(function (x) { return x.a === 'tempo'; }) : [];
-    else return null;
-    var quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : '';
-    return { todas: l.length, lista: quem ? l.filter(function (x) { return x.p.id === quem; }) : l, quem: quem };
-  }
   // no conteúdo, o que depende de você leva o ponto laranja
 
   function ltExecutar_periodo2(acao, x, p, bruto) { if (acao === 'esperam-todos') { LT.devQuem = ''; LT.quemTempo = ''; desenhar(); return; } return ltExecutar_periodo(acao, x, p, bruto); }
@@ -7976,19 +6189,6 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     return l.slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
   }
   // o que cada aba consegue mostrar além do time direto
-  function ltAlcanceDaAba() { var a = PF.time || 'resumo'; return a === 'pessoas' || (a === 'dev' && LT.sub.dev === 'mapa'); }
-  function ltSeletorVisao_base() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag) return;
-    ltAvisoDireto(pag);
-    if (pag.querySelector('.lt-visao')) return;
-    var cab = pag.querySelector('.lt-cab-pag'); if (!cab) return;
-    var op = [['direto', 'Meu time direto', ltDiretos().length, 'Quem responde a você'], ['completo', 'Meu time completo', ltAbaixo(EU).length, 'Diretos e quem responde a eles'], ['area', 'Minha área', ltDaArea().length, 'Toda a área abaixo do seu nível']];
-    cab.insertAdjacentHTML('beforeend', '<div class="lt-visao"><span>Você está vendo</span><div class="seg" role="group" aria-label="Você está vendo">' + op.map(function (o) { return '<button type="button" data-lt="visao" data-id="' + o[0] + '" aria-pressed="' + (LT.visao === o[0]) + '"' + dica(o[3], true) + '><span>' + o[1] + ' · ' + o[2] + '</span></button>'; }).join('') + '</div></div>');
-  }
-  function ltAvisoDireto(pag) {
-    if (LT.visao === 'direto' || ltAlcanceDaAba() || pag.querySelector('.lt-so-direto')) return;
-    var f = pag.querySelector(':scope > .lt-fixo'); if (f) f.insertAdjacentHTML('afterend', '<p class="lt-so-direto">Esta aba mostra só o seu time direto. De quem não é direto, você vê perfil e competências em Perfil e no Mapa da área.</p>');
-  }
 
   function ltExecutar_periodo3(acao, x, p, bruto) {
     if (acao === 'perfil-quem' && LT.visao !== 'direto') LT.visao = 'direto';
@@ -8150,39 +6350,6 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     return r;
   }
 // "telaTime": a anterior e, em ordem, os passos acrescentados
-  function telaTime_periodo() {
-    telaTime_vagas2.apply(this, arguments);
-    (function () { var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || (PF.time || '') !== 'pessoas' || !LT.perfilQuem) return;
-    pag.querySelectorAll('section.painel').forEach(function (s) { var h = s.querySelector('h3'); if (h && /^Próximo passo que quer dar/.test(h.textContent)) s.remove(); });
-    pag.querySelectorAll('.lt-atencao .lt-dec-txt > span > button').forEach(function (b) { b.remove(); });
-    if (LT.perfilAba !== 'prof') return;
-    var par = pag.querySelector('.lt-perfil-abas').nextElementSibling; if (!par) return;
-    var base = par.firstElementChild, salario = par.lastElementChild; if (!base || !salario || base === salario) return;
-    var ja = [].map.call(base.querySelectorAll('dt'), function (d) { return d.textContent; });
-    salario.querySelectorAll('.lt-dl > div').forEach(function (d) { if (ja.indexOf(d.querySelector('dt').textContent) > -1) d.remove(); });
-    var t = salario.querySelector('h3'); if (t) t.textContent = 'Remuneração'; }).apply(this, arguments);
-    (function () { var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    if ((PF.time || '') === 'dev' && LT.sub.dev === 'promo') { var partes = pag.querySelector('.lt-partes'), ref = partes && (partes.closest('.lt-fixo') || partes); if (ref) { while (ref.nextSibling) ref.nextSibling.remove(); ref.insertAdjacentHTML('afterend', ltMeritoTela()); } } }).apply(this, arguments);
-    ltAcabar21();
-    ltPorLeitura();
-    app.querySelectorAll('.lt-dia-pessoa .tp-rotulo').forEach(function (r) { r.setAttribute('data-lt', 'cal-dia'); r.setAttribute('data-id', LT.dia || D.HOJE); r.setAttribute('role', 'button'); r.tabIndex = 0; });
-    ltAgruparMetas();
-    ltRetoque();
-    ltMarcarHistorico(app);
-    ltCabecalhoTime();
-    ltArrumarItens(app);
-    ltFerramentas();
-    ltLimparIdiomaGestao();
-    ltSemRepetir();
-    ltBarraPend();
-    ltArea39();
-    ltBolasDaPessoa();
-    ltSeletorVisao();
-    ltDicasCertas();
-    ltQuadroMetas();
-    ltPerfilSemBloco();
-    ltAcaoNoCabecalho();
-  }
 
   /* ================= líder: dados de demonstração de PDI ================= */
   (function () {
@@ -8228,15 +6395,6 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
   TRILHAS['c-area'] = 'Minha área';
   function lidMenu() { var m = lidMenu_base().slice(), i = m.map(function (x) { return x[0]; }).indexOf('c-time'); if (i > -1) m.splice(i + 1, 0, ['c-area', 'Minha área', 'area']); return m; }
 
-  function telaArea() {
-    if (!temTime()) { location.hash = 'c-inicio'; return; }
-    LT.visao = 'area';
-    var aba = PF.area === 'comp' ? 'comp' : 'perfis';
-    var abas = '<div class="lt-fixo"><div class="seg pf-abas" role="group" aria-label="Seções">' + [['perfis', 'Perfis'], ['comp', 'Competências']].map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="area:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
-    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda().split('meu-time').join('minha-area').split('Ajuda: Meu time').join('Ajuda: Minha área') + '</div>' + abas + (aba === 'comp' ? ltMapaTela() : ltAreaPessoas()) + '</div>');
-    if (aba === 'perfis') ltFiltrarArea();
-  }
-function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.visao = 'direto'; telaTime_periodo(); }
   function ltExecutar(acao, x, p, bruto) {
     // de um perfil do seu time direto, o caminho é o Meu time, com o perfil completo
     if (acao === 'perfil-quem' && location.hash === '#c-area') { PF.time = 'pessoas'; LT.visao = 'direto'; location.hash = 'c-time'; }
@@ -8388,22 +6546,6 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
     a.regras.push(['Vagas do time', 'Abra uma vaga, compare candidatos, inicie a avaliação, convide quem foi sugerido.'], ['Competências', 'Em "Avaliar", dê a sua nota. O alerta do bloco some quando todas as competências dele têm nota.'], ['Devolver', 'Um pedido volta para a pessoa ajustar, com o motivo.'], ['Remuneração', 'Salários, matriz salarial e bônus do time direto, com mérito e promoção sugeridos. Valores de exemplo.'], ['Sucessão', 'Quem pode assumir cada posição e o que falta.'], ['Reconhecimento', 'Registre o que a pessoa fez bem.'], ['Banco de horas', 'Saldo e horas extras de quem responde a você.']);
   });
-  /* ---------- Pendências: as 12 primeiras; o resto a um clique ---------- */
-  var LT_PEND_N = 12;
-  function ltPendAosPoucos() {
-    var ul = app.querySelector('.lt-pagina ul.lt-itens.pend'); if (!ul) return;
-    var li = ul.children;
-    [].forEach.call(li, function (x, i) { var fora = i >= LT_PEND_N; if (x.classList.contains('lt-depois') !== fora) x.classList.toggle('lt-depois', fora); });
-    if (li.length <= LT_PEND_N) return;
-    if (ul.parentNode.querySelector('.lt-mais-pend')) return;
-    var resta = li.length - LT_PEND_N;
-    ul.insertAdjacentHTML('afterend', '<button type="button" class="sec mini lt-mais-pend">Ver mais ' + Math.min(resta, 12) + ' de ' + resta + '</button>');
-  }
-  document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('.lt-mais-pend'); if (!b) return;
-    LT_PEND_N += 12; b.remove(); ltPendAosPoucos();
-  });
-  new MutationObserver(ltPendAosPoucos).observe(app, { childList: true, subtree: true });
   /* ================= alertas: o único lugar que põe bolinha dentro da tela =================
      Regras: (1) só o que espera uma ação da própria pessoa; (2) menu > aba > bloco, e para no bloco,
      nunca linha a linha; (3) uma bolinha por bloco, com a soma do que está dentro. */

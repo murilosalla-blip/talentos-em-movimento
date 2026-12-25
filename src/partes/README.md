@@ -1,26 +1,29 @@
-# Código-fonte da plataforma, em partes
+# Código-fonte, um por perfil
 
-`src/js/app.js` é gerado por `pwsh tools/montar.ps1`. **Edite aqui, nunca no app.js**; a CI reprova se divergirem.
+Cada visão tem a própria pasta, o próprio pacote e o próprio estilo. Mexer em uma não muda a outra.
 
-| Arquivo | Assunto |
-|---|---|
-| `00-colaborador.js` | Base e visão do colaborador |
-| `lider/01-meu-time.js` | Menu "Meu time" |
-| `lider/02-aprovacoes-e-etapas.js` | Aprovações, etapas e textos |
-| `lider/03-espelho-dos-menus.js` | Meu time com os mesmos menus e componentes do colaborador |
-| `lider/04-vagas-e-remuneracao.js` | Vagas do time, remuneração e bônus |
-| `lider/05-layout-oficial-e-base-simulada.js` | Layout oficial, metas, vaga, perfil e dados ricos |
-| `lider/06-navegacao-e-avisos.js` | Voltar, avisos e estado da tela |
-| `lider/07-componentes-comuns.js` | Cabeçalhos, listas e ferramentas |
-| `lider/08-periodo-area-e-alertas.js` | Período, mapa de competências e alertas |
-| `lider/09-dados-de-demonstracao.js` | Lançamentos fictícios de PDI |
-| `lider/10-minha-area-e-perfis.js` | "Minha área" e troca de perfil |
-| `lider/11-rolagem.js` | Listas longas aos poucos |
-| `lider/12-alertas.js` | Único ponto que põe bolinhas de alerta nos blocos |
-| `99-inicio.js` | Primeira renderização |
+| Perfil | Fonte | Pacote gerado | Estilo |
+|---|---|---|---|
+| Colaborador | `partes/colaborador/` | `js/colaborador.js` | `css/colaborador.css` |
+| Líder | `partes/lider/` | `js/lider.js` | `css/lider.css` |
+| Administrador | ainda não existe; nasce em `partes/administrador/` | | |
+
+Compartilhado: `js/dados.js` (dados e textos), `js/matching.js` (regras de nota e alcance), o estado guardado no navegador e `js/entrada.js`, que escolhe o perfil.
+
+`js/entrada.js` liga o perfil pelo dado: quem tem alguém respondendo a si entra como líder. Só o pacote e o estilo desse perfil valem; trocar de perfil recarrega a página.
+
+`js/<perfil>.js` é gerado por `tools/montar.ps1`. **Edite as partes, nunca o pacote**; a CI reprova se divergirem, se um pacote não se restringir ao próprio perfil ou se faltar o estilo dele.
+
+## O preço da independência
+
+O líder também é colaborador, então as telas que as duas visões têm em comum existem nas duas pastas. Um ajuste que deve valer para as duas é feito nas duas.
+
+## Arquivos
+
+`00-base.js` traz a base e as telas pessoais. Os demais tratam um assunto cada: no colaborador, o que chega da liderança (propostas, lembretes, devoluções), bônus simulado, período e alertas; no líder, também "Meu time" e "Minha área".
 
 ## Regra de código
 
-Cada função é declarada **uma vez**; a CI reprova reatribuição ou nome repetido. Quando uma etapa acrescenta passos a uma tela, ela é uma função própria, `nome_etapa`, e a seguinte a chama primeiro e lista os passos em ordem; a última da sequência leva o nome sem sufixo.
+Dentro de cada pacote, cada função é declarada **uma vez**; a CI reprova reatribuição ou nome repetido. Quando uma etapa acrescenta passos a uma tela, ela é uma função própria, `nome_etapa`, e a seguinte a chama primeiro e lista os passos em ordem; a última leva o nome sem sufixo.
 
-Para provar que uma reorganização não mudou nada: `tools/conferir-foto.js` (telas e janelas) e `tools/conferir-cliques.js` (ações).
+Para provar que uma mudança não mexeu onde não devia: `tools/conferir-foto.js` (telas e janelas), `tools/conferir-cliques.js` (ações) e `tools/conferir-alertas.js` (bolinhas), sempre no perfil ativo.

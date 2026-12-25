@@ -5,7 +5,7 @@ description: Padrões de front-end deste protótipo. Use ao criar ou alterar tel
 
 # Front-end
 
-JavaScript puro, sem framework e sem etapa de build. `app.js` é um único módulo fechado; `index.html` carrega os scripts.
+JavaScript puro, sem framework e sem etapa de build. Cada perfil é um módulo fechado em `src/partes/<perfil>`, com o próprio CSS; `entrada.js` liga só o do perfil ativo.
 
 - Telas por endereço (`#c-inicio`, `#c-vagas`, `#c-perfil`, `#c-dev`…). Abas internas não mudam o endereço: se um atalho levar a uma aba, o voltar precisa retornar à origem (R10).
 - Ações por `data-acao` com delegação de eventos. Não criar `onclick` no HTML.

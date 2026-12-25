@@ -34,7 +34,7 @@ Depois da aprovação do mockup (R05) ou para corrigir defeito (R23).
 
 ## Processo
 
-1. Seguir os padrões de `src/js/app.js`; dados e textos em `dados.js`.
+1. Seguir os padrões de `src/partes/colaborador` e `src/css/colaborador.css` (nunca tocar no líder); dados e textos em `dados.js`.
 2. Escrever na função original, sem remendo.
 3. Rodar os testes (`FALHAS: 0`) e acrescentar teste para regra nova.
 4. Atualizar a Central de Ajuda na mesma entrega (R21).

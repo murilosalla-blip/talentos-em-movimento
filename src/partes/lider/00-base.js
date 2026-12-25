@@ -2,6 +2,8 @@
 (function () {
   'use strict';
 
+  if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
+
   var D = window.Dados, M = window.Matching;
   var CHAVE = 'talentos-v28';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
@@ -20,11 +22,11 @@
   }
   var E = estadoInicial();
   try {
-    var guardado = JSON.parse(localStorage.getItem(CHAVE));
+    var guardado = window.Perfil.ler(CHAVE);
     if (guardado && guardado.pessoas && guardado.candidaturas) E = guardado;
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
-  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } }
+  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
 
   /* ---------- utilidades ---------- */
   function esc(v) {
@@ -2541,7 +2543,7 @@
     trReler();
     if (rota && rota !== location.hash) location.hash = rota; else desenhar();
   }
-  function trReler() { try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; } } catch (e) { /* segue com o que já está na tela */ } }
+  function trReler() { try { var salvo = JSON.parse(localStorage.getItem(CHAVE)); if (salvo) { E = salvo; if (E.eu) EU = E.eu; window.Perfil.conferir(E); } } catch (e) { /* segue com o que já está na tela */ } }
   // o aparelho avisa que carregou ou pede para voltar
   window.addEventListener('message', function (ev) {
     var nosso = [].some.call(document.querySelectorAll('#tr-celular iframe'), function (f) { return f.contentWindow === ev.source; });
@@ -3339,8 +3341,7 @@
       dialogo({ titulo: 'Reiniciar demonstração', icone: 'retomar', tom: 'saida', corpo: '<p>Tudo o que você alterou será apagado.</p><div class="dlg-botoes"><button type="button" data-acao="reiniciar-ok">Reiniciar</button><button type="button" class="sec" data-acao="fechar">Cancelar</button></div>' });
     },
     'reiniciar-ok': function () {
-      E = estadoInicial(); EU = D.base.personaInicial; modoGestor = false; salvar(); abertos = {}; VP.dono = null; VP.sel = null; VP.volta = null; VT.destino = null; PF.dev = 'passos'; vpEsquecer();
-      fecharJanela(); location.hash = 'entrada'; desenhar(); avisar('Demonstração reiniciada.');
+      window.Perfil.reiniciar(CHAVE);
     },
     rumo: janelaRumo,
     'aba-int': function (id) { abaInteresse = id; atualizarRumo(id); },

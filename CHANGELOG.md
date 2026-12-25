@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Código e estilos separados por perfil, cada um independente, com trava na CI; "Reiniciar demonstração", que dava erro, volta a funcionar; "Como evoluir" saiu das Competências do colaborador.
+
 - Revisão visual: filtros do colaborador de volta aos botões, abas inteiras em tablet e celular, tabela e mapa de competências sem corte, alinhamentos.
 
 - Alertas com uma regra única (só o que espera ação, no bloco, um por bloco); corrigidos o travamento do Organograma no Meu time, a barra de filtros de Vagas do colaborador e a lista de Pendências.

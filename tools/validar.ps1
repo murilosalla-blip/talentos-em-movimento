@@ -60,11 +60,18 @@ foreach ($a in $arquivos | Where-Object { $_ -match '\.md$' -and (Test-Path -Lit
 
 "agentes: $($agentes.Count) | requisitos: $($ids.Count) | agentes com requisito: $($usados.Count) | arquivos: $(@($arquivos).Count)"
 $m = & (Join-Path $PSScriptRoot 'montar.ps1') -Conferir
-if ($LASTEXITCODE -ne 0) { $erros.Add('src/js/app.js difere de src/partes') }
+if ($LASTEXITCODE -ne 0) { $erros.Add('src/js/<perfil>.js difere de src/partes/<perfil>') }
 
-# cada função é declarada uma vez: nada de reatribuir nem repetir nome (as camadas não voltam)
-$app = (Ler (Join-Path $raiz 'src/js/app.js')).Replace("`r`n", "`n")
-if ($app -match '(?m)^(?:  var _\w+ = \w+;[ \t]*(?:\n  )?|  )\w+ = function\b') { $erros.Add('src/js/app.js: função redefinida por atribuição') }
-[regex]::Matches($app, '(?m)^  function (\w+)\(') | ForEach-Object { $_.Groups[1].Value } | Group-Object | Where-Object Count -gt 1 | ForEach-Object { $erros.Add("src/js/app.js: função declarada duas vezes: $($_.Name)") }
+# perfis independentes: cada um com pasta, pacote e estilo próprios, que só rodam quando ele é o ativo.
+# Dentro de cada pacote, a função é declarada uma vez: nada de reatribuir nem repetir nome (as camadas não voltam)
+$index = Ler (Join-Path $raiz 'src/index.html')
+foreach ($pasta in Get-ChildItem (Join-Path $raiz 'src/partes') -Directory) {
+  $p = $pasta.Name; $nome = "src/js/$p.js"
+  $js = (Ler (Join-Path $raiz $nome)).Replace("`r`n", "`n")
+  if ($js -notmatch "if \(window\.Perfil\.ativo !== '$p'\) return;") { $erros.Add("${nome}: não se restringe ao próprio perfil") }
+  if (-not (Test-Path (Join-Path $raiz "src/css/$p.css")) -or $index -notmatch "css/$p\.css`" data-perfil=`"$p`"") { $erros.Add("perfil ${p}: falta o estilo próprio no index.html") }
+  if ($js -match '(?m)^(?:  var _\w+ = \w+;[ \t]*(?:\n  )?|  )\w+ = function\b') { $erros.Add("${nome}: função redefinida por atribuição") }
+  [regex]::Matches($js, '(?m)^  function (\w+)\(') | ForEach-Object { $_.Groups[1].Value } | Group-Object | Where-Object Count -gt 1 | ForEach-Object { $erros.Add("${nome}: função declarada duas vezes: $($_.Name)") }
+}
 if ($erros.Count) { $erros | Sort-Object -Unique | ForEach-Object { "ERRO  $_" }; exit 1 }
 'OK    nada a corrigir'

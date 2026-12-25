@@ -109,12 +109,12 @@ Eles já reprovaram entregas: veja o [registro das rodadas](docs/qualidade.md#ro
 
 ## Arquitetura
 
-Página única, sem servidor e sem framework. O `app.js` é montado de `src/partes` por `tools/montar.ps1`, e a CI reprova se os dois divergirem. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
+Página única, sem servidor e sem framework. Cada perfil tem código e estilo próprios, montados de `src/partes/<perfil>` por `tools/montar.ps1`; a CI reprova se divergirem ou se um perfil alcançar o outro. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
 
 ```
 talentos-em-movimento/
-├── src/                  protótipo: index.html, css/, js/ (dados, matching, app)
-│   └── partes/           código-fonte: colaborador, liderança e alertas
+├── src/                  protótipo: index.html, css/, js/ (dados, matching, entrada, um pacote por perfil)
+│   └── partes/           código-fonte, uma pasta por perfil: colaborador e lider
 ├── tests/                testes das regras
 ├── tools/                montar · validar · testar · capturar telas · conferências de tela
 ├── docs/                 regras, arquitetura, decisões, qualidade, uso de IA
@@ -134,7 +134,7 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 ## O que falta
 
-1. Separar o código por perfil (colaborador, líder e administrador) e construir a visão do administrador.
+1. Construir a visão do administrador, já em código próprio como as outras duas.
 2. Documento de apoio (até 3 páginas): problema, decisões, o que ficou de fora, métricas e próximos passos.
 3. Liberar o link público, testar sem conta e em um aparelho físico.
 

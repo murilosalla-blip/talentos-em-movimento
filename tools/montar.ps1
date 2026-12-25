@@ -1,16 +1,22 @@
-﻿# Monta src/js/app.js a partir de src/partes, na ordem dos nomes. Com -Conferir, só compara e sai com 1 se divergir.
+﻿# Monta src/js/<perfil>.js a partir de src/partes/<perfil>, na ordem dos nomes. Cada perfil só enxerga a própria pasta.
+# Com -Conferir, só compara e sai com 1 se divergir.
 param([switch]$Conferir)
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 $u = New-Object Text.UTF8Encoding($false)
 function Ler($f) { [IO.File]::ReadAllText($f, $u).Replace("`r`n", "`n") }
-$pasta = Join-Path $raiz 'src/partes'
-$partes = @(Join-Path $pasta '00-colaborador.js') + @(Get-ChildItem (Join-Path $pasta 'lider') -Filter *.js | Sort-Object Name | ForEach-Object FullName) + @(Join-Path $pasta '99-inicio.js')
-$montado = ($partes | ForEach-Object { Ler $_ }) -join ''
-$destino = Join-Path $raiz 'src/js/app.js'
-if ($Conferir) {
-  if ((Ler $destino) -cne $montado) { 'ERRO  src/js/app.js difere de src/partes: rode tools/montar.ps1'; exit 1 }
-  'OK    app.js confere com as partes'; exit 0
+$erro = $false
+foreach ($pasta in Get-ChildItem (Join-Path $raiz 'src/partes') -Directory | Sort-Object Name) {
+  $partes = @(Get-ChildItem $pasta.FullName -Filter *.js | Sort-Object Name | ForEach-Object FullName)
+  $montado = ($partes | ForEach-Object { Ler $_ }) -join ''
+  $nome = "src/js/$($pasta.Name).js"; $destino = Join-Path $raiz $nome
+  if ($Conferir) {
+    if (-not (Test-Path $destino) -or (Ler $destino) -cne $montado) { "ERRO  $nome difere de src/partes/$($pasta.Name): rode tools/montar.ps1"; $erro = $true }
+    else { "OK    $nome confere com as partes" }
+  } else {
+    [IO.File]::WriteAllText($destino, $montado, $u)
+    "montado: $nome ($($partes.Count) partes)"
+  }
 }
-[IO.File]::WriteAllText($destino, $montado, $u)
-"montado: $($partes.Count) partes"
+if ($erro) { exit 1 }
+exit 0
