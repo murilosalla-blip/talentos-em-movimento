@@ -558,7 +558,7 @@
       var alvo = pag.querySelector('.ola') || pag.querySelector('.cab-pagina');
       // a linha de cargo e liderança fica junto do nome
       if (alvo && alvo.nextElementSibling && /Líder direto/.test(alvo.nextElementSibling.textContent) && alvo.nextElementSibling.textContent.length < 200) alvo = alvo.nextElementSibling;
-      if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
+      if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('prop-ver', x.tipo + '|' + x.ref, 'Detalhar', 'texto') + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
     }
     if (rota === 'c-dev' && PF.dev === 'comp') {
       var p = eu(), falta = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3; }).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; });
@@ -742,6 +742,19 @@
         if (hor) ltCand(EU, z[1]).entrevista.recusada = mt;
         LT.motivo = ''; ltFim('Resposta enviada.');
       });
+    }
+    if (acao === 'prop-ver') {
+      var w = bruto.split('|'), meu = eu();
+      if (w[0] === 'entrevista' || w[0] === 'oferta') { location.hash = 'c-vaga-' + w[1]; return; }
+      if (w[0] === 'okr') { PF.dev = 'metas'; DV.meta = 'okrs'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); return; }
+      var n = w[0] === 'pdi' ? meu.pdi.indexOf(w[1]) : meu.metas.map(function (z) { return z.objetivo; }).indexOf(w[1]); if (n < 0) return;
+      if (w[0] === 'pdi') dvDetalhePdi(n); else dvDetalheMeta(n);
+      // proposta ainda não aceita: não se edita nem se cancela, e o estado diz isso
+      janela.querySelectorAll('button[data-acao]:not([data-acao="fechar"])').forEach(function (b) { b.remove(); });
+      var estado = janela.querySelector('[class*="dv-chip"], .chip, .tag'); if (estado) estado.textContent = 'Falta aceitar';
+      // responde dali mesmo, depois de ler
+      var onde = janela.querySelector('.dv-dl'); if (onde) onde.parentNode.insertAdjacentHTML('beforeend', '<div class="lt-botoes">' + ltBotao('aceitar', bruto, 'Aceitar') + ltBotao('recusar', bruto, 'Recusar', 'sec mini') + '</div>');
+      return;
     }
     if (acao === 'aceitar') {
       var y = bruto.split('|'), me = eu();

@@ -1377,9 +1377,10 @@
   }
   function dvStatusPdi(a) { return a.status === 'andamento' && a.fim < D.HOJE ? 'atrasada' : a.status; }
   function pfPdi() {
-    var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return x.a.fim < y.a.fim ? -1 : 1; });
-    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
-      return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return f[0] === 'todas' || dvStatusPdi(x.a) === f[0]; }).length + '</em></button>';
+    var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return (y.a.aceite === 'pendente') - (x.a.aceite === 'pendente') || (x.a.fim < y.a.fim ? -1 : 1); });
+    var noFiltro = function (x, f) { return f === 'todas' || (f === 'voce' ? x.a.aceite === 'pendente' : x.a.aceite !== 'pendente' && dvStatusPdi(x.a) === f); };
+    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['voce', 'Aguardando você'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
+      return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return noFiltro(x, f[0]); }).length + '</em></button>';
     }).join('') + '</div>';
     var cartao = function (x) {
       var a = x.a, s = dvStatusPdi(a), k = a.competencia || competenciaDe(x.t), botoes = '';
@@ -1391,7 +1392,7 @@
         '<div class="dv-andamento"><div class="dv-barra"><i class="' + (a.progresso === 100 ? 'ok' : '') + '" style="width:' + a.progresso + '%"></i></div><b>' + a.progresso + '%</b></div>' +
         '<div class="dv-rodape">' + botoes + '<button type="button" class="texto" data-acao="dv-pdi-ver" data-id="' + x.i + '">Detalhes</button></div></article>';
     };
-    var visiveis = lista.filter(function (x) { return DV.pdi === 'todas' || dvStatusPdi(x.a) === DV.pdi; });
+    var visiveis = lista.filter(function (x) { return noFiltro(x, DV.pdi); });
     var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
     return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" class="mini" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
       (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +

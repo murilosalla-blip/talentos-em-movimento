@@ -76,10 +76,12 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     (function (atual, corpo, semMenu) { if (semMenu) return;
     if (atual === 'c-dev') app.querySelectorAll('.dv-item').forEach(function (card) {
       var h = card.querySelector('h3'), p = eu(); if (!h) return; var t = h.textContent, a = p.pdiInfo && p.pdiInfo[t], m = p.metas.filter(function (x) { return x.objetivo === t; })[0];
-      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m; if (!alvo || alvo.aceite !== 'pendente') return;
+      var emp = D.okrEmpresa.filter(function (z) { return z.objetivo === t; })[0], k = emp && (p.okrs || []).filter(function (z) { return z.id === emp.id; })[0];
+      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m || k; if (!alvo || alvo.aceite !== 'pendente') return;
+      card.classList.add('lt-pede'); card.parentNode.insertBefore(card, card.parentNode.firstChild);
       var chip_ = card.querySelector('.dv-item-topo > span'); if (chip_) chip_.textContent = 'Falta aceitar';
       card.querySelectorAll('[data-acao="dv-andamento"], [data-acao="dv-lanc"]').forEach(function (b) { b.remove(); });
-      var rod = card.querySelector('.dv-rodape'), ref = alvo === a ? 'pdi|' + t : 'meta|' + t;
+      var rod = card.querySelector('.dv-rodape'), ref = alvo === a ? 'pdi|' + t : alvo === m ? 'meta|' + t : 'okr|' + k.id;
       if (rod) rod.insertAdjacentHTML('afterbegin', ltBotao('aceitar', ref, 'Aceitar') + ltBotao('recusar', ref, 'Recusar', 'sec mini'));
     });
     if (atual === 'c-inicio') ltArrumarLembretes();

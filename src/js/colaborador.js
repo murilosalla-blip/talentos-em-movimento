@@ -1377,9 +1377,10 @@
   }
   function dvStatusPdi(a) { return a.status === 'andamento' && a.fim < D.HOJE ? 'atrasada' : a.status; }
   function pfPdi() {
-    var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return x.a.fim < y.a.fim ? -1 : 1; });
-    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
-      return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return f[0] === 'todas' || dvStatusPdi(x.a) === f[0]; }).length + '</em></button>';
+    var p = eu(), lista = p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).sort(function (x, y) { return (y.a.aceite === 'pendente') - (x.a.aceite === 'pendente') || (x.a.fim < y.a.fim ? -1 : 1); });
+    var noFiltro = function (x, f) { return f === 'todas' || (f === 'voce' ? x.a.aceite === 'pendente' : x.a.aceite !== 'pendente' && dvStatusPdi(x.a) === f); };
+    var filtros = '<div class="pf-filtros">' + [['todas', 'Todas'], ['voce', 'Aguardando você'], ['aprovacao', 'Aguardando líder'], ['andamento', 'Em andamento'], ['atrasada', 'Atrasadas'], ['concluida', 'Concluídas']].map(function (f) {
+      return '<button type="button" data-acao="dv-fpdi" data-id="' + f[0] + '" aria-pressed="' + (DV.pdi === f[0]) + '">' + f[1] + ' <em>' + lista.filter(function (x) { return noFiltro(x, f[0]); }).length + '</em></button>';
     }).join('') + '</div>';
     var cartao = function (x) {
       var a = x.a, s = dvStatusPdi(a), k = a.competencia || competenciaDe(x.t), botoes = '';
@@ -1391,7 +1392,7 @@
         '<div class="dv-andamento"><div class="dv-barra"><i class="' + (a.progresso === 100 ? 'ok' : '') + '" style="width:' + a.progresso + '%"></i></div><b>' + a.progresso + '%</b></div>' +
         '<div class="dv-rodape">' + botoes + '<button type="button" class="texto" data-acao="dv-pdi-ver" data-id="' + x.i + '">Detalhes</button></div></article>';
     };
-    var visiveis = lista.filter(function (x) { return DV.pdi === 'todas' || dvStatusPdi(x.a) === DV.pdi; });
+    var visiveis = lista.filter(function (x) { return noFiltro(x, DV.pdi); });
     var sugerir = Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && p.pdi.indexOf(D.acoes[k]) < 0; }).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); });
     return (VP.volta ? '<button type="button" class="sec mini vp-voltar" data-vp-voltar="1">← Voltar para ' + VP.volta.nome + '</button>' : '') + '<div class="dv-topo">' + filtros + (modoGestor ? '' : '<button type="button" class="mini" data-acao="dv-pdi" data-id="-1">+ Nova ação</button>') + '</div>' +
       (visiveis.length ? '<div class="dv-grade">' + visiveis.map(cartao).join('') + '</div>' : '<div class="painel pf-vazio"><p>Nenhuma ação neste filtro.</p></div>') +
@@ -3904,7 +3905,7 @@
       var alvo = pag.querySelector('.ola') || pag.querySelector('.cab-pagina');
       // a linha de cargo e liderança fica junto do nome
       if (alvo && alvo.nextElementSibling && /Líder direto/.test(alvo.nextElementSibling.textContent) && alvo.nextElementSibling.textContent.length < 200) alvo = alvo.nextElementSibling;
-      if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
+      if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('prop-ver', x.tipo + '|' + x.ref, 'Detalhar', 'texto') + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
     }
   }
   function lidInicio() {
@@ -4043,6 +4044,19 @@
         if (hor) ltCand(EU, z[1]).entrevista.recusada = mt;
         LT.motivo = ''; ltFim('Resposta enviada.');
       });
+    }
+    if (acao === 'prop-ver') {
+      var w = bruto.split('|'), meu = eu();
+      if (w[0] === 'entrevista' || w[0] === 'oferta') { location.hash = 'c-vaga-' + w[1]; return; }
+      if (w[0] === 'okr') { PF.dev = 'metas'; DV.meta = 'okrs'; if (location.hash !== '#c-dev') location.hash = 'c-dev'; else desenhar(); return; }
+      var n = w[0] === 'pdi' ? meu.pdi.indexOf(w[1]) : meu.metas.map(function (z) { return z.objetivo; }).indexOf(w[1]); if (n < 0) return;
+      if (w[0] === 'pdi') dvDetalhePdi(n); else dvDetalheMeta(n);
+      // proposta ainda não aceita: não se edita nem se cancela, e o estado diz isso
+      janela.querySelectorAll('button[data-acao]:not([data-acao="fechar"])').forEach(function (b) { b.remove(); });
+      var estado = janela.querySelector('[class*="dv-chip"], .chip, .tag'); if (estado) estado.textContent = 'Falta aceitar';
+      // responde dali mesmo, depois de ler
+      var onde = janela.querySelector('.dv-dl'); if (onde) onde.parentNode.insertAdjacentHTML('beforeend', '<div class="lt-botoes">' + ltBotao('aceitar', bruto, 'Aceitar') + ltBotao('recusar', bruto, 'Recusar', 'sec mini') + '</div>');
+      return;
     }
     if (acao === 'aceitar') {
       var y = bruto.split('|'), me = eu();
@@ -6479,10 +6493,12 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     (function (atual, corpo, semMenu) { if (semMenu) return;
     if (atual === 'c-dev') app.querySelectorAll('.dv-item').forEach(function (card) {
       var h = card.querySelector('h3'), p = eu(); if (!h) return; var t = h.textContent, a = p.pdiInfo && p.pdiInfo[t], m = p.metas.filter(function (x) { return x.objetivo === t; })[0];
-      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m; if (!alvo || alvo.aceite !== 'pendente') return;
+      var emp = D.okrEmpresa.filter(function (z) { return z.objetivo === t; })[0], k = emp && (p.okrs || []).filter(function (z) { return z.id === emp.id; })[0];
+      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m || k; if (!alvo || alvo.aceite !== 'pendente') return;
+      card.classList.add('lt-pede'); card.parentNode.insertBefore(card, card.parentNode.firstChild);
       var chip_ = card.querySelector('.dv-item-topo > span'); if (chip_) chip_.textContent = 'Falta aceitar';
       card.querySelectorAll('[data-acao="dv-andamento"], [data-acao="dv-lanc"]').forEach(function (b) { b.remove(); });
-      var rod = card.querySelector('.dv-rodape'), ref = alvo === a ? 'pdi|' + t : 'meta|' + t;
+      var rod = card.querySelector('.dv-rodape'), ref = alvo === a ? 'pdi|' + t : alvo === m ? 'meta|' + t : 'okr|' + k.id;
       if (rod) rod.insertAdjacentHTML('afterbegin', ltBotao('aceitar', ref, 'Aceitar') + ltBotao('recusar', ref, 'Recusar', 'sec mini'));
     });
     if (atual === 'c-inicio') ltArrumarLembretes();
@@ -6760,7 +6776,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     demo: [['c-tempo', '[data-acao="tp-nova"]', 'Ao enviar um pedido, as datas são conferidas aqui.']] });
   AJUDA.push({ id: 'da-lideranca', m: 'comeco', t: 'O que chega da minha liderança e como respondo?', resumo: 'Propostas para aceitar, lembretes e pedidos devolvidos aparecem no Início e no sino.',
     oque: ['A sua liderança pode propor uma ação de PDI, uma meta ou um OKR, marcar uma entrevista, mandar um lembrete ou devolver um pedido seu para correção.', 'O quadro só aparece quando há algo esperando você.'],
-    passos: ['No Início, veja "Da sua liderança, aguardando você".', 'Toque em "Aceitar" ou em "Recusar". Na entrevista, "Confirmar horário" ou "Pedir outro".', 'Em "Lembretes da sua liderança", toque em "Resolver" para ir direto à tela.', 'Em "Devolvidos para você corrigir", toque em "Corrigir", conte o que mudou e toque em "Reenviar para aprovação".'],
+    passos: ['No Início, veja "Da sua liderança, aguardando você". "Detalhar" mostra a proposta inteira antes de responder.', 'A mesma proposta aparece em Desenvolvimento, no PDI ou em Metas e OKRs, em primeiro lugar; no PDI há o filtro "Aguardando você".', 'Toque em "Aceitar" ou em "Recusar". Na entrevista, "Confirmar horário" ou "Pedir outro".', 'Em "Lembretes da sua liderança", toque em "Resolver" para ir direto à tela.', 'Em "Devolvidos para você corrigir", toque em "Corrigir", conte o que mudou e toque em "Reenviar para aprovação".'],
     regras: [['Recusar', 'Pede um motivo, que quem propôs lê.'], ['Proposta para uma vaga', 'Se você aceitar, a vaga é encerrada com a sua contratação. Se recusar, a vaga segue aberta.'], ['Horários para entrevista', 'Você informa os dias e horários que pode. Quem lidera a vaga só marca dentro deles.'], ['Histórico', '"Histórico" mostra quem fez o quê e quando.']],
     demo: [['c-inicio', '.lt-prop, .vv-jornada', 'O que a liderança envia aparece aqui no alto do Início.'], ['c-inicio', '.topo [data-acao="avisos"]', 'O sino também avisa.']] });
 
