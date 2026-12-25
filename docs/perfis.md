@@ -35,3 +35,5 @@ Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM
 5. Contagem de pendência bate na origem, no destino, no sino e no menu.
 6. Texto fala com quem está olhando; sobre outra pessoa, usa o nome.
 7. Perfil novo não muda o que os anteriores veem sem que a tabela acima mude junto.
+
+**Exceção mantida (25/12/2026, responsável pelo produto):** nos candidatos sugeridos de fora do time, a liderança vê a nota de aderência à vaga.

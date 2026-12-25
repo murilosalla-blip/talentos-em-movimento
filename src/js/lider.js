@@ -1590,6 +1590,7 @@
       var t = v('titulo');
       if (!t || !v('inicio') || !v('fim')) return falta;
       if (v('fim') < v('inicio')) return 'O fim precisa ser depois do início.';
+      if (v('fim') < D.HOJE && (i < 0 || v('fim') !== dvInfo(p, p.pdi[i]).fim)) return 'O prazo não pode ser uma data que já passou.';
       if (p.pdi.indexOf(t) > -1 && p.pdi.indexOf(t) !== i) return 'Já existe uma ação com esse título.';
       var a = i < 0 ? { progresso: 0, status: rascunho ? 'rascunho' : 'aprovacao', hist: [] } : dvInfo(p, p.pdi[i]);
       ['competencia', 'inicio', 'fim', 'descricao', 'como', 'evidencias'].forEach(function (c) { a[c] = v(c); });
@@ -1603,6 +1604,8 @@
       var c = dvInfo(p, p.pdi[i]); c.status = 'cancelada'; c.justificativa = v('justificativa');
     } else if (tipo === 'meta') {
       if (!v('objetivo') || !v('indicador') || !v('previsto') || v('peso') === '') return falta;
+      if (Number(v('previsto')) < 0) return 'O previsto não pode ser negativo.';
+      if (!(Number(v('peso')) > 0)) return 'O peso precisa ser maior que zero.';
       var peso = Number(v('peso')), outras = p.metas.reduce(function (s, m, j) { return s + (j === i ? 0 : m.peso); }, 0);
       if (outras + peso > 100) return 'O peso total passa de 100%. Disponível: ' + (100 - outras) + '%.';
       var m = i < 0 ? { lanc: [] } : p.metas[i];
@@ -1612,6 +1615,8 @@
     } else if (tipo === 'lanc') {
       var alvo = dvAlvo(ref);
       if (!v('mes') || v('valor') === '') return falta;
+      if (v('mes') > D.HOJE.slice(0, 7)) return 'Só é possível lançar até o mês atual.';
+      if (Number(v('valor')) < 0) return 'Informe um valor de zero para cima.';
       if (alvo.lanc.some(function (l, j) { return l.mes === v('mes') && j !== DV.edit; })) return 'Já há um lançamento nesse mês. Use Editar.';
       var novo = { mes: v('mes'), valor: Number(v('valor')), obs: v('obs') };
       if (DV.edit > -1) alvo.lanc[DV.edit] = novo; else alvo.lanc.push(novo);
@@ -1785,12 +1790,12 @@
     var dif = feito - previsto;
     return { previsto: previsto, feito: feito, saldo: Math.abs(dif) <= 10 ? 0 : dif, marcas: m };
   }
-  function tpAusencia(p, d) { return p.solicitacoes.filter(function (s) { return s.status !== 'recusada' && s.tipo !== 'ajuste' && s.inicio <= d && s.fim >= d; })[0]; }
+  function tpAusencia(p, d) { return p.solicitacoes.filter(function (s) { return s.status !== 'recusada' && s.status !== 'devolvida' && s.tipo !== 'ajuste' && s.inicio <= d && s.fim >= d; })[0]; }
   function tpSegunda(d) { return D.diaMais(d, -((D.diaSemana(d) + 6) % 7)); }
   function tpFerias(p) {
     var ano = Number(D.HOJE.slice(0, 4)), aniv = ano + p.admissao.slice(4);
     if (aniv > D.HOJE) aniv = (ano - 1) + p.admissao.slice(4);
-    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada' && s.inicio >= aniv; });
+    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio >= aniv; });
     var tem = D.diaMais(p.admissao, 365) <= aniv;
     return { saldo: tem ? Math.max(0, 30 - usados.reduce(function (t, s) { return t + s.dias; }, 0)) : 0, vence: D.diaMais((Number(aniv.slice(0, 4)) + 1) + aniv.slice(4), -1), usados: usados, direito: tem, adquire: (Number(aniv.slice(0, 4)) + 1) + aniv.slice(4) };
   }
@@ -1902,10 +1907,17 @@
     var p = eu(), tipo = f.getAttribute('data-tipo').split(':'), v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); };
     if (tipo[0] === 'ajuste') return tpSalvarAjuste(p, v);
     var t = v('tipo'), ini = v('inicio'), fim = v('fim');
+    var erro = tpRegras(p, t, ini, fim); if (erro) return erro;
+    var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
+    p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
+    return '';
+  }
+  function tpRegras(p, t, ini, fim) {
     if (!ini || !fim) return 'Informe as datas.';
     if (fim < ini) return 'O fim precisa ser depois do início.';
+    if (t !== 'ferias' && ini < D.diaMais(D.HOJE, -30)) return 'Só é possível registrar ausências a partir de ' + data(D.diaMais(D.HOJE, -30)) + '.';
     var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
-    if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
+    if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
     if (t === 'ferias') {
       var fer = tpFerias(p);
       if (!fer.direito) return 'Seu primeiro período de férias ainda não foi completado.';
@@ -1920,10 +1932,9 @@
     }
     if (t === 'dayoff') {
       if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
-      if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
+      if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
     }
     if (t === 'exame' && dias > 3) return 'São até 3 dias.';
-    p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
     return '';
   }
   /* ---------- escolher semana e mês direto, sem andar um a um ---------- */
@@ -1991,6 +2002,7 @@
     if (!m[2] !== !m[3]) return 'Preencha a volta e a saída, ou apague as duas.';
     var h = m.filter(Boolean);
     if (h.some(function (x, i) { return i && x <= h[i - 1]; })) return 'Os horários precisam estar em ordem.';
+    if (h.length > 1 && tpMin(h[h.length - 1]) - tpMin(h[0]) - (h.length === 4 ? tpMin(h[2]) - tpMin(h[1]) : 0) > 600) return 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras. Confira os horários.';
     if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
     if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
     p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
@@ -4461,6 +4473,7 @@
     if (acao === 'ent-hora') { LT.ent.h = x[0].replace('h', ':'); return ltAgendar(pessoa(LT.ent.p), vaga(LT.ent.v)); }
     if (acao === 'ent-ok') {
       var e = LT.ent, ep = pessoa(e.p), ev = vaga(e.v);
+      if (!e.d || !e.h) return avisar('Escolha o dia e o horário da entrevista.');
       return ltConfirmar({ titulo: 'Marcar entrevista', icone: 'enviar', intro: '<b>' + esc(ep.nome) + '</b> · ' + esc(ev.titulo) + '<br>' + data(e.d) + ' às ' + e.h, depois: 'A pessoa recebe o horário para confirmar e a liderança direta é informada.', botao: 'Marcar' }, function () { var cd = ltCand(e.p, e.v); cd.situacao = 'entrevista'; cd.movimento = D.HOJE; cd.entrevista = { data: e.d, hora: e.h }; E.ltCriados = E.ltCriados.filter(function (c) { return !(c.tipo === 'entrevista' && c.p === e.p && c.ref === e.v); }); ltRegistrar('entrevista', e.p, e.v); ltFeito(ep, ev.titulo, 'Entrevista marcada'); LT.ent = null; ltFim('Entrevista marcada com ' + ltPrimeiro(ep) + '.'); });
     }
     var v = vaga(x[1]);
@@ -5219,6 +5232,7 @@
       return ltConfirmar({ titulo: 'Recusar candidatura', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo) + '<br>' + esc(motivo), depois: 'A pessoa vê "Não aprovada" e o motivo. A vaga segue aberta.', botao: 'Recusar', perigo: true }, function () { var z = ltCand(x[0], x[1]); z.situacaoAntes = z.situacao; z.situacao = 'recusada'; z.motivoRecusa = motivo; z.movimento = D.HOJE; LT.det = null; LT.motivo = motivo; LT.area = 'vagas'; ltFeito(p, v.titulo, 'Não aprovado'); ltFim('Candidatura recusada.'); });
     }
     if (acao === 'calib') return ltConfirmar({ titulo: 'Registrar a conversa', icone: 'conversa', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: v.lider === EU ? 'A candidatura vai para Resultado.' : 'A conversa fica registrada na calibragem.', botao: 'Registrar' }, function () { var z = ltCand(x[0], x[1]); z.parecer = true; if (v.lider === EU) z.situacao = 'proposta'; z.movimento = D.HOJE; LT.area = 'vagas'; ltFeito(p, v.titulo, 'Conversa registrada'); ltFim('Conversa registrada.'); });
+    if (acao === 'calibrar' && ((ltCand(x[0], x[1]) || {}).entrevista || {}).data > D.HOJE) return avisar('A entrevista está marcada para ' + data(ltCand(x[0], x[1]).entrevista.data) + '. Conclua depois da conversa.');
     if (acao === 'calibrar') { var direto = p.lider === EU; return ltConfirmar({ titulo: 'Entrevista feita', icone: 'seguir', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: direto ? 'A candidatura vai para Resultado.' : 'A candidatura vai para Calibragem, com a liderança direta.', botao: 'Avançar' }, function () { var z = ltCand(x[0], x[1]); z.situacao = direto ? 'proposta' : 'alinhamento'; z.movimento = D.HOJE; LT.area = 'vagas'; ltFeito(p, v.titulo, direto ? 'Em resultado' : 'Em calibragem'); ltFim('Candidatura avançou.'); }); }
     if (acao === 'propor') return ltConfirmar({ titulo: 'Aprovar e enviar a proposta', icone: 'enviar', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A pessoa aceita ou recusa. A vaga só encerra se ela aceitar.', botao: 'Aprovar' }, function () { var z = ltCand(x[0], x[1]); z.proposta = true; z.movimento = D.HOJE; LT.area = 'vagas'; ltRegistrar('oferta', x[0], x[1]); ltFeito(p, v.titulo, 'Proposta enviada'); ltFim('Proposta enviada.'); });
     if (acao === 'aceitar' && bruto.split('|')[0] === 'oferta') { var vid = bruto.split('|')[1]; return ltConfirmar({ titulo: 'Aceitar a proposta', intro: '<b>' + esc(vaga(vid).titulo) + '</b>', depois: 'A vaga é encerrada com a sua contratação.', botao: 'Aceitar' }, function () { ltAceitarProposta(vid); ltFim('Proposta aceita. Parabéns!'); }); }
@@ -5918,11 +5932,13 @@
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
       var al = ltAlvoAprov(x[0], me, Number(x[1]));
       if (x[0] === 'aus' && al.tipo !== 'ajuste') {
-        var de = ltVal('lt-ini') || al.inicio, ate = ltVal('lt-fim') || al.fim; if (ate < de) return ltErro('O fim não pode ser antes do início.');
+        var de = ltVal('lt-ini'), ate = ltVal('lt-fim'), erro = tpRegras(me, al.tipo, de, ate); if (erro) return ltErro(erro);
         al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
       }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
+      if (x[0] === 'pdi' && ltVal('lt-fim') && ltVal('lt-fim') < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.');
+      if (x[0] === 'meta' && Number(ltVal('lt-prev')) < 0) return ltErro('O previsto não pode ser negativo.');
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
       if (x[0] === 'meta') al.previsto = Number(ltVal('lt-prev')) || al.previsto;
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');
@@ -8607,6 +8623,14 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet e no celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
+  // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
+  window.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-acao="dv-lanc-excluir"], [data-acao="dv-meta-excluir"], [data-acao="dv-pdi-excluir"], [data-acao="dv-okr-excluir"], [data-acao="remover-pdi"], [data-acao="pf-remover"], [data-acao="remover"]');
+    if (!b || b.getAttribute('data-confirma')) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var antes = b.textContent; b.setAttribute('data-confirma', '1'); b.textContent = 'Confirmar exclusão'; b.classList.add('confirmando');
+    setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
+  }, true);
   function htmlMural(classe) {
     return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
       return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';

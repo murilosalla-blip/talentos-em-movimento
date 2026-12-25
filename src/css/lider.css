@@ -2911,7 +2911,7 @@ html body main .lt-faixas-r .lt-faixa-barra button { width:28px !important; heig
 @media (max-width:620px) { main .hoje-tela { display:flex; } }
 /* tabelas: toda célula é célula, para as linhas acompanharem de ponta a ponta */
 @media (min-width:621px) {
-  html body table th, html body table td { display:table-cell !important; vertical-align:middle; }
+  html body table:not(.dv-evolucao):not(.dv-tabela) th, html body table:not(.dv-evolucao):not(.dv-tabela) td { display:table-cell !important; vertical-align:middle; }
   html body table th.lt-quem, html body table td.lt-quem { white-space:nowrap; }
   html body table .lt-quem > .avatar, html body table th > .avatar, html body table td > .avatar { display:inline-flex; vertical-align:middle; margin-right:10px; }
   html body table th.lt-quem > div, html body table td.lt-quem > div { display:inline-block; vertical-align:middle; }
@@ -2994,3 +2994,18 @@ html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); paddi
 /* detalhe do dia: todas as linhas com a mesma altura, com ou sem motivo */
 @media (min-width:621px) { html body table.lt-dia-t tbody th, html body table.lt-dia-t tbody td { height:70px; } }
 @media (min-width:621px) { html body table.lt-tabela th, html body table.lt-tabela td { vertical-align:middle !important; } }
+button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:underline; }
+/* mural sem moldura: só o título e o cartão que passa */
+.mural, .gaveta > .mural, main .mural-tela { background:transparent; border:0; box-shadow:none; padding-left:0; padding-right:0; }
+@media (min-width:600px) and (max-width:900px) { table.dv-tabela th:nth-child(2), table.dv-tabela td:nth-child(2) { width:31% !important; } table.dv-tabela .dv-escala button { min-width:34px; } }
+
+/* celular: achados da 2a auditoria */
+@media (max-width:620px) {
+  main .seg.lt-partes { flex-wrap:wrap; }
+  main .lt-filtro .lt-f { flex:1 1 100%; } main .lt-filtro select { width:100%; max-width:100%; }
+  main .tp-dia { padding-right:6px; }
+}
+@media (max-width:430px) {
+  main .lt-chamada { flex-wrap:wrap; } main .lt-chamada span { flex:1 1 60%; } main .lt-chamada em { flex:1 1 100%; text-align:center; }
+  main .vp-perfil { display:grid; grid-template-columns:1fr auto; gap:10px; } main .vp-perfil > span { grid-column:1; } main .vp-perfil > i { display:none; } main .vp-perfil > u { grid-column:2; grid-row:1 / span 2; align-self:center; }
+}

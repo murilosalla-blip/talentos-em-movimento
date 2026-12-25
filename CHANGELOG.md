@@ -10,6 +10,9 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Fluxos: pedido devolvido deixa de contar como ausência; reenvio segue as regras de férias; datas passadas, valores negativos e mês futuro são recusados; excluir pede confirmação.
+- Celular e tablet: tabelas de desempenho e competências, faixa de decisões, perfil, filtros e subabas sem corte; mural sem moldura.
+
 - Mural de recados redesenhado em cartões claros e coloridos, ancorado no pé da coluna; menu centralizado.
 - Pendências da auditoria: pesos somando 100%, sino somando as decisões do time, histórico salarial desde a admissão, aviso ao lançar vazio, aviso de candidatura abrindo a vaga e "Nenhuma ação" no PDI.
 

@@ -19,7 +19,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 9 | 25/12 | Ícone animado do tempo ao lado da temperatura | feito | menu lateral e Início no celular |
 | 10 | 25/12 | Letreiro de recados da empresa, estilo painel de LED, no espaço abaixo do menu | feito (recados de exemplo) | menu lateral; Início no tablet e no celular |
 | 13 | 25/12 | Coluna lateral: data no topo, menu centralizado e mural de recados esticado, claro e mais animado | feito | menu lateral |
-| 14 | 25/12 | Corrigir tudo o que a auditoria mapear, sem perguntar | feito para o relatório de dados e desenho; faltam os de funcionamento e de celular | |
+| 14 | 25/12 | Corrigir tudo o que a auditoria mapear, sem perguntar | feito para o relatório de dados e desenho; relatórios de funcionamento e de celular e tablet também tratados | |
+| 15 | 25/12 | Mural sem a moldura externa | feito | menu lateral e Início |
+| 16 | 25/12 | Critérios do que entra no celular (decisão do agente de mobile, UX e design); mural e data aprovados no celular | em andamento | docs/celular.md |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

@@ -69,6 +69,14 @@
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet e no celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
+  // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
+  window.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-acao="dv-lanc-excluir"], [data-acao="dv-meta-excluir"], [data-acao="dv-pdi-excluir"], [data-acao="dv-okr-excluir"], [data-acao="remover-pdi"], [data-acao="pf-remover"], [data-acao="remover"]');
+    if (!b || b.getAttribute('data-confirma')) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var antes = b.textContent; b.setAttribute('data-confirma', '1'); b.textContent = 'Confirmar exclusão'; b.classList.add('confirmando');
+    setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
+  }, true);
   function htmlMural(classe) {
     return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
       return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';

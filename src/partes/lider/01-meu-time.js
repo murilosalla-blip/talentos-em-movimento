@@ -787,6 +787,7 @@
     if (acao === 'ent-hora') { LT.ent.h = x[0].replace('h', ':'); return ltAgendar(pessoa(LT.ent.p), vaga(LT.ent.v)); }
     if (acao === 'ent-ok') {
       var e = LT.ent, ep = pessoa(e.p), ev = vaga(e.v);
+      if (!e.d || !e.h) return avisar('Escolha o dia e o horário da entrevista.');
       return ltConfirmar({ titulo: 'Marcar entrevista', icone: 'enviar', intro: '<b>' + esc(ep.nome) + '</b> · ' + esc(ev.titulo) + '<br>' + data(e.d) + ' às ' + e.h, depois: 'A pessoa recebe o horário para confirmar e a liderança direta é informada.', botao: 'Marcar' }, function () { var cd = ltCand(e.p, e.v); cd.situacao = 'entrevista'; cd.movimento = D.HOJE; cd.entrevista = { data: e.d, hora: e.h }; E.ltCriados = E.ltCriados.filter(function (c) { return !(c.tipo === 'entrevista' && c.p === e.p && c.ref === e.v); }); ltRegistrar('entrevista', e.p, e.v); ltFeito(ep, ev.titulo, 'Entrevista marcada'); LT.ent = null; ltFim('Entrevista marcada com ' + ltPrimeiro(ep) + '.'); });
     }
     var v = vaga(x[1]);

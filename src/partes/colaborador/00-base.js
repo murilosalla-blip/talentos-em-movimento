@@ -1567,6 +1567,7 @@
       var t = v('titulo');
       if (!t || !v('inicio') || !v('fim')) return falta;
       if (v('fim') < v('inicio')) return 'O fim precisa ser depois do início.';
+      if (v('fim') < D.HOJE && (i < 0 || v('fim') !== dvInfo(p, p.pdi[i]).fim)) return 'O prazo não pode ser uma data que já passou.';
       if (p.pdi.indexOf(t) > -1 && p.pdi.indexOf(t) !== i) return 'Já existe uma ação com esse título.';
       var a = i < 0 ? { progresso: 0, status: rascunho ? 'rascunho' : 'aprovacao', hist: [] } : dvInfo(p, p.pdi[i]);
       ['competencia', 'inicio', 'fim', 'descricao', 'como', 'evidencias'].forEach(function (c) { a[c] = v(c); });
@@ -1580,6 +1581,8 @@
       var c = dvInfo(p, p.pdi[i]); c.status = 'cancelada'; c.justificativa = v('justificativa');
     } else if (tipo === 'meta') {
       if (!v('objetivo') || !v('indicador') || !v('previsto') || v('peso') === '') return falta;
+      if (Number(v('previsto')) < 0) return 'O previsto não pode ser negativo.';
+      if (!(Number(v('peso')) > 0)) return 'O peso precisa ser maior que zero.';
       var peso = Number(v('peso')), outras = p.metas.reduce(function (s, m, j) { return s + (j === i ? 0 : m.peso); }, 0);
       if (outras + peso > 100) return 'O peso total passa de 100%. Disponível: ' + (100 - outras) + '%.';
       var m = i < 0 ? { lanc: [] } : p.metas[i];
@@ -1589,6 +1592,8 @@
     } else if (tipo === 'lanc') {
       var alvo = dvAlvo(ref);
       if (!v('mes') || v('valor') === '') return falta;
+      if (v('mes') > D.HOJE.slice(0, 7)) return 'Só é possível lançar até o mês atual.';
+      if (Number(v('valor')) < 0) return 'Informe um valor de zero para cima.';
       if (alvo.lanc.some(function (l, j) { return l.mes === v('mes') && j !== DV.edit; })) return 'Já há um lançamento nesse mês. Use Editar.';
       var novo = { mes: v('mes'), valor: Number(v('valor')), obs: v('obs') };
       if (DV.edit > -1) alvo.lanc[DV.edit] = novo; else alvo.lanc.push(novo);
@@ -1762,12 +1767,12 @@
     var dif = feito - previsto;
     return { previsto: previsto, feito: feito, saldo: Math.abs(dif) <= 10 ? 0 : dif, marcas: m };
   }
-  function tpAusencia(p, d) { return p.solicitacoes.filter(function (s) { return s.status !== 'recusada' && s.tipo !== 'ajuste' && s.inicio <= d && s.fim >= d; })[0]; }
+  function tpAusencia(p, d) { return p.solicitacoes.filter(function (s) { return s.status !== 'recusada' && s.status !== 'devolvida' && s.tipo !== 'ajuste' && s.inicio <= d && s.fim >= d; })[0]; }
   function tpSegunda(d) { return D.diaMais(d, -((D.diaSemana(d) + 6) % 7)); }
   function tpFerias(p) {
     var ano = Number(D.HOJE.slice(0, 4)), aniv = ano + p.admissao.slice(4);
     if (aniv > D.HOJE) aniv = (ano - 1) + p.admissao.slice(4);
-    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada' && s.inicio >= aniv; });
+    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio >= aniv; });
     var tem = D.diaMais(p.admissao, 365) <= aniv;
     return { saldo: tem ? Math.max(0, 30 - usados.reduce(function (t, s) { return t + s.dias; }, 0)) : 0, vence: D.diaMais((Number(aniv.slice(0, 4)) + 1) + aniv.slice(4), -1), usados: usados, direito: tem, adquire: (Number(aniv.slice(0, 4)) + 1) + aniv.slice(4) };
   }
@@ -1879,10 +1884,17 @@
     var p = eu(), tipo = f.getAttribute('data-tipo').split(':'), v = function (n) { return (f.elements[n] && f.elements[n].value || '').trim(); };
     if (tipo[0] === 'ajuste') return tpSalvarAjuste(p, v);
     var t = v('tipo'), ini = v('inicio'), fim = v('fim');
+    var erro = tpRegras(p, t, ini, fim); if (erro) return erro;
+    var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
+    p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
+    return '';
+  }
+  function tpRegras(p, t, ini, fim) {
     if (!ini || !fim) return 'Informe as datas.';
     if (fim < ini) return 'O fim precisa ser depois do início.';
+    if (t !== 'ferias' && ini < D.diaMais(D.HOJE, -30)) return 'Só é possível registrar ausências a partir de ' + data(D.diaMais(D.HOJE, -30)) + '.';
     var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
-    if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
+    if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
     if (t === 'ferias') {
       var fer = tpFerias(p);
       if (!fer.direito) return 'Seu primeiro período de férias ainda não foi completado.';
@@ -1897,10 +1909,9 @@
     }
     if (t === 'dayoff') {
       if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
-      if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
+      if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
     }
     if (t === 'exame' && dias > 3) return 'São até 3 dias.';
-    p.solicitacoes.push({ tipo: t, inicio: ini, fim: fim, dias: dias, status: 'lider', criada: D.HOJE, obs: v('obs'), anexo: f.elements.anexo && f.elements.anexo.files[0] ? f.elements.anexo.files[0].name : '' });
     return '';
   }
   /* ---------- escolher semana e mês direto, sem andar um a um ---------- */
@@ -1968,6 +1979,7 @@
     if (!m[2] !== !m[3]) return 'Preencha a volta e a saída, ou apague as duas.';
     var h = m.filter(Boolean);
     if (h.some(function (x, i) { return i && x <= h[i - 1]; })) return 'Os horários precisam estar em ordem.';
+    if (h.length > 1 && tpMin(h[h.length - 1]) - tpMin(h[0]) - (h.length === 4 ? tpMin(h[2]) - tpMin(h[1]) : 0) > 600) return 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras. Confira os horários.';
     if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
     if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
     p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
