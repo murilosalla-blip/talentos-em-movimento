@@ -2965,3 +2965,5 @@ html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); paddi
 @media (prefers-reduced-motion:reduce) { .mural ul { display:block; height:auto; max-height:200px; overflow:auto; } .mural li { opacity:1; animation:none; margin-bottom:10px; } .mural li i { animation:none; } }
 /* o letreiro cabe no menu sem empurrar os itens */
 .gaveta .mural { margin:8px; padding:8px 10px; flex:0 0 auto; } .gaveta .mural ul { height:96px; } .gaveta .mural li i { font-size:20px; } .gaveta .mural li span { font-size:11.5px; line-height:1.4; }
+/* detalhe do dia: todas as linhas com a mesma altura, com ou sem motivo */
+@media (min-width:621px) { html body table.lt-dia-t tbody th, html body table.lt-dia-t tbody td { height:70px; } }
