@@ -4215,6 +4215,8 @@
     var prop = ltPropostas(eu());
     if (prop.length && (rota === 'c-inicio' || rota === 'c-dev')) {
       var alvo = pag.querySelector('.ola') || pag.querySelector('.cab-pagina');
+      // a linha de cargo e liderança fica junto do nome
+      if (alvo && alvo.nextElementSibling && /Líder direto/.test(alvo.nextElementSibling.textContent) && alvo.nextElementSibling.textContent.length < 200) alvo = alvo.nextElementSibling;
       if (alvo) alvo.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g lt-prop">' + ltTitulo('Da sua liderança, aguardando você <span class="lt-total">' + prop.length + '</span>') + '<ul class="lt-decs">' + prop.map(function (x) { return '<li class="lt-dec so t-' + x.tipo + '"><div class="lt-dec-txt"><span><em>' + x.t + '</em></span><small><b>' + esc(x.d) + '</b></small></div><div class="lt-dec-acoes">' + ltBotao('recusar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Pedir outro' : 'Recusar', 'sec mini', (x.tipo === 'entrevista' ? 'Pedir outro horário: ' : 'Recusar: ') + esc(x.d)) + ltBotao('aceitar', x.tipo + '|' + x.ref, x.tipo === 'entrevista' ? 'Confirmar horário' : 'Aceitar') + '</div></li>'; }).join('') + '</ul></section>');
     }
     if (rota === 'c-dev' && PF.dev === 'comp') {
@@ -6247,12 +6249,12 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     // textos pedidos para sair
     app.querySelectorAll('.lt-coluna > .lt-nota, .lt-pagina .dv-escala').forEach(function (e) { if (/Sua vez: abra|já fez a sua parte|Distante/.test(e.textContent)) e.remove(); });
     // filtros em botões viram lista suspensa
-    app.querySelectorAll('.pf-filtros, .lt-filtros').forEach(function (g) {
+    app.querySelectorAll('.lt-pagina .pf-filtros, .lt-pagina .lt-filtros').forEach(function (g) {
       if (g.dataset.lt13) return; g.dataset.lt13 = '1';
       var bs = [].slice.call(g.querySelectorAll('button')); if (!bs.length) return;
       var s = document.createElement('label'); s.className = 'lt-f'; s.innerHTML = '<span>Mostrar</span><select>' + bs.map(function (b, i) { var em = b.querySelector('em'), t = b.textContent.trim(), m = em ? [t.slice(0, -em.textContent.length).trim(), em.textContent] : (t.match(/^(.*) (\d+)$/) || [0, t, '']).slice(1); return '<option value="' + i + '"' + (b.getAttribute('aria-pressed') === 'true' ? ' selected' : '') + '>' + esc(m[0]) + (m[1] !== '' ? ' · ' + m[1] : '') + '</option>'; }).join('') + '</select>';
       s.querySelector('select').addEventListener('change', function (ev) { bs[Number(ev.target.value)].click(); });
-      g.style.display = 'none'; g.insertAdjacentElement('afterend', s);
+      g.style.setProperty('display', 'none', 'important'); g.insertAdjacentElement('afterend', s);
     });
     // vagas: tempo aberta, na lista e no topo
     app.querySelectorAll('.v-item').forEach(function (it) {
