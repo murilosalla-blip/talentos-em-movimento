@@ -26,6 +26,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 18 | 25/12 | Seguir as auditorias de onde pararam | em andamento | |
 | 19 | 25/12 | Arrastar com o mouse no celular simulado voltou a não funcionar | feito | botão Celular/Tablet |
 | 20 | 25/12 | Play e pausa no mural, valendo só na sessão | feito | menu lateral e Início |
+| 21 | 25/12 | O que a liderança envia aparece também no menu de origem (PDI, metas, OKRs e demais), com opção de detalhar; revisar a coerência dos avisos | em andamento | |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

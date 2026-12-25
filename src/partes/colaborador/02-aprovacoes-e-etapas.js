@@ -44,7 +44,7 @@
     else {
       var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; c += ltBloco('Ajuste pedido em ' + data(s.inicio), ltTotalDia(p, s) + ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
-      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', tpFerias(p).saldo + ' dias']])); }
+      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', ltPl(tpFerias(p).saldo, 'dia', 'dias')]])); }
     }
     LT.cartao = ['ver', k];
     ltJanela(p, ltRotulo(x) + ' aguardando você', c, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
@@ -252,9 +252,6 @@
     var ma = pessoa('marina'); Object.keys(ma.motivosExtra || {}).filter(function (d) { return d.slice(0, 7) === D.HOJE.slice(0, 7); }).sort().slice(-2).forEach(function (d) { delete ma.motivosExtra[d]; ma.semMotivo = ma.semMotivo || {}; ma.semMotivo[d] = true; });
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras.push(['De quem é a vez', '"Sua vez" pede a sua resposta. "Vez da pessoa" espera o time.'], ['Etapas da vaga', 'Enviada, Avaliação, Entrevista, Calibragem e Resultado. O gestor da vaga avança e a pessoa acompanha.'], ['Congelar e encerrar', 'Pedem motivo, que os candidatos veem. Só a vaga encerrada por contratação não reabre; dá para copiar com novo ID.'], ['Convite', 'Quem convida avisa a liderança direta da pessoa.'], ['Horas extras', 'O motivo é informado por quem fez, no dia do ponto.']);
-  });
 
   /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
   ETAPA_DE.proposta = 4;
@@ -446,10 +443,6 @@
     if (m6 && !(m6.idiomas || []).length) m6.idiomas = [['Inglês', 'Básico']];
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras = a.regras.filter(function (r) { return r[0] !== 'Aprovar um candidato' && r[0] !== 'Convite'; });
-    a.regras.push(['Uma etapa de cada vez', 'Avaliação, Entrevista, Calibragem e Resultado, nesta ordem. Recusar vale em qualquer etapa, com motivo.'], ['Aprovar', 'Só em Resultado. A vaga encerra quando a pessoa aceita a proposta.'], ['Convite', 'Para alguém de outra liderança, as duas lideranças conversam antes, e a direta é avisada.'], ['Telas do time', 'Competências, PDI, Metas, Desempenho e Gestão do tempo são as mesmas do colaborador, com as ações de liderança.'], ['Bolinhas', 'Laranja: pede a sua ação. Laranja claro: algo que vale olhar.']);
-  });
 
   /* ---------- na tela de outra pessoa, o texto fala dela; "líder" ali é quem está olhando ---------- */
   function ltAdaptar(raiz, id) {

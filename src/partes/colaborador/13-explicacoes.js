@@ -65,7 +65,7 @@
     return '<svg class="clima" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   }
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
-  AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
+  AJUDA.push({ id: 'recados', m: 'comeco', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Para parar e ler, use o botão de pausa na frente da barra; toque de novo para continuar. A pausa vale até você sair ou recarregar.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
@@ -82,6 +82,35 @@
   var MURAL_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
   var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   function muralRelogio() { return window.muralEstado || (window.muralEstado = { parado: false, desde: Date.now(), ponto: 0 }); }
+  /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
+  AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
+    oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
+    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador" ou "Líder", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
+    regras: [['Administrador', 'Aparece como "Em breve".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
+    demo: [['c-inicio', '.topo [data-acao="trocar"]', 'Este é o botão de trocar perfil.']] });
+  AJUDA.push({ id: 'excluir', m: 'comeco', t: 'Como excluo algo sem apagar por engano?', resumo: 'Todo "Excluir" pede um segundo toque no mesmo botão.',
+    oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],
+    passos: ['Toque em "Excluir" (ou "Excluir ação").', 'O botão passa a mostrar "Confirmar exclusão".', 'Toque de novo para apagar.', 'Se desistir, não toque: em 4 segundos o botão volta ao normal.'],
+    regras: [['Onde vale', 'Lançamentos, metas, OKRs, ações do PDI, experiência, formação, idiomas e os itens do perfil.'], ['Ação em andamento no PDI', 'Não é apagada: é cancelada, com justificativa.']],
+    demo: [['c-dev', '.dv-item, .dv-topo', 'Nos cartões que podem ser apagados, o "Excluir" pede confirmação.', '[data-id="dev:pdi"]']] });
+  AJUDA.push({ id: 'datas-valores', m: 'comeco', t: 'Por que a plataforma recusou uma data ou um número?', resumo: 'Algumas datas e valores não são aceitos. A mensagem na janela diz o motivo.',
+    oque: ['A plataforma confere o que você digita antes de gravar. Se algo não puder ser aceito, a janela continua aberta e mostra o aviso.'],
+    passos: ['Leia a mensagem que aparece na janela.', 'Corrija o campo indicado.', 'Salve ou envie de novo.'],
+    regras: [['Ordem das datas', 'O fim não pode ser antes do início.'], ['Prazo do PDI', 'Na sua ação ou em um reenvio, o prazo não pode ser uma data que já passou.'], ['Lançamento de meta', 'Só até o mês atual, um por mês, com valor de zero para cima.'], ['Meta', 'O previsto não pode ser negativo, o peso é maior que zero e a soma dos pesos não passa de 100%.'], ['Experiência', 'O início não pode ser depois de hoje.'], ['Ausências (menos férias)', 'Só podem ser registradas a partir de 30 dias atrás.'], ['Mesmo período', 'Não dá para ter dois pedidos de ausência nas mesmas datas.'], ['Ponto', 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras.']],
+    demo: [['c-tempo', '[data-acao="tp-nova"]', 'Ao enviar um pedido, as datas são conferidas aqui.']] });
+  AJUDA.push({ id: 'da-lideranca', m: 'comeco', t: 'O que chega da minha liderança e como respondo?', resumo: 'Propostas para aceitar, lembretes e pedidos devolvidos aparecem no Início e no sino.',
+    oque: ['A sua liderança pode propor uma ação de PDI, uma meta ou um OKR, marcar uma entrevista, mandar um lembrete ou devolver um pedido seu para correção.', 'O quadro só aparece quando há algo esperando você.'],
+    passos: ['No Início, veja "Da sua liderança, aguardando você".', 'Toque em "Aceitar" ou em "Recusar". Na entrevista, "Confirmar horário" ou "Pedir outro".', 'Em "Lembretes da sua liderança", toque em "Resolver" para ir direto à tela.', 'Em "Devolvidos para você corrigir", toque em "Corrigir", conte o que mudou e toque em "Reenviar para aprovação".'],
+    regras: [['Recusar', 'Pede um motivo, que quem propôs lê.'], ['Proposta para uma vaga', 'Se você aceitar, a vaga é encerrada com a sua contratação. Se recusar, a vaga segue aberta.'], ['Horários para entrevista', 'Você informa os dias e horários que pode. Quem lidera a vaga só marca dentro deles.'], ['Histórico', '"Histórico" mostra quem fez o quê e quando.']],
+    demo: [['c-inicio', '.lt-prop, .vv-jornada', 'O que a liderança envia aparece aqui no alto do Início.'], ['c-inicio', '.topo [data-acao="avisos"]', 'O sino também avisa.']] });
+
+  /* ===== recados: JÁ EXISTE (13-explicacoes.js). Só trocar m: 'inicio' por m: 'comeco' ===== */
+  // bonus: SUBSTITUI o atual (m: 'dev')
+  AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as metas renderiam, sem ser valor a pagar.',
+    oque: ['Você vê o seu em Desenvolvimento > Desempenho. Quem lidera vê o do time em Meu time > Remuneração > Bônus.'],
+    passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.', 'Se você lidera, em Remuneração > Bônus escolha o cenário, o bônus alvo, o mínimo e o teto, e toque em "Ver extrato".'],
+    regras: [['Conta', 'Salário × bônus alvo (em salários) × atingimento das metas.'], ['Mínimo', 'Abaixo dele não há pagamento. Começa em 80%.'], ['Teto', 'Acima dele o valor não cresce. Começa em 120%.'], ['Exemplo', 'R$ 11.000 × 1 salário × 92% = R$ 10.120.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']],
+    demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
   function htmlMural(classe) {
     var lista = D.base.recados || [], n = lista.length; if (!n) return '';
     var m = muralRelogio(), ciclo = n * 6, passou = (m.parado ? m.ponto : (Date.now() - m.desde) / 1000) % ciclo;

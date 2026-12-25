@@ -15,11 +15,6 @@ function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.vis
   }
 
   /* ---------- ajuda de "Minha área" ---------- */
-  AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
-    oque: ['"Meu time" mostra só quem responde a você, com o perfil completo.', '"Minha área" mostra todos abaixo do seu nível, só com o perfil profissional e as competências.'],
-    passos: ['Em "Perfis", use os gráficos ou os filtros: líder, cargo, competência e tempo no cargo, juntos.', 'Marque "Comparar" em até três pessoas para ver lado a lado.', 'Em "Competências", veja quantos de cada liderança atendem; toque numa célula para ver as pessoas.', 'Abaixo, veja o que a área cobre, o que depende de uma pessoa e o que falta.'],
-    regras: [['Quem aparece', 'Pessoas da sua área em nível abaixo do seu.'], ['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais. O critério é de exemplo.']],
-    demo: [['c-area', '.pf-abas', 'Perfis e competências da área.']] });
   /* ---------- "Minha área" com as mesmas peças do "Meu time" ---------- */
   function ltTopoArea() {
     return '<section class="painel pf-topo lt-topo-time"><div class="pf-faixa ' + oNivel(eu())[0] + '"></div><div class="pf-ident"><span class="avatar grande">' + icone('pessoas') + '</span><div class="pf-nome"><h2>Toda a área</h2><p class="pequeno">' + ltPl(ltDaArea().length, 'pessoa', 'pessoas') + '</p><p class="pequeno">Abaixo do seu nível na sua área</p></div></div></section>';
@@ -156,6 +151,3 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   new MutationObserver(function () {
     var v = janela.querySelector('.lt-volta-j'); if (v && [].some.call(janela.querySelectorAll('button'), function (x) { return x !== v && x.textContent.trim() === 'Voltar'; })) v.remove();
   }).observe(janela, { childList: true, subtree: true });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras.push(['Vagas do time', 'Abra uma vaga, compare candidatos, inicie a avaliação, convide quem foi sugerido.'], ['Competências', 'Em "Avaliar", dê a sua nota. O alerta do bloco some quando todas as competências dele têm nota.'], ['Devolver', 'Um pedido volta para a pessoa ajustar, com o motivo.'], ['Remuneração', 'Salários, matriz salarial e bônus do time direto, com mérito e promoção sugeridos. Valores de exemplo.'], ['Sucessão', 'Quem pode assumir cada posição e o que falta.'], ['Reconhecimento', 'Registre o que a pessoa fez bem.'], ['Banco de horas', 'Saldo e horas extras de quem responde a você.']);
-  });

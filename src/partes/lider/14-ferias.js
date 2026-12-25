@@ -59,7 +59,3 @@
     if (a === 'per') FR.per = v; else FR.ini = frMes(FR.ini, Number(v) * (FR.per === 'mes' ? 1 : FR.per === 'tri' ? 3 : 12));
     var t = app.querySelector('.fr-tela'); if (t) t.outerHTML = frTela();
   });
-  AJUDA.push({ id: 'ferias-time', m: 'time', t: 'Como acompanho as férias e ausências do time?', resumo: 'Um calendário do time, os pedidos para decidir e o saldo de férias de cada pessoa.',
-    oque: ['Em "Meu time", "Gestão do tempo", "Férias e ausências".', 'A faixa "Cobertura" mostra os dias com uma pessoa fora e, em destaque, com duas ou mais.'],
-    passos: ['Escolha mês, trimestre ou ano e use as setas.', 'Passe o mouse sobre uma barra para ver o pedido; toque para abrir o histórico.', 'Em "Para você decidir", veja quem mais estará fora antes de responder.', 'Em "Saldo de férias", veja quem precisa usar primeiro.'],
-    regras: [['Quem aparece', 'Só quem responde a você.'], ['Cobertura', 'Duas ou mais pessoas fora no mesmo dia útil é destacado. O limite é de exemplo.'], ['Prazo', 'Férias com prazo em até seis meses aparecem em destaque.']], demo: [['c-time', '.lt-partes', 'Em Gestão do tempo ficam a jornada, as horas extras e as férias.', '[data-id="time:tempo"]'], ['c-time', '.fr-cal', 'Aqui está o calendário do time, com quem está fora e a cobertura.', '[data-lt="sub"][data-id="ferias"]']] });

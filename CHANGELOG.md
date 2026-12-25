@@ -10,6 +10,9 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Central de Ajuda: artigos para todas as abas do líder e correções nos gerais; cada "?" abre o artigo da aba.
+- Teste de usuário novo: mês pendente já preenchido, aviso de prazo na decisão das férias, plural, proposta de PDI sem data passada.
+
 - A pausa do mural congela o recado e a barra; o play segue do mesmo ponto.
 
 - Coerência entre perfis: pedido devolvido aparece no sino, o reenvio segue as regras do pedido novo, ausência devolvida não conta como fora e o convite não é contado duas vezes.

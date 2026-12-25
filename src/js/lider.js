@@ -1472,7 +1472,7 @@
     var como = { ultimo: 'vale o lançamento mais recente', soma: 'soma dos lançamentos', media: 'média dos lançamentos' }[m.agreg];
     abrirJanela(m.objetivo || m.nome, '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
       '<p class="pequeno">Realizado: <b>' + dvValor(D.realizado(m), m.unidade) + '</b> de ' + dvValor(m.previsto, m.unidade) + ' (' + como + ')</p>' +
-      '<form id="f-dv" novalidate data-tipo="lanc" data-i="' + ref + '"><div class="dv-lanc-form"><div><label for="mes">Mês *</label><input id="mes" name="mes" type="month" value="' + e.mes + '"></div><div><label for="valor">Valor' + (m.unidade === 'reais' ? ' (R$)' : m.unidade === 'pct' ? ' (%)' : '') + ' *</label><input id="valor" name="valor" type="number" step="any" value="' + e.valor + '"></div><div class="obs"><label for="obs">Comentário</label><input id="obs" name="obs" type="text" maxlength="120" value="' + esc(e.obs) + '"></div><button type="submit">' + (DV.edit > -1 ? 'Salvar' : 'Lançar') + '</button></div><p class="erro" id="erro-dv" role="alert"></p></form>' +
+      '<form id="f-dv" novalidate data-tipo="lanc" data-i="' + ref + '"><div class="dv-lanc-form"><div><label for="mes">Mês *</label><input id="mes" name="mes" type="month" value="' + (e.mes || (m.lanc.some(function (l) { return l.mes === D.HOJE.slice(0, 7); }) ? '' : D.HOJE.slice(0, 7))) + '"></div><div><label for="valor">Valor' + (m.unidade === 'reais' ? ' (R$)' : m.unidade === 'pct' ? ' (%)' : '') + ' *</label><input id="valor" name="valor" type="number" step="any" value="' + e.valor + '"></div><div class="obs"><label for="obs">Comentário</label><input id="obs" name="obs" type="text" maxlength="120" value="' + esc(e.obs) + '"></div><button type="submit">' + (DV.edit > -1 ? 'Salvar' : 'Lançar') + '</button></div><p class="erro" id="erro-dv" role="alert"></p></form>' +
       (ordem.length ? '<table class="dv-lanc"><thead><tr><th>Mês</th><th>Valor</th><th>Comentário</th><th></th></tr></thead><tbody>' + ordem.map(function (x) { return '<tr' + (x.i === DV.edit ? ' class="editando"' : '') + '><td>' + dvMes(x.l.mes) + '</td><td>' + dvValor(x.l.valor, m.unidade) + '</td><td>' + esc(x.l.obs) + '</td><td><button type="button" class="texto" data-acao="dv-lanc-editar" data-id="' + ref + '|' + x.i + '">Editar</button><button type="button" class="texto" data-acao="dv-lanc-excluir" data-id="' + ref + '|' + x.i + '">Excluir</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="pequeno">Nenhum lançamento ainda.</p>'), 'pf-janela');
   }
   function dvDetalheMeta(i) {
@@ -1826,7 +1826,7 @@
       tpCartao('Trabalhadas em ' + TP_MESES[Number(mes.slice(5)) - 1].toLowerCase(), tpHoras(feito), '<div class="dv-barra"><i style="width:' + Math.min(100, previsto ? feito / previsto * 100 : 0) + '%"></i></div><span>de ' + tpHoras(previsto) + ' previstas até ontem</span>') +
       tpCartao('Horas extras no mês', tpHoras(extra), '<span>até 2 horas por dia</span>') +
       tpCartao('Banco de horas', '<em class="' + (banco < 0 ? 'neg' : 'pos') + '">' + (banco > 0 ? '+' : '') + tpHoras(banco) + '</em>', '<span>desde outubro</span>') +
-      tpCartao('Férias disponíveis', f.saldo + ' dias', '<span class="' + (f.saldo && dias < 120 ? 'alerta' : '') + '">' + (f.saldo ? 'Usar até ' + data(f.vence) : 'Novo período em ' + data(f.adquire)) + '</span>') + '</div>';
+      tpCartao('Férias disponíveis', ltPl(f.saldo, 'dia', 'dias'), '<span class="' + (f.saldo && dias < 120 ? 'alerta' : '') + '">' + (f.saldo ? 'Usar até ' + data(f.vence) : 'Novo período em ' + data(f.adquire)) + '</span>') + '</div>';
     /* semana: cada dia é uma linha do tempo das 7h às 21h */
     var seg = TP.semana || tpSegunda(D.HOJE), pos = function (h) { return (tpMin(h) - 420) / 840 * 100; };
     var linhas = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return D.diaMais(seg, n); }).filter(function (d) { return D.diaSemana(d) % 6 || p.pontos[d]; }).map(function (d) {
@@ -3717,7 +3717,15 @@
   function temTime() { return !!ltDiretos().length; }
   function lidMenu_base() { return temTime() ? [MENU[0], ['c-time', 'Meu time', 'time']].concat(MENU.slice(1)) : MENU; }
   function ltPerfis() { return TR_PERFIS.map(function (x) { return x[0] === 'lider' ? x.slice(0, 4).concat(true) : x; }); }
-  function ltAjuda() { return '<a class="aj-q" href="#c-ajuda-meu-time" aria-label="Ajuda: Meu time" data-dica="Ajuda: Meu time">' + icone('ajuda') + '</a>'; }
+  // o "?" leva ao artigo da aba em que se está
+  function ltAjuda() {
+    var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
+    var id = aba === 'vagas' ? (sub === 'calib' ? 'time-candidatos' : 'time-vagas')
+      : aba === 'dev' ? ({ comp: 'time-competencias', pdi: 'time-propor', metas: 'time-propor', desempenho: 'time-desempenho', plano: 'time-desempenho', merito: 'time-reconhecimento', rec: 'time-reconhecimento', suc: 'time-sucessao' }[sub] || 'meu-time')
+      : aba === 'tempo' ? (sub === 'ferias' ? 'ferias-time' : 'time-jornada')
+      : { pessoas: 'time-pessoas', org: 'organograma', fin: 'time-remuneracao', pend: 'time-pendencias' }[aba] || 'meu-time';
+    return '<a class="aj-q" href="#c-ajuda-' + id + '" aria-label="Ajuda desta parte" data-dica="Ajuda desta parte">' + icone('ajuda') + '</a>';
+  }
   function ltPrimeiro(p) { return p.nome.split(' ')[0]; }
   function ltPl(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
   function ltBola(n, rotulo) { return n ? '<i class="lt-bola" aria-label="' + ltPl(n, 'pendência', 'pendências') + '"' + (rotulo ? ' data-dica="' + rotulo + '"' : '') + '>' + n + '</i>' : ''; }
@@ -4080,7 +4088,7 @@
       cel += '<button type="button" class="' + cls + (d === D.HOJE ? ' hoje' : '') + '"' + dica(tip, true) + ' data-lt="nada" data-id="">' + Number(d.slice(8)) + '</button>';
     }
     var quem = '<div class="lt-gentes" role="group" aria-label="Pessoa">' + time.map(function (q) { return '<button type="button" data-lt="quem" data-id="' + q.id + '" aria-pressed="' + (q.id === p.id) + '">' + avatar(q) + '<span>' + esc(ltPrimeiro(q)) + '</span></button>'; }).join('') + '</div>';
-    return quem + '<div class="tp-kpis">' + ltKpi('Trabalhadas no mês', tpHoras(h.feito), 'de ' + tpHoras(h.previsto) + ' previstas') + ltKpi('Horas extras no mês', tpHoras(h.extra), reais(ltCusto(p, h.extra)) + ' estimados', 'Salário ÷ 220 horas, com adicional de 50%.') + ltKpi('Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco), 'desde outubro') + ltKpi('Férias disponíveis', f.saldo + ' dias', f.saldo ? 'usar até ' + data(f.vence) : 'novo período a adquirir') + '</div>' +
+    return quem + '<div class="tp-kpis">' + ltKpi('Trabalhadas no mês', tpHoras(h.feito), 'de ' + tpHoras(h.previsto) + ' previstas') + ltKpi('Horas extras no mês', tpHoras(h.extra), reais(ltCusto(p, h.extra)) + ' estimados', 'Salário ÷ 220 horas, com adicional de 50%.') + ltKpi('Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco), 'desde outubro') + ltKpi('Férias disponíveis', ltPl(f.saldo, 'dia', 'dias'), f.saldo ? 'usar até ' + data(f.vence) : 'novo período a adquirir') + '</div>' +
       '<div class="lt-duas"><section class="painel pf-bloco tp-mes">' + ltTitulo(esc(p.nome), ltNav('mes', TP_MESES[Number(cm.slice(5)) - 1] + ' ' + cm.slice(0, 4))) + '<div class="tp-cal">' + TP_DIAS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + cel + '</div><ul class="lt-legenda ag"><li class="ok">Cumprida</li><li class="baixo">Hora extra</li><li class="fal">Horas a menos</li><li class="aus">Ausência</li><li class="fer">Feriado</li></ul></section><section class="painel lt-coluna">' + ltTitulo('Dias com mais de 30 min extras <span class="lt-total">' + excesso.length + '</span>') + (excesso.length ? '<ul class="lt-ficha">' + excesso.slice(-8).reverse().map(function (e) { return '<li><span>' + data(e[0]) + '<small>' + e[1].marcas.filter(Boolean).join(' · ') + '</small></span>' + ltChip('+' + tpHoras(e[1].saldo), 'atencao') + '</li>'; }).join('') + '</ul>' : ltVazio('Nenhum no período.')) + '</section></div>';
   }
   function ltPedidos() {
@@ -4118,7 +4126,7 @@
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; corpo += ltBloco('Ajuste pedido em ' + data(s.inicio), ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
       else {
         var junto = ltDiretos().filter(function (q) { return q.id !== p.id && (q.solicitacoes || []).some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }), f = tpFerias(p), h = ltHorasMes(p);
-        corpo += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (q) { return esc(q.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias', f.saldo + ' dias'], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)]]));
+        corpo += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (q) { return esc(q.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias', ltPl(f.saldo, 'dia', 'dias')], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)]]));
       }
     }
     ltJanela(p, ltRotulo(x) + ' aguardando você', corpo, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
@@ -4168,7 +4176,7 @@
       var fora = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); });
       var hm = ltHorasMes(p), fe = tpFerias(p);
       var cabeca = '<section class="painel lt-bloco-g">' + ltQuem(p) + '<h2>' + nomeS + ' · ' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) : '') + '</h2>' + ltChip(aberto ? 'Aguardando você' : s.status === 'aprovada' ? 'Aprovada' : 'Recusada', aberto ? 'atencao' : s.status === 'aprovada' ? 'ok' : 'alerta') + (aberto ? '<div class="lt-botoes">' + ltBotao('aus-ok', p.id + ':' + d[2], 'Aprovar') + ltBotao('aus-nao', p.id + ':' + d[2], 'Recusar', 'sec mini') + '</div>' : '') + '</section>';
-      var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? fe.saldo + ' dias' : ''], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
+      var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Atenção', s.tipo === 'ferias' && s.inicio > fe.vence ? 'Começa depois do prazo para usar (' + data(fe.vence) + ')' : ''], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? ltPl(fe.saldo, 'dia', 'dias') : ''], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
       var time = ajuste || !dias.length ? '' : '<section class="painel lt-coluna">' + ltTitulo('Time no mesmo período') + (fora.length ? '<ul class="lt-ficha">' + fora.map(function (o) { var y = o.solicitacoes.filter(function (z) { return z.tipo !== 'ajuste' && z.status !== 'recusada' && z.status !== 'devolvida' && z.inicio <= s.fim && z.fim >= s.inicio; })[0]; return '<li><span>' + esc(o.nome) + '<small>' + ltDm(y.inicio) + ' a ' + ltDm(y.fim) + '</small></span>' + ltChip(TP_TIPOS[y.tipo], 'azul') + '</li>'; }).join('') + '</ul>' : ltVazio('Ninguém mais fora.')) + '</section>';
       return voltar + cabeca + '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('O pedido') + pedido + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver o mês da pessoa', 'sec mini') + '</div></section>' + time + '</div>';
     }
@@ -4176,7 +4184,7 @@
     var metas = p.metas.map(function (m) { var at = D.atingimento(m); return '<li><span>' + ltBarraItem(esc(m.objetivo) + '<small>Peso ' + m.peso + '% · previsto ' + dvValor(m.previsto, m.unidade) + '</small>', at) + '</span>' + ltChip(m.aceite === 'pendente' ? 'Aguardando aceite' : m.status === 'aprovacao' ? 'Aguardando você' : at === null ? DV_META[m.status] : at + '%', at === null ? 'atencao' : at >= 80 ? 'ok' : 'alerta') + '</li>'; }).join('') + (p.okrs || []).map(function (x) { var y = D.okrEmpresa.filter(function (z) { return z.id === x.id; })[0]; return '<li><span>OKR · ' + esc(y.objetivo) + '</span>' + ltChip(x.aceite === 'pendente' ? 'Aguardando aceite' : x.status === 'validada' ? 'Validado' : 'Em análise', 'azul') + '</li>'; }).join('');
     var h = ltHorasMes(p), f = tpFerias(p), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; });
     return voltar + '<section class="painel lt-bloco-g">' + ltQuem(p) + ltPessoaDl(p) + ltAros(p) + '<div class="lt-botoes">' + ltBotao('criar', p.id, '+ Criar') + (ltSemNota(p).length ? ltBotao('avaliar', p.id, 'Avaliar', 'sec mini') : '') + '</div></section>' + (pend.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Aguardando você <span class="lt-total">' + pend.length + '</span>') + '<ul class="lt-decs duas">' + pend.map(ltLinhaPend).join('') + '</ul></section>' : '') +
-      '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('Competências') + ltCompTabela(p) + ltPasso(p) + ltPerfilCompleto(p) + '</section><section class="painel lt-coluna">' + ltTitulo('PDI') + (pdi ? '<ul class="lt-ficha">' + pdi + '</ul>' : ltVazio('Sem ações.')) + '<h4>Metas e OKRs</h4>' + (metas ? '<ul class="lt-ficha">' + metas + '</ul>' : ltVazio('Sem metas.')) + '<h4>Tempo</h4>' + ltDl([['Extras no mês', tpHoras(h.extra)], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', f.saldo + ' dias']]) + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver a agenda', 'sec mini') + '</div></section></div>';
+      '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('Competências') + ltCompTabela(p) + ltPasso(p) + ltPerfilCompleto(p) + '</section><section class="painel lt-coluna">' + ltTitulo('PDI') + (pdi ? '<ul class="lt-ficha">' + pdi + '</ul>' : ltVazio('Sem ações.')) + '<h4>Metas e OKRs</h4>' + (metas ? '<ul class="lt-ficha">' + metas + '</ul>' : ltVazio('Sem metas.')) + '<h4>Tempo</h4>' + ltDl([['Extras no mês', tpHoras(h.extra)], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', ltPl(f.saldo, 'dia', 'dias')]]) + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver a agenda', 'sec mini') + '</div></section></div>';
   }
 
   /* ---------- tela ---------- */
@@ -4441,6 +4449,7 @@
       var q = pessoa(ltVal('lt-para')), tt = ltVal('lt-titulo'), ini = ltVal('lt-ini'), fim = ltVal('lt-fim');
       if (!tt) return ltErro('Escreva o que a pessoa vai fazer.');
       if (!ini || !fim || fim < ini) return ltErro('Informe o início e o prazo, com o prazo depois do início.');
+      if (fim < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.');
       if (q.pdi.indexOf(tt) > -1) return ltErro(ltPrimeiro(q) + ' já tem essa ação no PDI.');
       ltProporPdi(q, tt, ltVal('lt-comp'), ini, fim);
       return ltFim('Proposta enviada a ' + ltPrimeiro(q) + '.');
@@ -4547,11 +4556,81 @@
     salvar();
   }
   AJUDA_MODULOS.push({ id: 'time', nome: 'Meu time', icone: 'pessoas', texto: 'Para quem lidera: responder o time, abrir vagas, desenvolver pessoas e cuidar da jornada.' });
-  AJUDA.push({ id: 'meu-time', m: 'time', t: 'Como acompanho o meu time?', resumo: 'O menu "Meu time" mostra quem responde a você e o que fazer com cada pessoa.',
-    oque: ['Os menus do Meu time seguem os seus: Vagas, Pessoas, Desenvolvimento e Gestão do tempo.', 'A bolinha laranja mostra quanto espera a sua resposta.'],
-    passos: ['No "Resumo", veja os próximos passos, o que aguarda você e o que aguarda o time.', 'Toque em "Ver" para um resumo que ajuda a decidir, e em "Detalhar" para a tela completa.', 'Para entrevistar, escolha o dia e o horário: a pessoa confirma.', 'Em "Vagas", abra, edite e acompanhe. O que você preenche é o que o colaborador lê.', 'Em "Desenvolvimento", siga o plano de ação: prática, troca com alguém e estudo.', 'Em "Gestão do tempo", veja a semana do time, as horas extras e o custo estimado.'],
-    regras: [['Quem vê o menu', 'Quem tem pelo menos uma pessoa respondendo a si. Só o time direto aparece.'], ['O que você propõe', 'PDI, meta e OKR ficam "Aguardando aceite" até a pessoa aceitar ou recusar.'], ['Recusa', 'Quem recusa escreve o motivo. Você vê em "Aguardando o time" e pode propor outra ou arquivar.'], ['Entrevista', 'A pessoa confirma ou pede outro horário, com o motivo.'], ['Plano de ação', 'Vem das notas, do PDI, do ponto e das vagas do time.'], ['Custo de hora extra', 'Estimativa: salário dividido por 220 horas, com adicional de 50%.'], ['Aprovar um candidato', 'Encerra a vaga.'], ['O que nunca pesa', 'Gênero, idade, estado civil e filhos.']],
-    demo: [['c-time', '.pf-abas', 'Os menus do Meu time.']] });
+/* ===== líder (módulo "time") ===== */
+  // meu-time: SUBSTITUI o artigo atual e todos os a.regras.push/a.passos/a.oque dele
+  AJUDA.push({ id: 'meu-time', m: 'time', t: 'Como começo o dia no "Meu time"?', resumo: 'O Resumo junta o que espera a sua resposta, o que espera o time e os próximos passos.',
+    oque: ['"Meu time" é o menu de quem tem pessoas respondendo a si. Aparecem só essas pessoas, o seu time direto.', 'As abas são: Resumo, Vagas, Perfil, Desenvolvimento, Gestão do tempo, Organograma, Remuneração e Pendências.'],
+    passos: ['Abra "Meu time". A aba "Resumo" vem primeiro.', 'No alto, veja quantas decisões esperam por você, por assunto.', 'Em "Próximos passos com o time", toque no botão do item para resolver.', 'Em "Aguardando você", use "Ordem" e "Mostrar" para filtrar e toque em "Ver" para abrir o resumo que ajuda a decidir.', 'Aprove, devolva para correção ou recuse. Devolver e recusar pedem o motivo.', 'Em "Aguardando o time", veja o que você enviou e ainda não teve resposta.', 'Para propor algo, toque em "+ Criar": ação de PDI, meta, OKR ou vaga.'],
+    regras: [['De quem é a vez', '"Aguardando você" pede a sua resposta. "Aguardando o time" espera a pessoa.'], ['Há quanto tempo', 'Mais de 7 dias esperando aparece em destaque.'], ['Depois de responder', 'A resposta chega à pessoa e não é desfeita.'], ['Bolinhas', 'Laranja: pede a sua ação. Laranja claro: algo que vale olhar.'], ['Organograma', 'É o mesmo da empresa, com a sua posição marcada.'], ['O que nunca pesa', 'Gênero, idade, estado civil e filhos nunca entram na nota.']],
+    demo: [['c-time', '.pf-abas', 'As abas do Meu time.', '[data-id="time:resumo"]'], ['c-time', '.lt-coluna', 'O que espera a sua resposta.'], ['c-time', '[data-lt="criar"]', 'Aqui você propõe uma ação, meta, OKR ou vaga.']] });
+  AJUDA.push({ id: 'time-vagas', m: 'time', t: 'Como abro e cuido das minhas vagas?', resumo: 'Abrir, editar, congelar, encerrar e copiar as vagas em que você é quem decide.',
+    oque: ['Aqui você é o gestor da vaga: a pessoa que abriu a vaga e decide o processo. O que você preenche é o que o colaborador lê.'],
+    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com peso e nota esperada. Publique.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
+    regras: [['Peso', 'Quanto maior, mais o item influencia a nota. A janela mostra a porcentagem de cada um.'], ['Obrigatório', 'Uma descrição curta e ao menos uma competência, sem repetir.'], ['Congelar', 'Pausa o processo. Pede o motivo, que os candidatos veem. Pode ser retomada com o mesmo ID.'], ['Encerrar', 'Tira a vaga do ar e pede o motivo. Sem contratação, ainda pode ser reaberta.'], ['Comparar', 'Mostra, lado a lado, o que cada candidato atende (✓) e o que falta (!).'], ['Idioma', 'É informativo e não entra na nota.']],
+    demo: [['c-time', '.v-barra', 'Aqui ficam os filtros e o botão de abrir vaga.', '[data-id="time:vagas"]'], ['c-time', '.lt-detalhe, .v-lista', 'As suas vagas; ao escolher uma, aparecem as ações.']] });
+  AJUDA.push({ id: 'time-candidatos', m: 'time', t: 'Como conduzo candidatos, convites e calibragem?', resumo: 'Cada candidatura avança uma etapa de cada vez, da avaliação ao resultado.',
+    oque: ['As etapas são: Enviada, Avaliação, Entrevista, Calibragem e Resultado. Calibragem é a conversa entre o gestor da vaga e a liderança direta de quem se candidatou.', 'Se a pessoa é do seu próprio time, não há Calibragem.'],
+    passos: ['Na vaga, abra "Candidatos" e toque em "Iniciar avaliação". Você pode anotar o que quiser.', 'Aprove para a entrevista e escolha um dos dias e horários informados pela pessoa.', 'Depois da entrevista, avance a candidatura.', 'Na Calibragem, converse com a liderança direta e registre a conversa.', 'No Resultado, aprove e envie a proposta. A pessoa aceita ou recusa.', 'Para convidar, abra "Sugeridos" e toque em "Convidar".', 'Em "Calibragem", veja o que espera você e as candidaturas do seu time em vagas de outros gestores.'],
+    regras: [['Anotações', 'Só o gestor da vaga vê.'], ['Recusar', 'Vale em qualquer etapa. Pede o motivo, que a pessoa lê.'], ['Voltar etapa', 'Corrige um avanço errado e pede o motivo. Se havia proposta enviada, ela é cancelada.'], ['Antes da entrevista', 'A candidatura não avança antes da data marcada.'], ['Encerramento', 'A vaga só encerra com contratação quando a pessoa aceita a proposta.'], ['Não se enquadra', 'Aviso quando a nota fica abaixo do esperado, o nível está fora do alcance ou há menos de 6 meses no cargo. É um apoio: a decisão é sua.'], ['Sugeridos', 'Quem ainda não se candidatou, aceita ser sugerido e já atende o esperado.'], ['Convite para outro time', 'Você confirma que alinhou com a liderança direta, e ela é avisada.'], ['Convite ao seu time', 'Quando outro gestor convida alguém seu, registre se houve alinhamento. A pessoa convidada não vê esse registro.']],
+    demo: [['c-time', '.lt-detalhe, .v-lista', 'Abra uma vaga para ver os candidatos e os sugeridos.', '[data-id="time:vagas"]'], ['c-time', '.lt-detalhe .lt-partes, .v-lista', 'Na vaga, alterne entre a vaga, os candidatos e os sugeridos.']] });
+  AJUDA.push({ id: 'time-pessoas', m: 'time', t: 'Como vejo o perfil de cada pessoa do time?', resumo: 'Um cartão por pessoa, com desempenho, tempo no cargo e próximo passo.',
+    oque: ['A aba "Perfil" mostra quem responde a você. O perfil completo abre com "Visão geral" e "Dados".'],
+    passos: ['Abra "Meu time", "Perfil".', 'Leia "O que merece atenção".', 'Toque em "Ver" para um resumo ou em "Abrir perfil" para a tela completa.', 'No seletor "Todo o time", escolha uma pessoa só.'],
+    regras: [['Quem aparece', 'Só quem responde a você.'], ['Próximo passo', 'É o objetivo que a pessoa salvou. "Ainda não escolheu" é um convite para conversar.'], ['O que você vê', 'O que a liderança direta pode ver: veja "Quem vê os meus dados?".']],
+    demo: [['c-time', '.lt-perfil-card, .lt-pagina .pf-topo', 'Cada cartão resume uma pessoa.', '[data-id="time:pessoas"]']] });
+  AJUDA.push({ id: 'time-competencias', m: 'time', t: 'Como avalio as competências do time?', resumo: 'Compare a autoavaliação com a sua nota e veja o que mais falta.',
+    oque: ['Em "Desenvolvimento", "Competências", cada linha junta as pessoas que têm aquela competência.', 'Sem a sua nota, a vaga e a calibragem usam só a autoavaliação.'],
+    passos: ['Abra "Meu time", "Desenvolvimento", "Competências".', 'Toque em "Avaliar" e dê notas de 1 a 4 a quem está esperando.', 'Toque no nome de uma competência para abrir as pessoas.', 'Use os filtros "Aguardando você" ou "Abaixo do esperado".', 'Para agir sobre o que falta, toque em "Propor PDI ao grupo".'],
+    regras: [['Notas', '1 Distante do esperado · 2 Atende parcialmente · 3 Atende o esperado · 4 Supera o esperado.'], ['Quem altera o quê', 'Você dá a sua nota; a autoavaliação é da pessoa.'], ['No esperado', 'Nota 3 ou mais.']],
+    demo: [['c-time', '.lt-partes', 'As partes de Desenvolvimento.', '[data-id="time:dev"]'], ['c-time', '.lt-pagina table, .lt-pagina', 'Autoavaliação do time, sua avaliação e situação.', '[data-lt="sub"][data-id="comp"]']] });
+  AJUDA.push({ id: 'time-propor', m: 'time', t: 'Como proponho PDI, meta e OKR ao time?', resumo: 'Você envia, a pessoa aceita ou recusa, e você acompanha.',
+    oque: ['O que você propõe fica esperando o aceite da pessoa. PDI é o plano de ações para aprender. Meta é um resultado com número e prazo. OKR é um objetivo da empresa com resultados-chave.'],
+    passos: ['Em "PDI" ou "Metas e OKRs", toque em "+ Sugerir ação ao time" ou "+ Nova meta para o time". "+ Criar" também serve.', 'Preencha e marque para quem vai.', 'Toque em "Enviar para aceite".', 'Acompanhe em "Aguardando o time". "Lembrar" envia um aviso.', 'Para responder o que o time enviou, use "Responder" ou "Aguardando você" no Resumo.', 'Em "Metas e OKRs", "Avaliar" dá a nota da meta e "Mês a mês" mostra os lançamentos.'],
+    regras: [['Peso de meta para várias pessoas', 'Se a soma passar de 100%, as metas atuais de cada pessoa são reduzidas na mesma proporção.'], ['Recusa', 'Quem recusa escreve o motivo.'], ['Cores do atingimento', 'Até 49% vermelho · 50 a 79% amarelo · 80 a 99% azul · 100% ou mais verde.']],
+    demo: [['c-time', '.lt-partes', 'PDI e Metas e OKRs ficam em Desenvolvimento.', '[data-id="time:dev"]'],['c-time', '.lt-pdi', 'O PDI do time.', '[data-lt="sub"][data-id="pdi"]'], ['c-time', '.lt-pagina .dv-regua, .lt-pagina', 'As metas do time, com a régua de cores.', '[data-lt="sub"][data-id="metas"]']] });
+  AJUDA.push({ id: 'time-desempenho', m: 'time', t: 'Como leio o desempenho e o plano de ação do time?', resumo: 'Médias de competências, metas e PDI, e o que fazer primeiro.',
+    oque: ['"Desempenho" resume o time. "Plano de ação" transforma o que falta em passos: prática, troca com alguém e estudo.'],
+    passos: ['Abra "Meu time", "Desenvolvimento", "Desempenho".', 'Compare as pessoas em Competências, Metas e PDI e veja as metas por trimestre.', 'Abra "Plano de ação". "Para o time" são ações de grupo; "Individuais", de uma pessoa.', 'Toque no botão de cada item para resolver.'],
+    regras: [['Competências', 'Parte das competências do cargo com nota 3 ou mais.'], ['PDI', 'Andamento médio das ações, sem contar canceladas e recusadas.'], ['Metas', 'Atingimento pelo peso de cada meta.'], ['Desempenho geral', 'Média entre Competências e Metas. Exemplo: 86% e 92% dão 89%.'], ['De onde vem o plano', 'Das notas, do PDI, do ponto e das vagas do time.']],
+    demo: [['c-time', '.lt-partes', 'Desempenho e Plano de ação ficam aqui.', '[data-id="time:dev"]'], ['c-time', '.lt-pagina', 'As médias do time.', '[data-lt="sub"][data-id="desempenho"]'], ['c-time', '.lt-pagina', 'O que fazer, para o time e para cada pessoa.', '[data-lt="sub"][data-id="plano"]']] });
+  AJUDA.push({ id: 'time-reconhecimento', m: 'time', t: 'Como são indicados o mérito e a promoção?', resumo: 'Uma sugestão para levar à calibragem, pelo desempenho e pela faixa do cargo.',
+    oque: ['Mérito é aumento no mesmo cargo. Promoção é mudança de nível. Cada pessoa aparece em uma lista só: quem cumpre os critérios de promoção fica fora do mérito.', 'Os percentuais são de exemplo. Quem decide é a calibragem.'],
+    passos: ['Abra "Meu time", "Desenvolvimento", "Reconhecimento".', 'Escolha "Mérito salarial" ou "Promoção".', 'Veja o salário de hoje, o recomendado e a régua da faixa.', 'Toque em "Detalhar" para ver os critérios, a evolução salarial e as entregas do ano.'],
+    regras: [['Faixa do cargo', 'Os salários mínimo e máximo do nível.'], ['Mérito com desempenho de 90% ou mais', '8% abaixo de 95% do meio da faixa, 6% entre 95% e 105%, 4% acima.'], ['Mérito com 70% a 89%', '5%, 3,5% ou 2%, pela mesma posição na faixa.'], ['Abaixo de 70%', 'Sem indicação.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses ou mais no cargo e até 2 competências abaixo do próximo nível.'], ['Exemplo', 'R$ 11.000 no meio da faixa, com desempenho de 89%: +3,5%, R$ 11.390.'], ['Impacto por ano', 'Aumento do mês × 13,33 (13º e um terço de férias), sem encargos.']],
+    demo: [['c-time', '.lt-partes', 'Reconhecimento fica em Desenvolvimento.', '[data-id="time:dev"]'], ['c-time', '.lt-mer', 'Cada cartão mostra o valor de hoje, o recomendado e os critérios.', '[data-lt="sub"][data-id="rec"]']] });
+  AJUDA.push({ id: 'time-sucessao', m: 'time', t: 'Quem pode assumir a minha posição?', resumo: 'O time ordenado do mais ao menos preparado para o seu cargo.',
+    oque: ['Sucessão é preparar alguém para ocupar uma posição no futuro. A lista compara cada pessoa com o que o seu cargo pede.'],
+    passos: ['Abra "Meu time", "Desenvolvimento", "Sucessão".', 'Veja quantos requisitos cada pessoa atende e o "Próximo foco".', 'Toque em "Planejar" e em "Propor no PDI".'],
+    regras: [['Quem aparece', 'Quem responde a você e está a até dois níveis da sua posição, a partir do nível Sênior.'], ['Ordem', 'Do mais ao menos preparado.']],
+    demo: [['c-time', '.lt-partes', 'Sucessão fica em Desenvolvimento.', '[data-id="time:dev"]'], ['c-time', '.lt-suc', 'Cada cartão é uma pessoa e o que falta para ela.', '[data-lt="sub"][data-id="suc"]']] });
+  AJUDA.push({ id: 'time-jornada', m: 'time', t: 'Como acompanho o ponto e as horas extras do time?', resumo: 'O dia e o mês do time, os pedidos e por que houve hora extra.',
+    oque: ['Em "Gestão do tempo", "Jornada" mostra o ponto. "Horas extras" mostra quem fez, por quê e em que dia da semana.'],
+    passos: ['Abra "Meu time", "Gestão do tempo", "Jornada".', 'Em "Dia do time", passe o mouse (ou toque) na faixa de cada pessoa.', 'Veja "Mês do time" e responda "Solicitações do time".', 'Abra "Horas extras", escolha o período e siga "O que fazer".'],
+    regras: [['Custo das extras', 'Estimativa: salário ÷ 220 horas, com 50% a mais. Exemplo: R$ 8.000 e 6h50 dão cerca de R$ 373.'], ['Banco de horas', 'Soma do time desde outubro.'], ['Motivo', 'Quem fez a hora extra informa o motivo no dia do ponto. Sem informação, aparece "Não informado".'], ['Cores', 'A legenda da tela explica: trabalho, almoço, em aberto, hora extra, férias, ausência e feriado.']],
+    demo: [['c-time', '.lt-partes', 'Gestão do tempo do time.', '[data-id="time:tempo"]'], ['c-time', '.tp-semana', 'O dia do time, pessoa por pessoa.', '[data-lt="sub"][data-id="pessoa"]'], ['c-time', '.lt-pagina', 'Aqui estão as horas extras e os motivos.', '[data-lt="sub"][data-id="extras"]']] });
+  // ferias-time: SUBSTITUI o atual
+  AJUDA.push({ id: 'ferias-time', m: 'time', t: 'Como acompanho as férias e ausências do time?', resumo: 'Um calendário do time, os pedidos para decidir e o saldo de férias de cada pessoa.',
+    oque: ['Fica em "Meu time", "Gestão do tempo", "Férias e ausências". A faixa "Cobertura" mostra os dias com uma pessoa fora e, em destaque, com duas ou mais.'],
+    passos: ['Escolha Mês, Trimestre ou Ano e use as setas.', 'Passe o mouse sobre uma barra para ver o pedido; toque para abrir o histórico.', 'Em "Para você decidir", veja quem mais estará fora e toque em "Responder".', 'Em "Saldo de férias", veja quem precisa usar primeiro.'],
+    regras: [['Quem aparece', 'Só quem responde a você.'], ['Cores', 'A legenda explica: férias, outra ausência, esperando você, feriado, 1 fora, 2 ou mais fora e hoje.'], ['Dias com 2 ou mais fora', 'Dias úteis com duas pessoas ou mais fora. O limite é de exemplo.'], ['Prazo', 'Férias com prazo para usar em até seis meses aparecem em destaque.'], ['Começa depois do prazo', 'A tela avisa quando o pedido começa depois da data para usar.']],
+    demo: [['c-time', '.lt-partes', 'Gestão do tempo do time.', '[data-id="time:tempo"]'], ['c-time', '.fr-cal', 'O calendário do time e a cobertura.', '[data-lt="sub"][data-id="ferias"]']] });
+  AJUDA.push({ id: 'time-remuneracao', m: 'time', t: 'Como leio os custos e os salários do time?', resumo: 'Custo do período, salário de cada pessoa e onde ela está na faixa.',
+    oque: ['A aba "Remuneração" tem quatro partes: Visão geral, Salários, Matriz salarial e Bônus. Os valores são de exemplo e estimados.'],
+    passos: ['Abra "Meu time", "Remuneração".', 'Na "Visão geral", escolha o período e a pessoa; toque num mês para ver só ele.', 'Em "Salários", ordene, abra o holerite ou toque em "Detalhar".', 'Em "Matriz salarial", toque no círculo de uma pessoa.'],
+    regras: [['Custo total', 'Salários, horas extras, 13º (1/12 por mês), um terço de férias (1/36 por mês) e FGTS de 8%.'], ['O que fica de fora', 'Bônus, INSS patronal e outros encargos.'], ['Horas extras', 'Aparecem a partir de outubro, quando começa o ponto.'], ['Grade (G)', 'O nível do cargo na tabela de salários. Só aparecem os níveis abaixo do seu.'], ['Faixa', 'Vai do salário mínimo ao máximo do grade.']],
+    demo: [['c-time', '.tp-kpis', 'O custo do período.', '[data-id="time:fin"]'], ['c-time', '.lt-pagina', 'Onde cada pessoa está na faixa.', '[data-lt="fin-sub"][data-id="matriz"]']] });
+  AJUDA.push({ id: 'time-pendencias', m: 'time', t: 'Como cobro o que o time ainda precisa fazer?', resumo: 'Uma lista do que falta, da espera mais antiga para a mais nova, com lembrete.',
+    oque: ['"Pendências" não são decisões suas: são coisas que as pessoas do time ainda precisam fazer, como lançar o mês de uma meta ou se avaliar.'],
+    passos: ['Abra "Meu time", "Pendências".', 'Filtre em "Mostrar".', 'Toque em "Lembrar" em um item, ou marque vários e toque em "Enviar lembrete".', 'Confirme em "Enviar".'],
+    regras: [['Onde a pessoa vê', 'No Início e no sino.'], ['Ordem', 'Da espera mais antiga para a mais nova.']],
+    demo: [['c-time', '.lt-pagina .lt-bloco-g', 'A lista do que falta, com o botão de lembrar.', '[data-id="time:pend"]']] });
+  // minha-area: SUBSTITUI o atual
+  AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
+    oque: ['"Meu time" mostra só quem responde a você. "Minha área" mostra todos abaixo do seu nível na sua área, com o perfil profissional e as competências.'],
+    passos: ['Em "Perfis", veja os indicadores e os gráficos por liderança e por cargo.', 'Filtre por liderança, nome ou competência, cargo e tempo no cargo.', 'Toque em "Comparar" para ver pessoas lado a lado, ou em "Ver perfil".', 'Em "Competências", veja quantos de cada liderança atendem e toque numa linha para abrir as pessoas.'],
+    regras: [['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais.'], ['Coberta', 'Metade ou mais das pessoas avaliadas atende.'], ['Poucos atendem', 'Menos da metade atende.'], ['Depende de uma pessoa', 'Só uma pessoa atende.'], ['Ninguém atende', 'É preciso formar ou contratar.'], ['Cores do quadro', 'A legenda da tela explica: todos atendem, metade ou mais, menos da metade, ninguém.']],
+    demo: [['c-area', '.pf-abas', 'Perfis e Competências da área.', '[data-id="area:perfis"]'], ['c-area', '.lt-pagina table, main table, .pf-abas', 'Quem atende cada competência, por liderança.', '[data-id="area:comp"]']] });
+  AJUDA_MODULOS.sort(function (a, b) { return (b.id === 'time') - (a.id === 'time'); });
 
   /* ================= líder: aprovações, ausências e textos ================= */
   LT.pilha = []; LT.cartao = null; LT.filtro = { voce: '', time: '' }; LT.quemPdi = ''; LT.quemMeta = ''; LT.periodo = 'mes';
@@ -4667,7 +4746,7 @@
     else {
       var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; c += ltBloco('Ajuste pedido em ' + data(s.inicio), ltTotalDia(p, s) + ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
-      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? tpFerias(p).saldo + ' dias' : '']])); }
+      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? ltPl(tpFerias(p).saldo, 'dia', 'dias') : '']])); }
     }
     LT.cartao = ['ver', k];
     ltJanela(p, ltRotulo(x) + ' aguardando você', c, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
@@ -5018,9 +5097,6 @@
     var ma = pessoa('marina'); Object.keys(ma.motivosExtra || {}).filter(function (d) { return d.slice(0, 7) === D.HOJE.slice(0, 7); }).sort().slice(-2).forEach(function (d) { delete ma.motivosExtra[d]; ma.semMotivo = ma.semMotivo || {}; ma.semMotivo[d] = true; });
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras.push(['De quem é a vez', '"Sua vez" pede a sua resposta. "Vez da pessoa" espera o time.'], ['Etapas da vaga', 'Enviada, Avaliação, Entrevista, Calibragem e Resultado. O gestor da vaga avança e a pessoa acompanha.'], ['Congelar e encerrar', 'Pedem motivo, que os candidatos veem. Só a vaga encerrada por contratação não reabre; dá para copiar com novo ID.'], ['Convite', 'Quem convida avisa a liderança direta da pessoa.'], ['Horas extras', 'O motivo é informado por quem fez, no dia do ponto.']);
-  });
 
   /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
   ETAPA_DE.proposta = 4;
@@ -5258,7 +5334,7 @@
     if (acao === 'lote-ok') {
       var quem = [].map.call(janela.querySelectorAll('[data-quem]:checked'), function (e) { return pessoa(e.getAttribute('data-quem')); });
       if (!quem.length) return ltErro('Escolha ao menos uma pessoa.');
-      if (x[0] === 'pdi') { var t = ltVal('lt-titulo'), fim = ltVal('lt-fim'); if (!t || !fim) return ltErro('Preencha o que fazer e o prazo.'); quem.forEach(function (q) { if (q.pdi.indexOf(t) < 0) ltProporPdi(q, t, x[1], D.HOJE, fim); }); }
+      if (x[0] === 'pdi') { var t = ltVal('lt-titulo'), fim = ltVal('lt-fim'); if (!t || !fim) return ltErro('Preencha o que fazer e o prazo.'); if (fim < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.'); quem.forEach(function (q) { if (q.pdi.indexOf(t) < 0) ltProporPdi(q, t, x[1], D.HOJE, fim); }); }
       else { var o = D.okrEmpresa.filter(function (z) { return z.id === ltVal('lt-okr'); })[0]; quem.forEach(function (q) { q.okrs.push({ id: o.id, status: 'validada', aceite: 'pendente', krs: o.krs.map(function (kr) { return { nome: kr[0], previsto: kr[1], unidade: kr[2], agreg: 'ultimo', sentido: 'maior', lanc: [] }; }) }); ltRegistrar('okr', q.id, o.id); }); }
       return ltFim('Enviado para ' + ltPl(quem.length, 'pessoa', 'pessoas') + '.');
     }
@@ -5279,10 +5355,6 @@
     if (m6 && !(m6.idiomas || []).length) m6.idiomas = [['Inglês', 'Básico']];
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras = a.regras.filter(function (r) { return r[0] !== 'Aprovar um candidato' && r[0] !== 'Convite'; });
-    a.regras.push(['Uma etapa de cada vez', 'Avaliação, Entrevista, Calibragem e Resultado, nesta ordem. Recusar vale em qualquer etapa, com motivo.'], ['Aprovar', 'Só em Resultado. A vaga encerra quando a pessoa aceita a proposta.'], ['Convite', 'Para alguém de outra liderança, as duas lideranças conversam antes, e a direta é avisada.'], ['Telas do time', 'Competências, PDI, Metas, Desempenho e Gestão do tempo são as mesmas do colaborador, com as ações de liderança.'], ['Bolinhas', 'Laranja: pede a sua ação. Laranja claro: algo que vale olhar.']);
-  });
 
   /* ---------- na tela de outra pessoa, o texto fala dela; "líder" ali é quem está olhando ---------- */
   function ltAdaptar(raiz, id) {
@@ -5615,12 +5687,6 @@
     E.ltCriados.forEach(function (c, i) { c.q = D.diaMais(D.HOJE, -[2, 5, 9, 3, 12, 6][i % 6]); });
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.oque = ['Os menus do Meu time são os seus, na mesma ordem: Resumo (Início), Vagas, Perfil, Desenvolvimento, Gestão do tempo e Organograma. Pendências é só da liderança.', 'A bolinha laranja pede a sua ação; a clara chama a atenção.'];
-    a.passos = ['No "Resumo", veja as candidaturas do time e o que espera cada lado, do mais antigo ao mais novo.', 'Em "Vagas", use a busca e os filtros como nas suas vagas; "A vaga" mostra o que o colaborador lê.', 'Em "Perfil" e "Desenvolvimento", escolha a pessoa para ver a mesma tela que ela vê.', 'Em "Pendências", marque o que cobrar e envie o lembrete de uma vez.'];
-    a.regras = a.regras.filter(function (r) { return r[0] !== 'Telas do time'; });
-    a.regras.push(['Não se enquadra', 'Aviso quando a nota fica abaixo do esperado, o nível está fora do alcance ou há menos de 6 meses no cargo. Não recusa sozinho.'], ['Há quanto tempo', 'Mais de 7 dias aparece em destaque.'], ['Lembrete', 'A pessoa vê no Início e no sino.']);
-  });
 
   /* ================= líder: convite e sugeridos ================= */
   // sugeridos separados: do seu time (sem aviso) e de outros times (com aviso à liderança)
@@ -6264,7 +6330,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltDadosProf(p) {
     var g = M.degrau(p.cargo), f = ltFaixaSal(g), h = ltHorasMes(p), fe = tpFerias(p);
     var hist = D.historicoSalarial ? D.historicoSalarial(p) : [];
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Dados profissionais e remuneração') + ltDl([['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['Cargo', esc(pfCargo(p))], ['Grade', 'G' + g], ['Salário', reais(p.salario)], ['Faixa do grade', reais(f[0]) + ' a ' + reais(f[2])], ['Posição na faixa', ltPosicao(p) + '%'], ['Extras no mês', tpHoras(h.extra) + ' · ' + reais(ltCusto(p, h.extra))], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', fe.saldo + ' dias']]) + (hist.length ? '<h4>Histórico salarial</h4><div class="lt-limite baixo"><table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Cargo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (m) { return '<tr><td>' + data(m.data) + '</td><td>' + m.motivo + '</td><td>' + esc(m.cargo) + '</td><td>' + reais(m.valor) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
+    return '<section class="painel lt-bloco-g">' + ltTitulo('Dados profissionais e remuneração') + ltDl([['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['Cargo', esc(pfCargo(p))], ['Grade', 'G' + g], ['Salário', reais(p.salario)], ['Faixa do grade', reais(f[0]) + ' a ' + reais(f[2])], ['Posição na faixa', ltPosicao(p) + '%'], ['Extras no mês', tpHoras(h.extra) + ' · ' + reais(ltCusto(p, h.extra))], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', ltPl(fe.saldo, 'dia', 'dias')]]) + (hist.length ? '<h4>Histórico salarial</h4><div class="lt-limite baixo"><table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Cargo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (m) { return '<tr><td>' + data(m.data) + '</td><td>' + m.motivo + '</td><td>' + esc(m.cargo) + '</td><td>' + reais(m.valor) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
   }
   function ltDesempTodos_vagas() {
     var ds = ltRanking2(), media = function (k) { var l = ds.map(function (p) { return ltInd(p)[k]; }).filter(function (v) { return v !== null; }); return l.length ? Math.round(l.reduce(function (a, b) { return a + b; }, 0) / l.length) : null; };
@@ -6396,7 +6462,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltExtrato_base(id) {
     var p = pessoa(id), b = E.ltBonus, total = ltBonusDe(p), a = D.mediaMetas(p.metas);
     var linhas = p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso; }).map(function (m) { var at = D.atingimento(m); return '<tr><td>' + esc(m.objetivo) + '</td><td>' + m.peso + '%</td><td>' + (at === null ? 'Sem lançamento' : at + '%') + '</td></tr>'; }).join('');
-    ltJanela(p, 'Extrato do bônus · simulação', ltDl([['Salário', reais(p.salario)], ['Bônus alvo', b.alvo + ' salário(s)'], ['Atingimento das metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus simulado', reais(total)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : ltVazio('Sem metas com peso.')) + '<p class="pequeno">Abaixo de ' + b.gatilho + '% não há pagamento. Acima de ' + b.teto + '% o valor não cresce.</p>', '');
+    ltJanela(p, 'Extrato do bônus · simulação', ltDl([['Salário', reais(p.salario)], ['Bônus alvo', String(b.alvo).replace('.', ',') + (b.alvo > 1 ? ' salários' : ' salário')], ['Atingimento das metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus simulado', reais(total)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : ltVazio('Sem metas com peso.')) + '<p class="pequeno">Abaixo de ' + b.gatilho + '% não há pagamento. Acima de ' + b.teto + '% o valor não cresce.</p>', '');
   }
   function ltSimulacao() {
     var b = E.ltBonus, ds = ltDiretos(), total = ds.reduce(function (s, p) { return s + ltBonusDe(p); }, 0);
@@ -6418,7 +6484,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     if (k === 'cenario') LT.cenario = ev.target.value; else { E.ltBonus[k] = Number(ev.target.value); salvar(); }
     desenhar();
   });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Bônus simulado', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto. É simulação, não pagamento.'], ['Custo anual', 'Treze salários, um terço de férias, extras e FGTS de 8%. Não inclui INSS patronal.']); });
   /* ================= líder: remuneração e listas ================= */
   // 1. uma camada por vez: nas janelas do time o nome é texto; perfil dentro de perfil tem volta
   function verPerfil(id) {
@@ -6499,12 +6564,9 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltMeuBonus() {
     var p = eu(), b = E.ltBonus, a = D.mediaMetas(p.metas), antes = LT.cenario; LT.cenario = ''; var v = ltBonusDe(p); LT.cenario = antes;
     var linhas = p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso; }).map(function (m) { var at = D.atingimento(m); return '<tr><td>' + esc(m.objetivo) + '</td><td>' + m.peso + '%</td><td>' + (at === null ? 'Sem lançamento' : at + '%') + '</td></tr>'; }).join('');
-    return '<section class="painel lt-bloco-g lt-meu-bonus">' + ltTitulo('Meu bônus simulado', '<a class="aj-q" href="#c-ajuda-bonus" aria-label="Ajuda: bônus simulado" data-dica="Como é calculado">' + icone('ajuda') + '</a>') + ltDl([['Atingimento das minhas metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus alvo', b.alvo + ' salário(s)'], ['Bônus simulado hoje', reais(v)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '') + '<p class="lt-nota">Simulação com parâmetros de exemplo; não é valor a pagar. Abaixo de ' + b.gatilho + '% não há pagamento.</p></section>';
+    return '<section class="painel lt-bloco-g lt-meu-bonus">' + ltTitulo('Meu bônus simulado', '<a class="aj-q" href="#c-ajuda-bonus" aria-label="Ajuda: bônus simulado" data-dica="Como é calculado">' + icone('ajuda') + '</a>') + ltDl([['Atingimento das minhas metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus alvo', String(b.alvo).replace('.', ',') + (b.alvo > 1 ? ' salários' : ' salário')], ['Bônus simulado hoje', reais(v)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '') + '<p class="lt-nota">Simulação com parâmetros de exemplo; não é valor a pagar. Abaixo de ' + b.gatilho + '% não há pagamento.</p></section>';
   }
 
-  AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as suas metas renderiam, sem ser valor a pagar.',
-    oque: ['Em Desenvolvimento > Desempenho você vê o atingimento das suas metas e o bônus simulado.'], passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.'],
-    regras: [['Conta', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']], demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
   /* ================= líder: filtros e botões ================= */
   function ltBase(p) { return p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso && D.atingimento(m) !== null; }).reduce(function (s, m) { return s + m.peso; }, 0); }
   function ltAvisoBase(p) { var b = ltBase(p); return b && b < 100 ? 'calculado sobre ' + b + '% do peso: há meta sem lançamento' : ''; }
@@ -6826,7 +6888,6 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     return ltExecutar_vagas3(acao, x, p, bruto);
   }
   document.addEventListener('change', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-periodo')) { LT.periodo = ev.target.value; desenhar(); } });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Alinhamento de convite', 'Fica no histórico do processo da vaga. Só a liderança vê, e o registro pode ser corrigido.'], ['Mérito', 'Sugestão por desempenho e posição na faixa. Percentuais de exemplo; a calibração decide.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses no cargo e até dois requisitos faltando.']); });
 
   /* ================= líder: abas e navegação ================= */
   // 1. nada que deixe a líder deduzir o próprio nível; concordância certa
@@ -7387,7 +7448,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
       var menos = ds.map(function (p) { var n = 0, min = 0; Object.keys(p.pontos).forEach(function (d) { if (d.slice(0, 7) !== D.HOJE.slice(0, 7)) return; var x = tpDia(p, d); if (!x.aberto && x.saldo < 0) { n++; min -= x.saldo; } }); return { p: p, n: n, min: min }; }).filter(function (x) { return x.n; }).sort(function (a, b) { return b.min - a.min; })[0];
       var ex = ds.map(function (p) { return { p: p, v: ltHorasMes(p).extra }; }).sort(function (a, b) { return b.v - a.v; })[0];
       var ped = []; ds.forEach(function (p) { p.solicitacoes.forEach(function (s, i) { if (s.status === 'lider') ped.push({ p: p, s: s, i: i }); }); }); ped.sort(function (a, b) { return a.s.inicio < b.s.inicio ? -1 : 1; });
-      if (ped.length) l.push(ltItemL('al', ltPl(ped.length, 'pedido espera você', 'pedidos esperam você'), 'O mais próximo é de ' + nome(ped[0].p) + ', para ' + data(ped[0].s.inicio) + '.', ltBotao('ver', 'aus:' + ped[0].p.id + ':' + ped[0].i, 'Responder', 'sec mini')));
+      if (ped.length) l.push(ltItemL('al', ltPl(ped.length, 'pedido espera você', 'pedidos esperam você'), (ped[0].s.inicio < D.HOJE ? 'O mais antigo é de ' : 'O mais próximo é de ') + nome(ped[0].p) + ', para ' + data(ped[0].s.inicio) + '.', ltBotao('ver', 'aus:' + ped[0].p.id + ':' + ped[0].i, 'Responder', 'sec mini')));
       if (ex && ex.v > 240) l.push(ltItemL('at', nome(ex.p) + ' fez ' + tpHoras(ex.v) + ' extras no mês', 'Vale conversar sobre prioridades antes que vire rotina.', ltBotao('ir-pessoa', ex.p.id, 'Ver o mês', 'sec mini')));
       if (menos) l.push(ltItemL('at', nome(menos.p) + ' teve ' + ltPl(menos.n, 'dia', 'dias') + ' com horas a menos', tpHoras(menos.min) + ' no mês. Confira se falta um ajuste de ponto.', ltBotao('ir-pessoa', menos.p.id, 'Ver os dias', 'sec mini')));
     }
@@ -8300,11 +8361,6 @@ function telaTime() { if (location.hash === '#c-area') return telaArea(); LT.vis
   }
 
   /* ---------- ajuda de "Minha área" ---------- */
-  AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
-    oque: ['"Meu time" mostra só quem responde a você, com o perfil completo.', '"Minha área" mostra todos abaixo do seu nível, só com o perfil profissional e as competências.'],
-    passos: ['Em "Perfis", use os gráficos ou os filtros: líder, cargo, competência e tempo no cargo, juntos.', 'Marque "Comparar" em até três pessoas para ver lado a lado.', 'Em "Competências", veja quantos de cada liderança atendem; toque numa célula para ver as pessoas.', 'Abaixo, veja o que a área cobre, o que depende de uma pessoa e o que falta.'],
-    regras: [['Quem aparece', 'Pessoas da sua área em nível abaixo do seu.'], ['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais. O critério é de exemplo.']],
-    demo: [['c-area', '.pf-abas', 'Perfis e competências da área.']] });
   /* ---------- "Minha área" com as mesmas peças do "Meu time" ---------- */
   function ltTopoArea() {
     return '<section class="painel pf-topo lt-topo-time"><div class="pf-faixa ' + oNivel(eu())[0] + '"></div><div class="pf-ident"><span class="avatar grande">' + icone('pessoas') + '</span><div class="pf-nome"><h2>Toda a área</h2><p class="pequeno">' + ltPl(ltDaArea().length, 'pessoa', 'pessoas') + '</p><p class="pequeno">Abaixo do seu nível na sua área</p></div></div></section>';
@@ -8441,9 +8497,6 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   new MutationObserver(function () {
     var v = janela.querySelector('.lt-volta-j'); if (v && [].some.call(janela.querySelectorAll('button'), function (x) { return x !== v && x.textContent.trim() === 'Voltar'; })) v.remove();
   }).observe(janela, { childList: true, subtree: true });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.regras.push(['Vagas do time', 'Abra uma vaga, compare candidatos, inicie a avaliação, convide quem foi sugerido.'], ['Competências', 'Em "Avaliar", dê a sua nota. O alerta do bloco some quando todas as competências dele têm nota.'], ['Devolver', 'Um pedido volta para a pessoa ajustar, com o motivo.'], ['Remuneração', 'Salários, matriz salarial e bônus do time direto, com mérito e promoção sugeridos. Valores de exemplo.'], ['Sucessão', 'Quem pode assumir cada posição e o que falta.'], ['Reconhecimento', 'Registre o que a pessoa fez bem.'], ['Banco de horas', 'Saldo e horas extras de quem responde a você.']);
-  });
   /* ---------- Pendências: as 12 primeiras; o resto a um clique ---------- */
   var LT_PEND_N = 12;
   function ltPendAosPoucos() {
@@ -8631,7 +8684,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     return '<svg class="clima" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   }
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
-  AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
+  AJUDA.push({ id: 'recados', m: 'comeco', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Para parar e ler, use o botão de pausa na frente da barra; toque de novo para continuar. A pausa vale até você sair ou recarregar.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
@@ -8648,6 +8701,35 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   var MURAL_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
   var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   function muralRelogio() { return window.muralEstado || (window.muralEstado = { parado: false, desde: Date.now(), ponto: 0 }); }
+  /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
+  AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
+    oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
+    passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador" ou "Líder", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],
+    regras: [['Administrador', 'Aparece como "Em breve".'], ['Recomeçar do zero', 'Na mesma janela, "Reiniciar demonstração" apaga o que você alterou.']],
+    demo: [['c-inicio', '.topo [data-acao="trocar"]', 'Este é o botão de trocar perfil.']] });
+  AJUDA.push({ id: 'excluir', m: 'comeco', t: 'Como excluo algo sem apagar por engano?', resumo: 'Todo "Excluir" pede um segundo toque no mesmo botão.',
+    oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],
+    passos: ['Toque em "Excluir" (ou "Excluir ação").', 'O botão passa a mostrar "Confirmar exclusão".', 'Toque de novo para apagar.', 'Se desistir, não toque: em 4 segundos o botão volta ao normal.'],
+    regras: [['Onde vale', 'Lançamentos, metas, OKRs, ações do PDI, experiência, formação, idiomas e os itens do perfil.'], ['Ação em andamento no PDI', 'Não é apagada: é cancelada, com justificativa.']],
+    demo: [['c-dev', '.dv-item, .dv-topo', 'Nos cartões que podem ser apagados, o "Excluir" pede confirmação.', '[data-id="dev:pdi"]']] });
+  AJUDA.push({ id: 'datas-valores', m: 'comeco', t: 'Por que a plataforma recusou uma data ou um número?', resumo: 'Algumas datas e valores não são aceitos. A mensagem na janela diz o motivo.',
+    oque: ['A plataforma confere o que você digita antes de gravar. Se algo não puder ser aceito, a janela continua aberta e mostra o aviso.'],
+    passos: ['Leia a mensagem que aparece na janela.', 'Corrija o campo indicado.', 'Salve ou envie de novo.'],
+    regras: [['Ordem das datas', 'O fim não pode ser antes do início.'], ['Prazo do PDI', 'Na sua ação ou em um reenvio, o prazo não pode ser uma data que já passou.'], ['Lançamento de meta', 'Só até o mês atual, um por mês, com valor de zero para cima.'], ['Meta', 'O previsto não pode ser negativo, o peso é maior que zero e a soma dos pesos não passa de 100%.'], ['Experiência', 'O início não pode ser depois de hoje.'], ['Ausências (menos férias)', 'Só podem ser registradas a partir de 30 dias atrás.'], ['Mesmo período', 'Não dá para ter dois pedidos de ausência nas mesmas datas.'], ['Ponto', 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras.']],
+    demo: [['c-tempo', '[data-acao="tp-nova"]', 'Ao enviar um pedido, as datas são conferidas aqui.']] });
+  AJUDA.push({ id: 'da-lideranca', m: 'comeco', t: 'O que chega da minha liderança e como respondo?', resumo: 'Propostas para aceitar, lembretes e pedidos devolvidos aparecem no Início e no sino.',
+    oque: ['A sua liderança pode propor uma ação de PDI, uma meta ou um OKR, marcar uma entrevista, mandar um lembrete ou devolver um pedido seu para correção.', 'O quadro só aparece quando há algo esperando você.'],
+    passos: ['No Início, veja "Da sua liderança, aguardando você".', 'Toque em "Aceitar" ou em "Recusar". Na entrevista, "Confirmar horário" ou "Pedir outro".', 'Em "Lembretes da sua liderança", toque em "Resolver" para ir direto à tela.', 'Em "Devolvidos para você corrigir", toque em "Corrigir", conte o que mudou e toque em "Reenviar para aprovação".'],
+    regras: [['Recusar', 'Pede um motivo, que quem propôs lê.'], ['Proposta para uma vaga', 'Se você aceitar, a vaga é encerrada com a sua contratação. Se recusar, a vaga segue aberta.'], ['Horários para entrevista', 'Você informa os dias e horários que pode. Quem lidera a vaga só marca dentro deles.'], ['Histórico', '"Histórico" mostra quem fez o quê e quando.']],
+    demo: [['c-inicio', '.lt-prop, .vv-jornada', 'O que a liderança envia aparece aqui no alto do Início.'], ['c-inicio', '.topo [data-acao="avisos"]', 'O sino também avisa.']] });
+
+  /* ===== recados: JÁ EXISTE (13-explicacoes.js). Só trocar m: 'inicio' por m: 'comeco' ===== */
+  // bonus: SUBSTITUI o atual (m: 'dev')
+  AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as metas renderiam, sem ser valor a pagar.',
+    oque: ['Você vê o seu em Desenvolvimento > Desempenho. Quem lidera vê o do time em Meu time > Remuneração > Bônus.'],
+    passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.', 'Se você lidera, em Remuneração > Bônus escolha o cenário, o bônus alvo, o mínimo e o teto, e toque em "Ver extrato".'],
+    regras: [['Conta', 'Salário × bônus alvo (em salários) × atingimento das metas.'], ['Mínimo', 'Abaixo dele não há pagamento. Começa em 80%.'], ['Teto', 'Acima dele o valor não cresce. Começa em 120%.'], ['Exemplo', 'R$ 11.000 × 1 salário × 92% = R$ 10.120.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']],
+    demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
   function htmlMural(classe) {
     var lista = D.base.recados || [], n = lista.length; if (!n) return '';
     var m = muralRelogio(), ciclo = n * 6, passou = (m.parado ? m.ponto : (Date.now() - m.desde) / 1000) % ciclo;
@@ -8752,10 +8834,6 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (a === 'per') FR.per = v; else FR.ini = frMes(FR.ini, Number(v) * (FR.per === 'mes' ? 1 : FR.per === 'tri' ? 3 : 12));
     var t = app.querySelector('.fr-tela'); if (t) t.outerHTML = frTela();
   });
-  AJUDA.push({ id: 'ferias-time', m: 'time', t: 'Como acompanho as férias e ausências do time?', resumo: 'Um calendário do time, os pedidos para decidir e o saldo de férias de cada pessoa.',
-    oque: ['Em "Meu time", "Gestão do tempo", "Férias e ausências".', 'A faixa "Cobertura" mostra os dias com uma pessoa fora e, em destaque, com duas ou mais.'],
-    passos: ['Escolha mês, trimestre ou ano e use as setas.', 'Passe o mouse sobre uma barra para ver o pedido; toque para abrir o histórico.', 'Em "Para você decidir", veja quem mais estará fora antes de responder.', 'Em "Saldo de férias", veja quem precisa usar primeiro.'],
-    regras: [['Quem aparece', 'Só quem responde a você.'], ['Cobertura', 'Duas ou mais pessoas fora no mesmo dia útil é destacado. O limite é de exemplo.'], ['Prazo', 'Férias com prazo em até seis meses aparecem em destaque.']], demo: [['c-time', '.lt-partes', 'Em Gestão do tempo ficam a jornada, as horas extras e as férias.', '[data-id="time:tempo"]'], ['c-time', '.fr-cal', 'Aqui está o calendário do time, com quem está fora e a cobertura.', '[data-lt="sub"][data-id="ferias"]']] });
   /* ================= líder: "Minha área" =================
      Indicadores, gráficos que filtram, filtros combináveis, cartões por liderança, comparação e matriz líder × competência.
      Governança: de quem não é do time direto aparecem perfil profissional e "atende" ou "ainda não"; nunca nota. */

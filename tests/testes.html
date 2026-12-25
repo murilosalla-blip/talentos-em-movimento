@@ -6,6 +6,11 @@
 <pre id="saida">não executado</pre>
 <script src="../src/js/dados.js"></script>
 <script src="../src/js/matching.js"></script>
+<script>window.Perfil = { ativo: 'nenhum' }; window.QUEBRADOS = 0; window.onerror = function () { window.QUEBRADOS++; };</script>
+<!-- os dois pacotes precisam ao menos ser lidos pelo navegador: um erro de escrita deixa a tela em branco -->
+<script src="../src/js/colaborador.js"></script>
+<script src="../src/js/lider.js"></script>
+<script>window.onerror = null;</script>
 <script>
 (function () {
   var D = window.Dados, M = window.Matching, linhas = [], falhas = 0;
@@ -195,6 +200,7 @@
     falhas++; linhas.push('FALHA erro de execução: ' + erro.message);
   }
 
+  if (window.QUEBRADOS) { falhas += window.QUEBRADOS; linhas.push('FALHA pacote do perfil com erro de escrita'); } else linhas.push('OK    os pacotes dos dois perfis são lidos sem erro');
   document.getElementById('saida').textContent = linhas.join('\n') + '\n\nFALHAS: ' + falhas;
 })();
 </script>

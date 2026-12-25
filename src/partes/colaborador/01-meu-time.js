@@ -488,10 +488,4 @@
     if (conv) { E.convites.push({ pessoa: conv.p, vaga: conv.v }); ltRegistrar('convite', conv.p, conv.v); E.ltCriados[0].q = '2026-12-19'; }
     salvar();
   }
-  AJUDA_MODULOS.push({ id: 'time', nome: 'Meu time', icone: 'pessoas', texto: 'Para quem lidera: responder o time, abrir vagas, desenvolver pessoas e cuidar da jornada.' });
-  AJUDA.push({ id: 'meu-time', m: 'time', t: 'Como acompanho o meu time?', resumo: 'O menu "Meu time" mostra quem responde a você e o que fazer com cada pessoa.',
-    oque: ['Os menus do Meu time seguem os seus: Vagas, Pessoas, Desenvolvimento e Gestão do tempo.', 'A bolinha laranja mostra quanto espera a sua resposta.'],
-    passos: ['No "Resumo", veja os próximos passos, o que aguarda você e o que aguarda o time.', 'Toque em "Ver" para um resumo que ajuda a decidir, e em "Detalhar" para a tela completa.', 'Para entrevistar, escolha o dia e o horário: a pessoa confirma.', 'Em "Vagas", abra, edite e acompanhe. O que você preenche é o que o colaborador lê.', 'Em "Desenvolvimento", siga o plano de ação: prática, troca com alguém e estudo.', 'Em "Gestão do tempo", veja a semana do time, as horas extras e o custo estimado.'],
-    regras: [['Quem vê o menu', 'Quem tem pelo menos uma pessoa respondendo a si. Só o time direto aparece.'], ['O que você propõe', 'PDI, meta e OKR ficam "Aguardando aceite" até a pessoa aceitar ou recusar.'], ['Recusa', 'Quem recusa escreve o motivo. Você vê em "Aguardando o time" e pode propor outra ou arquivar.'], ['Entrevista', 'A pessoa confirma ou pede outro horário, com o motivo.'], ['Plano de ação', 'Vem das notas, do PDI, do ponto e das vagas do time.'], ['Custo de hora extra', 'Estimativa: salário dividido por 220 horas, com adicional de 50%.'], ['Aprovar um candidato', 'Encerra a vaga.'], ['O que nunca pesa', 'Gênero, idade, estado civil e filhos.']],
-    demo: [['c-time', '.pf-abas', 'Os menus do Meu time.']] });
 

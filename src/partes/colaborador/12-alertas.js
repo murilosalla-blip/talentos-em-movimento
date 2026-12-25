@@ -82,7 +82,6 @@
     return esc(ltPl(n, 'item espera você aqui', 'itens esperam você aqui') + ':\n' + l.map(function (x) { return /^Toque/.test(x) ? x : '• ' + x; }).join('\n'));
   }
 
-  AJUDA.forEach(function (a) { if (a.m === 'time') delete a.demo; });
 
   var ltVigiaAlertas = new MutationObserver(function () { ltAlertas(); });
   function ltAlertas() {

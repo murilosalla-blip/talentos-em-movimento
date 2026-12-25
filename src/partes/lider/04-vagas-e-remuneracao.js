@@ -209,7 +209,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltDadosProf(p) {
     var g = M.degrau(p.cargo), f = ltFaixaSal(g), h = ltHorasMes(p), fe = tpFerias(p);
     var hist = D.historicoSalarial ? D.historicoSalarial(p) : [];
-    return '<section class="painel lt-bloco-g">' + ltTitulo('Dados profissionais e remuneração') + ltDl([['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['Cargo', esc(pfCargo(p))], ['Grade', 'G' + g], ['Salário', reais(p.salario)], ['Faixa do grade', reais(f[0]) + ' a ' + reais(f[2])], ['Posição na faixa', ltPosicao(p) + '%'], ['Extras no mês', tpHoras(h.extra) + ' · ' + reais(ltCusto(p, h.extra))], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', fe.saldo + ' dias']]) + (hist.length ? '<h4>Histórico salarial</h4><div class="lt-limite baixo"><table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Cargo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (m) { return '<tr><td>' + data(m.data) + '</td><td>' + m.motivo + '</td><td>' + esc(m.cargo) + '</td><td>' + reais(m.valor) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
+    return '<section class="painel lt-bloco-g">' + ltTitulo('Dados profissionais e remuneração') + ltDl([['Admissão', data(p.admissao)], ['Tempo de empresa', tempoDeCasa(p)], ['Cargo', esc(pfCargo(p))], ['Grade', 'G' + g], ['Salário', reais(p.salario)], ['Faixa do grade', reais(f[0]) + ' a ' + reais(f[2])], ['Posição na faixa', ltPosicao(p) + '%'], ['Extras no mês', tpHoras(h.extra) + ' · ' + reais(ltCusto(p, h.extra))], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)], ['Férias disponíveis', ltPl(fe.saldo, 'dia', 'dias')]]) + (hist.length ? '<h4>Histórico salarial</h4><div class="lt-limite baixo"><table class="lt-tabela"><thead><tr><th>Data</th><th>Motivo</th><th>Cargo</th><th>Salário</th></tr></thead><tbody>' + hist.map(function (m) { return '<tr><td>' + data(m.data) + '</td><td>' + m.motivo + '</td><td>' + esc(m.cargo) + '</td><td>' + reais(m.valor) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '') + '</section>';
   }
   function ltDesempTodos_vagas() {
     var ds = ltRanking2(), media = function (k) { var l = ds.map(function (p) { return ltInd(p)[k]; }).filter(function (v) { return v !== null; }); return l.length ? Math.round(l.reduce(function (a, b) { return a + b; }, 0) / l.length) : null; };
@@ -341,7 +341,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltExtrato_base(id) {
     var p = pessoa(id), b = E.ltBonus, total = ltBonusDe(p), a = D.mediaMetas(p.metas);
     var linhas = p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso; }).map(function (m) { var at = D.atingimento(m); return '<tr><td>' + esc(m.objetivo) + '</td><td>' + m.peso + '%</td><td>' + (at === null ? 'Sem lançamento' : at + '%') + '</td></tr>'; }).join('');
-    ltJanela(p, 'Extrato do bônus · simulação', ltDl([['Salário', reais(p.salario)], ['Bônus alvo', b.alvo + ' salário(s)'], ['Atingimento das metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus simulado', reais(total)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : ltVazio('Sem metas com peso.')) + '<p class="pequeno">Abaixo de ' + b.gatilho + '% não há pagamento. Acima de ' + b.teto + '% o valor não cresce.</p>', '');
+    ltJanela(p, 'Extrato do bônus · simulação', ltDl([['Salário', reais(p.salario)], ['Bônus alvo', String(b.alvo).replace('.', ',') + (b.alvo > 1 ? ' salários' : ' salário')], ['Atingimento das metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus simulado', reais(total)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : ltVazio('Sem metas com peso.')) + '<p class="pequeno">Abaixo de ' + b.gatilho + '% não há pagamento. Acima de ' + b.teto + '% o valor não cresce.</p>', '');
   }
   function ltSimulacao() {
     var b = E.ltBonus, ds = ltDiretos(), total = ds.reduce(function (s, p) { return s + ltBonusDe(p); }, 0);
@@ -363,7 +363,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     if (k === 'cenario') LT.cenario = ev.target.value; else { E.ltBonus[k] = Number(ev.target.value); salvar(); }
     desenhar();
   });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Bônus simulado', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto. É simulação, não pagamento.'], ['Custo anual', 'Treze salários, um terço de férias, extras e FGTS de 8%. Não inclui INSS patronal.']); });
   /* ================= líder: remuneração e listas ================= */
   // 1. uma camada por vez: nas janelas do time o nome é texto; perfil dentro de perfil tem volta
   function verPerfil(id) {
@@ -444,12 +443,9 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltMeuBonus() {
     var p = eu(), b = E.ltBonus, a = D.mediaMetas(p.metas), antes = LT.cenario; LT.cenario = ''; var v = ltBonusDe(p); LT.cenario = antes;
     var linhas = p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso; }).map(function (m) { var at = D.atingimento(m); return '<tr><td>' + esc(m.objetivo) + '</td><td>' + m.peso + '%</td><td>' + (at === null ? 'Sem lançamento' : at + '%') + '</td></tr>'; }).join('');
-    return '<section class="painel lt-bloco-g lt-meu-bonus">' + ltTitulo('Meu bônus simulado', '<a class="aj-q" href="#c-ajuda-bonus" aria-label="Ajuda: bônus simulado" data-dica="Como é calculado">' + icone('ajuda') + '</a>') + ltDl([['Atingimento das minhas metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus alvo', b.alvo + ' salário(s)'], ['Bônus simulado hoje', reais(v)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '') + '<p class="lt-nota">Simulação com parâmetros de exemplo; não é valor a pagar. Abaixo de ' + b.gatilho + '% não há pagamento.</p></section>';
+    return '<section class="painel lt-bloco-g lt-meu-bonus">' + ltTitulo('Meu bônus simulado', '<a class="aj-q" href="#c-ajuda-bonus" aria-label="Ajuda: bônus simulado" data-dica="Como é calculado">' + icone('ajuda') + '</a>') + ltDl([['Atingimento das minhas metas', a === null ? 'Sem lançamento' : a + '%'], ['Bônus alvo', String(b.alvo).replace('.', ',') + (b.alvo > 1 ? ' salários' : ' salário')], ['Bônus simulado hoje', reais(v)]]) + (linhas ? '<table class="lt-tabela"><thead><tr><th>Meta</th><th>Peso</th><th>Atingimento</th></tr></thead><tbody>' + linhas + '</tbody></table>' : '') + '<p class="lt-nota">Simulação com parâmetros de exemplo; não é valor a pagar. Abaixo de ' + b.gatilho + '% não há pagamento.</p></section>';
   }
 
-  AJUDA.push({ id: 'bonus', m: 'dev', t: 'O que é o bônus simulado?', resumo: 'Uma prévia de quanto as suas metas renderiam, sem ser valor a pagar.',
-    oque: ['Em Desenvolvimento > Desempenho você vê o atingimento das suas metas e o bônus simulado.'], passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.'],
-    regras: [['Conta', 'Salário × bônus alvo × atingimento das metas, entre o mínimo e o teto.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']], demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
   /* ================= líder: filtros e botões ================= */
   function ltBase(p) { return p.metas.filter(function (m) { return m.status !== 'recusada' && m.peso && D.atingimento(m) !== null; }).reduce(function (s, m) { return s + m.peso; }, 0); }
   function ltAvisoBase(p) { var b = ltBase(p); return b && b < 100 ? 'calculado sobre ' + b + '% do peso: há meta sem lançamento' : ''; }
@@ -771,7 +767,6 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
     return ltExecutar_vagas3(acao, x, p, bruto);
   }
   document.addEventListener('change', function (ev) { if (ev.target.hasAttribute && ev.target.hasAttribute('data-periodo')) { LT.periodo = ev.target.value; desenhar(); } });
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) { a.regras.push(['Alinhamento de convite', 'Fica no histórico do processo da vaga. Só a liderança vê, e o registro pode ser corrigido.'], ['Mérito', 'Sugestão por desempenho e posição na faixa. Percentuais de exemplo; a calibração decide.'], ['Promoção', 'Desempenho de 90% ou mais, 12 meses no cargo e até dois requisitos faltando.']); });
 
   /* ================= líder: abas e navegação ================= */
   // 1. nada que deixe a líder deduzir o próprio nível; concordância certa

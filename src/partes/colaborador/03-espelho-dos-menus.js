@@ -99,12 +99,6 @@
     E.ltCriados.forEach(function (c, i) { c.q = D.diaMais(D.HOJE, -[2, 5, 9, 3, 12, 6][i % 6]); });
     salvar();
   }
-  AJUDA.filter(function (a) { return a.id === 'meu-time'; }).forEach(function (a) {
-    a.oque = ['Os menus do Meu time são os seus, na mesma ordem: Resumo (Início), Vagas, Perfil, Desenvolvimento, Gestão do tempo e Organograma. Pendências é só da liderança.', 'A bolinha laranja pede a sua ação; a clara chama a atenção.'];
-    a.passos = ['No "Resumo", veja as candidaturas do time e o que espera cada lado, do mais antigo ao mais novo.', 'Em "Vagas", use a busca e os filtros como nas suas vagas; "A vaga" mostra o que o colaborador lê.', 'Em "Perfil" e "Desenvolvimento", escolha a pessoa para ver a mesma tela que ela vê.', 'Em "Pendências", marque o que cobrar e envie o lembrete de uma vez.'];
-    a.regras = a.regras.filter(function (r) { return r[0] !== 'Telas do time'; });
-    a.regras.push(['Não se enquadra', 'Aviso quando a nota fica abaixo do esperado, o nível está fora do alcance ou há menos de 6 meses no cargo. Não recusa sozinho.'], ['Há quanto tempo', 'Mais de 7 dias aparece em destaque.'], ['Lembrete', 'A pessoa vê no Início e no sino.']);
-  });
 
   /* ================= líder: convite e sugeridos ================= */
   // sugeridos separados: do seu time (sem aviso) e de outros times (com aviso à liderança)
