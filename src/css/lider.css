@@ -2557,13 +2557,6 @@ html body main .lt-ferramentas .seg, html body main .lt-ferramentas > .seg:not(:
 
 
 html body main .lt-pagina .lt-ferramentas.lt-como:not(.lt-dia-pessoa):not(.lt-grupo-p) { flex-direction:row !important; align-items:center; }
-@media (min-width:1100px) {
-  html body main .lt-vtela .v-barra { display:flex !important; flex-wrap:wrap; align-items:flex-end; gap:8px; }
-  html body main .lt-vtela .v-barra .v-linha { display:contents !important; }
-  html body main .lt-vtela .v-barra input { flex:1 1 170px; width:auto; min-width:0; height:40px; margin:0; }
-  html body main .lt-vtela .v-barra .lt-f { flex:0 0 132px; margin:0; } html body main .lt-vtela .v-barra .lt-f select { width:100%; min-width:0; }
-  html body main .lt-vtela .v-barra button.mini { top:0; margin:0; } html body main .lt-vtela .v-barra a.aj-q { align-self:center; }
-}
 html body main .lt-pend-ferr { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; } html body main .lt-pend-ferr > * { margin:0 !important; width:auto !important; }@media (min-width:1100px) { html body main .lt-pagina .lt-vtela section.painel.v-barra.v-barra { flex-direction:row !important; flex-wrap:wrap !important; align-items:flex-end !important; gap:8px !important; } html body main .lt-pagina .lt-vtela .v-barra > * { flex-grow:0; } html body main .lt-pagina .lt-vtela .v-barra .v-linha > input { flex:1 1 170px !important; height:40px !important; align-self:flex-end; } }
 
 html body main .lt-a-direita { margin-left:auto !important; }
@@ -2843,15 +2836,7 @@ html body main button.fr-barra.pendente { background-image:repeating-linear-grad
 @media (max-width:620px) { .fr-lin { grid-template-columns:84px minmax(0,1fr); gap:8px; } .fr-grade { min-width:0; } .fr-quem .avatar { display:none; } .fr-saldos .fr-quem .avatar { display:flex; } }
 
 /* ---------- líder: Minha área ---------- */
-.mk-duas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--esp,16px); align-items:start; }
-.mk-graf ul { margin:0; padding:0; }
-html body main .mk-graf li > button { display:grid; grid-template-columns:minmax(0,150px) minmax(0,1fr) 28px; gap:12px; align-items:center; width:100%; min-height:36px; padding:6px 12px !important; background:transparent; border:1px solid transparent; border-radius:10px; color:var(--texto); font-weight:400; text-align:left; }
-html body main .mk-graf li > button:hover { background:#F4F8FD; }
-html body main .mk-graf li > button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); }
-.mk-graf i { height:10px; background:#F1F2F5; border-radius:99px; overflow:hidden; } .mk-graf s { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#FF5A36,#FF9A62); animation:mk-cresce .6s ease; }
-.mk-graf b { text-align:right; }
 @keyframes mk-cresce { from { width:0; } }
-.mk-filtros .lt-barra { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin:0; }
 .mk-ativos { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:14px 0 0; }
 .mk-grupo { font-size:16px; margin:20px 0 8px; }
 .mk-grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:var(--esp,16px); }
@@ -2871,7 +2856,6 @@ html body main .mk-matriz td > button.t, .mk-legenda .t::before { background:#1E
 html body main .mk-matriz td > button.p, .mk-legenda .p::before { background:#FBE3A6; color:#6B4A00; } html body main .mk-matriz td > button.z, .mk-legenda .z::before { background:#F8C9BC; color:#8A2410; }
 .mk-legenda { list-style:none; display:flex; flex-wrap:wrap; gap:14px; margin:12px 0 0; padding:0; font-size:12px; color:var(--texto2); } .mk-legenda li::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; }
 .mk-cmp { width:100%; border-collapse:collapse; } .mk-cmp th, .mk-cmp td { padding:8px; border-bottom:1px solid var(--borda); text-align:center; font-size:13px; } .mk-cmp tbody th { text-align:left; } .mk-cmp thead th span { display:block; margin-top:4px; }
-@media (max-width:900px) { .mk-duas { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:620px) { html body main .mk-graf li > button { grid-template-columns:minmax(0,110px) minmax(0,1fr) 24px; } .mk-grade { grid-template-columns:minmax(0,1fr); } .mk-filtros .lt-barra > label { flex:1 1 100%; } }
 @media (prefers-reduced-motion:reduce) { .mk-graf s { animation:none; } .mk-card { transition:none; } }
 html body main .mk-card footer button, html body main .mk-ativos button { min-height:32px; }
@@ -2918,20 +2902,6 @@ html body main .lt-faixas-r .lt-faixa-barra button { width:28px !important; heig
 }
 
 /* ---------- Minha área: filtros distribuídos ---------- */
-.mk-quem { display:grid; grid-template-columns:90px minmax(0,1fr); gap:12px; align-items:start; margin-bottom:14px; }
-.mk-quem > span { font-size:12px; font-weight:700; color:var(--texto2); padding-top:10px; }
-.mk-quem > div { display:flex; flex-wrap:wrap; gap:8px; }
-html body main .mk-quem button { display:flex; align-items:center; gap:8px; min-height:38px; padding:4px 14px 4px 6px; border-radius:99px; border:1px solid var(--borda); background:#fff; color:var(--texto); font-weight:400; }
-html body main .mk-quem button > b:first-child { padding-left:8px; }
-html body main .mk-quem button .avatar { width:28px; height:28px; font-size:11px; }
-html body main .mk-quem button b { font-size:13px; font-weight:600; }
-html body main .mk-quem button:hover { background:#F4F8FD; }
-html body main .mk-quem button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); box-shadow:inset 0 0 0 1px var(--acao); }
-.mk-campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; align-items:end; }
-.mk-campos .lt-f { display:flex; flex-direction:column; gap:4px; min-width:0; margin:0; }
-html body main .mk-campos .lt-f select, html body main .mk-campos .lt-f input { width:100%; height:40px; min-width:0; margin:0; }
-html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); padding-top:12px; }
-@media (max-width:620px) { .mk-quem { grid-template-columns:minmax(0,1fr); gap:6px; } .mk-quem > span { padding-top:0; } .mk-campos { grid-template-columns:minmax(0,1fr); } }
 
 /* ---------- ícone animado do tempo ---------- */
 .data-hoje > span { display:flex; align-items:center; justify-content:center; gap:5px; }
@@ -3028,19 +2998,6 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 @media (max-width:900px) { html body .mural .mural-pausa { width:44px; height:44px; left:-6px; bottom:-14px; } .mural li::after { left:40px; } }
 .tp-aviso { margin:8px 0 0; padding:8px 12px; border-radius:8px; background:#FFF3D9; color:#6B4200; font-size:13px; }
 .vv-marcos button { padding-left:8px; padding-right:8px; } .mk-rola button { margin:1px; }
-/* Minha área, Perfis: encontrar pessoas ao lado dos gráficos */
-.mk-partes { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--esp,16px); margin-bottom:var(--esp,16px); }
-.mk-partes > section, .mk-partes .mk-graf { margin:0; }
-.mk-partes .mk-duas { grid-template-columns:minmax(0,1fr); gap:var(--esp,16px); align-content:start; }
-@media (min-width:1100px) { .mk-partes { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } .mk-partes .mk-quem { grid-template-columns:minmax(0,1fr); gap:6px; } .mk-partes .mk-quem > span { padding-top:0; } }
-@media (min-width:1100px) {
-  .mk-partes > .mk-filtros { display:flex; flex-direction:column; }
-  .mk-partes .mk-quem > div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  html body main .mk-partes .mk-quem button { justify-content:flex-start; min-height:44px; }
-  .mk-partes .mk-campos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
-  .mk-partes .mk-ativos { margin-top:auto !important; }
-  html body main .mk-partes .mk-graf li > button { min-height:30px; padding-top:2px; padding-bottom:2px; }
-}
 .lt-mapa small.lt-por-lider { display:block; margin-top:2px; font-size:12px; color:var(--texto2); white-space:normal; }
 html body main .lt-mapa li > button { height:auto; min-height:64px; }
 /* competências da área em cartões: comportamentais à esquerda, técnicas à direita */
@@ -3055,3 +3012,22 @@ html body main .mk-colunas .lt-mapa li > button:hover { box-shadow:0 8px 18px -1
 .mk-colunas .lt-mapa i { grid-area:barra; width:100%; align-self:center; }
 .mk-colunas .lt-mapa .lt-chip { grid-area:chip; justify-self:start; }
 .mk-colunas .lt-mapa em { grid-area:acao; font-size:12px; } .mk-colunas .lt-mapa u { grid-area:seta; align-self:end; text-decoration:none; }
+/* Minha área, Perfis: filtros com contagem à esquerda, pessoas à direita */
+.mk-partes { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--esp,16px); align-items:start; }
+.mk-corpo { min-width:0; } .mk-corpo > .mk-grupo:first-of-type { margin-top:0; }
+html body main aside.mk-filtros { margin:0; }
+.mk-filtros h4 { margin:16px 0 6px; font-size:12px; color:var(--texto2); }
+.mk-filtros .lt-f { display:flex; flex-direction:column; gap:4px; margin:12px 0 0; min-width:0; }
+html body main .mk-filtros select, html body main .mk-filtros input { width:100%; height:40px; min-width:0; margin:0; }
+.mk-lista { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; }
+html body main .mk-lista button { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:40px; padding:6px 12px; border:1px solid var(--borda); border-radius:8px; background:#fff; color:var(--texto); font-weight:600; font-size:13px; text-align:left; }
+html body main .mk-lista button b { color:var(--texto2); font-weight:600; }
+html body main .mk-lista button:hover { background:#F4F8FD; }
+html body main .mk-lista button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); }
+.mk-ativos { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px; }
+@media (min-width:1000px) {
+  .mk-partes { grid-template-columns:250px minmax(0,1fr); }
+  .mk-lista { display:block; }
+  html body main .mk-lista button { width:100%; border-color:transparent; min-height:34px; padding:4px 10px; }
+}
+@media (max-width:620px) { .mk-lista { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } html body main .mk-lista button { white-space:nowrap; } }

@@ -95,3 +95,4 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Matriz salarial:** linhas são cargos, colunas são faixas; cor com legenda e toque abre as pessoas.
 - **Competências da área:** uma lista só; cada linha em frase ("2 de 3 pessoas atendem"), com o mesmo número por time.
 - **Gráficos:** barras simples com o valor escrito em cima, sem eixo decorativo; tocar numa barra filtra ou detalha.
+- **Lista de filtro com contagem:** quando a distribuição e o filtro diriam a mesma coisa, uma lista só (opção e quantidade). No computador em coluna à esquerda; no celular, uma linha com rolagem.
