@@ -71,3 +71,7 @@ A primeira linha é o status: **PASSA**, **NÃO PASSA** ou **BLOQUEADO** (faltou
 ## Medição obrigatória de espaço e aperto
 
 Antes do veredito, rodar no navegador `await espaco()` (`tools/conferir-espaco.js`), `await varredura()` (`tools/conferir-telas-todas.js`) e `await quietude()` (`tools/conferir-quietude.js`), nas duas visões, em 1280, 768 e 375. Todo achado é defeito até prova em contrário, com captura. Olhar a tela continua obrigatório: a medição não vê harmonia, cor nem hierarquia.
+
+## Controle de pedidos (R34)
+
+Abrir `docs/pedidos.md`. Reprovar se: um pedido da conversa não está no controle; a ordem foi furada; há item marcado como feito sem evidência na tela. Devolver a lista item a item.

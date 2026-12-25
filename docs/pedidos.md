@@ -1,0 +1,36 @@
+# Controle de pedidos
+
+Todo pedido do responsável pelo produto entra aqui quando chega, com data, e é atendido **nesta ordem**, salvo se ele mandar outra coisa. Erro apontado é corrigido na hora (R33) e não fura a ordem das entregas maiores.
+
+Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em andamento**, **decisão** (depende dele).
+
+## Entregas, na ordem de chegada
+
+| # | Chegou | Pedido | Situação | Onde conferir |
+|---|---|---|---|---|
+| 1 | 25/12 | Líder: visão única de férias e ausências do time | em andamento | mockup em preparação |
+| 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | na fila | mockup começado antes da hora; retomar depois do item 1 |
+| 3 | 25/12 | Enriquecer os componentes da plataforma, com explicações claras | parcial | indicadores ganharam "?"; falta revisar os demais blocos |
+| 4 | antes | Visão do administrador | na fila | não iniciada |
+| 5 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
+
+## Correções apontadas em 25/12
+
+| Pedido | Situação |
+|---|---|
+| Alerta detalha ao passar o mouse, sem texto solto no componente | feito |
+| Intervalo de almoço na jornada | feito |
+| Almoço em harmonia com a régua, sem parecer férias | feito |
+| "Fora no dia 0 de 6" e indicadores sem explicação | feito |
+| "Dia do time" esticado | parcial: corrigidos recuo, altura das linhas e quebra do total; falta revisão visual dedicada |
+| Bolinhas cortadas pela borda | feito |
+| Botões espremidos em "Da sua liderança" | feito; restam textos justos em marcos no celular e botões "Ver" do PDI do time |
+| Filtro da "Minha área" com o nome dos líderes | feito |
+| Nota de quem não é do time não aparece para o líder | feito (conferido na tela) |
+| Auditoria a cada ajuste, sem depender do olho do responsável | feito: medição de espaço, telas e redesenho na rotina dos agentes |
+
+## Decisões pendentes
+
+- Abas fixas do "Meu time" no celular ocupam muito da tela (manter inteiras ou rolar em uma linha).
+- Barra inferior do líder com 7 itens (reduzir a 5).
+- Etapas da candidatura no celular: o líder vê só o rótulo da etapa atual.
