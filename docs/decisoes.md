@@ -61,3 +61,14 @@ Decisão do responsável pelo produto: publicar a visão do líder no estado atu
 ## Sem dívida de código antes do administrador (25/12/2026)
 
 Decisão do responsável pelo produto. As redefinições de funções foram eliminadas e a CI impede que voltem. O perfil de administrador deve nascer em arquivos próprios, sem redefinir funções existentes.
+
+## Administrador é o RH, com papéis que se somam (25/12/2026)
+
+Decisões do responsável pelo produto:
+
+1. O administrador da demonstração é o **RH (Gente e Gestão)**. Um perfil de RH só; níveis de RH ficam como próximo passo.
+2. Os papéis **se somam na mesma pessoa** (colaborador, líder, RH), sem trocar de perfil: o menu se monta em grupos. A pessoa de RH da demonstração também lidera um time.
+3. O RH vê a ficha individual; nos indicadores, gênero e idade aparecem só somados, em grupos de 5 ou mais. Vê também a candidatura não informada ao líder.
+4. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
+5. Menus novos: Empresa, Pessoas e Configurações. Primeira entrega pela tela Empresa, com mockup antes.
+6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Versão validada marcada em `validado-colaborador-lider`. Mudança que apareça para colaborador ou líder é perguntada antes.

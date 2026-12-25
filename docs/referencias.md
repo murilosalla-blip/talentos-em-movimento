@@ -51,3 +51,8 @@ As fontes são páginas de fornecedores, sem validação independente. Links: ht
 | Férias a vencer e vencidas; períodos aquisitivo e concessivo | [Senior](https://www.senior.com.br/blog/periodos-aquisitivo-e-concessivo) | saldo e prazo por pessoa |
 
 **Sem fonte:** não foi encontrada página da Mereo sobre férias ou ausências. O limite de "duas ou mais pessoas fora no mesmo dia" é critério de exemplo.
+
+## 25/12/2026 · Visão do administrador (RH), antes do desenho
+- **Verificado:** o administrador configura o cruzamento por competências ([Workday](https://doc.workday.com/admin-guide/en-us/human-capital-management/talent/talent-marketplace/wgz1588867597766.html)); o recrutamento interno depende do cadastro integrado ([Gupy](https://www.gupy.io/integracao/fluxo-recrutamento-interno)); RH ou administrador cadastra competências, escalas, ciclos e papéis de acesso ([Senior](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-desempenho-carreira/avaliacao-por-competencias)); indicadores usuais são preenchimento interno, tempo de preenchimento, lacunas e sucessores de cargos críticos ([Workday](https://www.workday.com/en-us/perspectives/hr/workforce-planning-metrics-to-measure.html), [Worklytics](https://www.worklytics.co/blog/internal-mobility-succession-planning-metrics)).
+- **Não encontrado:** documentação oficial da Mereo sobre o perfil administrador.
+- **Escolha própria:** menus Empresa, Pessoas e Configurações; no máximo três itens de atenção; lacuna medida como vagas que pedem a competência contra pessoas com nota 4 ou mais.
