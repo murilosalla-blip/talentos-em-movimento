@@ -3073,3 +3073,5 @@ body.lt-quieto main .mk-topo *, body.lt-quieto main .mk-grade > article { animat
   .mk-acoes { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .mk-acoes li { flex:0 0 78%; scroll-snap-align:start; }
 }
+/* legenda do anel: alinhada à esquerda */
+html body main .mk-pizza li button { justify-content:flex-start !important; text-align:left; }
