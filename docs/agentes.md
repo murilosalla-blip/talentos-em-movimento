@@ -84,3 +84,5 @@ Todo ajuste termina pela skill `publicar` (R26): documentos, capturas e matriz a
 - Agentes com navegador usam o navegador interno do aplicativo Claude.
 
 **coerencia-entre-perfis** roda quando muda ação, aprovação, situação, aviso ou visibilidade; a fonte dele é [perfis.md](perfis.md).
+
+**Rodada de auditoria completa (regra, 25/12/2026):** inclui sempre o `auditor-da-ajuda`, junto com funcionamento, celular e tablet, e desenho e dados. Rodada sem ele não conta como completa (R21).

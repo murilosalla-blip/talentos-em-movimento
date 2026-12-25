@@ -2037,7 +2037,8 @@
     salvar(); fecharJanela(); desenhar(); avisar('Solicitação enviada.');
   }, true);
 
-  var AJUDA_MODULOS = D.ajudaModulos, AJUDA = D.ajuda;
+  // para quem lidera, o módulo do time vem primeiro
+  var AJUDA_MODULOS = D.ajudaModulos.slice().sort(function (a, b) { return (b.id === 'time') - (a.id === 'time'); }), AJUDA = D.ajuda;
   /* ---------- Central de Ajuda ---------- */
   var AJ = { q: '', mod: '', tour: null, timer: null, util: {}, duvida: '' };
   var AJ_TELA = { 'c-inicio': 'o-que-e', 'c-vagas': 'nota-vaga', 'c-perfil': 'quem-ve', 'c-dev': 'avaliacao', 'c-tempo': 'horas', 'c-pessoas': 'organograma' };
@@ -2092,7 +2093,7 @@
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
       corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
-        '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
+        '<div class="aj-papeis"><span>Colaborador</span><span class="on">Líder</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
         '';
