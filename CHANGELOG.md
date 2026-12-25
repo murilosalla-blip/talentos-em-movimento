@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Letreiro de recados da empresa em estilo painel de LED, com recados de exemplo.
+
 - Ícone animado do tempo ao lado da temperatura (sol, nuvens, chuva ou tempestade), parado para quem pede menos movimento.
 
 - "Minha área": liderança escolhida em um clique, por botões com foto, e filtros alinhados numa grade.

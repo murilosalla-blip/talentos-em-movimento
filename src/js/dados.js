@@ -575,6 +575,16 @@
     },
     periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
     // cidade e clima de exemplo: o protótipo não consulta serviço externo
+    // recados fictícios do letreiro, um de cada vez
+    recados: [
+      ['🎄', 'Feriado', '25/12 é Natal. Bom descanso!'],
+      ['🏖️', 'Recesso', 'De 24/12 a 01/01, com plantão nas áreas de atendimento.'],
+      ['💰', 'PLR', 'O pagamento da participação nos resultados sai em 30/04/2027.'],
+      ['📈', 'Dissídio', 'A data-base é março. O reajuste chega na folha depois do acordo.'],
+      ['🎤', 'Palestra', '13/01, às 10h: conversas que desenvolvem. Aberta a todos.'],
+      ['🗓️', 'Reunião geral', '08/01, às 9h: resultados do ano e prioridades de 2027.'],
+      ['🤝', 'Dica', 'Feedback bom é cedo, específico e com respeito.']
+    ],
     // tipo do desenho: sol, parcial, nublado, chuva ou tempestade
     local: { cidade: 'São Paulo', temperatura: 27, clima: 'sol entre nuvens', tipo: 'parcial' },
     candidaturasExemplo: [

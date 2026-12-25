@@ -17,8 +17,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 7 | 25/12 | Segunda auditoria independente | em andamento | |
 | 8 | 25/12 | "Minha área": melhor distribuição dos filtros e melhor forma de escolher o líder | feito | líder em botões com foto; demais filtros em grade |
 | 9 | 25/12 | Ícone animado do tempo ao lado da temperatura | feito | menu lateral e Início no celular |
-| 10 | antes | Visão do administrador | na fila | não iniciada |
-| 11 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
+| 10 | 25/12 | Letreiro de recados da empresa, estilo painel de LED, no espaço abaixo do menu | feito (recados de exemplo) | menu lateral; Início no tablet e no celular |
+| 11 | antes | Visão do administrador | na fila | não iniciada |
+| 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
 ## Correções apontadas em 25/12
 

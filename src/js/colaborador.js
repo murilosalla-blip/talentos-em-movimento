@@ -146,7 +146,7 @@
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' + htmlHoje('hoje-menu') +
-        lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav>') +
+        lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>' + htmlMural('mural-menu') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + lidMenu().filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
@@ -6732,13 +6732,22 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var d = { sol: sol(12, 12, 5), parcial: sol(9, 9, 3.8) + nuvem, nublado: nuvem, chuva: nuvem + gotas, tempestade: nuvem + gotas + raio }[tipo] || sol(12, 12, 5);
     return '<svg class="clima" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
   }
+  // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
+  function htmlMural(classe) {
+    return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
+      return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
+    }).join('') + '</ul></section>';
+  }
   function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
     return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }
   // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
   function mostrarHoje() {
     var ola = app.querySelector('main .ola');
-    if (ola && !app.querySelector('main .hoje')) ola.insertAdjacentHTML('afterend', htmlHoje('hoje-tela'));
+    if (!ola || app.querySelector('main .hoje')) return;
+    // abaixo da linha de cargo e liderança, para não separar o nome dela
+    var abaixo = ola.nextElementSibling && /Líder direto/.test(ola.nextElementSibling.textContent) && ola.nextElementSibling.textContent.length < 200 ? ola.nextElementSibling : ola;
+    abaixo.insertAdjacentHTML('afterend', htmlHoje('hoje-tela') + htmlMural('mural-tela'));
   }
   new MutationObserver(mostrarHoje).observe(app, { childList: true, subtree: true });
   mostrarHoje();

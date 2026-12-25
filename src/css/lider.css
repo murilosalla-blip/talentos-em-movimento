@@ -2948,3 +2948,20 @@ html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); paddi
 /* no menu lateral estreito: data e temperatura, sem o nome da cidade */
 .hoje-lado { align-items:center; text-align:center; padding:6px 2px 8px; font-size:11px; border-bottom:1px solid var(--borda); flex:0 0 auto; }
 .hoje-lado i { display:none; } .hoje-lado b { font-size:12px; } .hoje-lado > span { gap:3px; white-space:nowrap; } .hoje-lado .clima { width:18px; height:18px; }
+
+/* ---------- letreiro de recados, estilo painel de LED ---------- */
+.mural { position:relative; margin:12px 8px; padding:10px 12px 12px; border-radius:12px; background:#14161D; background-image:radial-gradient(#2A2E3A 1px, transparent 1.4px); background-size:6px 6px; border:1px solid #2A2E3A; box-shadow:inset 0 0 18px #000a; color:#FFD166; }
+.mural h2 { margin:0 0 6px; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#8FD3FF; }
+.mural ul { list-style:none; margin:0; padding:0; display:grid; height:128px; overflow:hidden; }
+.mural li { grid-area:1 / 1; display:flex; flex-direction:column; gap:3px; opacity:0; animation:mural 42s ease infinite both; }
+.mural li i { font-style:normal; font-size:24px; line-height:1.1; align-self:flex-start; animation:mural-pula 1.6s ease-in-out infinite; }
+.mural li b { font-size:13px; color:#FF8A65; text-shadow:0 0 6px #ff8a6566; }
+.mural li span { font-size:12px; line-height:1.45; text-shadow:0 0 6px #ffd16655; }
+.mural:hover li, .mural:focus-within li, .mural:focus li { animation-play-state:paused; }
+@keyframes mural { 0% { opacity:0; transform:translateY(14px); } 2%, 12.5% { opacity:1; transform:none; } 14.3%, 100% { opacity:0; transform:translateY(-14px); } }
+@keyframes mural-pula { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-3px) rotate(-8deg); } }
+.mural-tela { display:none; }
+@media (max-width:900px) { main .mural-tela { display:block; margin:0 0 var(--esp,16px); } .mural-tela ul { height:96px; } }
+@media (prefers-reduced-motion:reduce) { .mural ul { display:block; height:auto; max-height:200px; overflow:auto; } .mural li { opacity:1; animation:none; margin-bottom:10px; } .mural li i { animation:none; } }
+/* o letreiro cabe no menu sem empurrar os itens */
+.gaveta .mural { margin:8px; padding:8px 10px; flex:0 0 auto; } .gaveta .mural ul { height:96px; } .gaveta .mural li i { font-size:20px; } .gaveta .mural li span { font-size:11.5px; line-height:1.4; }
