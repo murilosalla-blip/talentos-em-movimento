@@ -620,7 +620,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
 
   function ltExecutar_layout3(acao, x, p, bruto) {
     if (acao === 'cal-dia') return ltDiaJanela(x[0]);
-    if (acao === 'rp-mes') { LT.rp.per = 'mes'; LT.rp.mes = Number(x[0]); desenhar(); return; }
+    if (acao === 'rp-mes') { LT.rp.per = 'mes'; LT.rp.mes = Number(x[0]); LT.rp.val = LT.rp.ano + '-' + ('0' + x[0]).slice(-2); LT.rp.dia = ''; desenhar(); return; }
     return ltExecutar_layout2(acao, x, p, bruto);
   }
 

@@ -36,6 +36,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 ## Auditoria completa de 25/12: o que ficou aberto
 
 - Segunda rodada independente depois das correções.
+- Sem revisão: aviso de candidatura no sino leva ao Início, e não à vaga; "Lançar" vazio não mostra mensagem; a subaba de férias não tem contador próprio.
 - No toque, a bolinha dentro de menu ou aba leva à tela em vez de mostrar o detalhe.
 - Janela de requisitos pode somar 102% por arredondamento.
 - Calendário de férias, matriz e gráficos ainda não descritos no design system.

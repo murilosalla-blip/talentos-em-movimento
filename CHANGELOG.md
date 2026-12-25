@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Auditoria de funcionamento: reenvio de pedido confere as datas, pedido devolvido deixa de contar como ausência, mês da Remuneração filtra os números, recusa pede motivo, voltar do navegador não pula telas e as demonstrações levam até a tela certa.
+
 - Auditoria completa por cinco agentes: líder deixou de ver notas, metas e PDI de quem não é do time direto; detalhe da vaga se ajusta à largura do quadro; saldo de férias por período; Ajuda atualizada e coerente sobre quem vê cada dado; matriz salarial, filtros e subabas sem rolagem no celular.
 
 - Férias e ausências do time numa visão única (calendário com cobertura, pedidos e saldos); "Minha área" refeita com indicadores, gráficos, filtros combináveis, comparação e matriz por liderança; detalhe da vaga sem texto quebrado; aviso de entrevista deixou de ser pendência.

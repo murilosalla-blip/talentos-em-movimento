@@ -97,7 +97,7 @@
     var a = b.getAttribute('data-mk'), v = b.getAttribute('data-v');
     if (a === 'comparar') return mkComparar();
     if (a === 'celula') { var x = v.split('|'); MK.lider = x[0]; MK.comp = x[1]; MK.atende = b.className === 'z' ? 'nao' : 'sim'; MK.cargo = MK.tempo = MK.q = ''; PF.area = 'perfis'; desenhar(); var f = app.querySelector('.mk-filtros'); if (f) f.scrollIntoView(); return; }
-    if (a === 'tirar') MK[v] = ''; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; } else MK[a] = MK[a] === v ? '' : v;
+    if (a === 'tirar') MK[v] = ''; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; MK.cmp = []; } else MK[a] = MK[a] === v ? '' : v;
     mkRedesenhar();
   });
   document.addEventListener('change', function (ev) {

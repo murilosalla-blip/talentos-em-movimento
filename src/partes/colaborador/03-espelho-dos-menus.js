@@ -283,6 +283,10 @@
     if (acao === 'reenviar') {
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
       var al = ltAlvoAprov(x[0], me, Number(x[1]));
+      if (x[0] === 'aus' && al.tipo !== 'ajuste') {
+        var de = ltVal('lt-ini') || al.inicio, ate = ltVal('lt-fim') || al.fim; if (ate < de) return ltErro('O fim não pode ser antes do início.');
+        al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
+      }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;

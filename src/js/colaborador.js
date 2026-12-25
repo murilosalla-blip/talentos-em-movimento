@@ -1829,7 +1829,7 @@
     var lista = p.solicitacoes.map(function (s, i) { return { s: s, i: i }; }).sort(function (a, b) { return a.s.inicio < b.s.inicio ? 1 : -1; }).map(function (o) {
       var s = o.s, pendente = s.status === 'lider';
       var botoes = modoGestor && s.status === 'lider' ? '<button type="button" class="mini" data-acao="tp-ok" data-id="' + o.i + '">Aprovar</button><button type="button" class="sec mini" data-acao="tp-nao" data-id="' + o.i + '">Recusar</button>' : !modoGestor && pendente ? '<button type="button" class="texto" data-acao="tp-cancelar" data-id="' + o.i + '">Cancelar</button>' : '';
-      return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + ' dias' : '') + (s.tipo === 'ajuste' && s.marcas.length === 4 ? ' · ' + tpMarcasTexto(s.marcas) : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
+      return '<li><div><h3>' + (s.tipo === 'ajuste' ? 'Ajuste de ponto' : TP_TIPOS[s.tipo]) + '</h3><p class="pequeno">' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) + ' · ' + s.dias + (s.dias > 1 ? ' dias' : ' dia') : '') + (s.tipo === 'ajuste' && s.marcas.length === 4 ? ' · ' + tpMarcasTexto(s.marcas) : '') + '</p>' + (botoes ? '<div class="linha">' + botoes + '</div>' : '') + '</div><span class="dv-chip ' + (s.status === 'aprovada' ? 'validada' : pendente ? 'aprovacao' : 'recusada') + '">' + TP_STATUS[s.status] + '</span></li>';
     }).join('');
     var pedidos = pfBloco('tp-pedidos', 'Minhas solicitações', modoGestor ? '' : '<button type="button" class="mini" data-acao="tp-nova">+ Nova solicitação</button>', lista ? '<ul class="pf-lista tp-pedidos">' + lista + '</ul>' : '<p class="pequeno">Nenhuma solicitação ainda.</p>');
     return kpis + semana + '<div class="pf-duas meio"><div>' + calendario + '</div><div>' + pedidos + '</div></div>';
@@ -2098,6 +2098,7 @@
     }, 120);
   }
   var AJ_TEMPO = 5200;
+  document.addEventListener('click', function (ev) { if (AJ.tour && ev.isTrusted && ev.target.closest && ev.target.closest('.gaveta a, .abas-baixo a')) ajFim(); }, true);
   var AJ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', AJ_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
   // pausar guarda o tempo que faltava; continuar retoma dali, com a barra no mesmo ponto
   function ajPausa() {
@@ -4985,6 +4986,10 @@
     if (acao === 'reenviar') {
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
       var al = ltAlvoAprov(x[0], me, Number(x[1]));
+      if (x[0] === 'aus' && al.tipo !== 'ajuste') {
+        var de = ltVal('lt-ini') || al.inicio, ate = ltVal('lt-fim') || al.fim; if (ate < de) return ltErro('O fim não pode ser antes do início.');
+        al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
+      }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
@@ -5105,6 +5110,7 @@
   function ltChaveFoto(f) { return JSON.stringify(f); }
   function ltMarcaTela() {
     var f = ltFoto(), k = ltChaveFoto(f), st = history.state;
+    LT.ultima = k; // o que está na tela agora
     if (LT.restaurando) { LT.restaurando = false; history.replaceState({ lt: f, k: k }, ''); return; }
     if (!st || !st.k || st.win) history.replaceState({ lt: f, k: k }, ''); else if (st.k !== k) history.pushState({ lt: f, k: k }, '');
   }
@@ -5114,7 +5120,8 @@
     if (atual) { LT.emPop = true; if (!alvo) LT.pilha = []; fecharJanela(); setTimeout(function () { LT.emPop = false; }, 30); return; }
     if (alvo) { history.back(); return; }
     if (!st || !st.lt) return;
-    if (st.k === ltChaveFoto(ltFoto())) { history.back(); return; }
+    // só pula a entrada se ela for a tela que já está à vista (comparar com o endereço novo pulava duas)
+    if (st.k === LT.ultima) { history.back(); return; }
     var f = st.lt; PF.time = f.t; LT.sub = f.s; LT.devQuem = f.d; LT.perfilQuem = f.p; LT.quemTempo = f.q; LT.vaga = f.v; LT.parte = f.pa; LT.aberta = f.ab; PF.dev = f.dv; PF.perfil = f.pf; LT.planoQuem = f.pq;
     LT.det = f.det ? [f.det[0], f.det[1], f.det[2]] : null; if (LT.det) LT.det.aba = f.det[3];
     LT.restaurando = true; if (f.h === location.hash) desenhar();

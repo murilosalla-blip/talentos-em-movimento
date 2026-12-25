@@ -774,7 +774,7 @@
       var tp = acao.split('-')[0], ok = /-ok$/.test(acao);
       var alvo = tp === 'aus' ? (TP_TIPOS[p.solicitacoes[i].tipo] || 'Ajuste de ponto') + ' de ' + data(p.solicitacoes[i].inicio) : tp === 'pdi' ? p.pdi[i] : tp === 'meta' ? p.metas[i].objetivo : D.okrEmpresa.filter(function (z) { return z.id === p.okrs[i].id; })[0].objetivo;
       var nm = { aus: 'pedido', pdi: 'ação de PDI', meta: 'meta', okr: 'OKR' }[tp];
-      return ltConfirmar({ titulo: (ok ? 'Aprovar ' : 'Recusar ') + nm, intro: '<b>' + esc(p.nome) + '</b> · ' + esc(alvo), depois: 'A resposta chega à pessoa e não é desfeita.', botao: ok ? 'Aprovar' : 'Recusar', perigo: !ok, motivo: !ok }, function (mt) {
+      return ltConfirmar({ titulo: (ok ? 'Aprovar ' : 'Recusar ') + nm, intro: '<b>' + esc(p.nome) + '</b> · ' + esc(alvo), depois: 'A resposta chega à pessoa e não é desfeita.', botao: ok ? 'Aprovar' : 'Recusar', perigo: !ok, motivo: ok ? false : 'obrigatorio', paraPessoa: true }, function (mt) {
         if (tp === 'aus') { p.solicitacoes[i].status = ok ? 'aprovada' : 'recusada'; if (mt) p.solicitacoes[i].obs = mt; }
         if (tp === 'pdi') { var a = p.pdiInfo[p.pdi[i]]; a.status = ok ? 'andamento' : 'recusada'; if (mt) a.justificativa = mt; }
         if (tp === 'meta') { p.metas[i].status = ok ? 'validada' : 'recusada'; if (mt) p.metas[i].comentario = mt; }

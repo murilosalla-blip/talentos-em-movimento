@@ -95,10 +95,11 @@
   LT.vordem = ''; LT.planoQuem = '';
 
   /* ---------- voltar do navegador = voltar da tela; X fecha tudo ---------- */
-  function ltFoto() { return { h: location.hash, t: PF.time, s: JSON.parse(JSON.stringify(LT.sub)), d: LT.devQuem, p: LT.perfilQuem, q: LT.quemTempo, det: LT.det ? [LT.det[0], LT.det[1], LT.det[2], LT.det.aba] : null, v: LT.vaga, pa: LT.parte, ab: LT.aberta, dv: PF.dev, pf: PF.perfil, pq: LT.planoQuem }; }
+  function ltFoto() { return { h: location.hash, t: PF.time, s: JSON.parse(JSON.stringify(LT.sub)), d: LT.devQuem, p: LT.perfilQuem, q: LT.quemTempo, det: LT.det ? [LT.det[0], LT.det[1], LT.det[2], LT.det.aba] : null, v: LT.vaga, pa: LT.parte, ab: LT.aberta, ar: PF.area, dv: PF.dev, pf: PF.perfil, pq: LT.planoQuem }; }
   function ltChaveFoto(f) { return JSON.stringify(f); }
   function ltMarcaTela() {
     var f = ltFoto(), k = ltChaveFoto(f), st = history.state;
+    LT.ultima = k; // o que está na tela agora
     if (LT.restaurando) { LT.restaurando = false; history.replaceState({ lt: f, k: k }, ''); return; }
     if (!st || !st.k || st.win) history.replaceState({ lt: f, k: k }, ''); else if (st.k !== k) history.pushState({ lt: f, k: k }, '');
   }
@@ -108,8 +109,9 @@
     if (atual) { LT.emPop = true; if (!alvo) LT.pilha = []; fecharJanela(); setTimeout(function () { LT.emPop = false; }, 30); return; }
     if (alvo) { history.back(); return; }
     if (!st || !st.lt) return;
-    if (st.k === ltChaveFoto(ltFoto())) { history.back(); return; }
-    var f = st.lt; PF.time = f.t; LT.sub = f.s; LT.devQuem = f.d; LT.perfilQuem = f.p; LT.quemTempo = f.q; LT.vaga = f.v; LT.parte = f.pa; LT.aberta = f.ab; PF.dev = f.dv; PF.perfil = f.pf; LT.planoQuem = f.pq;
+    // só pula a entrada se ela for a tela que já está à vista (comparar com o endereço novo pulava duas)
+    if (st.k === LT.ultima) { history.back(); return; }
+    var f = st.lt; PF.time = f.t; LT.sub = f.s; LT.devQuem = f.d; LT.perfilQuem = f.p; LT.quemTempo = f.q; LT.vaga = f.v; LT.parte = f.pa; LT.aberta = f.ab; PF.dev = f.dv; PF.perfil = f.pf; PF.area = f.ar; LT.planoQuem = f.pq;
     LT.det = f.det ? [f.det[0], f.det[1], f.det[2]] : null; if (LT.det) LT.det.aba = f.det[3];
     LT.restaurando = true; if (f.h === location.hash) desenhar();
   });
