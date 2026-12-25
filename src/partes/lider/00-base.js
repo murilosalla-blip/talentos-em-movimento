@@ -1790,7 +1790,7 @@
   function tpFerias(p) {
     var ano = Number(D.HOJE.slice(0, 4)), aniv = ano + p.admissao.slice(4);
     if (aniv > D.HOJE) aniv = (ano - 1) + p.admissao.slice(4);
-    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada'; });
+    var usados = p.solicitacoes.filter(function (s) { return s.tipo === 'ferias' && s.status !== 'recusada' && s.inicio >= aniv; });
     var tem = D.diaMais(p.admissao, 365) <= aniv;
     return { saldo: tem ? Math.max(0, 30 - usados.reduce(function (t, s) { return t + s.dias; }, 0)) : 0, vence: D.diaMais((Number(aniv.slice(0, 4)) + 1) + aniv.slice(4), -1), usados: usados, direito: tem, adquire: (Number(aniv.slice(0, 4)) + 1) + aniv.slice(4) };
   }
@@ -3161,7 +3161,6 @@
     var l = [];
     candidaturasMinhas().forEach(function (c) {
       var v = vaga(c.vaga);
-      if (v && c.situacao === 'entrevista' && !c.avisoFechado) l.push({ id: 'conversa:' + v.id, ic: 'conversa', t: 'Sua liderança direta foi avisada da entrevista', d: v.titulo, acao: 'Ver candidatura', tipo: 'cand', alvo: v.id, urgente: false });
     });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) l.push({ id: 'convite:' + x.vaga, ic: 'enviar', t: 'Você foi convidado para uma vaga', d: vaga(x.vaga).titulo, acao: 'Ver a vaga', tipo: 'vaga', alvo: x.vaga }); });
     vvJornada().filter(function (x) { return x.falta; }).forEach(function (x) {
@@ -3174,7 +3173,7 @@
   // o que aconteceu: só informa, sai quando é lido
   function snNovidades() {
     var l = [];
-    var frases = { analise: 'Sua candidatura está em avaliação', entrevista: 'Sua candidatura avançou para entrevista', alinhamento: 'Sua candidatura está em calibragem', aprovada: 'Você foi aprovado na vaga', recusada: 'Candidatura não aprovada', encerrada: 'A vaga foi encerrada', congelada: 'A vaga foi congelada' };
+    var frases = { analise: 'Sua candidatura está em avaliação', entrevista: 'Sua candidatura avançou para entrevista', alinhamento: 'Sua candidatura está em calibragem', aprovada: 'Sua candidatura foi aprovada', recusada: 'Candidatura não aprovada', encerrada: 'A vaga foi encerrada', congelada: 'A vaga foi congelada' };
     candidaturasMinhas().forEach(function (c) {
       var v = vaga(c.vaga); if (!v || !frases[c.situacao]) return;
       l.push({ id: 'cand:' + v.id + ':' + c.situacao, ic: c.situacao === 'aprovada' ? 'seguir' : 'vaga', t: frases[c.situacao], d: v.titulo, quando: c.movimento || c.data, tipo: 'cand', alvo: v.id, fim: !ativa(c) });
@@ -3608,7 +3607,7 @@
     ['[data-acao="aba-cand"]', function (e) { return /Finalizadas/.test(exTexto(e)) ? 'Processos já encerrados' : 'Processos que ainda estão correndo'; }],
     ['[data-acao="aba-vagas"]', function (e) { var t = exTexto(e); return /interesse/i.test(t) ? 'Vagas do que você marcou como interesse' : /perfil/i.test(t) ? 'Vagas do seu nível ou do próximo' : 'Vagas que você guardou'; }],
     ['[data-acao="ver-todas"]', function () { return 'Abrir a lista completa na tela Vagas'; }],
-    ['.seg button em, .pf-filtros em, .dv-sub em', function (e) { return exTexto(e) + ' itens nesta opção'; }],
+    ['.seg button em, .pf-filtros em, .dv-sub em', function (e) { var n = exTexto(e); return n + (n === '1' ? ' item' : ' itens') + ' nesta opção'; }],
     ['.titulo-grupo', function (e) { return { 'Histórico do processo': 'Cada etapa já registrada nesta vaga', 'Sobre a vaga': 'Resumo da posição', 'Desafios': 'O que a pessoa vai enfrentar', 'Formação': 'Área de formação pedida', 'Competências comportamentais': 'Comportamentos que a vaga pede', 'Competências técnicas': 'Conhecimentos que a vaga pede' }[exTexto(e)] || 'Seção: ' + exTexto(e); }],
     ['.comps li > i', function (e) { return e.getAttribute('aria-label') || 'Situação desta competência'; }],
     ['.comps .nome', function () { return 'O que a vaga pede'; }],
@@ -3616,8 +3615,8 @@
     ['.placar li b', function (e) { return exTexto(e) + ' competências com esse conceito'; }],
     ['[data-acao="o-pop"]', function () { return 'Escolher quais áreas aparecem'; }],
     ['[data-acao="o-zoom"]', function () { return 'Aproximar, afastar ou ajustar o organograma'; }],
-    ['.o-resumo b, .o-legenda b, [class*="o-"] dl dt, [class*="o-"] dl dd, main dl dt', function (e) { var t = exTexto(e); return { Diretas: 'Quem responde direto a essa pessoa', Indiretas: 'Quem responde por meio de outros líderes', Total: 'Diretas mais indiretas' }[t] || EX_TERMO[t] || 'Pessoas neste grupo: ' + t; }],
-    ['.o-legenda i, [class*="o-"] li > i', function () { return 'Cor do nível de cargo no organograma'; }],
+    ['.o-resumo b, .o-legenda b, [class^="o-"] dl dt, [class^="o-"] dl dd, [class*=" o-"] dl dt, [class*=" o-"] dl dd, main dl dt', function (e) { var t = exTexto(e); return { Diretas: 'Quem responde direto a essa pessoa', Indiretas: 'Quem responde por meio de outros líderes', Total: 'Diretas mais indiretas' }[t] || EX_TERMO[t] || 'Pessoas neste grupo: ' + t; }],
+    ['.o-legenda i, [class^="o-"] li > i, [class*=" o-"] li > i', function () { return 'Cor do nível de cargo no organograma'; }],
     ['.pf-li-marca', function () { return 'LinkedIn'; }],
     ['.pf-marca', function (e) { var b = e.closest('.pf-bloco'), h = b && b.querySelector('h2'); return h ? 'Item de ' + exTexto(h) : ''; }],
     ['.pf-lista h3', function (e) { var b = e.closest('.pf-bloco'), h = b && b.querySelector('h2'); return h ? exTexto(h) + ': ' + exTexto(e) : ''; }],

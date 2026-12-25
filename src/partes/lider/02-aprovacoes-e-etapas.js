@@ -80,11 +80,12 @@
     return '<li class="lt-dec ' + (cor || '') + '">' + avatar(p) + '<div class="lt-dec-txt"><span>' + ltTag((cor || 't-x').slice(2), rotulo) + nomeLink(p.id) + '</span><small>' + texto + '</small></div><div class="lt-dec-acoes">' + lado + '</div></li>';
   }
   function ltColunaFiltrada_base(lado, titulo, sub, itens, tipoDe, rotuloDe, linha, vazio) {
-    var cats = {}; itens.forEach(function (x) { var t = tipoDe(x); cats[t] = cats[t] || { n: 0, r: rotuloDe(x) }; cats[t].n++; });
+    var cats = {}; itens.forEach(function (x) { var t = tipoDe(x); cats[t] = cats[t] || { n: 0, r: rotuloDe(x) }; cats[t].n += lado === 'voce' ? ltPeso(x) : 1; });
+    var total = lado === 'voce' ? ltSoma1(itens) : itens.length; // o mesmo peso do menu: competências por dar nota contam por tipo
     var atual = cats[LT.filtro[lado]] ? LT.filtro[lado] : '';
-    var chips = Object.keys(cats).length > 1 ? '<div class="lt-filtros" role="group" aria-label="Categoria"><button type="button" class="lt-cat" data-lt="filtro" data-id="' + lado + ':" aria-pressed="' + !atual + '">Tudo ' + itens.length + '</button>' + Object.keys(cats).map(function (t) { return '<button type="button" class="lt-cat t-' + t + '" data-lt="filtro" data-id="' + lado + ':' + t + '" aria-pressed="' + (atual === t) + '">' + cats[t].r + ' ' + cats[t].n + '</button>'; }).join('') + '</div>' : '';
+    var chips = Object.keys(cats).length > 1 ? '<div class="lt-filtros" role="group" aria-label="Categoria"><button type="button" class="lt-cat" data-lt="filtro" data-id="' + lado + ':" aria-pressed="' + !atual + '">Tudo ' + total + '</button>' + Object.keys(cats).map(function (t) { return '<button type="button" class="lt-cat t-' + t + '" data-lt="filtro" data-id="' + lado + ':' + t + '" aria-pressed="' + (atual === t) + '">' + cats[t].r + ' ' + cats[t].n + '</button>'; }).join('') + '</div>' : '';
     var vis = itens.filter(function (x) { return !atual || tipoDe(x) === atual; });
-    return '<section class="painel lt-coluna">' + ltTitulo(titulo + ' <span class="lt-total">' + itens.length + '</span>') + '<p class="lt-nota">' + sub + '</p>' + chips + (vis.length ? '<div class="lt-rolagem" tabindex="0"><ul class="lt-decs">' + vis.map(linha).join('') + '</ul></div>' : ltVazio(vazio)) + '</section>';
+    return '<section class="painel lt-coluna">' + ltTitulo(titulo + ' <span class="lt-total">' + total + '</span>') + '<p class="lt-nota">' + sub + '</p>' + chips + (vis.length ? '<div class="lt-rolagem" tabindex="0"><ul class="lt-decs">' + vis.map(linha).join('') + '</ul></div>' : ltVazio(vazio)) + '</section>';
   }
   function ltResumo_aprovacoes() {
     var html = ltResumo_base(), l = ltPendencias(), cr = ltCriados();
@@ -111,7 +112,7 @@
     else {
       var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; c += ltBloco('Ajuste pedido em ' + data(s.inicio), ltTotalDia(p, s) + ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
-      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', tpFerias(p).saldo + ' dias']])); }
+      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? tpFerias(p).saldo + ' dias' : '']])); }
     }
     LT.cartao = ['ver', k];
     ltJanela(p, ltRotulo(x) + ' aguardando você', c, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));

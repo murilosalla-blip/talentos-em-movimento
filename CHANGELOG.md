@@ -8,6 +8,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 - Cada indicador ganhou "?" com explicação em palavras simples, nas duas visões; corrigidos rodapés de cartão, barra e linhas de Pendências, contagem no Organograma e quebra de e-mail. Regra R33: problema identificado é corrigido na hora.
 
+## 25/12/2026 · Produto
+
+- Auditoria completa por cinco agentes: líder deixou de ver notas, metas e PDI de quem não é do time direto; detalhe da vaga se ajusta à largura do quadro; saldo de férias por período; Ajuda atualizada e coerente sobre quem vê cada dado; matriz salarial, filtros e subabas sem rolagem no celular.
+
 - Férias e ausências do time numa visão única (calendário com cobertura, pedidos e saldos); "Minha área" refeita com indicadores, gráficos, filtros combináveis, comparação e matriz por liderança; detalhe da vaga sem texto quebrado; aviso de entrevista deixou de ser pendência.
 
 - Jornada mostra o intervalo de almoço na linha do tempo, com o tempo de cada dia, no colaborador e no líder; a demonstração passa a ter almoços de durações diferentes.

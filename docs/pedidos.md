@@ -11,7 +11,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 1 | 25/12 | Líder: visão única de férias e ausências do time | feito (25/12) | Meu time > Gestão do tempo > Férias e ausências |
 | 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | feito (25/12) | menu Minha área, abas Perfis e Competências |
 | 3 | 25/12 | Enriquecer os componentes da plataforma, com explicações claras | parcial | indicadores ganharam "?"; falta revisar os demais blocos |
-| 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | em andamento | agentes rodando |
+| 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | feito (25/12), com ressalvas | cinco relatórios, todos reprovando; defeitos corrigidos e conferidos por quem constrói, sem segunda rodada independente |
 | 5 | antes | Visão do administrador | na fila | não iniciada |
 | 6 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
@@ -32,6 +32,14 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 
 | Texto quebrado no detalhe da vaga (colaborador) | feito |
 | Alerta pedia para conversar com a liderança já informada | feito: virou sugestão, sem bolinha nem número |
+
+## Auditoria completa de 25/12: o que ficou aberto
+
+- Segunda rodada independente depois das correções.
+- No toque, a bolinha dentro de menu ou aba leva à tela em vez de mostrar o detalhe.
+- Janela de requisitos pode somar 102% por arredondamento.
+- Calendário de férias, matriz e gráficos ainda não descritos no design system.
+- Código morto e cópia das telas entre os dois perfis.
 
 ## Decisões pendentes
 

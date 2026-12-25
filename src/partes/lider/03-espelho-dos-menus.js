@@ -487,7 +487,7 @@
       Object.keys(agora).forEach(function (k) {
         var x = agora[k], antes = E.ltSnap[k];
         if (antes === x.e) return;
-        if (antes === undefined) { var prop = x.e.split('/')[1] === 'pendente'; ltAnota(k, prop ? 'Proposto pela liderança' : /lider|aprovacao/.test(x.e) ? 'Enviado para aprovação' : 'Criado', eu_, D.HOJE, ltHora()); return; }
+        if (antes === undefined) { var prop = x.e.split('/')[1] === 'pendente', pedido = /^aus/.test(k); ltAnota(k, prop ? 'Proposto pela liderança' : /lider|aprovacao/.test(x.e) ? 'Enviado para aprovação' : 'Criado', pedido ? x.p.id : eu_, pedido ? x.criado : D.HOJE, pedido ? '09:12' : ltHora()); return; }
         var n = ltNome(x.e, antes); if (n) ltAnota(k, n[0], eu_, D.HOJE, ltHora(), /Recus|Devolv/.test(n[0]) ? x.motivo : n[0] === 'Corrigido e reenviado' ? x.ref.correcao || '' : '');
       });
       Object.keys(E.ltSnap).forEach(function (k) { if (!agora[k] && /^aus/.test(k)) ltAnota(k, 'Cancelado', eu_, D.HOJE, ltHora()); });

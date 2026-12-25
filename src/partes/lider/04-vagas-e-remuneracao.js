@@ -386,6 +386,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       var x = pesos[nome.textContent.trim()] || pesos.formacao; if (!x) return;
       ex.textContent = x.pct + '% · ' + (x.formacao ? 'cursada' : 'nota ' + x.nivel);
     });
+    d.querySelectorAll('.pedaco[data-dica]').forEach(function (s) { var t = s.getAttribute('data-dica'), x = pesos[t.split(' · peso ')[0]]; if (x) s.setAttribute('data-dica', t.replace(/peso \d+%/, 'peso ' + x.pct + '%')); });
     d.querySelectorAll('.cab-comps span').forEach(function (s) { if (s.textContent === 'Peso') s.textContent = 'Peso · Esperado'; });
     return d.innerHTML;
   }

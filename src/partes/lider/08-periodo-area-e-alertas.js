@@ -304,7 +304,9 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
         lista.appendChild(li); a.remove();
       });
       var topoP = cx.querySelector('.lt-grupo-t');
-      if (somas.length) topoP.insertAdjacentHTML('beforeend', '<b class="lt-q-m" data-dica="Média dos itens abaixo" style="color:' + ltCorA(Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length)) + '">' + Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length) + '%</b>');
+      var dono = pessoa(cx.getAttribute('data-como')), deMetas = arts.length && dono && dono.metas.some(function (m) { return cx.textContent.indexOf(m.objetivo) > -1; });
+      var media = deMetas ? D.mediaMetas(dono.metas) : somas.length ? Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length) : null;
+      if (media !== null) topoP.insertAdjacentHTML('beforeend', '<b class="lt-q-m" data-dica="' + (deMetas ? 'Metas alcançadas, pelo peso de cada uma' : 'Média dos itens abaixo') + '" style="color:' + ltCorA(media) + '">' + media + '%</b>');
       cx.appendChild(lista);
       cx.querySelectorAll(':scope .lt-bola-c').forEach(function (b) { b.remove(); });
     });
