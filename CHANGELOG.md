@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Segunda auditoria: barras de horas do dia de hoje restauradas (conflito de estilo com a data), ficha da vaga sem resultados de quem olha, histórico dos pedidos com autor e data certos, médias de metas e "Sem avaliação" corrigidas.
+
 - Letreiro de recados da empresa em estilo painel de LED, com recados de exemplo.
 
 - Ícone animado do tempo ao lado da temperatura (sol, nuvens, chuva ou tempestade), parado para quem pede menos movimento.

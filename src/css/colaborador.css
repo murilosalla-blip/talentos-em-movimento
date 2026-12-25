@@ -2812,11 +2812,11 @@ html body .tr-perfis button:hover, html body #janela button[data-acao="tr-perfil
 html body .tr-perfis button.tr-perfil:hover { background:#F4F8FD !important; color:var(--texto) !important; }
 
 /* ---------- data de hoje e clima ---------- */
-.hoje { display:flex; flex-direction:column; gap:2px; margin:0; font-size:12px; color:var(--texto2); }
-.hoje b { font-size:13px; color:var(--texto); } .hoje i { font-style:normal; }
-.gaveta .hoje { padding:10px 12px; text-align:center; border-bottom:1px solid var(--borda); }
+.data-hoje { display:flex; flex-direction:column; gap:2px; margin:0; font-size:12px; color:var(--texto2); }
+.data-hoje b { font-size:13px; color:var(--texto); } .data-hoje i { font-style:normal; }
+.gaveta .data-hoje { padding:10px 12px; text-align:center; border-bottom:1px solid var(--borda); }
 .hoje-tela { display:none; flex-direction:row; flex-wrap:wrap; gap:4px 10px; }
-@media (max-width:1100px) { .gaveta .hoje { padding:8px 2px; font-size:11px; } .gaveta .hoje i { display:none; } }
+@media (max-width:1100px) { .gaveta .data-hoje { padding:8px 2px; font-size:11px; } .gaveta .data-hoje i { display:none; } }
 @media (max-width:620px) { main .hoje-tela { display:flex; } }
 /* tabelas: toda célula é célula, para as linhas acompanharem de ponta a ponta */
 @media (min-width:621px) {
@@ -2827,7 +2827,7 @@ html body .tr-perfis button.tr-perfil:hover { background:#F4F8FD !important; col
 }
 
 /* ---------- ícone animado do tempo ---------- */
-.hoje > span { display:flex; align-items:center; justify-content:center; gap:5px; }
+.data-hoje > span { display:flex; align-items:center; justify-content:center; gap:5px; }
 .clima { width:22px; height:22px; flex:0 0 auto; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
 .clima .cl-sol { stroke:#E9A100; animation:cl-gira 9s linear infinite; } .clima .cl-disco { fill:#FFC53D; stroke:#E9A100; }
 .clima .cl-nuvem { fill:#E8EEF6; stroke:#7C8798; animation:cl-boia 3.5s ease-in-out infinite; }
@@ -2858,3 +2858,4 @@ html body .tr-perfis button.tr-perfil:hover { background:#F4F8FD !important; col
 @media (prefers-reduced-motion:reduce) { .mural ul { display:block; height:auto; max-height:200px; overflow:auto; } .mural li { opacity:1; animation:none; margin-bottom:10px; } .mural li i { animation:none; } }
 /* o letreiro cabe no menu sem empurrar os itens */
 .gaveta .mural { margin:8px; padding:8px 10px; flex:0 0 auto; } .gaveta .mural ul { height:96px; } .gaveta .mural li i { font-size:20px; } .gaveta .mural li span { font-size:11.5px; line-height:1.4; }
+@media (min-width:621px) { html body table.lt-tabela th, html body table.lt-tabela td { vertical-align:middle !important; } }

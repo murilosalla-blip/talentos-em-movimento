@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v29';
+  var CHAVE = 'talentos-v30';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -5742,7 +5742,7 @@
       return pfBloco('dv-t-' + tipo, titulo, '', '<table class="dv-tabela lt-comp-time"><thead><tr><th>Competência</th><th>Autoavaliação do time</th><th>Sua avaliação</th><th>Situação</th></tr></thead><tbody>' + l.map(function (k) {
         var vis = mapa[k].filter(testes[LT.tc]), auto = mapa[k].filter(function (x) { return x.c.auto; }), aval = mapa[k].filter(function (x) { return x.c.origem === 'avaliada'; }), baixo = mapa[k].filter(function (x) { return x.c.nota < 3; }).length, ab = LT.abertas10[k];
         var media = function (xs, f) { return xs.length ? dvConceito(Math.round(xs.reduce(function (s, x) { return s + f(x.c); }, 0) / xs.length)) : '<span class="dv-vazio">Sem nota</span>'; };
-        var linha = '<tr class="lt-comp-linha"><th scope="row"><button type="button" class="texto" data-lt="abre-comp" data-id="' + k + '" aria-expanded="' + !!ab + '">' + (ab ? '▾ ' : '▸ ') + comp(k) + '</button><small>' + ltPl(mapa[k].length, 'pessoa', 'pessoas') + '</small></th><td data-r="Autoavaliação do time">' + media(auto, function (c) { return c.auto; }) + '</td><td data-r="Sua avaliação">' + media(aval, function (c) { return c.nota; }) + '<small>' + aval.length + ' de ' + mapa[k].length + '</small></td><td data-r="Situação">' + (baixo ? ltChip(ltPl(baixo, 'abaixo', 'abaixo') + ' do esperado', 'alerta') : ltChip('No esperado', 'ok')) + '</td></tr>';
+        var linha = '<tr class="lt-comp-linha"><th scope="row"><button type="button" class="texto" data-lt="abre-comp" data-id="' + k + '" aria-expanded="' + !!ab + '">' + (ab ? '▾ ' : '▸ ') + comp(k) + '</button><small>' + ltPl(mapa[k].length, 'pessoa', 'pessoas') + '</small></th><td data-r="Autoavaliação do time">' + media(auto, function (c) { return c.auto; }) + '</td><td data-r="Sua avaliação">' + media(aval, function (c) { return c.nota; }) + '<small>' + aval.length + ' de ' + mapa[k].length + '</small></td><td data-r="Situação">' + (baixo ? ltChip(ltPl(baixo, 'abaixo', 'abaixo') + ' do esperado', 'alerta') : aval.length ? ltChip('No esperado', 'ok') : ltChip('Sem avaliação', '')) + '</td></tr>';
         return linha + (ab ? vis.map(function (x) {
           return '<tr class="lt-como lt-comp-pessoa" data-como="' + x.p.id + '"><th scope="row">' + nomeLink(x.p.id) + '</th><td data-r="Autoavaliação">' + (x.c.auto ? dvConceito(x.c.auto) : '<span class="dv-vazio">Não informou</span>') + '</td><td data-r="Sua avaliação">' + ltComo(x.p.id, function () { return dvEscolha('gestor', k, x.c.origem === 'avaliada' ? x.c.nota : 0, 'avaliação do líder'); }) + '</td><td data-r="Situação">' + dvChip(x.c.origem === 'avaliada' ? 'avaliada' : x.c.auto ? 'aguarda' : 'falta', x.c.origem === 'avaliada' ? 'Avaliada' : x.c.auto ? 'Aguardando você' : 'Falta autoavaliação') + '</td></tr>';
         }).join('') : '');
@@ -6422,6 +6422,10 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltFichaVaga(v) {
     var d = document.createElement('div'); d.innerHTML = detalheVaga(v, true);
     d.querySelectorAll('.status-vaga, .acao, .placar, .lt-disp, .lt-aviso-chefe').forEach(function (e) { e.remove(); });
+    // a vaga sozinha: nada de "atende", nota ou idioma de quem está olhando
+    d.querySelectorAll('ul.comps li').forEach(function (li) { li.querySelectorAll(':scope > i, .resultado, .quem').forEach(function (e) { e.remove(); }); li.className = 'simples'; });
+    d.querySelectorAll('.cab-comps').forEach(function (c) { [].slice.call(c.children).forEach(function (s) { if (/^(Resultado|Avaliado por)$/.test(s.textContent.trim())) s.remove(); }); c.classList.add('simples'); });
+    [].slice.call(d.querySelectorAll('span, em, small, b')).forEach(function (e) { if (/^\s*[✓!]?\s*Você:/.test(e.textContent)) e.remove(); });
     return d.innerHTML;
   }
 
@@ -8093,7 +8097,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
         lista.appendChild(li); a.remove();
       });
       var topoP = cx.querySelector('.lt-grupo-t');
-      var dono = pessoa(cx.getAttribute('data-como')), deMetas = arts.length && dono && dono.metas.some(function (m) { return cx.textContent.indexOf(m.objetivo) > -1; });
+      var dono = pessoa(cx.getAttribute('data-como')), deMetas = arts.length && dono && dono.metas.some(function (m) { return arts.some(function (a) { return a.textContent.indexOf(m.objetivo) > -1; }); });
       var media = deMetas ? D.mediaMetas(dono.metas) : somas.length ? Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length) : null;
       if (media !== null) topoP.insertAdjacentHTML('beforeend', '<b class="lt-q-m" data-dica="' + (deMetas ? 'Metas alcançadas, pelo peso de cada uma' : 'Média dos itens abaixo') + '" style="color:' + ltCorA(media) + '">' + media + '%</b>');
       cx.appendChild(lista);
@@ -8248,7 +8252,8 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     var por = function (i, tipo, inicio, fim, dias, status) { var p = ds[i % ds.length]; (p.solicitacoes = p.solicitacoes || []).push({ tipo: tipo, inicio: inicio, fim: fim, dias: dias, status: status, criada: '2026-12-10', obs: '' }); };
     por(0, 'ferias', '2027-01-11', '2027-01-22', 12, 'aprovada'); por(3, 'ferias', '2027-01-18', '2027-01-29', 12, 'lider'); por(5, 'outra', '2026-12-28', '2026-12-28', 1, 'aprovada'); por(4, 'atestado', '2026-12-21', '2026-12-23', 3, 'aprovada'); por(2, 'exame', '2027-01-20', '2027-01-20', 1, 'lider');
     ds.forEach(function (p) { (p.solicitacoes || []).forEach(function (s) { if (s.tipo === 'ajuste' || s.status !== 'aprovada') return; for (var d = s.inicio; d <= s.fim && d <= D.HOJE; d = D.diaMais(d, 1)) if (p.pontos) delete p.pontos[d]; }); });
-    E.frExemplo = true; salvar();
+    E.frExemplo = true;
+    E.ltSnap = null; E.ltTrilha = {}; ltRegistrarMudancas(); salvar_base();
   })();
   /* ================= líder: dois menus: "Meu time" e "Minha área" ================= */
   // o seletor de visão sai: cada menu tem o seu tipo de perfil
@@ -8544,6 +8549,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     ['Horas extras', 'Custo estimado das horas extras no período, com adicional de 50%.'],
     ['Banco de horas', 'Saldo desde outubro: o que passou das 8 horas menos o que faltou. Saldo positivo pode virar folga.'],
     ['Fora no dia', 'Quantas pessoas do time estão ausentes no dia escolhido (férias, day off, atestado ou outra ausência), sobre o total do time.'],
+    ['Com horas a menos', 'Pessoas que trabalharam menos que a jornada neste dia. Vale conferir se falta um ajuste de ponto.'],
+    ['Fora', 'Pessoas ausentes neste dia: férias, day off, atestado ou outra ausência.'],
     ['Férias disponíveis', 'Dias de férias que ainda podem ser usados e a data limite para usar.'],
     ['Indicados a mérito', 'Pessoas desta lista com aumento por mérito indicado. Quem já cumpre os critérios de promoção aparece só na outra lista.'],
     ['Indicados a promoção', 'Pessoas que cumprem os critérios de promoção, sobre as que estão nesta lista.'],
@@ -8556,7 +8563,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     ['Folha do mês', 'Soma dos salários do time em um mês.'],
     ['Salário médio', 'Folha do mês dividida pelo número de pessoas do time.'],
     ['Desempenho médio', 'Média do time juntando as notas de competências e o alcance das metas.'],
-    ['Abaixo do meio', 'Pessoas com salário abaixo do meio da faixa do cargo: há mais espaço para aumento por mérito.'],
+    ['Abaixo do meio', 'Pessoas com salário abaixo do ponto do meio do cargo (o salário que divide ao meio quem está no mesmo nível na empresa): há mais espaço para aumento por mérito.'],
     ['Do meio para cima', 'Pessoas com salário do meio da faixa para cima: um aumento maior costuma pedir promoção.'],
     ['Bônus simulado', 'Soma do bônus que as metas renderiam hoje. É uma simulação, não um pagamento.'],
     ['Recebem', 'Pessoas que passaram do mínimo de alcance das metas para ter bônus.'],
@@ -8602,12 +8609,12 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     }).join('') + '</ul></section>';
   }
   function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
-    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+    return '<p class="data-hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }
   // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
   function mostrarHoje() {
     var ola = app.querySelector('main .ola');
-    if (!ola || app.querySelector('main .hoje')) return;
+    if (!ola || app.querySelector('main .data-hoje')) return;
     // abaixo da linha de cargo e liderança, para não separar o nome dela
     var abaixo = ola.nextElementSibling && /Líder direto/.test(ola.nextElementSibling.textContent) && ola.nextElementSibling.textContent.length < 200 ? ola.nextElementSibling : ola;
     abaixo.insertAdjacentHTML('afterend', htmlHoje('hoje-tela') + htmlMural('mural-tela'));
@@ -8661,7 +8668,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var kpis = '<div class="tp-kpis">' + tpCartao('Ausentes hoje', frFora(D.HOJE).length + ' de ' + ds.length, '<span>' + (frFora(D.HOJE).map(ltPrimeiro).join(', ') || 'time completo') + '</span>') + tpCartao('Pedidos para decidir', String(pend.length), '<span>do seu time</span>') + tpCartao('Dias com 2 ou mais fora', String(sobre.length), '<span>' + (sobre[0] ? 'o primeiro em ' + ltDm(sobre[0]) : 'no período') + '</span>') + tpCartao('Férias a usar em 6 meses', ltPl(vencem, 'pessoa', 'pessoas'), '<span>veja os saldos abaixo</span>') + '</div>';
     var rotulo = FR.per === 'ano' ? FR.ini.slice(0, 4) : FR.per === 'mes' ? TP_MESES[Number(FR.ini.slice(5)) - 1] + ' ' + FR.ini.slice(0, 4) : LT_MES[Number(per.meses[0].slice(5)) - 1] + ' a ' + LT_MES[Number(per.meses[2].slice(5)) - 1] + ' ' + per.meses[2].slice(0, 4);
     var barra = '<div class="fr-ferr"><div class="seg" role="group" aria-label="Período">' + [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']].map(function (o) { return '<button type="button" data-fr="per" data-v="' + o[0] + '" aria-pressed="' + (FR.per === o[0]) + '"><span>' + o[1] + '</span></button>'; }).join('') + '</div><div class="fr-nav"><button type="button" class="sec mini" data-fr="passo" data-v="-1" aria-label="Período anterior">‹</button><b>' + rotulo + '</b><button type="button" class="sec mini" data-fr="passo" data-v="1" aria-label="Próximo período">›</button></div></div>';
-    var calendario = '<section class="painel lt-bloco-g fr-cal">' + ltTitulo('Calendário do time', ltAjuda()) + barra + '<div class="fr-rola"><div class="fr-grade">' + frLinhaDoTempo(per) + '</div></div><ul class="fr-legenda"><li class="ferias">Férias</li><li class="outra">Outra ausência</li><li class="pendente">Esperando você</li><li class="feriado">Feriado</li><li class="um">1 fora</li><li class="alto">2 ou mais fora</li><li class="hoje">Hoje</li></ul></section>';
+    var calendario = '<section class="painel lt-bloco-g fr-cal">' + ltTitulo('Calendário do time', ltAjuda()) + barra + '<div class="fr-rola"><div class="fr-grade">' + frLinhaDoTempo(per) + '</div></div><ul class="fr-legenda"><li class="ferias">Férias</li><li class="outra">Outra ausência</li><li class="pendente">Esperando você</li><li class="feriado">Feriado</li><li class="um">1 fora</li><li class="alto">2 ou mais fora</li><li class="fr-agora">Hoje</li></ul></section>';
     var decidir = '<section class="painel lt-bloco-g">' + ltTitulo('Para você decidir <span class="lt-total">' + pend.length + '</span>') + (pend.length ? '<ul class="lt-decs">' + pend.map(function (x) {
       var juntos = []; for (var d = x.s.inicio; d <= x.s.fim; d = D.diaMais(d, 1)) if (D.diaUtil(d)) frFora(d).forEach(function (q) { if (q.id !== x.p.id && juntos.indexOf(q.nome) < 0) juntos.push(q.nome); });
       return '<li class="lt-dec so"><div class="lt-dec-txt"><span><em>' + frNome(x.s.tipo) + '</em></span><small><b>' + esc(x.p.nome) + '</b></small><small>' + frData(x.s) + ' · ' + ltPl(x.s.dias || 1, 'dia', 'dias') + '</small><small class="' + (juntos.length ? 'fr-alerta' : 'fr-livre') + '">' + (juntos.length ? 'No mesmo período: ' + juntos.map(esc).join(', ') : 'Ninguém mais fora no período') + '</small>' + (x.s.tipo === 'ferias' && tpFerias(x.p).saldo >= 0 && x.s.inicio > tpFerias(x.p).vence ? '<small class="fr-alerta">Começa depois do prazo para usar (' + data(tpFerias(x.p).vence) + ')</small>' : '') + '</div><div class="lt-dec-acoes">' + ltBotao('ver', ltChave(x), 'Responder', 'mini') + '</div></li>';

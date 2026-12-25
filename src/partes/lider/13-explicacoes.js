@@ -11,6 +11,8 @@
     ['Horas extras', 'Custo estimado das horas extras no período, com adicional de 50%.'],
     ['Banco de horas', 'Saldo desde outubro: o que passou das 8 horas menos o que faltou. Saldo positivo pode virar folga.'],
     ['Fora no dia', 'Quantas pessoas do time estão ausentes no dia escolhido (férias, day off, atestado ou outra ausência), sobre o total do time.'],
+    ['Com horas a menos', 'Pessoas que trabalharam menos que a jornada neste dia. Vale conferir se falta um ajuste de ponto.'],
+    ['Fora', 'Pessoas ausentes neste dia: férias, day off, atestado ou outra ausência.'],
     ['Férias disponíveis', 'Dias de férias que ainda podem ser usados e a data limite para usar.'],
     ['Indicados a mérito', 'Pessoas desta lista com aumento por mérito indicado. Quem já cumpre os critérios de promoção aparece só na outra lista.'],
     ['Indicados a promoção', 'Pessoas que cumprem os critérios de promoção, sobre as que estão nesta lista.'],
@@ -23,7 +25,7 @@
     ['Folha do mês', 'Soma dos salários do time em um mês.'],
     ['Salário médio', 'Folha do mês dividida pelo número de pessoas do time.'],
     ['Desempenho médio', 'Média do time juntando as notas de competências e o alcance das metas.'],
-    ['Abaixo do meio', 'Pessoas com salário abaixo do meio da faixa do cargo: há mais espaço para aumento por mérito.'],
+    ['Abaixo do meio', 'Pessoas com salário abaixo do ponto do meio do cargo (o salário que divide ao meio quem está no mesmo nível na empresa): há mais espaço para aumento por mérito.'],
     ['Do meio para cima', 'Pessoas com salário do meio da faixa para cima: um aumento maior costuma pedir promoção.'],
     ['Bônus simulado', 'Soma do bônus que as metas renderiam hoje. É uma simulação, não um pagamento.'],
     ['Recebem', 'Pessoas que passaram do mínimo de alcance das metas para ter bônus.'],
@@ -69,12 +71,12 @@
     }).join('') + '</ul></section>';
   }
   function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
-    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+    return '<p class="data-hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }
   // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
   function mostrarHoje() {
     var ola = app.querySelector('main .ola');
-    if (!ola || app.querySelector('main .hoje')) return;
+    if (!ola || app.querySelector('main .data-hoje')) return;
     // abaixo da linha de cargo e liderança, para não separar o nome dela
     var abaixo = ola.nextElementSibling && /Líder direto/.test(ola.nextElementSibling.textContent) && ola.nextElementSibling.textContent.length < 200 ? ola.nextElementSibling : ola;
     abaixo.insertAdjacentHTML('afterend', htmlHoje('hoje-tela') + htmlMural('mural-tela'));

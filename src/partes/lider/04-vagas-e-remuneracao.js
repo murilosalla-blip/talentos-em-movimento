@@ -395,6 +395,10 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   function ltFichaVaga(v) {
     var d = document.createElement('div'); d.innerHTML = detalheVaga(v, true);
     d.querySelectorAll('.status-vaga, .acao, .placar, .lt-disp, .lt-aviso-chefe').forEach(function (e) { e.remove(); });
+    // a vaga sozinha: nada de "atende", nota ou idioma de quem está olhando
+    d.querySelectorAll('ul.comps li').forEach(function (li) { li.querySelectorAll(':scope > i, .resultado, .quem').forEach(function (e) { e.remove(); }); li.className = 'simples'; });
+    d.querySelectorAll('.cab-comps').forEach(function (c) { [].slice.call(c.children).forEach(function (s) { if (/^(Resultado|Avaliado por)$/.test(s.textContent.trim())) s.remove(); }); c.classList.add('simples'); });
+    [].slice.call(d.querySelectorAll('span, em, small, b')).forEach(function (e) { if (/^\s*[✓!]?\s*Você:/.test(e.textContent)) e.remove(); });
     return d.innerHTML;
   }
 
