@@ -30,6 +30,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 22 | 25/12 | Central de Ajuda do líder completa; o auditor dela passa a rodar em toda auditoria | feito (artigos abrem; demonstrações não testadas) | Central de Ajuda |
 | 23 | 25/12 | Decisões: sobra de férias só avisa; marco de PDI sem ação não conta; critérios de mérito barram | feito | pedido de férias, Início, Reconhecimento |
 | 24 | 25/12 | Avisar no sino quando a liderança aprovar ou recusar meta, PDI ou ausência passada | na fila: depois da rodada de auditoria | |
+| 25 | 25/12 | Percentual da jornada conta só os marcos concluídos | na fila: depois da rodada de auditoria | Início |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
