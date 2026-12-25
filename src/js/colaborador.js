@@ -145,7 +145,7 @@
         '<div class="tm-menu" hidden><p>' + esc(eu().nome) + '</p><button type="button" data-acao="meu-perfil">' + icone('pessoa') + 'Perfil</button><a href="#entrada">' + icone('sair') + 'Sair</a></div>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
-        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' +
+        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' + htmlHoje('hoje-menu') +
         lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
@@ -6722,6 +6722,18 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   new MutationObserver(quebrarNoLugar).observe(app, { childList: true, subtree: true });
   quebrarNoLugar();
 
+  /* ================= hoje: a data que a pessoa está olhando, com cidade e clima de exemplo ================= */
+  function htmlHoje(classe) {
+    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
+    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span><i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+  }
+  // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
+  function mostrarHoje() {
+    var ola = app.querySelector('main .ola');
+    if (ola && !app.querySelector('main .hoje')) ola.insertAdjacentHTML('afterend', htmlHoje('hoje-tela'));
+  }
+  new MutationObserver(mostrarHoje).observe(app, { childList: true, subtree: true });
+  mostrarHoje();
   new MutationObserver(function () { explicarIndicadores(app); }).observe(app, { childList: true, subtree: true });
   new MutationObserver(function () { explicarIndicadores(janela); }).observe(janela, { childList: true, subtree: true });
   explicarIndicadores(app);

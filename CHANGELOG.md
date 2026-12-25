@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Linhas das tabelas alinhadas de ponta a ponta; data de hoje com cidade e temperatura de exemplo no menu e no Início do celular.
+
 - Auditoria de funcionamento: reenvio de pedido confere as datas, pedido devolvido deixa de contar como ausência, mês da Remuneração filtra os números, recusa pede motivo, voltar do navegador não pula telas e as demonstrações levam até a tela certa.
 
 - Auditoria completa por cinco agentes: líder deixou de ver notas, metas e PDI de quem não é do time direto; detalhe da vaga se ajusta à largura do quadro; saldo de férias por período; Ajuda atualizada e coerente sobre quem vê cada dado; matriz salarial, filtros e subabas sem rolagem no celular.

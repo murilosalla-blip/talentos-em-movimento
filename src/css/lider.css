@@ -2901,3 +2901,18 @@ html body .tr-perfis button:hover, html body #janela button[data-acao="tr-perfil
 .fr-legenda .hoje::before { background:var(--coral); width:2px; }
 html body .tr-perfis button.tr-perfil:hover { background:#F4F8FD !important; color:var(--texto) !important; }
 html body main .lt-faixas-r .lt-faixa-barra button { width:28px !important; height:28px !important; min-width:0 !important; min-height:0 !important; padding:0 !important; border-radius:50% !important; }
+
+/* ---------- data de hoje e clima ---------- */
+.hoje { display:flex; flex-direction:column; gap:2px; margin:0; font-size:12px; color:var(--texto2); }
+.hoje b { font-size:13px; color:var(--texto); } .hoje i { font-style:normal; }
+.gaveta .hoje { padding:10px 12px; text-align:center; border-bottom:1px solid var(--borda); }
+.hoje-tela { display:none; flex-direction:row; flex-wrap:wrap; gap:4px 10px; }
+@media (max-width:1100px) { .gaveta .hoje { padding:8px 2px; font-size:11px; } .gaveta .hoje i { display:none; } }
+@media (max-width:620px) { main .hoje-tela { display:flex; } }
+/* tabelas: toda célula é célula, para as linhas acompanharem de ponta a ponta */
+@media (min-width:621px) {
+  html body table th, html body table td { display:table-cell !important; vertical-align:middle; }
+  html body table th.lt-quem, html body table td.lt-quem { white-space:nowrap; }
+  html body table .lt-quem > .avatar, html body table th > .avatar, html body table td > .avatar { display:inline-flex; vertical-align:middle; margin-right:10px; }
+  html body table th.lt-quem > div, html body table td.lt-quem > div { display:inline-block; vertical-align:middle; }
+}

@@ -12,8 +12,11 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | feito (25/12) | menu Minha área, abas Perfis e Competências |
 | 3 | 25/12 | Enriquecer os componentes da plataforma, com explicações claras | parcial | indicadores ganharam "?"; falta revisar os demais blocos |
 | 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | feito (25/12), com ressalvas | cinco relatórios, todos reprovando; defeitos corrigidos e conferidos por quem constrói, sem segunda rodada independente |
-| 5 | antes | Visão do administrador | na fila | não iniciada |
-| 6 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
+| 5 | 25/12 | Linhas das tabelas alinhadas (detalhe do dia no Mês do time) | feito | janela do dia e demais tabelas |
+| 6 | 25/12 | Data de hoje visível, com cidade e temperatura | feito (clima de exemplo) | menu lateral e Início no celular |
+| 7 | 25/12 | Segunda auditoria independente | em andamento | |
+| 8 | antes | Visão do administrador | na fila | não iniciada |
+| 9 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
 ## Correções apontadas em 25/12
 

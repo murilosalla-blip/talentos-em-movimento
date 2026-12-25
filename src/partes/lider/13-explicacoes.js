@@ -52,6 +52,18 @@
   new MutationObserver(quebrarNoLugar).observe(app, { childList: true, subtree: true });
   quebrarNoLugar();
 
+  /* ================= hoje: a data que a pessoa está olhando, com cidade e clima de exemplo ================= */
+  function htmlHoje(classe) {
+    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
+    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span><i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+  }
+  // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
+  function mostrarHoje() {
+    var ola = app.querySelector('main .ola');
+    if (ola && !app.querySelector('main .hoje')) ola.insertAdjacentHTML('afterend', htmlHoje('hoje-tela'));
+  }
+  new MutationObserver(mostrarHoje).observe(app, { childList: true, subtree: true });
+  mostrarHoje();
   new MutationObserver(function () { explicarIndicadores(app); }).observe(app, { childList: true, subtree: true });
   new MutationObserver(function () { explicarIndicadores(janela); }).observe(janela, { childList: true, subtree: true });
   explicarIndicadores(app);
