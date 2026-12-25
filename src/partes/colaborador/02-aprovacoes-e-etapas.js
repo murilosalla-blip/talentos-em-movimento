@@ -152,7 +152,7 @@
     ltFaltas().forEach(function (x) { soma(x.rota); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
-    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' && !c.avisoFechado) soma('c-inicio'); });
+    // conversar com a liderança é sugestão, não pendência: não entra em alerta
     if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }

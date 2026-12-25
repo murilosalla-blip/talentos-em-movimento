@@ -51,8 +51,7 @@
   // o que espera a própria pessoa nas telas dela
   function ltAlertasMeus(por) {
     var rota = location.hash.replace('#', '');
-    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; }));
-      app.querySelectorAll('main article.cand .orientacao').forEach(function (o) { por(o.closest('article'), 1, ['Conversar com a sua liderança direta sobre a entrevista']); }); return; }
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; })); return; }
     if (rota === 'c-perfil') {
       if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), falta = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }); if (bt && falta.length) por(ltBlocoDe(bt), falta.length, falta.map(function (f) { return f.t; })); }
       return;

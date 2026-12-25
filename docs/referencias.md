@@ -40,3 +40,14 @@ Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
 | Sem fonte | Cortes usados (nota 3 atende; metade ou mais é coberta) e a escolha da ação sugerida: critérios de exemplo deste projeto |
 
 As fontes são páginas de fornecedores, sem validação independente. Links: https://www.vectorsolutions.com/resources/blogs/skills-matrix/ · https://clickup.com/learn/topic/operations/people/skills-matrix/ · https://www.workhuman.com/blog/skills-matrix/ · https://www.hr-brew.com/stories/build-buy-or-borrow-how-to-choose-the-right-strategy-for-your-organization
+
+## Férias e ausências do time (25/12/2026, antes do desenho)
+
+| O que se vê no mercado | Fonte | Uso no desenho |
+|---|---|---|
+| Calendário único do time, para enxergar sobreposição antes de aprovar | [Factorial](https://factorialhr.pt/software-gestao-ausencias), [Personio](https://personio.com/hr-lexicon/staff-holiday-planner) | linha do tempo por pessoa e faixa de cobertura |
+| Pedido avaliado contra a cobertura do time, e não isolado | [Employment Hero](https://employmenthero.com/en-ca/resources/overlapping-vacation-requests/) | cada pedido mostra quem mais estará fora |
+| Painel do gestor com presentes, ausentes e de férias | [Pontotel](https://pontotel.com.br/gestao-de-ferias/) | indicadores no topo |
+| Férias a vencer e vencidas; períodos aquisitivo e concessivo | [Senior](https://www.senior.com.br/blog/periodos-aquisitivo-e-concessivo) | saldo e prazo por pessoa |
+
+**Sem fonte:** não foi encontrada página da Mereo sobre férias ou ausências. O limite de "duas ou mais pessoas fora no mesmo dia" é critério de exemplo.

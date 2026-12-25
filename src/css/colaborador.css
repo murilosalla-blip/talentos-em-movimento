@@ -2714,7 +2714,6 @@ html body main .o-barra { align-items:center; }
 /* ---------- auditoria de 25/12: cortes e desalinhamentos ---------- */
 html body main .om-ir:hover, html body main .om-acima:hover, html body .om-ir:hover, html body .om-acima:hover { background:#F4F8FD !important; color:var(--texto) !important; }
 html body main .v-barra .v-linha { flex-wrap:wrap; row-gap:8px; }
-html body main .cab-comps span { white-space:normal; }
 html body main .tp-kpi b, html body main .tp-kpis b { white-space:nowrap; }
 @media (max-width:900px) {
   html body main .pf-filtros { flex-wrap:wrap; overflow:visible; row-gap:6px; }
@@ -2770,3 +2769,11 @@ html body main .v-barra > .v-linha + .v-linha { margin-top:8px; }
 html body main .lt-dec-acoes > button + button { margin-left:0; }
 html body main .v-linha + .v-linha { margin-top:8px !important; }
 @media (max-width:620px) { html body main li.lt-dec { padding-top:14px !important; padding-bottom:14px !important; } html body main .vv-marcos li > button { padding:8px 6px !important; min-height:44px !important; } html body main .vv-marcos li > button, html body main .vv-marcos li > button b, html body main .vv-marcos li > button small { font-size:11px; letter-spacing:-.2px; overflow-wrap:anywhere; } html body main .vv-marcos { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+/* detalhe da vaga: a coluna do nome cede espaço, e nenhum cabeçalho quebra no meio */
+@media (min-width:621px) {
+  html body .v-detalhe .cab-comps, html body #janela .cab-comps { grid-template-columns:minmax(0,1fr) 104px 132px 96px !important; }
+  html body .v-detalhe ul.comps li, html body #janela ul.comps li { grid-template-columns:18px minmax(0,1fr) 104px 132px 96px !important; }
+}
+html body .cab-comps span, html body ul.comps .exigencia, html body ul.comps .resultado, html body ul.comps .quem { white-space:nowrap; }
+html body .v-detalhe .lt-disp > div { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+html body .v-detalhe .lt-disp .lt-chk { padding-left:10px; padding-right:10px; }

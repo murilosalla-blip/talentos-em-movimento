@@ -568,7 +568,7 @@
       etapas(c) + '<div class="cand-lado">' + tagGestor(c) +
       '<p class="pequeno"><span' + dica('Tempo desde a última mudança no processo. O retorno esperado é de até 7 dias.', true) + '>' + (dias ? 'Movimentada há ' + dias + (dias > 1 ? ' dias' : ' dia') : 'Movimentada hoje') + '</span> · ' +
       '<button type="button" class="texto discreto" data-acao="retirar" data-id="' + v.id + '"' + dica('Sai deste processo. Se mudar de ideia, você pode se candidatar de novo.') + '>Desistir</button></p></div>' +
-      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">' + (c.situacao === 'entrevista' ? 'Você está na etapa da entrevista com o gestor, caso ainda não tenha feito, sugerimos que converse com sua liderança direta.' : 'Caso ainda não tenha feito, sugerimos que converse com sua liderança direta.') + '<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
+      ((c.situacao === 'entrevista' || c.situacao === 'alinhamento') && c.alinhamento === 'sigilo' ? (c.avisoFechado ? '<button type="button" class="texto ver-aviso" data-acao="abrir-aviso" data-id="' + v.id + '">Ver mensagem</button>' : '<p class="orientacao">' + 'Sua liderança direta já foi avisada. Se vocês ainda não conversaram, vale combinar essa conversa.' + '<button type="button" class="fechar-aviso" data-acao="fechar-aviso" data-id="' + v.id + '" aria-label="Fechar mensagem">×</button></p>') : '') +
       '</article>';
   }
   function cartaoVaga(x) {
@@ -3161,7 +3161,7 @@
     var l = [];
     candidaturasMinhas().forEach(function (c) {
       var v = vaga(c.vaga);
-      if (v && c.situacao === 'entrevista' && !c.avisoFechado) l.push({ id: 'conversa:' + v.id, ic: 'conversa', t: 'Converse com o seu líder direto sobre a entrevista', d: v.titulo, acao: 'Ver candidatura', tipo: 'cand', alvo: v.id, urgente: true });
+      if (v && c.situacao === 'entrevista' && !c.avisoFechado) l.push({ id: 'conversa:' + v.id, ic: 'conversa', t: 'Sua liderança direta foi avisada da entrevista', d: v.titulo, acao: 'Ver candidatura', tipo: 'cand', alvo: v.id, urgente: false });
     });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) l.push({ id: 'convite:' + x.vaga, ic: 'enviar', t: 'Você foi convidado para uma vaga', d: vaga(x.vaga).titulo, acao: 'Ver a vaga', tipo: 'vaga', alvo: x.vaga }); });
     vvJornada().filter(function (x) { return x.falta; }).forEach(function (x) {
@@ -4876,7 +4876,7 @@
     ltFaltas().forEach(function (x) { soma(x.rota); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
-    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' && !c.avisoFechado) soma('c-inicio'); });
+    // conversar com a liderança é sugestão, não pendência: não entra em alerta
     if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
@@ -8467,8 +8467,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   // o que espera a própria pessoa nas telas dela
   function ltAlertasMeus(por) {
     var rota = location.hash.replace('#', '');
-    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; }));
-      app.querySelectorAll('main article.cand .orientacao').forEach(function (o) { por(o.closest('article'), 1, ['Conversar com a sua liderança direta sobre a entrevista']); }); return; }
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; })); return; }
     if (rota === 'c-perfil') {
       if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), falta = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }); if (bt && falta.length) por(ltBlocoDe(bt), falta.length, falta.map(function (f) { return f.t; })); }
       return;

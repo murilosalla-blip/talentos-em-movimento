@@ -11,8 +11,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 1 | 25/12 | Líder: visão única de férias e ausências do time | em andamento | mockup em preparação |
 | 2 | 25/12 | "Minha área" com mais desenho: indicadores, gráficos, filtros por líder e cargo, cruzamentos e governança dos dados | na fila | mockup começado antes da hora; retomar depois do item 1 |
 | 3 | 25/12 | Enriquecer os componentes da plataforma, com explicações claras | parcial | indicadores ganharam "?"; falta revisar os demais blocos |
-| 4 | antes | Visão do administrador | na fila | não iniciada |
-| 5 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
+| 4 | 25/12 | Auditoria completa com toda a equipe (computador, tablet, celular, textos, dados, código), criando agentes que faltarem, antes do administrador | na fila | depois dos itens 1 e 2 |
+| 5 | antes | Visão do administrador | na fila | não iniciada |
+| 6 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
 ## Correções apontadas em 25/12
 
@@ -28,6 +29,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | Filtro da "Minha área" com o nome dos líderes | feito |
 | Nota de quem não é do time não aparece para o líder | feito (conferido na tela) |
 | Auditoria a cada ajuste, sem depender do olho do responsável | feito: medição de espaço, telas e redesenho na rotina dos agentes |
+
+| Texto quebrado no detalhe da vaga (colaborador) | feito |
+| Alerta pedia para conversar com a liderança já informada | feito: virou sugestão, sem bolinha nem número |
 
 ## Decisões pendentes
 
