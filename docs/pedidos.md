@@ -37,6 +37,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 29 | 25/12 | Competências de Minha área: leitura clara, sem divisão confusa | feito | Minha área > Competências |
 | 30 | 25/12 | Ajuda do líder: "Mostrar na tela" apontando o lugar certo, completa antes do administrador | feito | Central de Ajuda |
 | 31 | 25/12 | Central de Ajuda conforme o perfil, sem os botões Colaborador, Líder e Administrador | feito | Central de Ajuda |
+| 32 | 25/12 | Competências de Minha área em cartões: comportamentais à esquerda, técnicas à direita | feito | Minha área > Competências |
+| 33 | 25/12 | Nova proposta de divisão da aba Perfis de Minha área | decisão: proposta mostrada, aguarda o responsável pelo produto | |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Competências da área em cartões, comportamentais e técnicas lado a lado.
+
 - Competências da área em uma lista só, em frases, com o número por time.
 - Central de Ajuda conforme o perfil; "?" e "Mostrar na tela" apontam o lugar certo.
 
