@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Alertas com uma regra única (só o que espera ação, no bloco, um por bloco); corrigidos o travamento do Organograma no Meu time, a barra de filtros de Vagas do colaborador e a lista de Pendências.
+
 - Camadas do código do líder unidas: nenhuma função redefinida. Conferido por foto de 97 telas e 121 cliques, sem diferença.
 
 - Código-fonte separado em `src/partes`; Pendências aos poucos e Competências compactas; bolinha de alerta com a mesma sobra em todo componente.

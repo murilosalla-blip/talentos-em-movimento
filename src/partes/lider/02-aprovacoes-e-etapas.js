@@ -345,7 +345,7 @@
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
     candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && !c.avisoFechado) soma('c-inicio'); });
-    if (temTime()) n['c-time'] = ltPendencias().length;
+    if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
   function ltBolas() {
@@ -374,9 +374,7 @@
     if (!semMenu && atual === 'c-perfil' && PF.perfil !== 'dados') {
       // o Perfil já tem o quadro "Completar": a bolinha marca onde agir, sem repetir a lista
       var faltam = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }), nomes = pfSecoes(eu()).filter(function (s) { return !s[2]; }).map(function (s) { return s[1]; });
-      var bot = app.querySelector('main [data-acao="pf-completar"]'); if (bot && faltam.length) { bot.classList.add('lt-com-bola'); bot.insertAdjacentHTML('beforeend', ltBola(faltam.length)); }
       var falta = [].filter.call(app.querySelectorAll('main p, main small, main span'), function (e) { return !e.children.length && /^Falta: /.test(e.textContent); })[0]; if (falta && nomes.length > 1) falta.textContent = 'Falta: ' + nomes.join(' e ') + '.';
-      app.querySelectorAll('main .painel h2, main .painel h3').forEach(function (h) { if (nomes.indexOf(h.textContent.trim()) > -1) h.insertAdjacentHTML('beforeend', '<i class="lt-ponto" aria-label="Pendente" data-dica="Falta preencher">1</i>'); });
     }
     if (!semMenu && atual === 'c-tempo') {
       var aj = eu().solicitacoes.map(function (s) { return s; }).sort(function (a, b) { return a.inicio < b.inicio ? 1 : -1; }).filter(function (s) { return s.tipo === 'ajuste'; }), n = 0;
@@ -673,7 +671,6 @@
   });
 
   /* ---------- bolinha clara: chama a atenção, sem pedir ação ---------- */
-  function ltBolaClara(n, t) { return n ? '<i class="lt-bola clara" data-dica="' + t + '" aria-label="' + t + '">' + n + '</i>' : ''; }
 
   /* ---------- ações ---------- */
   function ltExecutar_aprovacoes2(acao, x, p, bruto) {
@@ -763,10 +760,8 @@
     (function () { var chama = app.querySelector('.lt-chama'); if (chama) chama.remove();
     var sug = app.querySelector('.lt-corpo-vaga, .lt-detalhe'); if (!sug) return;
     var bt = app.querySelector('.lt-detalhe [data-lt="parte"][data-id="sug"]');
-    if (bt) { var v = vaga(LT.vaga), n = v && v.situacao === 'aberta' ? ltSugeridos(v).length : 0; bt.querySelector('span').textContent = 'Sugeridos'; bt.insertAdjacentHTML('beforeend', ltBolaClara(n, ltPl(n, 'pessoa atende esta vaga', 'pessoas atendem esta vaga'))); } }).apply(this, arguments);
+    if (bt) { var v = vaga(LT.vaga), n = v && v.situacao === 'aberta' ? ltSugeridos(v).length : 0; bt.querySelector('span').textContent = 'Sugeridos'; } }).apply(this, arguments);
     (function () { var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como')); }).apply(this, arguments);
-    (function () { var pend = ltPendencias();
-    app.querySelectorAll('.lt-item[data-id]').forEach(function (b) { var q = pend.filter(function (x) { return x.tipo === 'cand' && x.v.id === b.getAttribute('data-id'); }).length, i = b.querySelector('.lt-bola'); if (i) i.remove(); if (q) b.insertAdjacentHTML('beforeend', ltBola(q, 'Esperam a sua ação')); }); }).apply(this, arguments);
   }
 
   // 2 e 3: o histórico só mostra o que aconteceu, com quem de fato registrou

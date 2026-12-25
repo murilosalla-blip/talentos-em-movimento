@@ -61,7 +61,6 @@
       if (b.getAttribute('data-lt') === 'parte' && id === 'cand') acao = ltPendencias().filter(function (x) { return x.v && x.v.id === LT.vaga; }).length;
       var velha = b.querySelector('.lt-bola'); if (velha) return;
       if (acao) b.insertAdjacentHTML('beforeend', ltBola(acao, 'Esperam a sua ação'));
-      else if (n) b.insertAdjacentHTML('beforeend', ltBolaClara(n, ltPl(n, 'item aqui', 'itens aqui')));
     });
     // lista de vagas: a bolinha fica no nome, sem repetir o total ao lado
     raiz.querySelectorAll('.lt-vtela .lt-item').forEach(function (b) {
@@ -70,7 +69,7 @@
       if (/candidatura/.test(selo_.textContent) && v.situacao === 'aberta' && ltCandidatos(v).length) {
         var total = ltCandidatos(v).length; if (bola) bola.remove();
         var pend = ltPendencias().filter(function (x) { return x.v && x.v.id === v.id; }).length;
-        h.insertAdjacentHTML('beforeend', pend ? ltBola(pend, ltPl(pend, 'candidatura espera a sua ação', 'candidaturas esperam a sua ação')) : ltBolaClara(total, ltPl(total, 'candidatura', 'candidaturas')));
+        if (pend) h.insertAdjacentHTML('beforeend', ltBola(pend, ltPl(pend, 'candidatura espera a sua ação', 'candidaturas esperam a sua ação')));
         selo_.remove();
       } else if (bola) h.appendChild(bola);
     });
@@ -250,7 +249,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       (b || a).insertAdjacentHTML('beforeend', '<p class="pequeno lt-aberta">' + ltTempoAberta(v) + '</p>');
     });
     app.querySelectorAll('.v-detalhe .v-id').forEach(function (e) { if (e.querySelector('.lt-aberta')) return; var v = D.vagas.filter(function (x) { return e.textContent.indexOf(x.codigo) > -1; })[0]; if (v) e.insertAdjacentHTML('beforeend', ' <span class="lt-aberta">· ' + ltTempoAberta(v) + '</span>'); });
-    var barra = app.querySelector('.v-barra');
+    var barra = app.querySelector('.lt-pagina .v-barra'); // só na visão do líder: a do colaborador fica como aprovada
     if (barra && !barra.querySelector('[data-vordem]')) {
       barra.querySelector('.v-linha:last-child').insertAdjacentHTML('beforeend', ltSelOrdem());
       if (barra.closest('.lt-vtela')) barra.querySelectorAll('.lt-sel').forEach(function (l) { l.className = 'lt-f'; });
@@ -415,7 +414,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       abas.parentNode.insertBefore(fixo, abas); fixo.appendChild(abas); if (sub) fixo.appendChild(sub);
     }
     // vagas: abrir vaga na linha dos filtros; status em lista
-    var barra = app.querySelector('.v-barra');
+    var barra = app.querySelector('.lt-pagina .v-barra'); // só na visão do líder: a do colaborador fica como aprovada
     if (barra) {
       var linha = barra.querySelector('.v-linha:last-child'), bt = barra.querySelector('.v-linha [data-lt="nova-vaga"]'); if (bt && linha && bt.parentNode !== linha) linha.appendChild(bt);
       var seg = linha && linha.querySelector('.seg');
@@ -516,7 +515,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     var partes = pag.querySelector('.lt-pagina > .lt-partes') || pag.querySelector('.lt-partes');
     if (aba === 'dev' && LT.sub.dev === 'plano' && partes) depois(partes, ltPlanoEscolha());
     if (aba === 'pessoas') {
-      pag.querySelectorAll('.lt-perfil-card [data-lt="ver-pessoa"]').forEach(function (b) { var card = b.closest('.lt-perfil-card'), bola = b.parentNode.querySelector('.lt-bola'), abrir = card.querySelector('[data-lt="perfil-quem"].mini'); if (abrir && bola) { abrir.classList.add('lt-com-bola'); abrir.appendChild(bola); } b.parentNode.remove(); });
       if (LT.perfilQuem) {
         var p = pessoa(LT.perfilQuem), g = pag.querySelector('.lt-gentes, .lt-vista'), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; });
         pag.querySelectorAll('.lt-vista button').forEach(function (b) { b.remove(); });

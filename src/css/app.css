@@ -2684,3 +2684,6 @@ html body main .pf-bloco h2 .lt-ponto, html body main .pf-bloco h2 .lt-bola,
 html body main .vv-marcos i.n { top:-5px !important; right:-5px !important; }
 /* lista com item alertado ganha folga para a bolinha não ser cortada */
 html body main ul:has(> li.lt-com-canto), html body main div:has(> ul > li.lt-com-canto) { padding-top:6px; padding-right:6px; }
+
+/* a bolinha do canto não é cortada na borda da tela */
+html body main, html body main .pf-pagina, html body main .lt-pagina { overflow-clip-margin:8px; }

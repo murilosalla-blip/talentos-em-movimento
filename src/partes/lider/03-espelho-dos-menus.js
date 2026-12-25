@@ -163,11 +163,11 @@
   /* ---------- tela ---------- */
   function telaTime_espelho() {
     var aba = PF.time || 'resumo';
-    if (LT.devQuem === null) LT.devQuem = (ltDiretos().filter(function (p) { return p.nome === 'Marina Costa'; })[0] || ltDiretos()[0] || {}).id || '';
+    if (LT.devQuem === null) LT.devQuem = '';
     telaTime_aprovacoes3();
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var abas = pag.querySelector('.pf-abas'), depois = function (el, html) { while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    var doTime = ltDoTime().length, bp = abas.querySelector('[data-id="time:pend"]'); if (bp && doTime) bp.insertAdjacentHTML('beforeend', ltBolaClara(doTime, ltPl(doTime, 'pendência do time', 'pendências do time')));
+    // Pendências é o que o time deve: não é alerta seu; o total aparece no título do quadro
     if (aba === 'org') depois(abas, ltOrg());
     else if (aba === 'pend') depois(abas, ltPendTela());
     else if (aba === 'pessoas') depois(abas, ltGentes(LT.perfilQuem, 'perfil-quem', 'Todo o time') + (LT.perfilQuem ? ltPerfilDe(LT.perfilQuem) : ltPessoas()));
@@ -420,7 +420,7 @@
       [].forEach.call(d.querySelectorAll('.pf-topo-acoes'), function (e) { e.remove(); });
       [].forEach.call(d.querySelectorAll('[data-vp], [data-acao]'), function (e) { e.removeAttribute('data-vp'); e.removeAttribute('data-acao'); e.setAttribute('data-lt', 'perfil-quem'); e.setAttribute('data-id', p.id); });
       var pend = ltPendencias().filter(function (x) { return x.p.id === p.id; }).length;
-      return '<div class="lt-como lt-perfil-card" data-como="' + p.id + '">' + d.innerHTML + '<div class="lt-botoes"><span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + ltBola(pend, 'Esperam a sua resposta') + '</span>' + ltBotao('perfil-quem', p.id, 'Abrir perfil', 'sec mini') + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></div>';
+      return '<div class="lt-como lt-perfil-card" data-como="' + p.id + '">' + d.innerHTML + '<div class="lt-botoes"><span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + '</span>' + ltBotao('perfil-quem', p.id, 'Abrir perfil', 'sec mini') + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></div>';
     }).join('') + '</div>';
   }
 
@@ -620,7 +620,7 @@
     var pag = app.querySelector('.lt-pagina'); if (!pag) return;
     var casca = document.createElement('div'); casca.appendChild(pag.querySelector('.lt-cab-pag').cloneNode(true)); casca.appendChild(pag.querySelector('.pf-abas').cloneNode(true));
     var topo = casca.innerHTML;
-    LT_DESVIO = function (corpo) { moldura('c-time', '<div class="pf-pagina lt-pagina">' + topo + '<div class="lt-org-full">' + corpo.replace(/<div class="cab-pagina">[\s\S]*?<\/div>/, '') + '</div></div>'); };
+    LT_DESVIO = function (corpo) { LT_DESVIO = null; moldura('c-time', '<div class="pf-pagina lt-pagina">' + topo + '<div class="lt-org-full">' + corpo.replace(/<div class="cab-pagina">[\s\S]*?<\/div>/, '') + '</div></div>'); };
     try { if (OT.eu !== EU) { OT.eu = EU; oFocar(EU); } telaPessoas(EU); } finally { LT_DESVIO = null; }
   }
 

@@ -15,6 +15,8 @@
 | `lider/08-periodo-area-e-alertas.js` | Período, mapa de competências e alertas |
 | `lider/09-dados-de-demonstracao.js` | Lançamentos fictícios de PDI |
 | `lider/10-minha-area-e-perfis.js` | "Minha área" e troca de perfil |
+| `lider/11-rolagem.js` | Listas longas aos poucos |
+| `lider/12-alertas.js` | Único ponto que põe bolinhas de alerta nos blocos |
 | `99-inicio.js` | Primeira renderização |
 
 ## Regra de código

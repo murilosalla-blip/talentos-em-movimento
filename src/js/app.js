@@ -4153,10 +4153,13 @@
   }
 
   /* ---------- tela ---------- */
+  // cada bloco de competências pendente conta um; o número da aba é a soma dos blocos
+  function ltPeso(x) { if (x.tipo !== 'comp') return 1; return ltSemNota(x.p).map(function (k) { return D.tipoDe(k); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length; }
+  function ltSoma1(l) { return l.reduce(function (s, x) { return s + ltPeso(x); }, 0); }
   function ltQtd_base(aba, sub) {
     var l = ltPendencias();
-    if (aba === 'vagas') return l.filter(function (x) { return x.a === 'vagas' && (!sub || (sub === 'calib') === (x.tipo === 'calib')); }).length;
-    if (aba === 'dev') return l.filter(function (x) { return sub ? x.a === sub : /comp|pdi|metas/.test(x.a); }).length;
+    if (aba === 'vagas') return l.filter(function (x) { return x.a === 'vagas' && (!sub || (sub === 'calib') === ltEmCalibragem(x)); }).length; // vagas
+    if (aba === 'dev') return ltSoma1(l.filter(function (x) { return sub ? x.a === sub : /comp|pdi|metas/.test(x.a); }));
     if (aba === 'tempo') return l.filter(function (x) { return x.a === 'tempo' && (!sub || sub === 'pedidos'); }).length;
     return 0;
   }
@@ -4189,7 +4192,7 @@
     var n = {}, soma = function (r, q) { n[r] = (n[r] || 0) + (q || 1); };
     snPendencias().forEach(function (x) { soma(x.tipo === 'cand' ? 'c-inicio' : /^convite/.test(x.id) ? 'c-vagas' : /perfil/.test(x.id) ? 'c-perfil' : 'c-dev'); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
-    if (temTime()) n['c-time'] = ltPendencias().length;
+    if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
   function ltBolas_base() {
@@ -4867,7 +4870,7 @@
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
     candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && !c.avisoFechado) soma('c-inicio'); });
-    if (temTime()) n['c-time'] = ltPendencias().length;
+    if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
   function ltBolas() {
@@ -4896,9 +4899,7 @@
     if (!semMenu && atual === 'c-perfil' && PF.perfil !== 'dados') {
       // o Perfil já tem o quadro "Completar": a bolinha marca onde agir, sem repetir a lista
       var faltam = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }), nomes = pfSecoes(eu()).filter(function (s) { return !s[2]; }).map(function (s) { return s[1]; });
-      var bot = app.querySelector('main [data-acao="pf-completar"]'); if (bot && faltam.length) { bot.classList.add('lt-com-bola'); bot.insertAdjacentHTML('beforeend', ltBola(faltam.length)); }
       var falta = [].filter.call(app.querySelectorAll('main p, main small, main span'), function (e) { return !e.children.length && /^Falta: /.test(e.textContent); })[0]; if (falta && nomes.length > 1) falta.textContent = 'Falta: ' + nomes.join(' e ') + '.';
-      app.querySelectorAll('main .painel h2, main .painel h3').forEach(function (h) { if (nomes.indexOf(h.textContent.trim()) > -1) h.insertAdjacentHTML('beforeend', '<i class="lt-ponto" aria-label="Pendente" data-dica="Falta preencher">1</i>'); });
     }
     if (!semMenu && atual === 'c-tempo') {
       var aj = eu().solicitacoes.map(function (s) { return s; }).sort(function (a, b) { return a.inicio < b.inicio ? 1 : -1; }).filter(function (s) { return s.tipo === 'ajuste'; }), n = 0;
@@ -5195,7 +5196,6 @@
   });
 
   /* ---------- bolinha clara: chama a atenção, sem pedir ação ---------- */
-  function ltBolaClara(n, t) { return n ? '<i class="lt-bola clara" data-dica="' + t + '" aria-label="' + t + '">' + n + '</i>' : ''; }
 
   /* ---------- ações ---------- */
   function ltExecutar_aprovacoes2(acao, x, p, bruto) {
@@ -5285,10 +5285,8 @@
     (function () { var chama = app.querySelector('.lt-chama'); if (chama) chama.remove();
     var sug = app.querySelector('.lt-corpo-vaga, .lt-detalhe'); if (!sug) return;
     var bt = app.querySelector('.lt-detalhe [data-lt="parte"][data-id="sug"]');
-    if (bt) { var v = vaga(LT.vaga), n = v && v.situacao === 'aberta' ? ltSugeridos(v).length : 0; bt.querySelector('span').textContent = 'Sugeridos'; bt.insertAdjacentHTML('beforeend', ltBolaClara(n, ltPl(n, 'pessoa atende esta vaga', 'pessoas atendem esta vaga'))); } }).apply(this, arguments);
+    if (bt) { var v = vaga(LT.vaga), n = v && v.situacao === 'aberta' ? ltSugeridos(v).length : 0; bt.querySelector('span').textContent = 'Sugeridos'; } }).apply(this, arguments);
     (function () { var c = app.querySelector('.lt-como'); if (c) ltAdaptar(c, c.getAttribute('data-como')); }).apply(this, arguments);
-    (function () { var pend = ltPendencias();
-    app.querySelectorAll('.lt-item[data-id]').forEach(function (b) { var q = pend.filter(function (x) { return x.tipo === 'cand' && x.v.id === b.getAttribute('data-id'); }).length, i = b.querySelector('.lt-bola'); if (i) i.remove(); if (q) b.insertAdjacentHTML('beforeend', ltBola(q, 'Esperam a sua ação')); }); }).apply(this, arguments);
   }
 
   // 2 e 3: o histórico só mostra o que aconteceu, com quem de fato registrou
@@ -5529,11 +5527,11 @@
   /* ---------- tela ---------- */
   function telaTime_espelho() {
     var aba = PF.time || 'resumo';
-    if (LT.devQuem === null) LT.devQuem = (ltDiretos().filter(function (p) { return p.nome === 'Marina Costa'; })[0] || ltDiretos()[0] || {}).id || '';
+    if (LT.devQuem === null) LT.devQuem = '';
     telaTime_aprovacoes3();
     var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
     var abas = pag.querySelector('.pf-abas'), depois = function (el, html) { while (el.nextSibling) el.nextSibling.remove(); el.insertAdjacentHTML('afterend', html); };
-    var doTime = ltDoTime().length, bp = abas.querySelector('[data-id="time:pend"]'); if (bp && doTime) bp.insertAdjacentHTML('beforeend', ltBolaClara(doTime, ltPl(doTime, 'pendência do time', 'pendências do time')));
+    // Pendências é o que o time deve: não é alerta seu; o total aparece no título do quadro
     if (aba === 'org') depois(abas, ltOrg());
     else if (aba === 'pend') depois(abas, ltPendTela());
     else if (aba === 'pessoas') depois(abas, ltGentes(LT.perfilQuem, 'perfil-quem', 'Todo o time') + (LT.perfilQuem ? ltPerfilDe(LT.perfilQuem) : ltPessoas()));
@@ -5786,7 +5784,7 @@
       [].forEach.call(d.querySelectorAll('.pf-topo-acoes'), function (e) { e.remove(); });
       [].forEach.call(d.querySelectorAll('[data-vp], [data-acao]'), function (e) { e.removeAttribute('data-vp'); e.removeAttribute('data-acao'); e.setAttribute('data-lt', 'perfil-quem'); e.setAttribute('data-id', p.id); });
       var pend = ltPendencias().filter(function (x) { return x.p.id === p.id; }).length;
-      return '<div class="lt-como lt-perfil-card" data-como="' + p.id + '">' + d.innerHTML + '<div class="lt-botoes"><span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + ltBola(pend, 'Esperam a sua resposta') + '</span>' + ltBotao('perfil-quem', p.id, 'Abrir perfil', 'sec mini') + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></div>';
+      return '<div class="lt-como lt-perfil-card" data-como="' + p.id + '">' + d.innerHTML + '<div class="lt-botoes"><span class="lt-com-bola">' + ltBotao('ver-pessoa', p.id, 'Ver', 'mini', 'Ver ' + p.nome) + '</span>' + ltBotao('perfil-quem', p.id, 'Abrir perfil', 'sec mini') + ltBotao('criar', p.id, '+ Criar', 'sec mini') + '</div></div>';
     }).join('') + '</div>';
   }
 
@@ -5986,7 +5984,7 @@
     var pag = app.querySelector('.lt-pagina'); if (!pag) return;
     var casca = document.createElement('div'); casca.appendChild(pag.querySelector('.lt-cab-pag').cloneNode(true)); casca.appendChild(pag.querySelector('.pf-abas').cloneNode(true));
     var topo = casca.innerHTML;
-    LT_DESVIO = function (corpo) { moldura('c-time', '<div class="pf-pagina lt-pagina">' + topo + '<div class="lt-org-full">' + corpo.replace(/<div class="cab-pagina">[\s\S]*?<\/div>/, '') + '</div></div>'); };
+    LT_DESVIO = function (corpo) { LT_DESVIO = null; moldura('c-time', '<div class="pf-pagina lt-pagina">' + topo + '<div class="lt-org-full">' + corpo.replace(/<div class="cab-pagina">[\s\S]*?<\/div>/, '') + '</div></div>'); };
     try { if (OT.eu !== EU) { OT.eu = EU; oFocar(EU); } telaPessoas(EU); } finally { LT_DESVIO = null; }
   }
 
@@ -6074,7 +6072,6 @@
       if (b.getAttribute('data-lt') === 'parte' && id === 'cand') acao = ltPendencias().filter(function (x) { return x.v && x.v.id === LT.vaga; }).length;
       var velha = b.querySelector('.lt-bola'); if (velha) return;
       if (acao) b.insertAdjacentHTML('beforeend', ltBola(acao, 'Esperam a sua ação'));
-      else if (n) b.insertAdjacentHTML('beforeend', ltBolaClara(n, ltPl(n, 'item aqui', 'itens aqui')));
     });
     // lista de vagas: a bolinha fica no nome, sem repetir o total ao lado
     raiz.querySelectorAll('.lt-vtela .lt-item').forEach(function (b) {
@@ -6083,7 +6080,7 @@
       if (/candidatura/.test(selo_.textContent) && v.situacao === 'aberta' && ltCandidatos(v).length) {
         var total = ltCandidatos(v).length; if (bola) bola.remove();
         var pend = ltPendencias().filter(function (x) { return x.v && x.v.id === v.id; }).length;
-        h.insertAdjacentHTML('beforeend', pend ? ltBola(pend, ltPl(pend, 'candidatura espera a sua ação', 'candidaturas esperam a sua ação')) : ltBolaClara(total, ltPl(total, 'candidatura', 'candidaturas')));
+        if (pend) h.insertAdjacentHTML('beforeend', ltBola(pend, ltPl(pend, 'candidatura espera a sua ação', 'candidaturas esperam a sua ação')));
         selo_.remove();
       } else if (bola) h.appendChild(bola);
     });
@@ -6263,7 +6260,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       (b || a).insertAdjacentHTML('beforeend', '<p class="pequeno lt-aberta">' + ltTempoAberta(v) + '</p>');
     });
     app.querySelectorAll('.v-detalhe .v-id').forEach(function (e) { if (e.querySelector('.lt-aberta')) return; var v = D.vagas.filter(function (x) { return e.textContent.indexOf(x.codigo) > -1; })[0]; if (v) e.insertAdjacentHTML('beforeend', ' <span class="lt-aberta">· ' + ltTempoAberta(v) + '</span>'); });
-    var barra = app.querySelector('.v-barra');
+    var barra = app.querySelector('.lt-pagina .v-barra'); // só na visão do líder: a do colaborador fica como aprovada
     if (barra && !barra.querySelector('[data-vordem]')) {
       barra.querySelector('.v-linha:last-child').insertAdjacentHTML('beforeend', ltSelOrdem());
       if (barra.closest('.lt-vtela')) barra.querySelectorAll('.lt-sel').forEach(function (l) { l.className = 'lt-f'; });
@@ -6428,7 +6425,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
       abas.parentNode.insertBefore(fixo, abas); fixo.appendChild(abas); if (sub) fixo.appendChild(sub);
     }
     // vagas: abrir vaga na linha dos filtros; status em lista
-    var barra = app.querySelector('.v-barra');
+    var barra = app.querySelector('.lt-pagina .v-barra'); // só na visão do líder: a do colaborador fica como aprovada
     if (barra) {
       var linha = barra.querySelector('.v-linha:last-child'), bt = barra.querySelector('.v-linha [data-lt="nova-vaga"]'); if (bt && linha && bt.parentNode !== linha) linha.appendChild(bt);
       var seg = linha && linha.querySelector('.seg');
@@ -6529,7 +6526,6 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     var partes = pag.querySelector('.lt-pagina > .lt-partes') || pag.querySelector('.lt-partes');
     if (aba === 'dev' && LT.sub.dev === 'plano' && partes) depois(partes, ltPlanoEscolha());
     if (aba === 'pessoas') {
-      pag.querySelectorAll('.lt-perfil-card [data-lt="ver-pessoa"]').forEach(function (b) { var card = b.closest('.lt-perfil-card'), bola = b.parentNode.querySelector('.lt-bola'), abrir = card.querySelector('[data-lt="perfil-quem"].mini'); if (abrir && bola) { abrir.classList.add('lt-com-bola'); abrir.appendChild(bola); } b.parentNode.remove(); });
       if (LT.perfilQuem) {
         var p = pessoa(LT.perfilQuem), g = pag.querySelector('.lt-gentes, .lt-vista'), pend = ltPendencias().filter(function (x) { return x.p.id === p.id; });
         pag.querySelectorAll('.lt-vista button').forEach(function (b) { b.remove(); });
@@ -7949,28 +7945,14 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   function ltEsperamAqui() {
     var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
     var l = ltPendencias();
-    if (aba === 'vagas') l = l.filter(function (x) { return x.a === 'vagas' && (sub === 'calib') === (x.tipo === 'calib'); });
+    if (aba === 'vagas') l = l.filter(function (x) { return x.a === 'vagas' && (sub === 'calib') === ltEmCalibragem(x); });
     else if (aba === 'dev') l = l.filter(function (x) { return x.a === sub; });
     else if (aba === 'tempo') l = sub === 'pessoa' ? l.filter(function (x) { return x.a === 'tempo'; }) : [];
     else return null;
     var quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : '';
     return { todas: l.length, lista: quem ? l.filter(function (x) { return x.p.id === quem; }) : l, quem: quem };
   }
-  function ltBlocoEsperam_base() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || pag.querySelector('.lt-esperam')) return;
-    var e = ltEsperamAqui(); if (!e || !e.lista.length) return;
-    var fora = 0; // com uma pessoa escolhida, a tela é só dela
-    var h = '<section class="painel lt-bloco-g lt-esperam" data-n="' + e.lista.length + '" data-todas="' + (e.quem ? e.lista.length : e.todas) + '">' + ltTitulo('Esperam você ' + (e.lista.length ? ltBola(e.lista.length, ltPl(e.lista.length, 'item depende', 'itens dependem') + ' de você aqui') : '')) + (e.lista.length ? '<div class="lt-rolagem"><ul class="lt-decs' + (e.lista.length > 1 ? ' duas' : '') + '">' + e.lista.map(ltLinhaPend).join('') + '</ul></div>' : '') + (fora ? '<div class="lt-fora"><p class="pequeno">' + (e.lista.length ? 'Mais ' : '') + ltPl(fora, 'item', 'itens') + ' de outras pessoas do time.</p>' + ltBotao('esperam-todos', '', 'Ver o time todo', 'sec mini') + '</div>' : '') + '</section>';
-    var ref = pag.querySelector(':scope > .lt-vista') || pag.querySelector(':scope > .pf-topo') || pag.querySelector(':scope > .lt-fixo');
-    if (ref) ref.insertAdjacentHTML('afterend', h);
-    ltArrumarItens(app);
-  }
   // no conteúdo, o que depende de você leva o ponto laranja
-  function ltMarcarItens() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag) return;
-    pag.querySelectorAll('.dv-chip, .lt-chip').forEach(function (c) { if (/^Aguardando (você|líder|a sua)/i.test(c.textContent.trim()) && !c.closest('.lt-esperam')) c.classList.add('lt-alerta'); });
-    pag.querySelectorAll('.lt-pdi section h3').forEach(function (h) { if (/^Aguardando a sua aprovação/.test(h.textContent)) h.closest('section').classList.add('lt-alerta-b'); });
-  }
 
   function ltExecutar_periodo2(acao, x, p, bruto) { if (acao === 'esperam-todos') { LT.devQuem = ''; LT.quemTempo = ''; desenhar(); return; } return ltExecutar_periodo(acao, x, p, bruto); }
 
@@ -7979,7 +7961,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     var pag = app.querySelector('.lt-pagina'), aba = PF.time || 'resumo', quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : ''; if (!pag || !quem) return;
     var meus = ltPendencias().filter(function (x) { return x.p.id === quem && x.a === (aba === 'dev' ? x.a : 'tempo'); });
     pag.querySelectorAll('.lt-partes [data-lt="sub"]').forEach(function (bt) {
-      var s = bt.getAttribute('data-id'), n = meus.filter(function (x) { return aba === 'dev' ? x.a === s : s === 'pessoa' && x.a === 'tempo'; }).length, bola = bt.querySelector('.lt-bola');
+      var s = bt.getAttribute('data-id'), n = ltSoma1(meus.filter(function (x) { return aba === 'dev' ? x.a === s : s === 'pessoa' && x.a === 'tempo'; })), bola = bt.querySelector('.lt-bola');
       if (bola) bola.remove(); if (n) bt.insertAdjacentHTML('beforeend', ltBola(n, ltPl(n, 'item desta pessoa espera você', 'itens desta pessoa esperam você')));
     });
   }
@@ -8062,35 +8044,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
   window.addEventListener('click', function () { setTimeout(ltDicaPropria, 30); });
   setTimeout(ltDicaPropria, 0);
   /* ================= líder, parte 43: a bolinha vai no item que já existe ================= */
-  function ltBlocoEsperam() {}   // nenhum bloco a mais só para alertar
   // a mesma bolinha numerada de sempre, no canto superior direito do item
-  function ltMarcar(el) {
-    if (!el) return;
-    var alvo = el.matches('tr') ? (el.querySelector('th, td:last-child') || el) : el, b = alvo.querySelector(':scope > .lt-bola-c');
-    var n = b ? Number(b.textContent) + 1 : 1; if (b) b.remove();
-    alvo.classList.add('lt-com-canto');
-    alvo.insertAdjacentHTML('beforeend', ltBola(n, ltPl(n, 'item espera você', 'itens esperam você')).replace('class="lt-bola"', 'class="lt-bola lt-bola-c"'));
-  }
-  function ltPontosNosItens_base() {
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det) return;
-    var aba = PF.time || 'resumo'; if (!/^(vagas|dev|tempo)$/.test(aba)) return;
-    var sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : LT.sub.tempo, quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : '';
-    var l = ltPendencias().filter(function (x) { if (quem && x.p.id !== quem) return false; return aba === 'vagas' ? x.a === 'vagas' && (sub === 'calib') === (x.tipo === 'calib') : aba === 'dev' ? x.a === sub : x.a === 'tempo'; });
-    var doNome = function (raiz, texto) { return [].filter.call(raiz.querySelectorAll('article, li, tr'), function (e) { return e.textContent.indexOf(texto) > -1; })[0]; };
-    l.forEach(function (x) {
-      var b = pag.querySelector('[data-lt="ver"][data-id="' + ltChave(x) + '"]'), el = b && b.closest('li, article, tr');
-      if (!el && (x.tipo === 'cand' || x.tipo === 'calib')) { var d = pag.querySelector('[data-id="cand:' + x.p.id + ':' + x.v.id + '"]'); el = d && d.closest('.lt-cand, .lt-etapa, li, article'); var item = pag.querySelector('[data-lt="vaga"][data-id="' + x.v.id + '"]'); if (item) ltMarcar(item); }
-      if (!el && (x.tipo === 'meta' || x.tipo === 'okr')) {
-        var nome = x.tipo === 'meta' ? x.m.objetivo : (x.o && x.o.objetivo) || '', grupo = pag.querySelector('.lt-grupo-p[data-como="' + x.p.id + '"]') || pag.querySelector('.lt-como[data-como="' + x.p.id + '"]') || pag;
-        el = doNome(grupo, nome);
-        // o item está na outra metade do seletor "Metas | OKRs": o ponto vai no seletor
-        if (!el) { var seg = [].filter.call(pag.querySelectorAll('.dv-sub button, [data-lt="tm"]'), function (s) { return (x.tipo === 'okr' ? /^OKRs/ : /^Metas/).test(s.textContent.trim()); })[0]; if (seg) { var sb = seg.querySelector('.lt-bola'), k = sb ? Number(sb.textContent) + 1 : 1; if (sb) sb.remove(); seg.insertAdjacentHTML('beforeend', ltBola(k, ltPl(k, 'item espera você', 'itens esperam você'))); } return; }
-      }
-      if (!el && x.tipo === 'pdi') el = doNome(pag, x.t);
-      if (!el && x.tipo === 'comp') { var chips = pag.querySelectorAll('.lt-como[data-como="' + x.p.id + '"] .dv-chip, .lt-comp-pessoa[data-como="' + x.p.id + '"] .dv-chip'); [].forEach.call(chips, function (c) { if (/Aguardando/.test(c.textContent)) ltMarcar(c.closest('tr') || c.parentNode); }); if (!chips.length) pag.querySelectorAll('tr.lt-comp-linha').forEach(function (t) { if (/Aguardando/.test(t.textContent)) ltMarcar(t); }); return; }
-      ltMarcar(el);
-    });
-  }
  // chamada de novo em v45 para competências
 
   /* ================= líder, parte 44: metas e OKRs do time em um quadro por pessoa ================= */
@@ -8119,7 +8073,6 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
       if (somas.length) topoP.insertAdjacentHTML('beforeend', '<b class="lt-q-m" data-dica="Média dos itens abaixo" style="color:' + ltCorA(Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length)) + '">' + Math.round(somas.reduce(function (a, b) { return a + b; }, 0) / somas.length) + '%</b>');
       cx.appendChild(lista);
       cx.querySelectorAll(':scope .lt-bola-c').forEach(function (b) { b.remove(); });
-      if (espera) { cx.classList.add('lt-com-canto'); cx.insertAdjacentHTML('beforeend', ltBola(espera, ltPl(espera, 'item espera você', 'itens esperam você')).replace('class="lt-bola"', 'class="lt-bola lt-bola-c"')); }
     });
   }
 
@@ -8129,7 +8082,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     pag.querySelectorAll('.lt-atencao').forEach(function (x) { x.remove(); });
     var meus = ltPendencias().filter(function (x) { return x.p.id === LT.perfilQuem; });
     pag.querySelectorAll('.lt-fixo [data-id^="time:"]').forEach(function (bt) {
-      var a = bt.getAttribute('data-id').split(':')[1], n = a === 'vagas' ? meus.filter(function (x) { return x.a === 'vagas'; }).length : a === 'dev' ? meus.filter(function (x) { return /comp|pdi|metas/.test(x.a); }).length : a === 'tempo' ? meus.filter(function (x) { return x.a === 'tempo'; }).length : a === 'pend' ? meus.length : 0, bola = bt.querySelector('.lt-bola');
+      var a = bt.getAttribute('data-id').split(':')[1], n = a === 'vagas' ? meus.filter(function (x) { return x.a === 'vagas'; }).length : a === 'dev' ? ltSoma1(meus.filter(function (x) { return /comp|pdi|metas/.test(x.a); })) : a === 'tempo' ? meus.filter(function (x) { return x.a === 'tempo'; }).length : a === 'pend' ? meus.length : 0, bola = bt.querySelector('.lt-bola');
       if (!/^(vagas|dev|tempo|pend)$/.test(a)) return; if (bola) bola.remove(); if (n) bt.insertAdjacentHTML('beforeend', ltBola(n, ltPl(n, 'item desta pessoa espera você', 'itens desta pessoa esperam você')));
     });
   }
@@ -8175,24 +8128,6 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
   new MutationObserver(function () { if (ltAjudaPend) return; ltAjudaPend = 1; setTimeout(function () { ltAjudaPend = 0; ltArrumarAjuda(); }, 30); }).observe(app, { childList: true, subtree: true });
   setTimeout(ltArrumarAjuda, 40);
   // competências: o alerta fica no bloco (Comportamentais, Técnicas), nunca linha a linha
-  function ltPontosNosItens() {
-    app.querySelectorAll('.lt-pagina .lt-bola-c').forEach(function (b) { if (!b.parentElement.classList.contains('lt-grupo-p')) b.remove(); });
-    app.querySelectorAll('.lt-pagina [data-lt="tm"] .lt-bola').forEach(function (b) { b.remove(); });
-    ltPontosNosItens_base();
-    var pag = app.querySelector('.lt-pagina'); if (!pag || LT.det || (PF.time || '') !== 'dev' || LT.sub.dev !== 'comp') return;
-    pag.querySelectorAll('.lt-bola-c').forEach(function (b) { b.remove(); });
-    pag.querySelectorAll('section.pf-bloco').forEach(function (sec) {
-      var n = 0;
-      if (LT.devQuem) n = /Aguardando você/.test(sec.textContent) ? 1 : 0;
-      else {
-        var ks = [].map.call(sec.querySelectorAll('tr.lt-comp-linha [data-lt="abre-comp"]'), function (x) { return x.getAttribute('data-id'); });
-        n = ltDiretos().filter(function (p) { return ks.some(function (k) { return p.competencias[k] && p.competencias[k].origem !== 'avaliada'; }); }).length;
-      }
-      if (!n) return;
-      sec.classList.add('lt-com-canto', 'lt-bloco-alerta');
-      sec.insertAdjacentHTML('beforeend', ltBola(n, LT.devQuem ? 'Há competências deste bloco esperando a sua nota' : ltPl(n, 'pessoa espera a sua nota neste bloco', 'pessoas esperam a sua nota neste bloco')).replace('class="lt-bola"', 'class="lt-bola lt-bola-c"'));
-    });
-  }
   // ação que ficaria sozinha numa linha sobe para o cartão de quem se está vendo
   function ltAcaoNoCabecalho() {
     ltArrumarAjuda(); // antes de desfazer a linha, o "?" vai para o lugar dele
@@ -8239,11 +8174,9 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     ltSemRepetir();
     ltBarraPend();
     ltArea39();
-    ltBlocoEsperam(); ltMarcarItens();
     ltBolasDaPessoa();
     ltSeletorVisao();
     ltDicasCertas();
-    ltPontosNosItens();
     ltQuadroMetas();
     ltPerfilSemBloco();
     ltAcaoNoCabecalho();
@@ -8409,11 +8342,9 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     (function (a, c, s) { if (!s && a === 'c-time') ltSemRepetir(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltBarraPend(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltArea39(); }).apply(this, arguments);
-    (function (a, c, s) { if (!s && a === 'c-time') { ltBlocoEsperam(); ltMarcarItens(); } }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltBolasDaPessoa(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltSeletorVisao(); }).apply(this, arguments);
     (function (a, c, s) { if (!s) ltDicasCertas(); }).apply(this, arguments);
-    (function (a, c, s) { if (!s && a === 'c-time') ltPontosNosItens(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltQuadroMetas(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltPerfilSemBloco(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltAcaoNoCabecalho(); }).apply(this, arguments);
@@ -8459,8 +8390,9 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   var LT_PEND_N = 12;
   function ltPendAosPoucos() {
     var ul = app.querySelector('.lt-pagina ul.lt-itens.pend'); if (!ul) return;
-    var li = ul.children; if (li.length <= LT_PEND_N) return;
+    var li = ul.children;
     [].forEach.call(li, function (x, i) { var fora = i >= LT_PEND_N; if (x.classList.contains('lt-depois') !== fora) x.classList.toggle('lt-depois', fora); });
+    if (li.length <= LT_PEND_N) return;
     if (ul.parentNode.querySelector('.lt-mais-pend')) return;
     var resta = li.length - LT_PEND_N;
     ul.insertAdjacentHTML('afterend', '<button type="button" class="sec mini lt-mais-pend">Ver mais ' + Math.min(resta, 12) + ' de ' + resta + '</button>');
@@ -8470,5 +8402,100 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     LT_PEND_N += 12; b.remove(); ltPendAosPoucos();
   });
   new MutationObserver(ltPendAosPoucos).observe(app, { childList: true, subtree: true });
+  /* ================= alertas: o único lugar que põe bolinha dentro da tela =================
+     Regras: (1) só o que espera uma ação da própria pessoa; (2) menu > aba > bloco, e para no bloco,
+     nunca linha a linha; (3) uma bolinha por bloco, com a soma do que está dentro. */
+  // convite ao seu time e calibragem ficam na mesma aba
+  function ltEmCalibragem(x) { return x.tipo === 'calib' || x.tipo === 'alinha'; }
+  function ltBlocoDe(el) { return el && el.closest('.lt-grupo-p, article, section.painel, .painel, .vp-onde'); }
+  function ltAcharBloco(textos) {
+    var alvos = textos.filter(Boolean), achado = null;
+    [].some.call(app.querySelectorAll('main h2, main h3, main h4, main th, main b, main span, main small, main p'), function (e) {
+      if (e.closest('.pf-abas, .seg, .lt-atencao, .lt-leitura')) return false;
+      var t = e.textContent; if (!alvos.some(function (a) { return t.indexOf(a) > -1; })) return false;
+      achado = ltBlocoDe(e); return !!achado;
+    });
+    return achado;
+  }
+  function ltPrimeiroBloco() { return app.querySelector('main .pf-pagina > section.painel, main .pf-pagina section.painel, main section.painel'); }
+
+  // o que espera o líder na aba aberta do Meu time
+  function ltAlertasDoTime(por) {
+    var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : LT.sub.tempo;
+    var quem = aba === 'dev' ? LT.devQuem : aba === 'tempo' ? LT.quemTempo : '';
+    if (aba === 'dev' && sub === 'comp') {
+      app.querySelectorAll('main section.pf-bloco').forEach(function (sec) {
+        var ks = [].map.call(sec.querySelectorAll('[data-lt="abre-comp"]'), function (x) { return x.getAttribute('data-id'); });
+        var n = quem ? (/Aguardando você/.test(sec.textContent) ? 1 : 0) : ltDiretos().filter(function (p) { return ks.some(function (k) { return p.competencias[k] && p.competencias[k].origem !== 'avaliada'; }); }).length;
+        if (n) por(sec, n);
+      });
+      return;
+    }
+    if (aba === 'vagas' && sub !== 'calib') return; // na lista, o cartão da vaga já traz o número dele
+    if (!/^(vagas|dev|tempo)$/.test(aba)) return;
+    ltPendencias().forEach(function (x) {
+      if (quem && x.p.id !== quem) return;
+      if (aba === 'vagas' ? !ltEmCalibragem(x) : aba === 'dev' ? x.a !== sub : x.a !== 'tempo') return;
+      var bt = app.querySelector('main [data-lt="ver"][data-id="' + ltChave(x) + '"]') || (x.v && app.querySelector('main [data-id="cand:' + x.p.id + ':' + x.v.id + '"]'));
+      var bloco = ltBlocoDe(bt) || (aba === 'vagas' ? ltAcharBloco([x.v.titulo]) : null);
+      if (x.tipo === 'pdi') bloco = bloco || ltAcharBloco([x.t]);
+      if (x.tipo === 'meta' || x.tipo === 'okr') {
+        var nome = x.tipo === 'meta' ? x.m.objetivo : (x.o && x.o.objetivo);
+        var grupo = app.querySelector('main .lt-grupo-p[data-como="' + x.p.id + '"]');
+        bloco = (grupo && grupo.textContent.indexOf(nome) > -1) ? grupo : grupo ? null : ltAcharBloco([nome]);
+        if (!bloco) { // está na outra metade do seletor "Metas | OKRs"
+          bloco = [].filter.call(app.querySelectorAll('main [data-lt="tm"], main .dv-sub button'), function (s) { return (x.tipo === 'okr' ? /^OKRs/ : /^Metas/).test(s.textContent.trim()); })[0];
+        }
+      }
+      por(bloco, 1);
+    });
+  }
+
+  // o que espera a própria pessoa nas telas dela
+  function ltAlertasMeus(por) {
+    var rota = location.hash.replace('#', '');
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); if (caixa) por(caixa, ltPropostas(eu()).filter(function (x) { return x.tipo !== 'entrevista'; }).length); return; }
+    if (rota === 'c-perfil') {
+      if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), n = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }).length; if (bt && n) por(ltBlocoDe(bt), n); }
+      return;
+    }
+    if (rota !== 'c-dev' && rota !== 'c-tempo') return;
+    var ativa = app.querySelector('main .pf-abas [aria-pressed="true"]'), aba = rota === 'c-dev' ? (ativa ? ativa.getAttribute('data-id').split(':')[1] : PF.dev) : '';
+    var meus = ltFaltas().filter(function (f) { return f.rota === rota && f.aba === aba; });
+    if (rota === 'c-tempo') { // o calendário do mês é onde se informa; o bloco diz quais dias
+      var mes = ltAcharBloco(['Meu mês']), dias = meus.map(function (f) { return f.t.replace(/^.* de /, ''); });
+      if (mes && dias.length) { por(mes, dias.length); mes.insertAdjacentHTML('afterbegin', '<p class="lt-nota lt-motivo">Falta o motivo da hora extra de ' + dias.join(' e ') + '. Toque no dia para informar.</p>'); }
+      return;
+    }
+    meus.forEach(function (f) {
+      var chave = f.t.indexOf(': ') > -1 ? f.t.split(': ').slice(1).join(': ') : f.t.replace(/^Criar plano para |^Informar o motivo da hora extra de /, '');
+      por((aba === 'passos' && app.querySelector('main .vp-onde')) || ltAcharBloco([chave]) || ltPrimeiroBloco(), 1);
+    });
+    if (rota === 'c-dev') ltPropostas(eu()).forEach(function (x) {
+      if (x.tipo === 'pdi' ? aba !== 'pdi' : !(aba === 'metas' && (x.tipo === 'meta' || x.tipo === 'okr'))) return;
+      por(ltAcharBloco([x.d]) || ltPrimeiroBloco(), 1);
+    });
+  }
+
+  var ltVigiaAlertas = new MutationObserver(function () { ltAlertas(); });
+  function ltAlertas() {
+    ltVigiaAlertas.disconnect();
+    app.querySelectorAll('main .lt-bola-c, main .lt-motivo').forEach(function (b) { b.remove(); });
+    var blocos = [], somas = [];
+    var por = function (bloco, n) { if (!bloco || !n) return; var i = blocos.indexOf(bloco); if (i < 0) { blocos.push(bloco); somas.push(n); } else somas[i] += n; };
+    if (app.querySelector('main')) {
+      if (location.hash === '#c-time') { if (!LT.det && app.querySelector('main .lt-pagina')) ltAlertasDoTime(por); }
+      else ltAlertasMeus(por);
+    }
+    blocos.forEach(function (bloco, i) {
+      bloco.classList.add('lt-com-canto');
+      bloco.insertAdjacentHTML('beforeend', ltBola(somas[i], ltPl(somas[i], 'item espera você aqui', 'itens esperam você aqui')).replace('class="lt-bola"', 'class="lt-bola lt-bola-c"'));
+    });
+    ltVigiaAlertas.observe(app, { childList: true, subtree: true });
+  }
+  ltAlertas();
+  // salvar ou tirar o objetivo muda o que falta: a tela e as bolinhas são redesenhadas
+  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-vp="salvar"], [data-vp="remover"]')) setTimeout(desenhar, 0); });
+
   desenhar();
 })();

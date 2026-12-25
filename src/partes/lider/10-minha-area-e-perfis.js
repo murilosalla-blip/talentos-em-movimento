@@ -123,11 +123,9 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     (function (a, c, s) { if (!s && a === 'c-time') ltSemRepetir(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltBarraPend(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltArea39(); }).apply(this, arguments);
-    (function (a, c, s) { if (!s && a === 'c-time') { ltBlocoEsperam(); ltMarcarItens(); } }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltBolasDaPessoa(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltSeletorVisao(); }).apply(this, arguments);
     (function (a, c, s) { if (!s) ltDicasCertas(); }).apply(this, arguments);
-    (function (a, c, s) { if (!s && a === 'c-time') ltPontosNosItens(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltQuadroMetas(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltPerfilSemBloco(); }).apply(this, arguments);
     (function (a, c, s) { if (!s && a === 'c-time') ltAcaoNoCabecalho(); }).apply(this, arguments);

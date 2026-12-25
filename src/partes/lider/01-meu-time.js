@@ -484,10 +484,13 @@
   }
 
   /* ---------- tela ---------- */
+  // cada bloco de competências pendente conta um; o número da aba é a soma dos blocos
+  function ltPeso(x) { if (x.tipo !== 'comp') return 1; return ltSemNota(x.p).map(function (k) { return D.tipoDe(k); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length; }
+  function ltSoma1(l) { return l.reduce(function (s, x) { return s + ltPeso(x); }, 0); }
   function ltQtd_base(aba, sub) {
     var l = ltPendencias();
-    if (aba === 'vagas') return l.filter(function (x) { return x.a === 'vagas' && (!sub || (sub === 'calib') === (x.tipo === 'calib')); }).length;
-    if (aba === 'dev') return l.filter(function (x) { return sub ? x.a === sub : /comp|pdi|metas/.test(x.a); }).length;
+    if (aba === 'vagas') return l.filter(function (x) { return x.a === 'vagas' && (!sub || (sub === 'calib') === ltEmCalibragem(x)); }).length; // vagas
+    if (aba === 'dev') return ltSoma1(l.filter(function (x) { return sub ? x.a === sub : /comp|pdi|metas/.test(x.a); }));
     if (aba === 'tempo') return l.filter(function (x) { return x.a === 'tempo' && (!sub || sub === 'pedidos'); }).length;
     return 0;
   }
@@ -520,7 +523,7 @@
     var n = {}, soma = function (r, q) { n[r] = (n[r] || 0) + (q || 1); };
     snPendencias().forEach(function (x) { soma(x.tipo === 'cand' ? 'c-inicio' : /^convite/.test(x.id) ? 'c-vagas' : /perfil/.test(x.id) ? 'c-perfil' : 'c-dev'); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
-    if (temTime()) n['c-time'] = ltPendencias().length;
+    if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
   function ltBolas_base() {
