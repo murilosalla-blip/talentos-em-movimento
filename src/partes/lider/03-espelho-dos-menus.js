@@ -453,7 +453,7 @@
     var m = {};
     E.pessoas.forEach(function (p) {
       (p.solicitacoes || []).forEach(function (s) { if (!s.idAp) s.idAp = s.tipo + ' ' + s.inicio; m['aus|' + p.id + '|' + s.idAp] = { p: p, e: s.status, ref: s, criado: s.criada || s.inicio, motivo: s.status !== 'lider' ? s.retorno || '' : '' }; });
-      (p.pdi || []).forEach(function (t) { var a = p.pdiInfo && p.pdiInfo[t]; if (a) m['pdi|' + p.id + '|' + t] = { p: p, e: a.status + (a.aceite ? '/' + a.aceite : ''), ref: a, criado: a.inicio > D.HOJE ? D.diaMais(D.HOJE, -4) : a.inicio, motivo: a.retorno || a.justificativa || '' }; });
+      (p.pdi || []).forEach(function (t) { var a = p.pdiInfo && p.pdiInfo[t]; if (a) m['pdi|' + p.id + '|' + t] = { p: p, e: a.status + (a.aceite ? '/' + a.aceite : ''), ref: a, criado: a.inicio >= D.HOJE ? D.diaMais(D.HOJE, -4) : a.inicio, motivo: a.retorno || a.justificativa || '' }; });
       (p.metas || []).forEach(function (x) { m['meta|' + p.id + '|' + x.objetivo] = { p: p, e: x.status + (x.aceite ? '/' + x.aceite : ''), ref: x, criado: '2026-01-15', motivo: x.retorno || x.comentario || '' }; });
       (p.okrs || []).forEach(function (o) { m['okr|' + p.id + '|' + o.id] = { p: p, e: o.status + (o.aceite ? '/' + o.aceite : ''), ref: o, criado: '2026-01-15', motivo: o.retorno || o.comentario || '' }; });
     });
@@ -529,20 +529,22 @@
     if (acao === 'trilha') return ltJanela(null, 'Histórico do pedido', ltTrilhaHtml(bruto));
     if (acao === 'devolver') {
       var tp = x[0], q = pessoa(x[1]), i = Number(x[2]);
-      return ltConfirmar({ titulo: 'Devolver para correção', icone: 'retomar', intro: '<b>' + esc(q.nome) + '</b>', depois: 'A pessoa vê o motivo, corrige e reenvia. Fica registrado no histórico.', botao: 'Devolver', motivo: 'obrigatorio' }, function (m) {
+      return ltConfirmar({ titulo: 'Devolver para correção', icone: 'retomar', intro: '<b>' + esc(q.nome) + '</b>', depois: 'A pessoa vê o motivo, corrige e reenvia. Fica registrado no histórico.', botao: 'Devolver', motivo: 'obrigatorio', paraPessoa: true }, function (m) {
         var alvo = ltAlvoAprov(tp, q, i); alvo.status = tp === 'aus' ? 'devolvida' : 'devolvido'; alvo.retorno = m; LT.motivo = m; LT.area = tp === 'aus' ? 'tempo' : tp === 'pdi' ? 'pdi' : 'metas'; LT.ctx = null; LT.retrato = null;
         ltFeito(q, 'Pedido devolvido', 'Devolvido'); ltFim('Devolvido a ' + ltPrimeiro(q) + ' para correção.');
       });
     }
     if (acao === 'corrigir') {
       var d = ltDevolvidos(eu()).filter(function (y) { return y.tipo === x[0] && y.i === Number(x[1]); })[0]; if (!d) return;
-      var campo = d.tipo === 'aus' ? ltCampo('Início', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">') + ltCampo('Fim', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">') : d.tipo === 'pdi' ? ltCampo('Novo prazo', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">', true) : d.tipo === 'meta' ? ltCampo('Previsto', '<input id="lt-prev" type="number" step="any" value="' + d.ref.previsto + '">', true) : '';
+      var marcas = d.tipo === 'aus' && d.ref.tipo === 'ajuste';
+      var campo = marcas ? ltCampo('Dia', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">', true) + TP_CAMPOS.map(function (c, i) { return ltCampo(c[1], '<input id="lt-m' + i + '" type="time" value="' + ((d.ref.marcas || [])[i] || '') + '">'); }).join('') : d.tipo === 'aus' ? ltCampo('Início', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">') + ltCampo('Fim', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">') : d.tipo === 'pdi' ? ltCampo('Novo prazo', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">', true) : d.tipo === 'meta' ? ltCampo('Previsto', '<input id="lt-prev" type="number" step="any" value="' + d.ref.previsto + '">', true) : '';
       return ltJanela(null, 'Corrigir e reenviar', '<p class="pequeno"><b>' + esc(d.t) + '</b></p><p class="lt-motivo-vaga"><b>Motivo da devolução</b><span>' + esc(d.ref.retorno || '') + '</span></p><div class="lt-form">' + campo + ltCampo('O que você corrigiu', '<textarea id="lt-corr" rows="2" maxlength="200"></textarea>', true) + '</div><p class="lt-erro" role="alert"></p>' + ltBloco('Histórico', ltTrilhaHtml(d.k)), ltBotao('reenviar', d.tipo + ':' + d.i, 'Reenviar para aprovação'));
     }
     if (acao === 'reenviar') {
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
       var al = ltAlvoAprov(x[0], me, Number(x[1]));
-      if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
       if (x[0] === 'meta') al.previsto = Number(ltVal('lt-prev')) || al.previsto;
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');

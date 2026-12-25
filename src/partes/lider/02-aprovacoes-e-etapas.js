@@ -344,7 +344,7 @@
     ltFaltas().forEach(function (x) { soma(x.rota); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
-    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && !c.avisoFechado) soma('c-inicio'); });
+    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' && !c.avisoFechado) soma('c-inicio'); });
     if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
@@ -355,6 +355,7 @@
     app.querySelectorAll('[data-acao="pf-aba"][data-id^="dev:"], [data-acao="pf-aba"][data-id^="perfil:"]').forEach(function (b) {
       var x = b.getAttribute('data-id').split(':'), rota = x[0] === 'dev' ? 'c-dev' : 'c-perfil';
       var q = faltas.filter(function (f) { return f.rota === rota && f.aba === x[1]; }).length + (rota === 'c-dev' ? prop.filter(function (f) { return x[1] === 'pdi' ? f.tipo === 'pdi' : x[1] === 'metas' && (f.tipo === 'meta' || f.tipo === 'okr'); }).length : 0);
+      if (rota === 'c-dev') q += ltDevolvidos(eu()).filter(function (y) { return x[1] === 'pdi' ? y.tipo === 'pdi' : x[1] === 'metas' && (y.tipo === 'meta' || y.tipo === 'okr'); }).length;
       if (q) b.insertAdjacentHTML('beforeend', ltBola(q));
     });
   }
@@ -800,6 +801,7 @@
   function ltContagemMenu() {
     var n = ltContagemMenu_aprovacoes(), q = ltPropostas(eu()).filter(function (x) { return x.tipo === 'oferta'; }).length;
     if (q) { n['c-dev'] -= q; n['c-vagas'] = (n['c-vagas'] || 0) + q; }
+    ltDevolvidos(eu()).forEach(function (y) { var r = y.tipo === 'aus' ? 'c-tempo' : 'c-dev'; n[r] = (n[r] || 0) + 1; });
     return n;
   }
   function detalheVaga_aprovacoes3(v, emJanela) {

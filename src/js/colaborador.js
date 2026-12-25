@@ -1472,7 +1472,7 @@
     return { ano: ano, fechado: false, notas: notas, comp: n ? Math.round(soma / n * 100) / 100 : null,
       metas: p.metas.filter(function (m) { return m.status === 'validada' || m.status === 'avaliada'; }).map(function (m) { return [m.objetivo, D.atingimento(m)]; }), atingimento: D.mediaMetas(p.metas),
       okr: okrs.length ? Math.round(okrs.reduce(function (s, o) { return s + dvOkrAting(o); }, 0) / okrs.length) : null,
-      pdi: p.pdi.map(function (t) { return [t, DV_PDI[dvStatusPdi(dvInfo(p, t))]]; }) };
+      pdi: p.pdi.map(function (t) { var a = dvInfo(p, t); return [t, a.aceite === 'pendente' ? 'Falta aceitar' : DV_PDI[dvStatusPdi(a)]]; }) };
   }
   function pfDesempenho() {
     var p = eu(), anos = ['2026'].concat(p.ciclos.map(function (c) { return c.ciclo; }));
@@ -2253,7 +2253,7 @@
     ferias: ['Suas férias e solicitações', function () {
       var p = eu(), f = tpFerias(p);
       return '<p>Saldo de férias: <b>' + f.saldo + ' dias</b>' + (f.saldo ? ', para usar até <b>' + data(f.vence) + '</b>' : '') + '.</p>' +
-        (p.solicitacoes.length ? ajTabela(['Pedido', 'Dias', 'Situação'], p.solicitacoes.map(function (s) { return [TP_TIPOS[s.tipo], s.dias || '–', TP_STATUS[s.status]]; })) : ajVazio('Nenhuma solicitação ainda.')) +
+        (p.solicitacoes.length ? ajTabela(['Pedido', 'Dias', 'Situação'], p.solicitacoes.map(function (s) { return [TP_TIPOS[s.tipo] || 'Ajuste de ponto', s.dias || '–', TP_STATUS[s.status] || 'Devolvida para correção']; })) : ajVazio('Nenhuma solicitação ainda.')) +
         ajBotao('tp-nova', '', '+ Nova solicitação');
     }],
     equipe: ['Sua posição na empresa', function () {
@@ -2698,7 +2698,7 @@
   function omMais() {
     var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
-      return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
+      return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
     }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
   }
 
@@ -2719,6 +2719,8 @@
     if (OM_MAIS.some(function (r) { return rota.indexOf(r) === 0; }) || rota.indexOf('c-pessoa') === 0) b.setAttribute('aria-current', 'page');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.010M12 12h.010M19 12h.010"/></svg><span>Mais</span>';
     nav.appendChild(b);
+    var cont = ltContagemMenu(), soma = OM_MAIS.reduce(function (s, r) { return s + (cont[r] || 0); }, 0);
+    if (soma) b.insertAdjacentHTML('beforeend', ltBola(soma));
   }
   // sem a trilha, uma tela de dentro precisa de um caminho de volta
   function omVoltar() {
@@ -3261,6 +3263,7 @@
     rotaAtual = rota;
     if (mudou) vvEntrada();
     var m;
+    if (rota === 'c-time' || rota === 'c-area') { location.hash = 'c-inicio'; return; }
     if (rota === 'entrada') telaEntrada();
     else if (rota === 'c-inicio' || rota === 'c-candidaturas') { telaInicio(); lidInicio(); }
     else if (rota === 'c-vagas') telaVagas('');
@@ -3447,7 +3450,7 @@
       var c = minhaCandidatura(id);
       // regra interna: se a liderança direta ainda não sabia, não será informada
       if (c) { c.situacaoAntes = c.situacao; c.movimentoAntes = c.movimento || c.data; c.movimento = D.HOJE; c.situacao = 'retirada'; }
-      salvar(); fecharJanela(); desenhar();
+      salvar(); fecharJanela(); desenhar(); avisar('Você saiu deste processo.');
     }
   };
   document.addEventListener('click', function (ev) {
@@ -3975,7 +3978,7 @@
   function ltConfirmar(o, fazer) {
     LT.fazer = fazer; LT.obriga = o.motivo === 'obrigatorio';
     dialogo({ titulo: o.titulo, icone: o.icone || 'olho', tom: o.perigo ? 'saida' : '', intro: o.intro, pontos: [['sino', 'Depois de confirmar', o.depois]],
-      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
+      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga && !o.paraPessoa ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
   }
   function ltFim(msg) { fecharJanela(); salvar(); desenhar(); avisar(msg); }
   function ltProporPdi(q, t, k, ini, fim) { q.pdi.push(t); q.pdiInfo = q.pdiInfo || {}; q.pdiInfo[t] = { status: 'andamento', aceite: 'pendente', inicio: ini || D.HOJE, fim: fim || '2027-06-30', progresso: 0, competencia: k, hist: [] }; ltRegistrar('pdi', q.id, t); }
@@ -4294,7 +4297,7 @@
     ltFaltas().forEach(function (x) { soma(x.rota); });
     ltPropostas(eu()).forEach(function (x) { soma(x.tipo === 'entrevista' ? 'c-inicio' : 'c-dev'); });
     E.convites.forEach(function (x) { if (x.pessoa === EU && vaga(x.vaga) && !minhaCandidatura(x.vaga)) soma('c-vagas'); });
-    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && !c.avisoFechado) soma('c-inicio'); });
+    candidaturasMinhas().forEach(function (c) { if (c.situacao === 'entrevista' && c.alinhamento === 'sigilo' && !c.avisoFechado) soma('c-inicio'); });
     if (temTime()) n['c-time'] = ltSoma1(ltPendencias());
     return n;
   }
@@ -4305,6 +4308,7 @@
     app.querySelectorAll('[data-acao="pf-aba"][data-id^="dev:"], [data-acao="pf-aba"][data-id^="perfil:"]').forEach(function (b) {
       var x = b.getAttribute('data-id').split(':'), rota = x[0] === 'dev' ? 'c-dev' : 'c-perfil';
       var q = faltas.filter(function (f) { return f.rota === rota && f.aba === x[1]; }).length + (rota === 'c-dev' ? prop.filter(function (f) { return x[1] === 'pdi' ? f.tipo === 'pdi' : x[1] === 'metas' && (f.tipo === 'meta' || f.tipo === 'okr'); }).length : 0);
+      if (rota === 'c-dev') q += ltDevolvidos(eu()).filter(function (y) { return x[1] === 'pdi' ? y.tipo === 'pdi' : x[1] === 'metas' && (y.tipo === 'meta' || y.tipo === 'okr'); }).length;
       if (q) b.insertAdjacentHTML('beforeend', ltBola(q));
     });
   }
@@ -4658,6 +4662,7 @@
   function ltContagemMenu() {
     var n = ltContagemMenu_aprovacoes(), q = ltPropostas(eu()).filter(function (x) { return x.tipo === 'oferta'; }).length;
     if (q) { n['c-dev'] -= q; n['c-vagas'] = (n['c-vagas'] || 0) + q; }
+    ltDevolvidos(eu()).forEach(function (y) { var r = y.tipo === 'aus' ? 'c-tempo' : 'c-dev'; n[r] = (n[r] || 0) + 1; });
     return n;
   }
   function detalheVaga_aprovacoes3(v, emJanela) {
@@ -4889,7 +4894,7 @@
     var m = {};
     E.pessoas.forEach(function (p) {
       (p.solicitacoes || []).forEach(function (s) { if (!s.idAp) s.idAp = s.tipo + ' ' + s.inicio; m['aus|' + p.id + '|' + s.idAp] = { p: p, e: s.status, ref: s, criado: s.criada || s.inicio, motivo: s.status !== 'lider' ? s.retorno || '' : '' }; });
-      (p.pdi || []).forEach(function (t) { var a = p.pdiInfo && p.pdiInfo[t]; if (a) m['pdi|' + p.id + '|' + t] = { p: p, e: a.status + (a.aceite ? '/' + a.aceite : ''), ref: a, criado: a.inicio > D.HOJE ? D.diaMais(D.HOJE, -4) : a.inicio, motivo: a.retorno || a.justificativa || '' }; });
+      (p.pdi || []).forEach(function (t) { var a = p.pdiInfo && p.pdiInfo[t]; if (a) m['pdi|' + p.id + '|' + t] = { p: p, e: a.status + (a.aceite ? '/' + a.aceite : ''), ref: a, criado: a.inicio >= D.HOJE ? D.diaMais(D.HOJE, -4) : a.inicio, motivo: a.retorno || a.justificativa || '' }; });
       (p.metas || []).forEach(function (x) { m['meta|' + p.id + '|' + x.objetivo] = { p: p, e: x.status + (x.aceite ? '/' + x.aceite : ''), ref: x, criado: '2026-01-15', motivo: x.retorno || x.comentario || '' }; });
       (p.okrs || []).forEach(function (o) { m['okr|' + p.id + '|' + o.id] = { p: p, e: o.status + (o.aceite ? '/' + o.aceite : ''), ref: o, criado: '2026-01-15', motivo: o.retorno || o.comentario || '' }; });
     });
@@ -4965,20 +4970,22 @@
     if (acao === 'trilha') return ltJanela(null, 'Histórico do pedido', ltTrilhaHtml(bruto));
     if (acao === 'devolver') {
       var tp = x[0], q = pessoa(x[1]), i = Number(x[2]);
-      return ltConfirmar({ titulo: 'Devolver para correção', icone: 'retomar', intro: '<b>' + esc(q.nome) + '</b>', depois: 'A pessoa vê o motivo, corrige e reenvia. Fica registrado no histórico.', botao: 'Devolver', motivo: 'obrigatorio' }, function (m) {
+      return ltConfirmar({ titulo: 'Devolver para correção', icone: 'retomar', intro: '<b>' + esc(q.nome) + '</b>', depois: 'A pessoa vê o motivo, corrige e reenvia. Fica registrado no histórico.', botao: 'Devolver', motivo: 'obrigatorio', paraPessoa: true }, function (m) {
         var alvo = ltAlvoAprov(tp, q, i); alvo.status = tp === 'aus' ? 'devolvida' : 'devolvido'; alvo.retorno = m; LT.motivo = m; LT.area = tp === 'aus' ? 'tempo' : tp === 'pdi' ? 'pdi' : 'metas'; LT.ctx = null; LT.retrato = null;
         ltFeito(q, 'Pedido devolvido', 'Devolvido'); ltFim('Devolvido a ' + ltPrimeiro(q) + ' para correção.');
       });
     }
     if (acao === 'corrigir') {
       var d = ltDevolvidos(eu()).filter(function (y) { return y.tipo === x[0] && y.i === Number(x[1]); })[0]; if (!d) return;
-      var campo = d.tipo === 'aus' ? ltCampo('Início', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">') + ltCampo('Fim', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">') : d.tipo === 'pdi' ? ltCampo('Novo prazo', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">', true) : d.tipo === 'meta' ? ltCampo('Previsto', '<input id="lt-prev" type="number" step="any" value="' + d.ref.previsto + '">', true) : '';
+      var marcas = d.tipo === 'aus' && d.ref.tipo === 'ajuste';
+      var campo = marcas ? ltCampo('Dia', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">', true) + TP_CAMPOS.map(function (c, i) { return ltCampo(c[1], '<input id="lt-m' + i + '" type="time" value="' + ((d.ref.marcas || [])[i] || '') + '">'); }).join('') : d.tipo === 'aus' ? ltCampo('Início', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">') + ltCampo('Fim', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">') : d.tipo === 'pdi' ? ltCampo('Novo prazo', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">', true) : d.tipo === 'meta' ? ltCampo('Previsto', '<input id="lt-prev" type="number" step="any" value="' + d.ref.previsto + '">', true) : '';
       return ltJanela(null, 'Corrigir e reenviar', '<p class="pequeno"><b>' + esc(d.t) + '</b></p><p class="lt-motivo-vaga"><b>Motivo da devolução</b><span>' + esc(d.ref.retorno || '') + '</span></p><div class="lt-form">' + campo + ltCampo('O que você corrigiu', '<textarea id="lt-corr" rows="2" maxlength="200"></textarea>', true) + '</div><p class="lt-erro" role="alert"></p>' + ltBloco('Histórico', ltTrilhaHtml(d.k)), ltBotao('reenviar', d.tipo + ':' + d.i, 'Reenviar para aprovação'));
     }
     if (acao === 'reenviar') {
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
       var al = ltAlvoAprov(x[0], me, Number(x[1]));
-      if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
       if (x[0] === 'meta') al.previsto = Number(ltVal('lt-prev')) || al.previsto;
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');
@@ -6599,12 +6606,15 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   // o que espera a própria pessoa nas telas dela
   function ltAlertasMeus(por) {
     var rota = location.hash.replace('#', '');
-    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo !== 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Aceitar ou recusar: ' + x.d; })); return; }
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; }));
+      app.querySelectorAll('main article.cand .orientacao').forEach(function (o) { por(o.closest('article'), 1, ['Conversar com a sua liderança direta sobre a entrevista']); }); return; }
     if (rota === 'c-perfil') {
       if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), falta = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }); if (bt && falta.length) por(ltBlocoDe(bt), falta.length, falta.map(function (f) { return f.t; })); }
       return;
     }
     if (rota !== 'c-dev' && rota !== 'c-tempo') return;
+    var voltaram = ltDevolvidos(eu()).filter(function (y) { return (rota === 'c-tempo') === (y.tipo === 'aus'); }), caixaDev = voltaram.length && ltAcharBloco(['Devolvidos para você corrigir']);
+    if (caixaDev) por(caixaDev, voltaram.length, voltaram.map(function (y) { return 'Corrigir e reenviar: ' + y.t; }));
     var ativa = app.querySelector('main .pf-abas [aria-pressed="true"]'), aba = rota === 'c-dev' ? (ativa ? ativa.getAttribute('data-id').split(':')[1] : PF.dev) : '';
     var meus = ltFaltas().filter(function (f) { return f.rota === rota && f.aba === aba; });
     if (rota === 'c-tempo') { // o calendário do mês é onde se informa; a dica da bolinha diz quais dias
@@ -6627,6 +6637,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var max = 6, l = linhas.length > max ? linhas.slice(0, max).concat('e mais ' + (linhas.length - max)) : linhas;
     return esc(ltPl(n, 'item espera você aqui', 'itens esperam você aqui') + ':\n' + l.map(function (x) { return /^Toque/.test(x) ? x : '• ' + x; }).join('\n'));
   }
+
+  AJUDA.forEach(function (a) { if (a.m === 'time') delete a.demo; });
 
   var ltVigiaAlertas = new MutationObserver(function () { ltAlertas(); });
   function ltAlertas() {

@@ -51,12 +51,15 @@
   // o que espera a própria pessoa nas telas dela
   function ltAlertasMeus(por) {
     var rota = location.hash.replace('#', '');
-    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo !== 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Aceitar ou recusar: ' + x.d; })); return; }
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo === 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Confirmar ou pedir outro horário: ' + x.d; }));
+      app.querySelectorAll('main article.cand .orientacao').forEach(function (o) { por(o.closest('article'), 1, ['Conversar com a sua liderança direta sobre a entrevista']); }); return; }
     if (rota === 'c-perfil') {
       if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), falta = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }); if (bt && falta.length) por(ltBlocoDe(bt), falta.length, falta.map(function (f) { return f.t; })); }
       return;
     }
     if (rota !== 'c-dev' && rota !== 'c-tempo') return;
+    var voltaram = ltDevolvidos(eu()).filter(function (y) { return (rota === 'c-tempo') === (y.tipo === 'aus'); }), caixaDev = voltaram.length && ltAcharBloco(['Devolvidos para você corrigir']);
+    if (caixaDev) por(caixaDev, voltaram.length, voltaram.map(function (y) { return 'Corrigir e reenviar: ' + y.t; }));
     var ativa = app.querySelector('main .pf-abas [aria-pressed="true"]'), aba = rota === 'c-dev' ? (ativa ? ativa.getAttribute('data-id').split(':')[1] : PF.dev) : '';
     var meus = ltFaltas().filter(function (f) { return f.rota === rota && f.aba === aba; });
     if (rota === 'c-tempo') { // o calendário do mês é onde se informa; a dica da bolinha diz quais dias

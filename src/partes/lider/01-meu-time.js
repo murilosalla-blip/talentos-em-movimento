@@ -198,10 +198,10 @@
 
   /* ---------- Resumo ---------- */
   function ltResumo_base() {
-    var l = ltPendencias(), n = l.length, cr = ltCriados(), plano = ltPlano(), f = E.ltFeitas.length, total = n + f, pct = total ? Math.round(f / total * 100) : 100;
+    var l = ltPendencias(), n = ltSoma1(l), cr = ltCriados(), plano = ltPlano(), f = E.ltFeitas.length, total = n + f, pct = total ? Math.round(f / total * 100) : 100;
     var marcos = [['vagas', 'Vagas', 'vaga'], ['comp', 'Competências', 'pessoa'], ['pdi', 'PDI', 'lista'], ['metas', 'Metas e OKRs', 'seguir'], ['tempo', 'Gestão do tempo', 'relogio']];
     var topo = '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/>' + (pct ? '<circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/>' : '') + '</svg><b' + dica(f + ' de ' + total + ' resolvidas', true) + '>' + f + '/' + total + '</b></div><div class="vv-frase"><h2>' + (n ? ltPl(n, 'decisão espera', 'decisões esperam') + ' por você' : 'Time em dia') + ' ' + ltAjuda() + '</h2></div></div><ul class="vv-marcos lt-marcos">' + marcos.map(function (m, i) {
-      var q = l.filter(function (x) { return x.a === m[0]; }).length;
+      var q = ltSoma1(l.filter(function (x) { return x.a === m[0]; }));
       return '<li class="' + (q ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-lt="abrir" data-id="' + m[0] + '"><span>' + icone(m[2]) + (q ? '<i class="n">' + q + '</i>' : '<i>✓</i>') + '</span><small>' + m[1] + '</small></button></li>';
     }).join('') + '</ul></section>';
     var passos = plano.length ? '<section class="painel lt-bloco-g">' + ltTitulo('Próximos passos com o time', ltBotao('abrir', 'plano', 'Ver o plano completo', 'texto')) + '<div class="lt-prox">' + plano.slice(0, 3).map(function (x, i) { return '<article class="lt-plano c-' + x.cor + '" style="--i:' + i + '"><span class="lt-ordem">' + (i + 1) + '</span><div class="lt-plano-txt"><h4>' + x.t + '</h4><p>' + x.porque + '</p><div class="lt-botoes">' + x.botao + '</div></div></article>'; }).join('') + '</div></section>' : '';
@@ -559,11 +559,11 @@
   function lidInicio() {
     var ola = app.querySelector('main .ola');
     if (!temTime() || !ola) return;
-    var n = ltPendencias().length; if (!n) return;
+    var n = ltSoma1(ltPendencias()); if (!n) return;
     var ref = ola.nextElementSibling && ola.nextElementSibling.tagName === 'P' ? ola.nextElementSibling : ola;
     ref.insertAdjacentHTML('afterend', '<a class="painel lt-chamada" href="#c-time"><strong>' + n + '</strong><span><b>' + (n === 1 ? 'decisão do seu time' : 'decisões do seu time') + '</b></span><em>Abrir Meu time →</em></a>');
   }
-  function lidSino_base(l) { if (!temTime()) return; var n = ltPendencias().length; if (n) l.push({ id: 'time', ic: 'seguir', t: 'Seu time aguarda você', d: ltPl(n, 'decisão', 'decisões'), acao: 'Abrir Meu time', tipo: 'time', urgente: false }); }
+  function lidSino_base(l) { if (!temTime()) return; var n = ltSoma1(ltPendencias()); if (n) l.push({ id: 'time', ic: 'seguir', t: 'Seu time aguarda você', d: ltPl(n, 'decisão', 'decisões'), acao: 'Abrir Meu time', tipo: 'time', urgente: false }); }
 
   /* ---------- avaliar, planejar, comparar, agendar ---------- */
   function ltAvaliar_base(id) {
@@ -674,7 +674,7 @@
   function ltConfirmar(o, fazer) {
     LT.fazer = fazer; LT.obriga = o.motivo === 'obrigatorio';
     dialogo({ titulo: o.titulo, icone: o.icone || 'olho', tom: o.perigo ? 'saida' : '', intro: o.intro, pontos: [['sino', 'Depois de confirmar', o.depois]],
-      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
+      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga && !o.paraPessoa ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
   }
   function ltFeito_base(p, o, r) { E.ltFeitas.unshift({ p: p ? p.id : '', o: o, r: r, q: D.HOJE, m: LT.motivo || '', a: LT.area }); LT.motivo = ''; }
   function ltFim(msg) { fecharJanela(); salvar(); desenhar(); avisar(msg); }

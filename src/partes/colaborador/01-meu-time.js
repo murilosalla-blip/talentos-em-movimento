@@ -330,7 +330,7 @@
   function ltConfirmar(o, fazer) {
     LT.fazer = fazer; LT.obriga = o.motivo === 'obrigatorio';
     dialogo({ titulo: o.titulo, icone: o.icone || 'olho', tom: o.perigo ? 'saida' : '', intro: o.intro, pontos: [['sino', 'Depois de confirmar', o.depois]],
-      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
+      corpo: (o.motivo ? '<label class="lt-campo largo"><span>' + (LT.obriga && !o.paraPessoa ? 'Motivo (sua liderança vê)' : 'Motivo (a pessoa vê)') + '</span><textarea id="lt-motivo" rows="2" maxlength="200" placeholder="' + (LT.obriga ? 'Conte em uma frase' : 'Opcional') + '"></textarea></label><p class="lt-erro" role="alert"></p>' : '') + '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Voltar</button><button type="button"' + (o.perigo ? ' class="perigo"' : '') + ' data-lt="confirma" data-id="">' + o.botao + '</button></div>' });
   }
   function ltFim(msg) { fecharJanela(); salvar(); desenhar(); avisar(msg); }
   function ltProporPdi(q, t, k, ini, fim) { q.pdi.push(t); q.pdiInfo = q.pdiInfo || {}; q.pdiInfo[t] = { status: 'andamento', aceite: 'pendente', inicio: ini || D.HOJE, fim: fim || '2027-06-30', progresso: 0, competencia: k, hist: [] }; ltRegistrar('pdi', q.id, t); }

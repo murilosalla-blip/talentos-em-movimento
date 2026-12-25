@@ -1472,7 +1472,7 @@
     return { ano: ano, fechado: false, notas: notas, comp: n ? Math.round(soma / n * 100) / 100 : null,
       metas: p.metas.filter(function (m) { return m.status === 'validada' || m.status === 'avaliada'; }).map(function (m) { return [m.objetivo, D.atingimento(m)]; }), atingimento: D.mediaMetas(p.metas),
       okr: okrs.length ? Math.round(okrs.reduce(function (s, o) { return s + dvOkrAting(o); }, 0) / okrs.length) : null,
-      pdi: p.pdi.map(function (t) { return [t, DV_PDI[dvStatusPdi(dvInfo(p, t))]]; }) };
+      pdi: p.pdi.map(function (t) { var a = dvInfo(p, t); return [t, a.aceite === 'pendente' ? 'Falta aceitar' : DV_PDI[dvStatusPdi(a)]]; }) };
   }
   function pfDesempenho() {
     var p = eu(), anos = ['2026'].concat(p.ciclos.map(function (c) { return c.ciclo; }));
@@ -2253,7 +2253,7 @@
     ferias: ['Suas férias e solicitações', function () {
       var p = eu(), f = tpFerias(p);
       return '<p>Saldo de férias: <b>' + f.saldo + ' dias</b>' + (f.saldo ? ', para usar até <b>' + data(f.vence) + '</b>' : '') + '.</p>' +
-        (p.solicitacoes.length ? ajTabela(['Pedido', 'Dias', 'Situação'], p.solicitacoes.map(function (s) { return [TP_TIPOS[s.tipo], s.dias || '–', TP_STATUS[s.status]]; })) : ajVazio('Nenhuma solicitação ainda.')) +
+        (p.solicitacoes.length ? ajTabela(['Pedido', 'Dias', 'Situação'], p.solicitacoes.map(function (s) { return [TP_TIPOS[s.tipo] || 'Ajuste de ponto', s.dias || '–', TP_STATUS[s.status] || 'Devolvida para correção']; })) : ajVazio('Nenhuma solicitação ainda.')) +
         ajBotao('tp-nova', '', '+ Nova solicitação');
     }],
     equipe: ['Sua posição na empresa', function () {
@@ -2698,7 +2698,7 @@
   function omMais() {
     var itens = [['c-tempo', 'Gestão do tempo', 'relogio'], ['c-pessoas', 'Organograma', 'pessoas'], ['c-ajuda', 'Central de Ajuda', 'ajuda']];
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
-      return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span></a>';
+      return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
     }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
   }
 
@@ -2719,6 +2719,8 @@
     if (OM_MAIS.some(function (r) { return rota.indexOf(r) === 0; }) || rota.indexOf('c-pessoa') === 0) b.setAttribute('aria-current', 'page');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.010M12 12h.010M19 12h.010"/></svg><span>Mais</span>';
     nav.appendChild(b);
+    var cont = ltContagemMenu(), soma = OM_MAIS.reduce(function (s, r) { return s + (cont[r] || 0); }, 0);
+    if (soma) b.insertAdjacentHTML('beforeend', ltBola(soma));
   }
   // sem a trilha, uma tela de dentro precisa de um caminho de volta
   function omVoltar() {
@@ -3261,6 +3263,7 @@
     rotaAtual = rota;
     if (mudou) vvEntrada();
     var m;
+    if (rota === 'c-time' || rota === 'c-area') { location.hash = 'c-inicio'; return; }
     if (rota === 'entrada') telaEntrada();
     else if (rota === 'c-inicio' || rota === 'c-candidaturas') { telaInicio(); lidInicio(); }
     else if (rota === 'c-vagas') telaVagas('');
@@ -3447,7 +3450,7 @@
       var c = minhaCandidatura(id);
       // regra interna: se a liderança direta ainda não sabia, não será informada
       if (c) { c.situacaoAntes = c.situacao; c.movimentoAntes = c.movimento || c.data; c.movimento = D.HOJE; c.situacao = 'retirada'; }
-      salvar(); fecharJanela(); desenhar();
+      salvar(); fecharJanela(); desenhar(); avisar('Você saiu deste processo.');
     }
   };
   document.addEventListener('click', function (ev) {

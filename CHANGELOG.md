@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Auditoria de funcionamento e de interface: corrigidas as páginas de erro na troca de perfil e na ajuda, o "undefined" na ajuda de férias, a correção de ajuste de ponto sem horários, devoluções sem alerta, totais que não batiam, salários sobrepostos na matriz, cortes em tabela, filtros, abas e bolinhas e o recuo diferente entre as visões.
+
 - Alerta de bloco mostra o detalhe ao passar o mouse ou tocar; saiu a frase solta em "Meu mês". Corrigido o redesenho sem fim em telas com dois ícones de ajuda iguais, que travava as dicas.
 
 - Código e estilos separados por perfil, cada um independente, com trava na CI; "Reiniciar demonstração", que dava erro, volta a funcionar; "Como evoluir" saiu das Competências do colaborador.

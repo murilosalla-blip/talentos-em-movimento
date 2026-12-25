@@ -2711,3 +2711,23 @@ html body main .o-barra { align-items:center; }
 @media (max-width:420px) { html body main .processo li, html body main .processo li b, html body main .processo li small, html body main .lt-regua li, html body main .etapas li { font-size:11px; min-width:0; overflow-wrap:anywhere; hyphens:auto; } }
 @media (max-width:900px) { html body main .lt-comp-time .lt-chip { white-space:normal; text-align:left; line-height:1.3; } html body main .lt-comp-time { table-layout:fixed; width:100%; } html body main .lt-comp-time th, html body main .lt-comp-time td { padding-left:4px; padding-right:4px; overflow-wrap:anywhere; } }
 
+/* ---------- auditoria de 25/12: cortes e desalinhamentos ---------- */
+html body main .om-ir:hover, html body main .om-acima:hover, html body .om-ir:hover, html body .om-acima:hover { background:#F4F8FD !important; color:var(--texto) !important; }
+html body main table.lt-comp-time { table-layout:fixed; width:100%; } html body main table.lt-comp-time .lt-chip { white-space:normal; }
+html body main section.pf-bloco.tp-semana:has(> .lt-tit) { padding-left:22px !important; padding-right:22px !important; }
+html body main .v-barra .v-linha { flex-wrap:wrap; row-gap:8px; }
+html body main .cab-comps span { white-space:normal; }
+html body main .tp-kpi b, html body main .tp-kpis b { white-space:nowrap; }
+@media (max-width:900px) {
+  html body main .pf-filtros { flex-wrap:wrap; overflow:visible; row-gap:6px; }
+  html body main .tp-semana .cab-painel { flex-wrap:wrap; row-gap:8px; }
+  html body main .tp-semana .cab-painel .pf-acoes { flex-wrap:wrap; width:100%; justify-content:space-between; }
+  html body main .tp-semana .cab-painel .pf-acoes > button { flex:0 0 auto; width:auto; }
+}
+html body main .cab-painel[aria-expanded="false"] .tp-nav { display:none !important; }
+@media (max-width:420px) { html body main .etapas li { font-size:10px; letter-spacing:-.2px; } }
+.om-botao-mais { position:relative; }
+/* cabeçalho de perfil e blocos com título próprio: o mesmo recuo do colaborador */
+html body.eh-lider main .painel.pf-topo, html body.eh-lider main section.painel:has(> .cab-painel) { padding:0 !important; }
+/* a bolinha avança 5 px sobre a borda do bloco sem ser cortada */
+html body main .pf-pagina { padding-right:8px; margin-right:-8px; }
