@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Minha área em uma tela só: resumo com anel de competências e "o que pede a sua atenção", filtros com gráfico, cartões de pessoas, times e competências, comparação e textos por extenso.
+
 - Minha área, Perfis: filtros com contagem na coluna da esquerda no lugar dos gráficos; cartões ao lado.
 
 - Competências da área em cartões, comportamentais e técnicas lado a lado.

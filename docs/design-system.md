@@ -96,3 +96,5 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Competências da área:** uma lista só; cada linha em frase ("2 de 3 pessoas atendem"), com o mesmo número por time.
 - **Gráficos:** barras simples com o valor escrito em cima, sem eixo decorativo; tocar numa barra filtra ou detalha.
 - **Lista de filtro com contagem:** quando a distribuição e o filtro diriam a mesma coisa, uma lista só (opção e quantidade). No computador em coluna à esquerda; no celular, uma linha com rolagem.
+- **Resumo de atenção:** anel de situação com legenda clicável e até quatro cartões com número, frase e botão que leva ao recorte.
+- **Número sempre por extenso:** todo indicador diz do que se trata ("7 de 22 pessoas atendem todas as competências").

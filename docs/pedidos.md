@@ -39,7 +39,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 31 | 25/12 | Central de Ajuda conforme o perfil, sem os botões Colaborador, Líder e Administrador | feito | Central de Ajuda |
 | 32 | 25/12 | Competências de Minha área em cartões: comportamentais à esquerda, técnicas à direita | feito | Minha área > Competências |
 | 33 | 25/12 | Nova proposta de divisão da aba Perfis de Minha área | feito: proposta aprovada e aplicada | Minha área > Perfis |
-| 34 | 25/12 | Minha área em uma tela única: pessoas, competências, lideranças e hierarquia com filtros e comparação, em cartões | decisão: proposta mostrada, aguarda o responsável pelo produto | |
+| 34 | 25/12 | Minha área em uma tela única: pessoas, competências, lideranças e hierarquia com filtros e comparação, em cartões | feito: proposta aprovada, com gráficos, cartões por extenso e o que pede atenção | menu Minha área |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
