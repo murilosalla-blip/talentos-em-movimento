@@ -1146,7 +1146,7 @@
   }
   function acoesItem(tipo, i) {
     return '<span class="linha"><button type="button" class="texto" data-acao="editar" data-id="' + tipo + ':' + i + '">Editar</button>' +
-      '<button type="button" class="texto" data-acao="remover" data-id="' + tipo + ':' + i + '">Remover</button></span>';
+      '<button type="button" class="texto" data-acao="remover" data-id="' + tipo + ':' + i + '">Excluir</button></span>';
   }
   function listaFormacao(p, edita) {
     var certs = p.certificacoes.map(function (c) { return '<li class="item"><div><h3>' + esc(D.certificacoes[c] || c) + '</h3><p class="pequeno">Certificação</p></div></li>'; }).join('');
@@ -1250,7 +1250,7 @@
     var forma = p.formacao.map(function (f, i) {
       return '<li><span class="pf-marca">' + pfIc('curso') + '</span><div><h3>' + esc(f[0]) + pfLapis('formacao:' + i, 'Editar formação') + '</h3><p class="pequeno">' + esc(f[1]) + ' · ' + (f[4] === 'andamento' ? 'previsão ' : '') + esc(f[2]) + '</p><p class="pequeno">' + (f[3] ? D.base.areasFormacao[f[3]] : '') + (f[4] === 'andamento' ? ' · <b>Em andamento</b>' : '') + '</p></div></li>';
     }).join('');
-    var certs = p.certificacoes.map(function (k, i) { return '<li><span class="pf-marca">' + pfIc('selo') + '</span><div><h3>' + esc(D.certificacoes[k] || k) + '</h3><button type="button" class="texto" data-acao="pf-remover" data-id="certificacoes:' + i + '">Remover</button></div></li>'; }).join('');
+    var certs = p.certificacoes.map(function (k, i) { return '<li><span class="pf-marca">' + pfIc('selo') + '</span><div><h3>' + esc(D.certificacoes[k] || k) + '</h3><button type="button" class="texto" data-acao="pf-remover" data-id="certificacoes:' + i + '">Excluir</button></div></li>'; }).join('');
     var idiomas = p.idiomas.map(function (x, i) { var n = PF_NIVEL_IDIOMA.indexOf(x[1]) + 1; return '<li><span class="pf-marca">' + pfIc('idioma') + '</span><div><h3>' + esc(x[0]) + pfLapis('idioma:' + i, 'Editar idioma') + '</h3><p class="pequeno">' + x[1] + '</p><span class="pf-pontos">' + PF_NIVEL_IDIOMA.map(function (_, k) { return '<i class="' + (k < n ? 'on' : '') + '"></i>'; }).join('') + '</span></div></li>'; }).join('');
     var linha = function (icone_, rotulo, valor, abre, fecha) { return '<li>' + abre + oIcone(icone_) + '<span><small>' + rotulo + '</small><b>' + esc(valor) + '</b></span>' + fecha + '</li>'; };
     return pfLinkedin() + pfForca(p) + '<div class="pf-duas"><div>' +
@@ -1566,7 +1566,7 @@
     if (tipo === 'pdi') {
       var t = v('titulo');
       if (!t || !v('inicio') || !v('fim')) return falta;
-      if (v('fim') < v('inicio')) return 'O fim precisa ser depois do início.';
+      if (v('fim') < v('inicio')) return 'O fim não pode ser antes do início.';
       if (v('fim') < D.HOJE && (i < 0 || v('fim') !== dvInfo(p, p.pdi[i]).fim)) return 'O prazo não pode ser uma data que já passou.';
       if (p.pdi.indexOf(t) > -1 && p.pdi.indexOf(t) !== i) return 'Já existe uma ação com esse título.';
       var a = i < 0 ? { progresso: 0, status: rascunho ? 'rascunho' : 'aprovacao', hist: [] } : dvInfo(p, p.pdi[i]);
@@ -1593,7 +1593,7 @@
       var alvo = dvAlvo(ref);
       if (!v('mes') || v('valor') === '') return falta;
       if (v('mes') > D.HOJE.slice(0, 7)) return 'Só é possível lançar até o mês atual.';
-      if (Number(v('valor')) < 0) return 'Informe um valor de zero para cima.';
+      if (Number(v('valor')) < 0) return 'O valor não pode ser negativo.';
       if (alvo.lanc.some(function (l, j) { return l.mes === v('mes') && j !== DV.edit; })) return 'Já há um lançamento nesse mês. Use Editar.';
       var novo = { mes: v('mes'), valor: Number(v('valor')), obs: v('obs') };
       if (DV.edit > -1) alvo.lanc[DV.edit] = novo; else alvo.lanc.push(novo);
@@ -1682,7 +1682,7 @@
       var atual = f.elements.atual.checked, ini = v('inicioA') && v('inicioM') ? v('inicioA') + '-' + v('inicioM') + '-01' : '', fim = !atual && v('fimA') && v('fimM') ? v('fimA') + '-' + v('fimM') + '-28' : null;
       if (!v('cargo') || !ini || (!atual && !fim)) return falta;
       if (ini > D.HOJE) return 'Informe uma data de início até hoje.';
-      if (fim && fim < ini) return 'O término precisa ser depois do início.';
+      if (fim && fim < ini) return 'O término não pode ser antes do início.';
       if (PF.guia && i >= 0 && !v('destaque')) return 'Escreva um destaque para avançar.';
       var usadas = [].filter.call(f.querySelectorAll('[name=usada]'), function (c) { return c.checked; }).map(function (c) { return c.value; });
       if (usadas.length > 5) return 'Escolha até 5 competências.';
@@ -1891,7 +1891,7 @@
   }
   function tpRegras(p, t, ini, fim) {
     if (!ini || !fim) return 'Informe as datas.';
-    if (fim < ini) return 'O fim precisa ser depois do início.';
+    if (fim < ini) return 'O fim não pode ser antes do início.';
     if (t !== 'ferias' && ini < D.diaMais(D.HOJE, -30)) return 'Só é possível registrar ausências a partir de ' + data(D.diaMais(D.HOJE, -30)) + '.';
     var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1;
     if (p.solicitacoes.some(function (s) { return s.tipo !== 'ajuste' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio <= fim && s.fim >= ini; })) return 'Já existe uma solicitação nesse período.';
@@ -1899,7 +1899,7 @@
       var fer = tpFerias(p);
       if (!fer.direito) return 'Seu primeiro período de férias ainda não foi completado.';
       if (ini < D.diaMais(D.HOJE, 30)) return 'Peça com pelo menos 30 dias de antecedência (a partir de ' + data(D.diaMais(D.HOJE, 30)) + ').';
-      if (dias > fer.saldo) return 'Seu saldo é de ' + fer.saldo + ' dias.';
+      if (dias > fer.saldo) return 'Seu saldo é de ' + fer.saldo + (fer.saldo === 1 ? ' dia.' : ' dias.');
       if (fim > fer.vence) return 'Estas férias precisam terminar até ' + data(fer.vence) + '.';
       if (dias < 5) return 'Cada período precisa ter pelo menos 5 dias.';
       if (fer.usados.length >= 3) return 'As férias deste período já estão em 3 partes.';
@@ -1911,7 +1911,7 @@
       if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
       if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
     }
-    if (t === 'exame' && dias > 3) return 'São até 3 dias.';
+    if (t === 'exame' && dias > 3) return 'O pedido para exame vai até 3 dias.';
     return '';
   }
   /* ---------- escolher semana e mês direto, sem andar um a um ---------- */
@@ -2907,7 +2907,7 @@
     if (b.hasAttribute('data-vv-auto')) { var v = b.getAttribute('data-vv-auto').split(':'), k = p.competencias[v[0]]; k.auto = Number(v[1]); if (k.origem !== 'avaliada') k.nota = k.auto; vvConclui('Autoavaliação registrada.'); }
     if (b.hasAttribute('data-vv-plano')) { var acao = D.acoes[b.getAttribute('data-vv-plano')]; if (p.pdi.indexOf(acao) < 0) p.pdi.push(acao); else dvInfo(p, acao).status = 'aprovacao'; vvConclui('Ação adicionada ao plano.'); }
     if (b.hasAttribute('data-vv-prazo')) { var i = Number(b.getAttribute('data-vv-prazo')), a = dvInfo(p, p.pdi[i]), pct = Number(b.parentNode.querySelector('input').value); a.progresso = pct; a.status = pct === 100 ? 'concluida' : 'andamento'; (a.hist = a.hist || []).push({ data: D.HOJE, pct: pct, obs: '' }); vvConclui(pct < 100 && a.fim < D.HOJE ? 'Andamento atualizado. O prazo continua o mesmo.' : 'Andamento atualizado.'); }
-    if (b.hasAttribute('data-vv-meta')) { var campo = b.parentNode.querySelector('input'); if (campo.value === '' || Number(campo.value) < 0) { avisar(campo.value === '' ? 'Informe o valor do mês antes de lançar.' : 'Informe um valor de zero para cima.'); campo.focus(); return; } p.metas[Number(b.getAttribute('data-vv-meta'))].lanc.push({ mes: VV_MES, valor: Number(campo.value), obs: '' }); vvConclui('Lançamento registrado.'); }
+    if (b.hasAttribute('data-vv-meta')) { var campo = b.parentNode.querySelector('input'); if (campo.value === '' || Number(campo.value) < 0) { avisar(campo.value === '' ? 'Informe o valor do mês antes de lançar.' : 'O valor não pode ser negativo.'); campo.focus(); return; } p.metas[Number(b.getAttribute('data-vv-meta'))].lanc.push({ mes: VV_MES, valor: Number(campo.value), obs: '' }); vvConclui('Lançamento registrado.'); }
   });
   // a marcação do menu desliza de um item para o outro
   function vvMenu() {
@@ -3441,17 +3441,17 @@
       var propria = vaga(id).lider === eu().lider;
       var quem = nomeLink(eu().lider) + ', sua liderança direta';
       dialogo({ titulo: 'Informar sua liderança direta', icone: 'enviar', vaga: id,
-        intro: propria ? quem + ', é quem contrata para esta vaga e já vê sua candidatura.' : 'Enviaremos um aviso a ' + quem + '. Ela pode apoiar seu crescimento e seu plano de carreira.',
+        intro: propria ? quem + ', é quem contrata para esta vaga e já vê sua candidatura.' : 'Enviaremos um aviso a ' + quem + '. Assim, sua liderança pode apoiar seu crescimento e seu plano de carreira.',
         pontos: propria
           ? [['olho', 'Ao enviar o aviso', 'O aviso fica registrado. Não é possível desfazer.']]
-          : [['olho', 'Ao enviar o aviso', 'Ela passa a ver sua candidatura. Não é possível desfazer.'],
-            ['sino', 'Se você não enviar', 'Ela só será avisada se você avançar para a entrevista.']],
+          : [['olho', 'Ao enviar o aviso', 'Sua liderança passa a ver sua candidatura. Não é possível desfazer.'],
+            ['sino', 'Se você não enviar', 'Sua liderança só será avisada se você avançar para a entrevista.']],
         corpo: '<div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Agora não</button><button type="button" data-acao="alinhei-ok" data-id="' + id + '">Enviar aviso</button></div>' });
     },
     'alinhei-ok': function (id) {
       var c = minhaCandidatura(id);
       if (c) { c.alinhamento = 'sim'; c.dataAlinhamento = D.HOJE; }
-      salvar(); fecharJanela(); desenhar(); avisar('Aviso enviado a ' + nomeDe(eu().lider) + '. Ela agora acompanha sua candidatura.');
+      salvar(); fecharJanela(); desenhar(); avisar('Aviso enviado a ' + nomeDe(eu().lider) + '. Agora sua liderança acompanha a candidatura.');
     },
     'fechar-aviso': function (id) { marcarAviso(id, true); },
     'abrir-aviso': function (id) { marcarAviso(id, false); },
@@ -6751,7 +6751,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
   AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
-    passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
+    passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Para parar e ler, use o botão de pausa na frente da barra; toque de novo para continuar. A pausa vale até você sair ou recarregar.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
   // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
   window.addEventListener('click', function (ev) {
@@ -6761,12 +6761,32 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var antes = b.textContent; b.setAttribute('data-confirma', '1'); b.textContent = 'Confirmar exclusão'; b.classList.add('confirmando');
     setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
   }, true);
+  // a pausa vale só para a sessão: sair ou recarregar volta a rodar
+  var MURAL_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   function htmlMural(classe) {
-    if (!(D.base.recados || []).length) return '';
-    return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
-      return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
-    }).join('') + '</ul></section>';
+    var lista = D.base.recados || [], n = lista.length; if (!n) return '';
+    var m = window.muralEstado || { parado: false, atual: 0 };
+    return '<section class="mural ' + classe + (m.parado ? ' pausado' : '') + '" aria-label="Recados da empresa"><h2>📣 Recados</h2><div class="mural-caixa"><ul>' + lista.map(function (r, i) {
+      return '<li' + (i === m.atual ? ' class="atual"' : '') + ' style="animation-delay:' + ((i - m.atual + n) % n) * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
+    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
   }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mural="pausa"]'); if (!b) return;
+    var clicado = b.closest('.mural'), itens = [].slice.call(clicado.querySelectorAll('li')), m = window.muralEstado || { parado: false, atual: 0 };
+    if (!m.parado) {
+      var maior = -1;
+      itens.forEach(function (li, i) { var o = Number(getComputedStyle(li).opacity); if (o > maior) { maior = o; m.atual = i; } });
+    }
+    m.parado = !m.parado; window.muralEstado = m;
+    [].forEach.call(document.querySelectorAll('.mural'), function (s) {
+      var foco = s.contains(document.activeElement), novo = document.createElement('div');
+      novo.innerHTML = htmlMural(s.className.split(' ').filter(function (c) { return c !== 'mural' && c !== 'pausado'; }).join(' '));
+      s.replaceWith(novo.firstChild);
+      if (foco) { var x = document.querySelector('.mural [data-mural="pausa"]'); if (x) x.focus({ preventScroll: true }); }
+    });
+  });
+  window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });
   function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
     return '<p class="data-hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }

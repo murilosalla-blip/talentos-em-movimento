@@ -455,11 +455,13 @@
   function ltCompTabela(p, itens) {
     return '<table class="lt-tabela"><thead><tr><th>' + (itens ? 'Requisito da vaga' : 'Competência') + '</th><th>' + (itens ? 'Peso' : 'Nota') + '</th><th>' + (itens ? 'Nota' : 'Avaliado por') + '</th><th>Situação</th></tr></thead><tbody>' + (itens ? itens.map(function (i) { return '<tr><td>' + ltItem(i) + '</td><td>' + i.pct + '%</td><td>' + (i.formacao ? (i.curso ? esc(i.curso) : '–') : i.semAvaliacao ? '–' : i.nota + ' de 4') + '</td><td class="' + (i.atende ? 'ok' : 'falta') + '">' + (i.atende ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('') : Object.keys(p.competencias).sort(function (a, b) { return p.competencias[a].nota - p.competencias[b].nota; }).map(function (k) { var c = p.competencias[k]; return '<tr><td>' + comp(k) + '</td><td>' + c.nota + ' de 4</td><td>' + (c.origem === 'avaliada' ? 'Liderança' : 'Autoavaliação') + '</td><td class="' + (c.nota >= 3 ? 'ok' : 'falta') + '">' + (c.nota >= 3 ? '✓ Atende' : '! Falta') + '</td></tr>'; }).join('')) + '</tbody></table>';
   }
+  // a liderança só vê a candidatura do time a vaga de outra pessoa se foi informada ou se já chegou à entrevista
+  function ltSabe(c) { var v = c && vaga(c.vaga); return !!c && !!v && (v.lider === EU || c.alinhamento === 'sim' || !!c.liderInformado || ['entrevista', 'alinhamento', 'proposta', 'aprovada'].indexOf(c.situacao) > -1); }
   function ltDetalhada_base() {
     var d = LT.det, p = pessoa(d[1]);
     var voltar = '<button type="button" class="sec mini lt-voltar" data-lt="voltar" data-id="">← Voltar</button>';
     if (d[0] === 'cand') {
-      var v = vaga(d[2]), c = ltCand(p.id, v.id), r = M.avaliar(p, v), ac = '';
+      var v = vaga(d[2]), c = ltSabe(ltCand(p.id, v.id)) ? ltCand(p.id, v.id) : null, r = M.avaliar(p, v), ac = '';
       if (c && v.lider === EU && LT_ATIVA.indexOf(c.situacao) > -1) ac = c.situacao === 'enviada' || c.situacao === 'analise' ? ltBotao('agendar', p.id + ':' + v.id, 'Entrevistar') : ltBotao('resultado', p.id + ':' + v.id, 'Resultado');
       else if (c && c.situacao === 'alinhamento' && !c.parecer) ac = ltBotao('calib', p.id + ':' + v.id, 'Já conversamos');
       else if (!c && v.lider === EU && v.situacao === 'aberta' && !E.convites.some(function (k) { return k.pessoa === p.id && k.vaga === v.id; })) ac = ltBotao('convidar', p.id + ':' + v.id, 'Convidar');
@@ -744,7 +746,7 @@
     if (acao === 'salvar-pdi') {
       var q = pessoa(ltVal('lt-para')), tt = ltVal('lt-titulo'), ini = ltVal('lt-ini'), fim = ltVal('lt-fim');
       if (!tt) return ltErro('Escreva o que a pessoa vai fazer.');
-      if (!ini || !fim || fim < ini) return ltErro('O prazo precisa ser depois do início.');
+      if (!ini || !fim || fim < ini) return ltErro('Informe o início e o prazo, com o prazo depois do início.');
       if (q.pdi.indexOf(tt) > -1) return ltErro(ltPrimeiro(q) + ' já tem essa ação no PDI.');
       ltProporPdi(q, tt, ltVal('lt-comp'), ini, fim);
       return ltFim('Proposta enviada a ' + ltPrimeiro(q) + '.');
@@ -754,8 +756,8 @@
       var aj = [].map.call(janela.querySelectorAll('[data-peso]'), function (e) { return [Number(e.getAttribute('data-peso')), Number(e.value)]; });
       var soma = aj.reduce(function (a, z) { return a + z[1]; }, 0) + novo;
       if (!ltVal('lt-obj') || !ltVal('lt-ind')) return ltErro('Preencha o objetivo e o indicador.');
-      if (!(Number(ltVal('lt-prev')) > 0)) return ltErro('Informe o valor previsto.');
-      if (!(novo > 0) || aj.some(function (z) { return z[1] < 0; })) return ltErro('Informe o peso da nova meta.');
+      if (!(Number(ltVal('lt-prev')) > 0)) return ltErro('Informe um valor previsto maior que zero.');
+      if (!(novo > 0) || aj.some(function (z) { return z[1] < 0; })) return ltErro('Informe o peso da nova meta; nenhum peso pode ser negativo.');
       if (soma > 100) return ltErro('Os pesos somam ' + soma + '%. Reduza algum para chegar a 100% ou menos.');
       if (m.metas.some(function (z) { return z.objetivo === ltVal('lt-obj'); })) return ltErro('Já existe uma meta com esse objetivo.');
       aj.forEach(function (z) { m.metas[z[0]].peso = z[1]; });

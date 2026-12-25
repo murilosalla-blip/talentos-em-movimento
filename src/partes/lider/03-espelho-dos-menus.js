@@ -49,7 +49,7 @@
   /* ---------- Resumo ganha o que o Início tem: as candidaturas, com a régua ---------- */
   function ltCandidaturasTime() {
     var meus = ltDiretos().map(function (p) { return p.id; });
-    var todas = E.candidaturas.filter(function (c) { return meus.indexOf(c.pessoa) > -1 && c.situacao !== 'retirada'; });
+    var todas = E.candidaturas.filter(function (c) { return meus.indexOf(c.pessoa) > -1 && c.situacao !== 'retirada' && ltSabe(c); });
     var and = todas.filter(function (c) { return LT_ATIVA.indexOf(c.situacao) > -1; }), fim = todas.filter(function (c) { return LT_ATIVA.indexOf(c.situacao) < 0; });
     var l = LT.cand === 'fim' ? fim : and;
     return '<section class="painel"><div class="cab-painel"><h2>Candidaturas do time</h2><div class="seg" role="group" aria-label="Situação">' + [['and', 'Em andamento', and.length], ['fim', 'Finalizadas', fim.length]].map(function (x) { return '<button type="button" data-lt="cand-aba" data-id="' + x[0] + '" aria-pressed="' + (LT.cand === x[0]) + '"><span>' + x[1] + '</span><em>' + x[2] + '</em></button>'; }).join('') + '</div></div>' +

@@ -578,7 +578,7 @@
     // recados fictícios do letreiro, um de cada vez
     recados: [
       ['🎄', 'Feriado', '25/12 é Natal. Bom descanso!'],
-      ['🏖️', 'Recesso', 'De 24/12 a 01/01, com plantão nas áreas de atendimento.'],
+      ['🏖️', 'Recesso', 'De 24/12 a 01/01 há plantão nas áreas de atendimento. Combine suas datas com a liderança.'],
       ['💰', 'PLR', 'O pagamento da participação nos resultados sai em 30/04/2027.'],
       ['📈', 'Dissídio', 'A data-base é março. O reajuste chega na folha depois do acordo.'],
       ['🎤', 'Palestra', '13/01, às 10h: conversas que desenvolvem. Aberta a todos.'],

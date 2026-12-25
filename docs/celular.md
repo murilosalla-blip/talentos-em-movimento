@@ -120,3 +120,5 @@ O que é igual ao colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão 
 ## Administrador (ainda não desenhado)
 
 Proposta de ponto de partida, a confirmar quando a visão for desenhada: no celular ficam escolher o perfil, ver alertas, aprovar e consultar pessoas, vagas e sugestões (requisito 3.2). Cadastros, regras, importações, permissões e edição em massa saem, com a linha "use o computador ou o tablet".
+
+**Decisão do responsável pelo produto (25/12/2026):** os cortes de conteúdo no celular não serão aplicados por enquanto. Valem os ajustes de navegação (barra de cinco itens e abas em uma linha).

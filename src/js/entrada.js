@@ -4,12 +4,12 @@
    mantendo o que está na tela até a nova aparecer. */
 (function () {
   'use strict';
-  var CHAVE = 'talentos-v30', PASSAGEM = 'talentos:', D = window.Dados;
+  var CHAVE = 'talentos-v30', D = window.Dados, passando = null;
 
-  // o que ficou guardado; sem armazenamento, o estado atravessa a recarga pelo nome da janela
+  // o que ficou guardado; sem armazenamento, o estado passa de uma visão para a outra pela memória.
+  // O nome da janela não é usado: é ele que identifica o aparelho simulado.
   function ler(chave) {
-    var texto = null;
-    if (window.name.indexOf(PASSAGEM) === 0) { texto = window.name.slice(PASSAGEM.length); window.name = ''; }
+    var texto = passando;
     try { texto = localStorage.getItem(chave) || texto; } catch (e) { /* segue com a passagem */ }
     return texto ? JSON.parse(texto) : null;
   }
@@ -38,7 +38,7 @@
       if (perfilDe(estado) === this.ativo) return;
       // na tela de boas-vindas a escolha ainda está sendo feita: troca ao sair dela
       if (/^#?(entrada)?$/.test(location.hash)) { pendente = estado; return; }
-      window.name = PASSAGEM + JSON.stringify(estado);
+      passando = JSON.stringify(estado);
       if (trocando) return;
       trocando = true;
       esperar(trocar, 0);
@@ -84,7 +84,7 @@
   }
   function trocar() {
     var novo = null;
-    try { novo = perfilDe(JSON.parse(window.name.slice(PASSAGEM.length))); } catch (e) { location.reload(); return; }
+    try { novo = perfilDe(JSON.parse(passando)); } catch (e) { location.reload(); return; }
     var atual = document.getElementById('app');
     desligar();
     // a tela atual fica à vista, sem identificador, enquanto a outra visão é montada no lugar

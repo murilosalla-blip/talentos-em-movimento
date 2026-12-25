@@ -10,6 +10,9 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Privacidade: a liderança deixa de ver candidatura do time que não foi informada e não chegou à entrevista.
+- Arrasto no celular simulado restaurado; pausa e play no mural; textos sem gênero fixo e mensagens de data e plural corrigidas.
+
 - Trocar de perfil não recarrega a página. No celular, barra com cinco itens e abas em uma linha.
 
 - Fluxos: pedido devolvido deixa de contar como ausência; reenvio segue as regras de férias; datas passadas, valores negativos e mês futuro são recusados; excluir pede confirmação.

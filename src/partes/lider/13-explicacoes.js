@@ -67,7 +67,7 @@
   // letreiro de recados: todos já na tela, a troca é só de estilo (não redesenha nada)
   AJUDA.push({ id: 'recados', m: 'inicio', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
-    passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Passe o mouse ou toque no mural para parar e ler.'],
+    passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Para parar e ler, use o botão de pausa na frente da barra; toque de novo para continuar. A pausa vale até você sair ou recarregar.'],
     regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
   // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
   window.addEventListener('click', function (ev) {
@@ -77,12 +77,32 @@
     var antes = b.textContent; b.setAttribute('data-confirma', '1'); b.textContent = 'Confirmar exclusão'; b.classList.add('confirmando');
     setTimeout(function () { b.removeAttribute('data-confirma'); b.textContent = antes; b.classList.remove('confirmando'); }, 4000);
   }, true);
+  // a pausa vale só para a sessão: sair ou recarregar volta a rodar
+  var MURAL_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   function htmlMural(classe) {
-    if (!(D.base.recados || []).length) return '';
-    return '<section class="mural ' + classe + '" aria-label="Recados da empresa" tabindex="0"><h2>📣 Recados</h2><ul>' + D.base.recados.map(function (r, i) {
-      return '<li style="animation-delay:' + i * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
-    }).join('') + '</ul></section>';
+    var lista = D.base.recados || [], n = lista.length; if (!n) return '';
+    var m = window.muralEstado || { parado: false, atual: 0 };
+    return '<section class="mural ' + classe + (m.parado ? ' pausado' : '') + '" aria-label="Recados da empresa"><h2>📣 Recados</h2><div class="mural-caixa"><ul>' + lista.map(function (r, i) {
+      return '<li' + (i === m.atual ? ' class="atual"' : '') + ' style="animation-delay:' + ((i - m.atual + n) % n) * 6 + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
+    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
   }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-mural="pausa"]'); if (!b) return;
+    var clicado = b.closest('.mural'), itens = [].slice.call(clicado.querySelectorAll('li')), m = window.muralEstado || { parado: false, atual: 0 };
+    if (!m.parado) {
+      var maior = -1;
+      itens.forEach(function (li, i) { var o = Number(getComputedStyle(li).opacity); if (o > maior) { maior = o; m.atual = i; } });
+    }
+    m.parado = !m.parado; window.muralEstado = m;
+    [].forEach.call(document.querySelectorAll('.mural'), function (s) {
+      var foco = s.contains(document.activeElement), novo = document.createElement('div');
+      novo.innerHTML = htmlMural(s.className.split(' ').filter(function (c) { return c !== 'mural' && c !== 'pausado'; }).join(' '));
+      s.replaceWith(novo.firstChild);
+      if (foco) { var x = document.querySelector('.mural [data-mural="pausa"]'); if (x) x.focus({ preventScroll: true }); }
+    });
+  });
+  window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });
   function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
     return '<p class="data-hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }

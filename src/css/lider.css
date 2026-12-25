@@ -2967,7 +2967,6 @@ html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); paddi
 .mural li i { position:relative; font-style:normal; font-size:30px; line-height:1; width:56px; height:56px; flex:0 0 56px; display:grid; place-items:center; border-radius:50%; background:#fff; box-shadow:0 0 0 5px rgba(255,255,255,.55), 0 6px 14px rgba(30,30,50,.12); animation:mural-pula 2.2s ease-in-out infinite; }
 .mural li b { position:relative; font-size:13.5px; font-weight:800; color:var(--forte); }
 .mural li span { position:relative; font-size:12px; line-height:1.45; color:var(--texto); }
-.mural:hover li, .mural:focus-within li, .mural:focus li, .mural:hover li::after, .mural:focus li::after { animation-play-state:paused; }
 @keyframes mural { 0% { opacity:0; transform:translateY(100%); } 2%, 12.8% { opacity:1; transform:none; } 14.8% { opacity:0; transform:translateY(-100%); } 100% { opacity:0; transform:translateY(-100%); } }
 @keyframes mural-tempo { 0% { transform:scaleX(0); } 14.3%, 100% { transform:scaleX(1); } }
 @keyframes mural-pula { 0%,100% { transform:translateY(0) rotate(-6deg); } 50% { transform:translateY(-5px) rotate(8deg); } }
@@ -3016,3 +3015,11 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
   html body main .seg.pf-abas, html body main .seg.lt-partes, html body main .lt-fixo > .seg.pf-abas, html body main .lt-fixo > .seg.lt-partes { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; width:100%; padding-top:8px !important; }
   html body main .seg.pf-abas button, html body main .seg.lt-partes button { flex:0 0 auto !important; min-width:max-content !important; }
 }
+/* mural: pausar e continuar, na frente da barra de tempo */
+.mural-caixa { position:relative; display:flex; flex-direction:column; flex:1; }
+.mural li::after { left:32px; }
+.mural .mural-pausa, .gaveta .mural .mural-pausa { position:absolute; left:2px; bottom:-6px; width:30px; height:30px; min-height:0; min-width:0; padding:0; display:grid; place-items:center; background:transparent; border:0; border-left:0; color:var(--texto2); cursor:pointer; z-index:1; }
+.mural .mural-pausa svg { width:12px; height:12px; fill:currentColor; stroke:none; }
+.mural .mural-pausa:hover { color:#B3240C; background:transparent; }
+.mural.pausado li { animation:none; opacity:0; } .mural.pausado li.atual { opacity:1; transform:none; }
+.mural.pausado li::after, .mural.pausado li i, .mural.pausado li::before { animation:none; }
