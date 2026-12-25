@@ -61,7 +61,7 @@
   // "lidSino": a anterior e, em ordem, os passos acrescentados
   function lidSino_espelho(l) {
     lidSino_base.apply(this, arguments);
-    (function (l) { E.convites.forEach(function (k) { var p = pessoa(k.pessoa), v = vaga(k.vaga); if (p && v && p.lider === EU && v.lider !== EU) l.push({ id: 'convite-time:' + k.pessoa + k.vaga, ic: 'enviar', t: p.nome + ' recebeu um convite', d: nomeDe(v.lider) + ' convidou para ' + v.titulo, acao: 'Abrir Meu time', tipo: 'time', urgente: false }); });
+    (function (l) { E.convites.forEach(function (k) { var p = pessoa(k.pessoa), v = vaga(k.vaga); if (p && v && p.lider === EU && v.lider !== EU && !ltPendencias().some(function (x) { return x.p.id === k.pessoa && x.v && x.v.id === k.vaga; })) l.push({ id: 'convite-time:' + k.pessoa + k.vaga, ic: 'enviar', t: p.nome + ' recebeu um convite', d: nomeDe(v.lider) + ' convidou para ' + v.titulo, acao: 'Abrir Meu time', tipo: 'time', urgente: false }); });
     var n = ltMeusLembretes().length; if (n) l.push({ id: 'lembrete', ic: 'conversa', t: 'Sua liderança enviou um lembrete', d: ltPl(n, 'pendência', 'pendências'), acao: 'Ver no Início', tipo: 'inicio', urgente: true }); }).apply(this, arguments);
   }
 
@@ -288,11 +288,13 @@
         al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
       }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus' && al.tipo === 'ajuste') { var marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; }), falha = tpRegrasAjuste(me, ltVal('lt-ini') || al.inicio, marcas); if (falha) return ltErro(falha); }
+      if (x[0] === 'pdi' && ltVal('lt-fim') && al.inicio && ltVal('lt-fim') < al.inicio) return ltErro('O prazo não pode ser antes do início.');
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi' && ltVal('lt-fim') && ltVal('lt-fim') < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.');
       if (x[0] === 'meta' && Number(ltVal('lt-prev')) < 0) return ltErro('O previsto não pode ser negativo.');
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
-      if (x[0] === 'meta') al.previsto = Number(ltVal('lt-prev')) || al.previsto;
+      if (x[0] === 'meta') al.previsto = ltVal('lt-prev') === '' ? al.previsto : Number(ltVal('lt-prev'));
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');
     }
     return ltExecutar_espelho3(acao, x, p, bruto);

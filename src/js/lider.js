@@ -1934,6 +1934,7 @@
       if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
       if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
     }
+    if (t === 'dayoff' && dias > 1) return 'O day off é de um dia.';
     if (t === 'exame' && dias > 3) return 'O pedido para exame vai até 3 dias.';
     return '';
   }
@@ -1996,16 +1997,21 @@
   function tpSalvarAjuste(p, v) {
     var d = v('dia'), m = TP_CAMPOS.map(function (c) { return v(c[0]) || null; });
     if (!d) return 'Informe o dia.';
-    if (d >= D.HOJE) return 'Só dias que já passaram podem ser lançados ou corrigidos.';
+    var erro = tpRegrasAjuste(p, d, m); if (erro) return erro;
     if (!v('motivo')) return 'Escreva a justificativa.';
+    if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
+    if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
+    p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
+    return '';
+  }
+  function tpRegrasAjuste(p, d, m) {
+    if (!d) return 'Informe o dia.';
+    if (d >= D.HOJE) return 'Só dias que já passaram podem ser lançados ou corrigidos.';
     if (!m[0] !== !m[1]) return 'Preencha a entrada e a saída para o intervalo, ou apague as duas.';
     if (!m[2] !== !m[3]) return 'Preencha a volta e a saída, ou apague as duas.';
     var h = m.filter(Boolean);
     if (h.some(function (x, i) { return i && x <= h[i - 1]; })) return 'Os horários precisam estar em ordem.';
     if (h.length > 1 && tpMin(h[h.length - 1]) - tpMin(h[0]) - (h.length === 4 ? tpMin(h[2]) - tpMin(h[1]) : 0) > 600) return 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras. Confira os horários.';
-    if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
-    if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
-    p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
     return '';
   }
   function tpAplicarAjuste(p, s) {
@@ -3182,6 +3188,7 @@
       l.push({ id: 'marco:' + x.id, ic: SN_IC[x.id], t: SN_TXT[x.id][0], d: x.id === 'passo' ? 'Monte o seu plano de carreira' : x.id === 'metas' ? (x.falta === 1 ? '1 esperando o valor' : x.falta + ' esperando o valor') : x.id === 'plano' ? (x.falta === 1 ? '1 competência sem ação' : x.falta + ' competências sem ação') : x.info + extra, acao: SN_TXT[x.id][1], tipo: 'marco', alvo: x.id, urgente: x.id === 'prazo' });
     });
     lidSino(l);
+    ltDevolvidos(eu()).forEach(function (d) { l.push({ id: 'devolvido:' + d.tipo + d.i, ic: 'retomar', t: 'Devolvido para você corrigir', d: d.t, acao: 'Abrir', tipo: 'inicio', urgente: true }); });
     return l.sort(function (a, b) { return (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0); });
   }
   // o que aconteceu: só informa, sai quando é lido
@@ -4110,7 +4117,7 @@
       var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; corpo += ltBloco('Ajuste pedido em ' + data(s.inicio), ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
       else {
-        var junto = ltDiretos().filter(function (q) { return q.id !== p.id && (q.solicitacoes || []).some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); }), f = tpFerias(p), h = ltHorasMes(p);
+        var junto = ltDiretos().filter(function (q) { return q.id !== p.id && (q.solicitacoes || []).some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }), f = tpFerias(p), h = ltHorasMes(p);
         corpo += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (q) { return esc(q.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias', f.saldo + ' dias'], ['Banco de horas', (h.banco > 0 ? '+' : '') + tpHoras(h.banco)]]));
       }
     }
@@ -4158,11 +4165,11 @@
       var s = p.solicitacoes[Number(d[2])], ajuste = s.tipo === 'ajuste', aberto = s.status === 'lider';
       var nomeS = ajuste ? 'Ajuste de ponto' : TP_TIPOS[s.tipo], antes = ajuste ? tpDia(p, s.inicio).marcas : null;
       var dias = []; for (var q = s.inicio; q <= s.fim && dias.length < 45; q = D.diaMais(q, 1)) if (D.diaUtil(q)) dias.push(q);
-      var fora = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); });
+      var fora = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); });
       var hm = ltHorasMes(p), fe = tpFerias(p);
       var cabeca = '<section class="painel lt-bloco-g">' + ltQuem(p) + '<h2>' + nomeS + ' · ' + data(s.inicio) + (s.fim !== s.inicio ? ' a ' + data(s.fim) : '') + '</h2>' + ltChip(aberto ? 'Aguardando você' : s.status === 'aprovada' ? 'Aprovada' : 'Recusada', aberto ? 'atencao' : s.status === 'aprovada' ? 'ok' : 'alerta') + (aberto ? '<div class="lt-botoes">' + ltBotao('aus-ok', p.id + ':' + d[2], 'Aprovar') + ltBotao('aus-nao', p.id + ':' + d[2], 'Recusar', 'sec mini') + '</div>' : '') + '</section>';
       var pedido = ajuste ? ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]]) : ltDl([['Duração', ltPl(s.dias || 1, 'dia', 'dias') + ' · ' + ltPl(dias.length, 'dia útil', 'dias úteis')], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? fe.saldo + ' dias' : ''], ['Banco de horas', (hm.banco > 0 ? '+' : '') + tpHoras(hm.banco)], ['Observação', esc(s.obs || '')]]);
-      var time = ajuste || !dias.length ? '' : '<section class="painel lt-coluna">' + ltTitulo('Time no mesmo período') + (fora.length ? '<ul class="lt-ficha">' + fora.map(function (o) { var y = o.solicitacoes.filter(function (z) { return z.tipo !== 'ajuste' && z.status !== 'recusada' && z.inicio <= s.fim && z.fim >= s.inicio; })[0]; return '<li><span>' + esc(o.nome) + '<small>' + ltDm(y.inicio) + ' a ' + ltDm(y.fim) + '</small></span>' + ltChip(TP_TIPOS[y.tipo], 'azul') + '</li>'; }).join('') + '</ul>' : ltVazio('Ninguém mais fora.')) + '</section>';
+      var time = ajuste || !dias.length ? '' : '<section class="painel lt-coluna">' + ltTitulo('Time no mesmo período') + (fora.length ? '<ul class="lt-ficha">' + fora.map(function (o) { var y = o.solicitacoes.filter(function (z) { return z.tipo !== 'ajuste' && z.status !== 'recusada' && z.status !== 'devolvida' && z.inicio <= s.fim && z.fim >= s.inicio; })[0]; return '<li><span>' + esc(o.nome) + '<small>' + ltDm(y.inicio) + ' a ' + ltDm(y.fim) + '</small></span>' + ltChip(TP_TIPOS[y.tipo], 'azul') + '</li>'; }).join('') + '</ul>' : ltVazio('Ninguém mais fora.')) + '</section>';
       return voltar + cabeca + '<div class="lt-duas"><section class="painel lt-coluna">' + ltTitulo('O pedido') + pedido + '<div class="lt-botoes">' + ltBotao('ir-pessoa', p.id, 'Ver o mês da pessoa', 'sec mini') + '</div></section>' + time + '</div>';
     }
     var pdi = p.pdi.map(function (t) { var a = dvInfo(p, t), s = dvStatusPdi(a); return '<li><span>' + ltBarraItem(esc(t) + '<small>' + ltDm(a.inicio) + ' a ' + ltDm(a.fim) + ' · ' + (a.progresso || 0) + '%</small>', a.progresso) + '</span>' + ltChip(a.aceite === 'pendente' ? 'Aguardando aceite' : s === 'aprovacao' ? 'Aguardando você' : DV_PDI[s], s === 'concluida' ? 'ok' : s === 'atrasada' ? 'alerta' : 'azul') + '</li>'; }).join('');
@@ -4660,7 +4667,7 @@
     else {
       var s = x.s; destino = 'tempo:' + p.id + ':' + x.i;
       if (s.tipo === 'ajuste') { var antes = tpDia(p, s.inicio).marcas; c += ltBloco('Ajuste pedido em ' + data(s.inicio), ltTotalDia(p, s) + ltDl([['Registrado', antes ? antes.filter(Boolean).join(' · ') : 'sem marcação'], ['Pedido', (s.marcas || []).join(' · ')], ['Justificativa', esc(s.obs || 'não informada')]])); }
-      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? tpFerias(p).saldo + ' dias' : '']])); }
+      else { var junto = ltDiretos().filter(function (o) { return o.id !== p.id && o.solicitacoes.some(function (y) { return y.tipo !== 'ajuste' && y.status !== 'recusada' && y.status !== 'devolvida' && y.inicio <= s.fim && y.fim >= s.inicio; }); }); c += ltBloco(TP_TIPOS[s.tipo], ltDl([['Período', data(s.inicio) + ' a ' + data(s.fim) + ' · ' + ltPl(s.dias || 1, 'dia', 'dias')], ['Também fora no período', junto.length ? junto.map(function (o) { return esc(o.nome); }).join(', ') : 'Ninguém'], ['Saldo de férias depois deste pedido', s.tipo === 'ferias' ? tpFerias(p).saldo + ' dias' : '']])); }
     }
     LT.cartao = ['ver', k];
     ltJanela(p, ltRotulo(x) + ' aguardando você', c, ltAcoes(x) + ltBotao('detalhar', destino, 'Detalhar', 'sec mini'));
@@ -5547,7 +5554,7 @@
   // "lidSino": a anterior e, em ordem, os passos acrescentados
   function lidSino_espelho(l) {
     lidSino_base.apply(this, arguments);
-    (function (l) { E.convites.forEach(function (k) { var p = pessoa(k.pessoa), v = vaga(k.vaga); if (p && v && p.lider === EU && v.lider !== EU) l.push({ id: 'convite-time:' + k.pessoa + k.vaga, ic: 'enviar', t: p.nome + ' recebeu um convite', d: nomeDe(v.lider) + ' convidou para ' + v.titulo, acao: 'Abrir Meu time', tipo: 'time', urgente: false }); });
+    (function (l) { E.convites.forEach(function (k) { var p = pessoa(k.pessoa), v = vaga(k.vaga); if (p && v && p.lider === EU && v.lider !== EU && !ltPendencias().some(function (x) { return x.p.id === k.pessoa && x.v && x.v.id === k.vaga; })) l.push({ id: 'convite-time:' + k.pessoa + k.vaga, ic: 'enviar', t: p.nome + ' recebeu um convite', d: nomeDe(v.lider) + ' convidou para ' + v.titulo, acao: 'Abrir Meu time', tipo: 'time', urgente: false }); });
     var n = ltMeusLembretes().length; if (n) l.push({ id: 'lembrete', ic: 'conversa', t: 'Sua liderança enviou um lembrete', d: ltPl(n, 'pendência', 'pendências'), acao: 'Ver no Início', tipo: 'inicio', urgente: true }); }).apply(this, arguments);
   }
 
@@ -5939,11 +5946,13 @@
         al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
       }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
+      if (x[0] === 'aus' && al.tipo === 'ajuste') { var marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; }), falha = tpRegrasAjuste(me, ltVal('lt-ini') || al.inicio, marcas); if (falha) return ltErro(falha); }
+      if (x[0] === 'pdi' && ltVal('lt-fim') && al.inicio && ltVal('lt-fim') < al.inicio) return ltErro('O prazo não pode ser antes do início.');
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi' && ltVal('lt-fim') && ltVal('lt-fim') < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.');
       if (x[0] === 'meta' && Number(ltVal('lt-prev')) < 0) return ltErro('O previsto não pode ser negativo.');
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
-      if (x[0] === 'meta') al.previsto = Number(ltVal('lt-prev')) || al.previsto;
+      if (x[0] === 'meta') al.previsto = ltVal('lt-prev') === '' ? al.previsto : Number(ltVal('lt-prev'));
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');
     }
     return ltExecutar_espelho3(acao, x, p, bruto);

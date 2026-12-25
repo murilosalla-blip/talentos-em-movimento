@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Coerência entre perfis: pedido devolvido aparece no sino, o reenvio segue as regras do pedido novo, ausência devolvida não conta como fora e o convite não é contado duas vezes.
+
 - Privacidade: a liderança deixa de ver candidatura do time que não foi informada e não chegou à entrevista.
 - Arrasto no celular simulado restaurado; pausa e play no mural; textos sem gênero fixo e mensagens de data e plural corrigidas.
 

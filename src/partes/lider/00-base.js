@@ -1934,6 +1934,7 @@
       if (ini.slice(5, 7) !== p.pessoais.nascimento.slice(5, 7)) return 'O day off é no mês do seu aniversário (' + TP_MESES[Number(p.pessoais.nascimento.slice(5, 7)) - 1] + ').';
       if (p.solicitacoes.some(function (s) { return s.tipo === 'dayoff' && s.status !== 'recusada' && s.status !== 'devolvida' && s.inicio.slice(0, 4) === ini.slice(0, 4); })) return 'O day off deste ano já foi usado.';
     }
+    if (t === 'dayoff' && dias > 1) return 'O day off é de um dia.';
     if (t === 'exame' && dias > 3) return 'O pedido para exame vai até 3 dias.';
     return '';
   }
@@ -1996,16 +1997,21 @@
   function tpSalvarAjuste(p, v) {
     var d = v('dia'), m = TP_CAMPOS.map(function (c) { return v(c[0]) || null; });
     if (!d) return 'Informe o dia.';
-    if (d >= D.HOJE) return 'Só dias que já passaram podem ser lançados ou corrigidos.';
+    var erro = tpRegrasAjuste(p, d, m); if (erro) return erro;
     if (!v('motivo')) return 'Escreva a justificativa.';
+    if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
+    if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
+    p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
+    return '';
+  }
+  function tpRegrasAjuste(p, d, m) {
+    if (!d) return 'Informe o dia.';
+    if (d >= D.HOJE) return 'Só dias que já passaram podem ser lançados ou corrigidos.';
     if (!m[0] !== !m[1]) return 'Preencha a entrada e a saída para o intervalo, ou apague as duas.';
     if (!m[2] !== !m[3]) return 'Preencha a volta e a saída, ou apague as duas.';
     var h = m.filter(Boolean);
     if (h.some(function (x, i) { return i && x <= h[i - 1]; })) return 'Os horários precisam estar em ordem.';
     if (h.length > 1 && tpMin(h[h.length - 1]) - tpMin(h[0]) - (h.length === 4 ? tpMin(h[2]) - tpMin(h[1]) : 0) > 600) return 'Um dia tem no máximo 10 horas: 8 de jornada e 2 extras. Confira os horários.';
-    if (String(m) === String(p.pontos[d] || [null, null, null, null])) return 'Nada foi alterado.';
-    if (p.solicitacoes.some(function (s) { return s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === d; })) return 'Já existe um ajuste deste dia em análise.';
-    p.solicitacoes.push({ tipo: 'ajuste', inicio: d, fim: d, dias: 1, status: 'lider', criada: D.HOJE, obs: v('motivo'), marcas: m });
     return '';
   }
   function tpAplicarAjuste(p, s) {
@@ -3182,6 +3188,7 @@
       l.push({ id: 'marco:' + x.id, ic: SN_IC[x.id], t: SN_TXT[x.id][0], d: x.id === 'passo' ? 'Monte o seu plano de carreira' : x.id === 'metas' ? (x.falta === 1 ? '1 esperando o valor' : x.falta + ' esperando o valor') : x.id === 'plano' ? (x.falta === 1 ? '1 competência sem ação' : x.falta + ' competências sem ação') : x.info + extra, acao: SN_TXT[x.id][1], tipo: 'marco', alvo: x.id, urgente: x.id === 'prazo' });
     });
     lidSino(l);
+    ltDevolvidos(eu()).forEach(function (d) { l.push({ id: 'devolvido:' + d.tipo + d.i, ic: 'retomar', t: 'Devolvido para você corrigir', d: d.t, acao: 'Abrir', tipo: 'inicio', urgente: true }); });
     return l.sort(function (a, b) { return (b.urgente ? 1 : 0) - (a.urgente ? 1 : 0); });
   }
   // o que aconteceu: só informa, sai quando é lido
