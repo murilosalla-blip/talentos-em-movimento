@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Cada indicador ganhou "?" com explicação em palavras simples, nas duas visões; corrigidos rodapés de cartão, barra e linhas de Pendências, contagem no Organograma e quebra de e-mail. Regra R33: problema identificado é corrigido na hora.
+
 - Jornada mostra o intervalo de almoço na linha do tempo, com o tempo de cada dia, no colaborador e no líder; a demonstração passa a ter almoços de durações diferentes.
 
 - Auditoria de funcionamento e de interface: corrigidas as páginas de erro na troca de perfil e na ajuda, o "undefined" na ajuda de férias, a correção de ajuste de ponto sem horários, devoluções sem alerta, totais que não batiam, salários sobrepostos na matriz, cortes em tabela, filtros, abas e bolinhas e o recuo diferente entre as visões.

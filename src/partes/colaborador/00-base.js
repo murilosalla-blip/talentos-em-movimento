@@ -2666,7 +2666,7 @@
       '<div class="om-foco ' + oNivel(p)[0] + '" id="om-foco">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + esc(pfLinha(p)) + '</p>' +
       '<div><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + p.id + '">Ver ficha</button>' + (p.id === EU ? '' : '<button type="button" class="sec" data-acao="om-foco" data-id="' + EU + '">Voltar para mim</button>') + '</div></div>' +
       (time.length || pares.length ? '<div class="om-abas" role="group" aria-label="Quem mostrar">' + [['equipe', 'Equipe', time.length], ['pares', 'Pares', pares.length]].map(function (x) {
-        return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' (' + x[2] + ')</button>';
+        return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' <em>' + x[2] + '</em></button>';
       }).join('') + '</div>' + lista.map(omPessoa).join('') : '') +
       '<ul class="om-legenda">' + NIVEIS.map(function (n) { return '<li class="' + n[0] + '"><i aria-hidden="true"></i>' + n[1] + '</li>'; }).join('') + '</ul>';
   }

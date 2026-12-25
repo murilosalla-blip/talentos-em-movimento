@@ -43,3 +43,4 @@ Determinadas pelo responsável pelo produto do projeto. Cada uma é verificável
 - **R30** Todo resumo final lista, item a item e de forma resumida, o que o responsável pelo produto pediu, o que foi feito e a situação (atendido, parcial ou não), para ele conferir.
 - **R31** O layout oficial de um componente é o da visão colaborador. A visão do líder replica o mesmo componente (cabeçalho de perfil, abas, calendário, fichas); não se desenha outro para o mesmo padrão.
 - **R32** A interface segue `docs/design-system.md`. O que não está lá entra lá antes de ser usado; o que foge dele reprova na revisão.
+- **R33** Problema identificado (por quem constrói, pelos agentes ou pelo responsável pelo produto) é corrigido imediatamente, sem ficar para depois. O relatório já chega com o que foi achado e a correção feita. Função nova, mudança de desenho e regra de negócio nova continuam pedindo aprovação (R05, R23).

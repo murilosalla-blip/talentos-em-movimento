@@ -2689,7 +2689,7 @@
       '<div class="om-foco ' + oNivel(p)[0] + '" id="om-foco">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + esc(pfLinha(p)) + '</p>' +
       '<div><button type="button" class="o-pessoa" data-acao="ver-perfil" data-id="' + p.id + '">Ver ficha</button>' + (p.id === EU ? '' : '<button type="button" class="sec" data-acao="om-foco" data-id="' + EU + '">Voltar para mim</button>') + '</div></div>' +
       (time.length || pares.length ? '<div class="om-abas" role="group" aria-label="Quem mostrar">' + [['equipe', 'Equipe', time.length], ['pares', 'Pares', pares.length]].map(function (x) {
-        return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' (' + x[2] + ')</button>';
+        return '<button type="button" data-acao="om-aba" data-id="' + x[0] + '" aria-pressed="' + (aba === x[0]) + '"' + (x[2] ? '' : ' disabled') + '>' + x[1] + ' <em>' + x[2] + '</em></button>';
       }).join('') + '</div>' + lista.map(omPessoa).join('') : '') +
       '<ul class="om-legenda">' + NIVEIS.map(function (n) { return '<li class="' + n[0] + '"><i aria-hidden="true"></i>' + n[1] + '</li>'; }).join('') + '</ul>';
   }
@@ -5773,7 +5773,7 @@
   // Gestão do tempo: os mesmos indicadores e a mesma linha do tempo, uma por pessoa
   function ltTempoTodos() {
     var ds = ltDiretos(), dia = LT.dia || D.HOJE, t = ds.reduce(function (s, p) { var h = ltHorasMes(p); s.f += h.feito; s.pr += h.previsto; s.e += h.extra; s.b += h.banco; return s; }, { f: 0, pr: 0, e: 0, b: 0 });
-    var kpis = '<div class="tp-kpis">' + tpCartao('Trabalhadas no mês', tpHoras(t.f), '<span>de ' + tpHoras(t.pr) + ' previstas</span>') + tpCartao('Horas extras no mês', tpHoras(t.e), '<span>' + reais(ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0)) + ' estimados</span>') + tpCartao('Banco de horas', '<em class="' + (t.b < 0 ? 'neg' : 'pos') + '">' + (t.b > 0 ? '+' : '') + tpHoras(t.b) + '</em>', '<span>soma do time</span>') + tpCartao('Fora no dia', ds.filter(function (p) { return tpAusencia(p, dia); }).length + ' de ' + ds.length, '<span>' + ltDm(dia) + '</span>') + '</div>';
+    var kpis = '<div class="tp-kpis">' + tpCartao('Trabalhadas no mês', tpHoras(t.f), '<span>de ' + tpHoras(t.pr) + ' previstas</span>') + tpCartao('Horas extras no mês', tpHoras(t.e), '<span>' + reais(ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0)) + ' estimados</span>') + tpCartao('Banco de horas', '<em class="' + (t.b < 0 ? 'neg' : 'pos') + '">' + (t.b > 0 ? '+' : '') + tpHoras(t.b) + '</em>', '<span>soma do time</span>') + tpCartao('Fora no dia', ds.filter(function (p) { return tpAusencia(p, dia); }).length + ' de ' + ds.length, '<span>pessoas ausentes em ' + ltDm(dia) + '</span>') + '</div>';
     var antes = TP.semana; TP.semana = tpSegunda(dia); var escala = '';
     var linhas = ds.map(function (p) {
       var d = ltDoc(ltComo(p.id, pfTempo)); if (!escala) { var e = d.querySelector('.tp-escala'); escala = e ? e.outerHTML : ''; }
@@ -8519,5 +8519,62 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   // salvar ou tirar o objetivo muda o que falta: a tela e as bolinhas são redesenhadas
   document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('[data-vp="salvar"], [data-vp="remover"]')) setTimeout(desenhar, 0); });
 
+  /* ================= cada indicador diz o que é: "?" no cartão, explicação ao passar o mouse, focar ou tocar =================
+     Texto para quem nunca viu a tela. O começo do rótulo escolhe a explicação. */
+  var EXPLICA_KPI = [
+    ['Resultado do ciclo', 'Resultado da avaliação do ciclo. Sai depois que o ciclo encerra; até lá aparece "Em andamento".'],
+    ['Competências', 'Média das notas das competências já avaliadas pela liderança, de 1 (distante) a 4 (supera o esperado).'],
+    ['Metas', 'Quanto das metas já foi alcançado, considerando o peso de cada uma.'],
+    ['OKRs', 'Média do avanço dos resultados-chave dos OKRs aprovados.'],
+    ['PDI concluído', 'Ações do plano de desenvolvimento já concluídas, sobre o total de ações.'],
+    ['Trabalhadas', 'Horas registradas no ponto neste mês. "Previstas" são 8 horas por dia útil.'],
+    ['Horas extras no mês', 'Tempo trabalhado além das 8 horas por dia neste mês. Diferenças de até 10 minutos não contam.'],
+    ['Horas extras', 'Custo estimado das horas extras no período, com adicional de 50%.'],
+    ['Banco de horas', 'Saldo desde outubro: o que passou das 8 horas menos o que faltou. Saldo positivo pode virar folga.'],
+    ['Fora no dia', 'Quantas pessoas do time estão ausentes no dia escolhido (férias, day off, atestado ou outra ausência), sobre o total do time.'],
+    ['Férias disponíveis', 'Dias de férias que ainda podem ser usados e a data limite para usar.'],
+    ['Indicados a mérito', 'Pessoas desta lista com aumento por mérito indicado. Quem já cumpre os critérios de promoção aparece só na outra lista.'],
+    ['Indicados a promoção', 'Pessoas que cumprem os critérios de promoção, sobre as que estão nesta lista.'],
+    ['Impacto por mês', 'Quanto a folha aumenta por mês se todos os valores indicados forem aplicados.'],
+    ['Impacto por ano', 'O mesmo aumento em um ano, com 13º e um terço de férias, sem encargos.'],
+    ['Custo total', 'Estimativa de tudo o que o time custa no período: salários, horas extras, 13º, férias e FGTS.'],
+    ['Salários', 'Soma dos salários do time no período.'],
+    ['13º e férias', 'Valor que se reserva no período para pagar o 13º salário e o adicional de férias.'],
+    ['FGTS', 'Depósito de 8% sobre o que se paga, feito pela empresa em conta do trabalhador.'],
+    ['Folha do mês', 'Soma dos salários do time em um mês.'],
+    ['Salário médio', 'Folha do mês dividida pelo número de pessoas do time.'],
+    ['Desempenho médio', 'Média do time juntando as notas de competências e o alcance das metas.'],
+    ['Abaixo do meio', 'Pessoas com salário abaixo do meio da faixa do cargo: há mais espaço para aumento por mérito.'],
+    ['Do meio para cima', 'Pessoas com salário do meio da faixa para cima: um aumento maior costuma pedir promoção.'],
+    ['Bônus simulado', 'Soma do bônus que as metas renderiam hoje. É uma simulação, não um pagamento.'],
+    ['Recebem', 'Pessoas que passaram do mínimo de alcance das metas para ter bônus.'],
+    ['Cobertas', 'Competências em que metade ou mais das pessoas avaliadas atende o esperado.'],
+    ['Poucos atendem', 'Competências em que menos da metade das pessoas atende o esperado.'],
+    ['Dependem de uma pessoa', 'Competências que só uma pessoa atende: se ela sair, ninguém cobre.'],
+    ['Ninguém atende', 'Competências em que ninguém atende o esperado: é preciso formar ou contratar.']
+  ];
+  function explicarIndicadores(raiz) {
+    raiz.querySelectorAll('.tp-kpi, .dv-kpi, .lt-kpi').forEach(function (c) {
+      if (c.querySelector(':scope > .kpi-q')) return;
+      var r = c.querySelector('small'); if (!r) return;
+      var t = r.textContent.trim(), achado = EXPLICA_KPI.filter(function (e) { return t.indexOf(e[0]) === 0; })[0];
+      if (!achado) return;
+      // o "?" do cartão substitui o ícone que levava à ajuda sem explicar ali mesmo
+      c.querySelectorAll('a.aj-q').forEach(function (a) { a.hidden = true; });
+      c.insertAdjacentHTML('beforeend', '<i class="kpi-q" tabindex="0" role="button" aria-label="O que é: ' + esc(t) + '"' + dica(achado[1]) + '>' + icone('ajuda') + '</i>');
+    });
+  }
+  function quebrarNoLugar() {
+    app.querySelectorAll('.pf-ficha dd, .pf-ficha dd a').forEach(function (e) {
+      if (e.childNodes.length !== 1 || e.firstChild.nodeType !== 3 || !/[@\/]/.test(e.textContent) || e.textContent.length < 18) return;
+      e.innerHTML = esc(e.textContent).replace(/([@\/])/g, '$1<wbr>');
+    });
+  }
+  new MutationObserver(quebrarNoLugar).observe(app, { childList: true, subtree: true });
+  quebrarNoLugar();
+
+  new MutationObserver(function () { explicarIndicadores(app); }).observe(app, { childList: true, subtree: true });
+  new MutationObserver(function () { explicarIndicadores(janela); }).observe(janela, { childList: true, subtree: true });
+  explicarIndicadores(app);
   desenhar();
 })();
