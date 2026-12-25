@@ -80,7 +80,7 @@
       var p = pessoa(b.getAttribute('data-id').split(':')[0]); if (p) x.textContent = 'Desempenho ' + ltNotaDesemp(p) + '% · ' + ltMesesCargo(p) + ' meses no cargo';
     });
     if ((PF.time || '') === 'fin' && !LT.det && (LT.fin === 'salarios' || LT.fin === 'matriz') && !pag.querySelector('.lt-leitura')) {
-      var risco = ltDiretos().filter(function (p) { return ltNotaDesemp(p) >= 90 && p.salario < ltFaixaSal(M.degrau(p.cargo))[1]; }), ref = pag.querySelector('.lt-partes');
+      var risco = ltDiretos().filter(function (p) { return ltNotaDesemp(p) >= 90 && p.salario < ltFaixaSal(M.degrau(p.cargo))[1] && (ltTipoRec(p) === 'promo' || ltMerito(p).pct > 0); }), ref = pag.querySelector('.lt-partes');
       if (risco.length && ref) ref.insertAdjacentHTML('afterend', ltLeitura([ltItemL('al', risco.map(ltPrimeiro).join(', ') + ': entrega alta e salário abaixo do meio da faixa', 'Vale reconhecer antes que procurem fora.', ltBotao('detalhar', 'rec:' + risco[0].id + ':' + ltTipoRec(risco[0]), ltTipoRec(risco[0]) === 'promo' ? 'Ver promoção' : 'Ver mérito', 'sec mini'))]));
     } }).apply(this, arguments);
   }

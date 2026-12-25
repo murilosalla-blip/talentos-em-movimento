@@ -2075,7 +2075,7 @@ main button.lt-item { justify-content:space-between; } .lt-item-txt { flex:1; te
 @media (max-width:620px) { .lt-dec.so { grid-template-columns:minmax(0,1fr); gap:8px; } .lt-dec.so .lt-dec-acoes { grid-column:1; } }
 
 
-body.lt-quieto main *, body.lt-quieto main *::before, body.lt-quieto main *::after, .lt-quieto-j, .lt-quieto-j * { animation:none !important; transition:none !important; }
+body.lt-quieto main *:not(.mural, .mural *), body.lt-quieto main *:not(.mural, .mural *)::before, body.lt-quieto main *:not(.mural, .mural *)::after, .lt-quieto-j, .lt-quieto-j * { animation:none !important; transition:none !important; }
 .lt-bola { display:flex; align-items:center; justify-content:center; font-family:inherit; font-size:11px; font-weight:700; line-height:1; padding:0 4px; box-sizing:border-box; }
 .lt-tag { display:inline-block; font-style:normal; font-size:11px; font-weight:700; text-transform:uppercase; border-radius:99px; padding:2px 9px; margin-right:8px; color:#fff; background:#5F6470; white-space:nowrap; }
 .lt-dec-txt .lt-tag + button, .lt-dec-txt button + .lt-tag { vertical-align:middle; } .lt-dec-txt button + .lt-tag { margin-left:8px; }

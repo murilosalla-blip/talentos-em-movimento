@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Rodada de superfície: candidatura não informada fora de todas as telas do líder; mural não some no celular; comprovante na correção; aprovações no sino; jornada conta só o concluído; entrevista respondida na vaga; textos de mérito e ajuda coerentes.
+
 - Ação ou meta devolvida aparece em primeiro lugar e destacada; no PDI entra no filtro "Aguardando você".
 
 - Aviso quando sobrarem menos de 5 dias de férias; marco de PDI sem ação não conta como alcançado; tempo no cargo e teto da faixa impedem o mérito.

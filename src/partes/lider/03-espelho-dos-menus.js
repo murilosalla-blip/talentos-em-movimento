@@ -532,7 +532,7 @@
       var d = ltDevolvidos(eu()).filter(function (y) { return y.tipo === x[0] && y.i === Number(x[1]); })[0]; if (!d) return;
       var marcas = d.tipo === 'aus' && d.ref.tipo === 'ajuste';
       var campo = marcas ? ltCampo('Dia', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">', true) + TP_CAMPOS.map(function (c, i) { return ltCampo(c[1], '<input id="lt-m' + i + '" type="time" value="' + ((d.ref.marcas || [])[i] || '') + '">'); }).join('') : d.tipo === 'aus' ? ltCampo('Início', '<input id="lt-ini" type="date" value="' + d.ref.inicio + '">') + ltCampo('Fim', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">') : d.tipo === 'pdi' ? ltCampo('Novo prazo', '<input id="lt-fim" type="date" value="' + d.ref.fim + '">', true) : d.tipo === 'meta' ? ltCampo('Previsto', '<input id="lt-prev" type="number" step="any" value="' + d.ref.previsto + '">', true) : '';
-      return ltJanela(null, 'Corrigir e reenviar', '<p class="pequeno"><b>' + esc(d.t) + '</b></p><p class="lt-motivo-vaga"><b>Motivo da devolução</b><span>' + esc(d.ref.retorno || '') + '</span></p><div class="lt-form">' + campo + ltCampo('O que você corrigiu', '<textarea id="lt-corr" rows="2" maxlength="200"></textarea>', true) + '</div><p class="lt-erro" role="alert"></p>' + ltBloco('Histórico', ltTrilhaHtml(d.k)), ltBotao('reenviar', d.tipo + ':' + d.i, 'Reenviar para aprovação'));
+      return ltJanela(null, 'Corrigir e reenviar', '<p class="pequeno"><b>' + esc(d.t) + '</b></p><p class="lt-motivo-vaga"><b>Motivo da devolução</b><span>' + esc(d.ref.retorno || '') + '</span></p><div class="lt-form">' + campo + (d.tipo === 'aus' && !/^(ferias|dayoff|outra|ajuste)$/.test(d.ref.tipo) ? ltCampo('Comprovante' + (d.ref.anexo ? ' (atual: ' + esc(d.ref.anexo) + ')' : ''), '<input id="lt-anexo" type="file">') : '') + ltCampo('O que você corrigiu', '<textarea id="lt-corr" rows="2" maxlength="200"></textarea>', true) + '</div><p class="lt-erro" role="alert"></p>' + ltBloco('Histórico', ltTrilhaHtml(d.k)), ltBotao('reenviar', d.tipo + ':' + d.i, 'Reenviar para aprovação'));
     }
     if (acao === 'reenviar') {
       var me = eu(), nota_ = ltVal('lt-corr'); if (!nota_) return ltErro('Conte o que foi corrigido.');
@@ -542,13 +542,14 @@
         al.dias = Math.round((Date.parse(ate) - Date.parse(de)) / 864e5) + 1;
       }
       if (x[0] === 'aus') { al.inicio = ltVal('lt-ini') || al.inicio; al.fim = al.tipo === 'ajuste' ? al.inicio : ltVal('lt-fim') || al.fim; }
-      if (x[0] === 'aus' && al.tipo === 'ajuste') { var marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; }), falha = tpRegrasAjuste(me, ltVal('lt-ini') || al.inicio, marcas); if (falha) return ltErro(falha); }
+      if (x[0] === 'aus' && al.tipo === 'ajuste') { var marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; }), falha = tpRegrasAjuste(me, ltVal('lt-ini') || al.inicio, marcas); if (falha) return ltErro(falha); var dia = ltVal('lt-ini') || al.inicio; if (me.solicitacoes.some(function (s) { return s !== al && s.tipo === 'ajuste' && s.status === 'lider' && s.inicio === dia; })) return ltErro('Já existe um ajuste deste dia em análise.'); }
       if (x[0] === 'pdi' && ltVal('lt-fim') && al.inicio && ltVal('lt-fim') < al.inicio) return ltErro('O prazo não pode ser antes do início.');
       if (x[0] === 'aus' && al.tipo === 'ajuste') al.marcas = TP_CAMPOS.map(function (c, i) { return ltVal('lt-m' + i) || null; });
       if (x[0] === 'pdi' && ltVal('lt-fim') && ltVal('lt-fim') < D.HOJE) return ltErro('O prazo não pode ser uma data que já passou.');
       if (x[0] === 'meta' && Number(ltVal('lt-prev')) < 0) return ltErro('O previsto não pode ser negativo.');
       if (x[0] === 'pdi') al.fim = ltVal('lt-fim') || al.fim;
       if (x[0] === 'meta') al.previsto = ltVal('lt-prev') === '' ? al.previsto : Number(ltVal('lt-prev'));
+      var arq = document.getElementById('lt-anexo'); if (x[0] === 'aus' && arq && arq.files[0]) al.anexo = arq.files[0].name;
       al.correcao = nota_; al.status = LT_STATUS_ENVIADO[x[0]]; return ltFim('Reenviado para aprovação.');
     }
     return ltExecutar_espelho3(acao, x, p, bruto);

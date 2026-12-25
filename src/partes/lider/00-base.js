@@ -1595,6 +1595,7 @@
       if (p.pdi.indexOf(t) > -1 && p.pdi.indexOf(t) !== i) return 'Já existe uma ação com esse título.';
       var a = i < 0 ? { progresso: 0, status: rascunho ? 'rascunho' : 'aprovacao', hist: [] } : dvInfo(p, p.pdi[i]);
       ['competencia', 'inicio', 'fim', 'descricao', 'como', 'evidencias'].forEach(function (c) { a[c] = v(c); });
+      if (a.status === 'devolvido') a.status = rascunho ? 'rascunho' : 'aprovacao';
       if (i < 0) p.pdi.push(t); else { delete p.pdiInfo[p.pdi[i]]; p.pdi[i] = t; }
       p.pdiInfo = p.pdiInfo || {}; p.pdiInfo[t] = a;
     } else if (tipo === 'andamento') {
@@ -1900,7 +1901,7 @@
       var dias = Math.round((new Date(fim) - new Date(ini)) / 864e5) + 1, saldo = tpFerias(p).saldo;
       html += '<ul class="tp-previa"><li><small>Duração</small><b>' + dias + (dias > 1 ? ' dias' : ' dia') + '</b></li><li><small>Volta ao trabalho</small><b>' + data(tpProximoUtil(D.diaMais(fim, 1))) + '</b></li>' + (tipo === 'ferias' ? '<li><small>Saldo depois</small><b>' + (saldo - dias) + (Math.abs(saldo - dias) === 1 ? ' dia' : ' dias') + '</b></li>' : '') +
         '</ul>';
-      if (tipo === 'ferias' && saldo - dias > 0 && saldo - dias < 5) html += '<p class="tp-aviso">Vão sobrar ' + (saldo - dias) + (saldo - dias === 1 ? ' dia' : ' dias') + ', menos que o mínimo de 5 de um período: não será possível marcá-los depois. Você pode enviar assim mesmo.</p>';
+      if (tipo === 'ferias' && saldo - dias > 0 && saldo - dias < 5) html += '<p class="tp-aviso">Vão sobrar ' + (saldo - dias) + (saldo - dias === 1 ? ' dia' : ' dias') + ', menos que o mínimo de 5 de um período: não será possível marcar depois. Você pode enviar assim mesmo.</p>';
     }
     document.getElementById('tp-previa').innerHTML = html;
   }
@@ -2888,7 +2889,7 @@
   function vvSemAuto() { var p = eu(); return Object.keys(p.competencias).filter(function (k) { return !p.competencias[k].auto; }); }
   function vvSemPlano() { var p = eu(); return Object.keys(p.competencias).filter(function (k) { return p.competencias[k].nota < 3 && D.acoes[k] && (p.pdi.indexOf(D.acoes[k]) < 0 || dvInfo(p, D.acoes[k]).status === 'cancelada'); }); }
   function vvAtrasadas() { var p = eu(); return p.pdi.map(function (t, i) { return { t: t, i: i, a: dvInfo(p, t) }; }).filter(function (x) { return dvStatusPdi(x.a) === 'atrasada'; }); }
-  function vvMetas() { return eu().metas.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.status === 'validada' && !x.m.lanc.some(function (l) { return l.mes === VV_MES; }); }); }
+  function vvMetas() { return eu().metas.map(function (m, i) { return { m: m, i: i }; }).filter(function (x) { return x.m.status === 'validada' && x.m.aceite !== 'pendente' && !x.m.lanc.some(function (l) { return l.mes === VV_MES; }); }); }
   function vvJornada() {
     var p = eu(), secoes = pfSecoes(p), ok = secoes.filter(function (s) { return s[2]; }).length, comps = Object.keys(p.competencias).length;
     var auto = vvSemAuto().length, plano = vvSemPlano().length, atraso = vvAtrasadas().length, metas = vvMetas().length, validas = p.metas.filter(function (m) { return m.status === 'validada'; }).length;
@@ -2902,7 +2903,7 @@
     ];
   }
   function vvCartao() {
-    var j = vvJornada(), pct = Math.round(j.reduce(function (s, x) { return s + x.pct; }, 0) / j.length * 100), feitos = j.filter(function (x) { return !x.falta && !x.vazio; }).length;
+    var j = vvJornada(), feitos = j.filter(function (x) { return !x.falta && !x.vazio; }).length, pct = Math.round(feitos / j.length * 100);
     return '<section class="painel vv-jornada"><div class="vv-topo"><div class="vv-anel"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" style="--p:' + pct + '"/></svg><b data-conta="' + pct + '">' + pct + '%</b></div>' +
       '<div class="vv-frase"><h2>Sua jornada está em movimento</h2><p>' + (feitos < j.length ? feitos + ' de ' + j.length + ' marcos alcançados. Clique em um marco pendente para resolver.' : 'Todos os marcos alcançados. Clique em um deles para conferir.') + '</p></div></div>' +
       '<ul class="vv-marcos">' + j.map(function (x, i) { return '<li class="' + (x.falta || x.vazio ? 'pendente' : 'feito') + '" style="--i:' + i + '"><button type="button" data-vv-marco="' + x.id + '" data-dica="' + (x.falta ? 'Preencher agora' : 'Conferir') + '"><span>' + icone(x.icone) + (x.falta ? '<i class="n">' + x.falta + '</i>' : x.vazio ? '' : '<i>✓</i>') + '</span><small>' + x.nome + '</small><em>' + (x.falta ? x.info : x.vazio ? 'Nenhuma ação' : 'Concluído') + '</em></button></li>'; }).join('') + '</ul></section>';
@@ -3204,6 +3205,15 @@
     var p = eu();
     p.pdi.forEach(function (t) { var a = dvInfo(p, t); if (a.status === 'recusada') l.push({ id: 'pdi:' + t + ':recusada', ic: 'lista', t: 'Seu líder recusou uma ação do PDI', d: t, quando: D.HOJE, tipo: 'pdi', alvo: t }); });
     (p.solicitacoes || []).forEach(function (s, i) { if ((s.status === 'aprovada' || s.status === 'recusada') && s.inicio >= D.HOJE) l.push({ id: 'tp:' + i + ':' + s.status, ic: 'relogio', t: TP_TIPOS[s.tipo] + (s.status === 'aprovada' ? ': pedido aprovado' : ': pedido recusado'), d: 'A partir de ' + data(s.inicio), quando: s.pedido || s.data || D.HOJE, tipo: 'tempo' }); });
+    Object.keys(E.ltTrilha || {}).forEach(function (k) {
+      var x = k.split('|'); if (x[1] !== EU || !/^(pdi|meta|aus)$/.test(x[0])) return;
+      var fim = E.ltTrilha[k][E.ltTrilha[k].length - 1]; if (!fim || !/^(Aprovado|Recusado)$/.test(fim.ev) || fim.por === EU || fim.q !== D.HOJE) return;
+      var s = x[0] === 'aus' ? (p.solicitacoes || []).filter(function (z) { return z.idAp === x[2]; })[0] : null;
+      if (x[0] === 'aus' && (!s || s.inicio >= D.HOJE)) return;
+      if (x[0] === 'pdi' && fim.ev === 'Recusado') return;
+      var sim = fim.ev === 'Aprovado';
+      l.push({ id: 'ap:' + k + ':' + fim.ev, ic: x[0] === 'aus' ? 'relogio' : 'lista', t: x[0] === 'pdi' ? 'Ação do PDI aprovada' : x[0] === 'meta' ? (sim ? 'Meta aprovada' : 'Meta recusada') : (sim ? 'Pedido aprovado' : 'Pedido recusado'), d: s ? TP_TIPOS[s.tipo] + ' de ' + data(s.inicio) : x.slice(2).join('|'), quando: fim.q, tipo: x[0] === 'aus' ? 'inicio' : x[0], alvo: x.slice(2).join('|') });
+    });
     (E.eventos || []).forEach(function (e) { if (e.pessoa === EU) l.push(e); });
     return l.sort(function (a, b) { return (b.quando || '').localeCompare(a.quando || ''); });
   }

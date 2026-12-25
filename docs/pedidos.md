@@ -29,8 +29,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 21 | 25/12 | O que a liderança envia aparece também no menu de origem (PDI, metas, OKRs e demais), com opção de detalhar; revisar a coerência dos avisos | feito: propostas e devolvidos revisados no PDI, metas, OKRs e jornada | Início, Desenvolvimento e Gestão do tempo |
 | 22 | 25/12 | Central de Ajuda do líder completa; o auditor dela passa a rodar em toda auditoria | feito (artigos abrem; demonstrações não testadas) | Central de Ajuda |
 | 23 | 25/12 | Decisões: sobra de férias só avisa; marco de PDI sem ação não conta; critérios de mérito barram | feito | pedido de férias, Início, Reconhecimento |
-| 24 | 25/12 | Avisar no sino quando a liderança aprovar ou recusar meta, PDI ou ausência passada | na fila: depois da rodada de auditoria | |
-| 25 | 25/12 | Percentual da jornada conta só os marcos concluídos | na fila: depois da rodada de auditoria | Início |
+| 24 | 25/12 | Avisar no sino quando a liderança aprovar ou recusar meta, PDI ou ausência passada | feito | |
+| 25 | 25/12 | Percentual da jornada conta só os marcos concluídos | feito | Início |
+| 26 | 25/12 | Auditoria de superfície (R36): corrigir só o que comunica, é coerente, aparece ou expõe dado | feito | |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
@@ -66,3 +67,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 - Abas fixas do "Meu time" no celular ocupam muito da tela (manter inteiras ou rolar em uma linha).
 - Barra inferior do líder com 7 itens (reduzir a 5).
 - Etapas da candidatura no celular: o líder vê só o rótulo da etapa atual.
+
+## Limitações conhecidas (R36, 25/12)
+- Busca da ajuda não entende frases naturais.
+- Reenvio de pedido: sem prévia de saldo, rótulo "Motivo" na nota de correção, novo prazo em branco mantém o antigo.
+- Lembretes da liderança aparecem só no Início e no sino.
+- Alguns alvos de toque menores que 44 px e "?" sozinho na linha no celular estreito.

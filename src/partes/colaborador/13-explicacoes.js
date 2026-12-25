@@ -92,7 +92,7 @@
     oque: ['Antes de apagar, o botão muda para "Confirmar exclusão". Nada some no primeiro toque.'],
     passos: ['Toque em "Excluir" (ou "Excluir ação").', 'O botão passa a mostrar "Confirmar exclusão".', 'Toque de novo para apagar.', 'Se desistir, não toque: em 4 segundos o botão volta ao normal.'],
     regras: [['Onde vale', 'Lançamentos, metas, OKRs, ações do PDI, experiência, formação, idiomas e os itens do perfil.'], ['Ação em andamento no PDI', 'Não é apagada: é cancelada, com justificativa.']],
-    demo: [['c-dev', '.dv-item, .dv-topo', 'Nos cartões que podem ser apagados, o "Excluir" pede confirmação.', '[data-id="dev:pdi"]']] });
+    demo: [['c-dev', '.dv-item, .dv-topo', 'Quando houver um cartão que pode ser apagado, o Excluir dele pede confirmação.', '[data-id="dev:pdi"]']] });
   AJUDA.push({ id: 'datas-valores', m: 'comeco', t: 'Por que a plataforma recusou uma data ou um número?', resumo: 'Algumas datas e valores não são aceitos. A mensagem na janela diz o motivo.',
     oque: ['A plataforma confere o que você digita antes de gravar. Se algo não puder ser aceito, a janela continua aberta e mostra o aviso.'],
     passos: ['Leia a mensagem que aparece na janela.', 'Corrija o campo indicado.', 'Salve ou envie de novo.'],
@@ -128,6 +128,9 @@
       // o ponto vem da própria animação em tela, para o mural não pular ao ser redesenhado
       var li = b.closest('.mural').querySelector('li'), an = li && li.getAnimations ? li.getAnimations()[0] : null;
       m.ponto = an ? (an.currentTime - an.effect.getTiming().delay) / 1000 : (Date.now() - m.desde) / 1000;
+      // na virada entre dois recados a tela ficaria em branco: para com um recado inteiro
+      var fase = m.ponto % 6, salto = (fase < 1.2 ? 1.2 : fase > 4.8 ? 4.8 : fase) - fase;
+      if (salto) { m.ponto += salto; [].forEach.call(document.querySelectorAll('.mural li'), function (x) { if (x.getAnimations) x.getAnimations({ subtree: true }).forEach(function (a) { a.currentTime += salto * 1000; }); }); }
     }
     m.parado = !m.parado;
     // nada é redesenhado: só para ou solta a animação que está na tela

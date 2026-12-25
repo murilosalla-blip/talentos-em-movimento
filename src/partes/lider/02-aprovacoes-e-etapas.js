@@ -801,6 +801,7 @@
   }
   function detalheVaga_aprovacoes3(v, emJanela) {
     var h = detalheVaga_aprovacoes2(v, emJanela), c = ltCand(EU, v.id);
+    if (c && c.situacao === 'entrevista' && c.entrevista && !c.entrevista.confirmada && !c.entrevista.recusada) return h.replace('<dl class="ficha">', '<div class="lt-aviso-chefe"><b>Entrevista marcada para ' + data(c.entrevista.data) + ' às ' + c.entrevista.hora + '</b><div class="lt-botoes">' + ltBotao('aceitar', 'entrevista|' + v.id, 'Confirmar horário') + ltBotao('recusar', 'entrevista|' + v.id, 'Pedir outro', 'sec mini') + '</div></div><dl class="ficha">');
     if (!c || c.situacao !== 'proposta' || !c.proposta) return h;
     return h.replace('<dl class="ficha">', '<div class="lt-aviso-chefe"><b>Você recebeu a proposta para esta vaga</b><div class="lt-botoes">' + ltBotao('aceitar', 'oferta|' + v.id, 'Aceitar') + ltBotao('recusar', 'oferta|' + v.id, 'Recusar', 'sec mini') + '</div></div><dl class="ficha">');
   }

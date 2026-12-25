@@ -56,11 +56,11 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     bloco.querySelectorAll('.t-oferta, .t-entrevista').forEach(function (e) { e.remove(); });
     var q = bloco.querySelectorAll('.lt-dec').length; if (!q) bloco.remove(); else bloco.querySelector('.lt-total').textContent = q; }).apply(this, arguments);
     (function (atual, corpo, semMenu) { if (semMenu || atual !== 'c-inicio') return;
-    var keys = ltMeusLembretes(), ola = app.querySelector('main .ola'); if (!keys.length || !ola) return;
+    var keys = ltMeusLembretes(), ola = app.querySelector('main .ola'); if (ola && ola.nextElementSibling && /Líder direto/.test(ola.nextElementSibling.textContent) && ola.nextElementSibling.textContent.length < 200) ola = ola.nextElementSibling; if (!keys.length || !ola) return;
     ola.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g">' + ltTitulo('Lembretes da sua liderança <span class="lt-total">' + keys.length + '</span>') + '<ul class="lt-ficha">' + keys.map(function (k) { var x = k.split(':'), c = x[0] === 'c', cat = c ? x[1] : x[0], ref = x.slice(c ? 3 : 2).join(':'), v = vaga(ref); return '<li><span><b>' + (LT_NOME[cat] || cat) + '</b><small>' + esc(v ? v.titulo : ref === 'auto' ? 'Autoavaliação' : ref) + ' · enviado em ' + ltDm(E.ltLembretes[k]) + '</small></span><a class="botao sec mini" href="' + (cat === 'aus' ? '#c-tempo' : cat === 'convite' || cat === 'oferta' || cat === 'entrevista' ? '#c-vagas' : '#c-dev') + '">Resolver</a></li>'; }).join('') + '</ul></section>'); }).apply(this, arguments);
     (function (atual, corpo, semMenu) { if (semMenu) return;
     if (atual === 'c-inicio' || atual === 'c-dev' || atual === 'c-tempo') {
-      var l = ltDevolvidos(eu()).filter(function (y) { return atual === 'c-inicio' || (atual === 'c-tempo') === (y.tipo === 'aus'); }), onde = app.querySelector('main .ola') || app.querySelector('main .cab-pagina');
+      var l = ltDevolvidos(eu()).filter(function (y) { return atual === 'c-inicio' || (atual === 'c-tempo') === (y.tipo === 'aus'); }), onde = app.querySelector('main .ola') || app.querySelector('main .cab-pagina'); if (onde && onde.nextElementSibling && /Líder direto/.test(onde.nextElementSibling.textContent) && onde.nextElementSibling.textContent.length < 200) onde = onde.nextElementSibling;
       if (l.length && onde) onde.insertAdjacentHTML('afterend', '<section class="painel lt-bloco-g">' + ltTitulo('Devolvidos para você corrigir <span class="lt-total">' + l.length + '</span>') + '<ul class="lt-ficha">' + l.map(function (y) { return '<li><span><b>' + esc(y.t) + '</b><small>' + esc(y.ref.retorno || '') + '</small></span>' + ltBotao('corrigir', y.tipo + ':' + y.i, 'Corrigir', 'mini') + '</li>'; }).join('') + '</ul></section>');
     }
     // "Histórico" em cada pedido das listas do colaborador
@@ -70,7 +70,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     }
     app.querySelectorAll('.dv-item').forEach(function (card) {
       var dono = card.closest('.lt-como'), pid = dono ? dono.getAttribute('data-como') : EU, t = card.querySelector('h3'), quem = pessoa(pid); if (!t || !quem) return;
-      var titulo = t.textContent, k = quem.pdi.indexOf(titulo) > -1 ? 'pdi|' + pid + '|' + titulo : quem.metas.some(function (m) { return m.objetivo === titulo; }) ? 'meta|' + pid + '|' + titulo : '';
+      var titulo = t.textContent, k = quem.pdi.indexOf(titulo) > -1 ? 'pdi|' + pid + '|' + titulo : DV.meta !== 'okrs' && quem.metas.some(function (m) { return m.objetivo === titulo; }) ? 'meta|' + pid + '|' + titulo : '';
       if (!k) { var o = D.okrEmpresa.filter(function (z) { return z.objetivo === titulo; })[0]; if (o) k = 'okr|' + pid + '|' + o.id; }
       var rod = card.querySelector('.dv-rodape') || card; if (k && !card.querySelector('.lt-hist')) rod.insertAdjacentHTML('beforeend', ltBotaoTrilha(k));
     }); }).apply(this, arguments);
@@ -78,7 +78,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (atual === 'c-dev') app.querySelectorAll('.dv-item').forEach(function (card) {
       var h = card.querySelector('h3'), p = eu(); if (!h) return; var t = h.textContent, a = p.pdiInfo && p.pdiInfo[t], m = p.metas.filter(function (x) { return x.objetivo === t; })[0];
       var emp = D.okrEmpresa.filter(function (z) { return z.objetivo === t; })[0], k = emp && (p.okrs || []).filter(function (z) { return z.id === emp.id; })[0];
-      var alvo = a && p.pdi.indexOf(t) > -1 ? a : m || k;
+      var alvo = a && p.pdi.indexOf(t) > -1 ? a : DV.meta === 'okrs' ? k : m || k;
       // devolvido pela liderança: aparece primeiro e destacado; o botão "Corrigir" fica no quadro do topo
       if (alvo && alvo.status === 'devolvido') {
         card.classList.add('lt-pede'); card.parentNode.insertBefore(card, card.parentNode.firstChild);
