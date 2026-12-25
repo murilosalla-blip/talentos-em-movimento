@@ -2764,7 +2764,7 @@
   }
   function omCompetencias_base() {
     app.querySelectorAll('.dv-tabela tbody tr').forEach(function (tr) {
-      var th = tr.querySelector('th'); if (!th || th.querySelector('.om-resumo')) return;
+      var th = tr.querySelector('th'); if (!th || tr.closest('.lt-comp-time') || th.querySelector('.om-resumo')) return;
       var nome = (th.firstChild ? th.firstChild.textContent : th.textContent).trim(), tds = tr.querySelectorAll('td');
       var marcada = tds[0] && tds[0].querySelector('[aria-pressed=true]'), lider = tds[1] ? (tds[1].textContent.match(/\d/) || [])[0] : '', sit = tds[2] ? tds[2].textContent.trim() : '';
       var r = document.createElement('span'); r.className = 'om-resumo';
@@ -5024,7 +5024,7 @@
   // "omCompetencias": a anterior e, em ordem, os passos acrescentados
   function omCompetencias() {
     omCompetencias_base.apply(this, arguments);
-    (function () { app.querySelectorAll('.lt-comp-time tr').forEach(function (tr) { var r = tr.querySelector('.om-resumo'); if (r) r.remove(); tr.classList.remove('om-comp'); var th = tr.querySelector('th'); if (th) { th.removeAttribute('role'); th.removeAttribute('tabindex'); } });
+    (function () {
     app.querySelectorAll('.lt-como .dv-tabela:not(.lt-comp-time) tbody tr').forEach(function (tr) {
       var r = tr.querySelector('.om-resumo'), tds = tr.querySelectorAll('td'); if (!r || !tds[1]) return;
       var auto = (tds[0].textContent.match(/\d/) || [])[0], minha = tds[1].querySelector('[aria-pressed=true]');
@@ -6794,7 +6794,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       // atraso negativo: a animação já começa no ponto em que o relógio está
       var atraso = ((i * 6 - passou) % ciclo + ciclo) % ciclo - ciclo;
       return '<li style="animation-delay:' + atraso.toFixed(2) + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
-    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
+    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" data-dica="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mural="pausa"]'); if (!b) return;
@@ -6811,6 +6811,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       s.classList.toggle('pausado', m.parado);
       var x = s.querySelector('[data-mural="pausa"]'); if (!x) return;
       x.setAttribute('aria-pressed', m.parado); x.setAttribute('aria-label', m.parado ? 'Continuar os recados' : 'Pausar os recados'); x.innerHTML = m.parado ? MURAL_TOCA : MURAL_PAUSA;
+      x.setAttribute('data-dica', m.parado ? 'Continuar os recados' : 'Pausar os recados'); if (x.title) x.title = '';
     });
   });
   window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });

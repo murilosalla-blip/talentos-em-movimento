@@ -2788,7 +2788,7 @@
   }
   function omCompetencias_base() {
     app.querySelectorAll('.dv-tabela tbody tr').forEach(function (tr) {
-      var th = tr.querySelector('th'); if (!th || th.querySelector('.om-resumo')) return;
+      var th = tr.querySelector('th'); if (!th || tr.closest('.lt-comp-time') || th.querySelector('.om-resumo')) return;
       var nome = (th.firstChild ? th.firstChild.textContent : th.textContent).trim(), tds = tr.querySelectorAll('td');
       var marcada = tds[0] && tds[0].querySelector('[aria-pressed=true]'), lider = tds[1] ? (tds[1].textContent.match(/\d/) || [])[0] : '', sit = tds[2] ? tds[2].textContent.trim() : '';
       var r = document.createElement('span'); r.className = 'om-resumo';

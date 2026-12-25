@@ -301,7 +301,7 @@
   // "omCompetencias": a anterior e, em ordem, os passos acrescentados
   function omCompetencias() {
     omCompetencias_base.apply(this, arguments);
-    (function () { app.querySelectorAll('.lt-comp-time tr').forEach(function (tr) { var r = tr.querySelector('.om-resumo'); if (r) r.remove(); tr.classList.remove('om-comp'); var th = tr.querySelector('th'); if (th) { th.removeAttribute('role'); th.removeAttribute('tabindex'); } });
+    (function () {
     app.querySelectorAll('.lt-como .dv-tabela:not(.lt-comp-time) tbody tr').forEach(function (tr) {
       var r = tr.querySelector('.om-resumo'), tds = tr.querySelectorAll('td'); if (!r || !tds[1]) return;
       var auto = (tds[0].textContent.match(/\d/) || [])[0], minha = tds[1].querySelector('[aria-pressed=true]');

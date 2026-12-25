@@ -3025,3 +3025,4 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 @media (max-width:620px) { main .fr-tela .tp-kpis, main .fr-tela .dv-kpis, main .fr-tela .lt-kpis { grid-template-columns:1fr 1fr !important; } }
 @media (max-width:620px) { html body main .fr-tela .tp-kpis { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; } }
 .dv-item.lt-pede { border-color:#F5A623 !important; box-shadow:0 0 0 2px #FFE3AE; }
+@media (max-width:900px) { html body .mural .mural-pausa { width:44px; height:44px; left:-6px; bottom:-14px; } .mural li::after { left:40px; } }

@@ -27,6 +27,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 19 | 25/12 | Arrastar com o mouse no celular simulado voltou a não funcionar | feito | botão Celular/Tablet |
 | 20 | 25/12 | Play e pausa no mural, valendo só na sessão | feito | menu lateral e Início |
 | 21 | 25/12 | O que a liderança envia aparece também no menu de origem (PDI, metas, OKRs e demais), com opção de detalhar; revisar a coerência dos avisos | parcial: propostas de PDI, meta e OKR; falta revisar os demais avisos | Início e Desenvolvimento |
+| 22 | 25/12 | Central de Ajuda do líder completa; o auditor dela passa a rodar em toda auditoria | feito (artigos abrem; demonstrações não testadas) | Central de Ajuda |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

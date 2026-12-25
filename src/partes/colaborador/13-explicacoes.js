@@ -118,7 +118,7 @@
       // atraso negativo: a animação já começa no ponto em que o relógio está
       var atraso = ((i * 6 - passou) % ciclo + ciclo) % ciclo - ciclo;
       return '<li style="animation-delay:' + atraso.toFixed(2) + 's"><i aria-hidden="true">' + r[0] + '</i><b>' + r[1] + '</b><span>' + r[2] + '</span></li>';
-    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
+    }).join('') + '</ul><button type="button" class="mural-pausa" data-mural="pausa" aria-pressed="' + m.parado + '" data-dica="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '" aria-label="' + (m.parado ? 'Continuar os recados' : 'Pausar os recados') + '">' + (m.parado ? MURAL_TOCA : MURAL_PAUSA) + '</button></div></section>';
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mural="pausa"]'); if (!b) return;
@@ -135,6 +135,7 @@
       s.classList.toggle('pausado', m.parado);
       var x = s.querySelector('[data-mural="pausa"]'); if (!x) return;
       x.setAttribute('aria-pressed', m.parado); x.setAttribute('aria-label', m.parado ? 'Continuar os recados' : 'Pausar os recados'); x.innerHTML = m.parado ? MURAL_TOCA : MURAL_PAUSA;
+      x.setAttribute('data-dica', m.parado ? 'Continuar os recados' : 'Pausar os recados'); if (x.title) x.title = '';
     });
   });
   window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });
