@@ -575,7 +575,8 @@
     },
     periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
     // cidade e clima de exemplo: o protótipo não consulta serviço externo
-    local: { cidade: 'São Paulo', temperatura: 27, clima: 'sol entre nuvens' },
+    // tipo do desenho: sol, parcial, nublado, chuva ou tempestade
+    local: { cidade: 'São Paulo', temperatura: 27, clima: 'sol entre nuvens', tipo: 'parcial' },
     candidaturasExemplo: [
       { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },

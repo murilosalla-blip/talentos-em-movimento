@@ -2932,3 +2932,19 @@ html body main .mk-quem button[aria-pressed="true"] { background:#E8F2FC; border
 html body main .mk-campos .lt-f select, html body main .mk-campos .lt-f input { width:100%; height:40px; min-width:0; margin:0; }
 html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); padding-top:12px; }
 @media (max-width:620px) { .mk-quem { grid-template-columns:minmax(0,1fr); gap:6px; } .mk-quem > span { padding-top:0; } .mk-campos { grid-template-columns:minmax(0,1fr); } }
+
+/* ---------- ícone animado do tempo ---------- */
+.hoje > span { display:flex; align-items:center; justify-content:center; gap:5px; }
+.clima { width:22px; height:22px; flex:0 0 auto; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; overflow:visible; }
+.clima .cl-sol { stroke:#E9A100; animation:cl-gira 9s linear infinite; } .clima .cl-disco { fill:#FFC53D; stroke:#E9A100; }
+.clima .cl-nuvem { fill:#E8EEF6; stroke:#7C8798; animation:cl-boia 3.5s ease-in-out infinite; }
+.clima .cl-chuva line { stroke:#006FD0; animation:cl-cai 1s linear infinite; } .clima .cl-chuva line:nth-child(2) { animation-delay:.33s; } .clima .cl-chuva line:nth-child(3) { animation-delay:.66s; }
+.clima .cl-raio { fill:#FFC53D; stroke:#C77700; stroke-width:.8; animation:cl-pisca 2.4s ease-in-out infinite; }
+@keyframes cl-gira { to { transform:rotate(360deg); } }
+@keyframes cl-boia { 0%,100% { transform:translateX(0); } 50% { transform:translateX(1.5px); } }
+@keyframes cl-cai { 0% { opacity:0; transform:translateY(-2px); } 40% { opacity:1; } 100% { opacity:0; transform:translateY(2px); } }
+@keyframes cl-pisca { 0%,55%,75%,100% { opacity:0; } 60%,70% { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .clima * { animation:none !important; } .clima .cl-raio { opacity:1; } }
+/* no menu lateral estreito: data e temperatura, sem o nome da cidade */
+.hoje-lado { align-items:center; text-align:center; padding:6px 2px 8px; font-size:11px; border-bottom:1px solid var(--borda); flex:0 0 auto; }
+.hoje-lado i { display:none; } .hoje-lado b { font-size:12px; } .hoje-lado > span { gap:3px; white-space:nowrap; } .hoje-lado .clima { width:18px; height:18px; }

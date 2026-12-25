@@ -2738,7 +2738,7 @@
   }
   function omBarra() {
     var nav = app.querySelector('.abas-baixo'); if (!nav || nav.querySelector('.om-botao-mais, .om-periodo-lado')) return;
-    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('beforeend', '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
+    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('beforeend', '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>' + htmlHoje('hoje-lado')); return; }
     OM_MAIS.forEach(function (r) { var a = nav.querySelector('a[href="#' + r + '"]'); if (a) a.remove(); });
     var rota = location.hash.replace('#', ''), b = document.createElement('button');
     b.type = 'button'; b.className = 'om-botao-mais'; b.setAttribute('data-acao', 'om-mais');
@@ -8586,9 +8586,17 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   quebrarNoLugar();
 
   /* ================= hoje: a data que a pessoa está olhando, com cidade e clima de exemplo ================= */
-  function htmlHoje(classe) {
-    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
-    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span><i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+  // desenho pequeno e animado do tempo, conforme o tipo
+  function iconeClima(tipo) {
+    var sol = function (cx, cy, r) { var raios = ''; for (var a = 0; a < 8; a++) raios += '<line x1="' + cx + '" y1="' + (cy - r - 2) + '" x2="' + cx + '" y2="' + (cy - r - 4.5) + '" transform="rotate(' + a * 45 + ' ' + cx + ' ' + cy + ')"/>'; return '<g class="cl-sol" style="transform-origin:' + cx + 'px ' + cy + 'px">' + raios + '</g><circle class="cl-disco" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'; };
+    var nuvem = '<path class="cl-nuvem" d="M8 19h9a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 11.5 3.8 3.8 0 0 0 8 19z"/>';
+    var gotas = '<g class="cl-chuva"><line x1="9" y1="20.5" x2="8" y2="23"/><line x1="13" y1="20.5" x2="12" y2="23"/><line x1="17" y1="20.5" x2="16" y2="23"/></g>';
+    var raio = '<path class="cl-raio" d="M13 17l-3 4h2.4l-1 3 4-5h-2.6l1.4-2z"/>';
+    var d = { sol: sol(12, 12, 5), parcial: sol(9, 9, 3.8) + nuvem, nublado: nuvem, chuva: nuvem + gotas, tempestade: nuvem + gotas + raio }[tipo] || sol(12, 12, 5);
+    return '<svg class="clima" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>';
+  }
+  function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
+    return '<p class="hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
   }
   // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
   function mostrarHoje() {

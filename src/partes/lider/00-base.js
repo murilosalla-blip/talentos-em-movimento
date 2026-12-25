@@ -2738,7 +2738,7 @@
   }
   function omBarra() {
     var nav = app.querySelector('.abas-baixo'); if (!nav || nav.querySelector('.om-botao-mais, .om-periodo-lado')) return;
-    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('beforeend', '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>'); return; }
+    if (OM_LADO.matches) { nav.insertAdjacentHTML('beforeend', '<a href="#c-ajuda"' + (location.hash.indexOf('#c-ajuda') === 0 ? ' aria-current="page"' : '') + '>' + icone('ajuda') + '<span>Ajuda</span></a>'); nav.insertAdjacentHTML('beforeend', '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>'); nav.insertAdjacentHTML('afterbegin', '<span class="om-periodo-lado">' + D.base.periodo.nome + '</span>' + htmlHoje('hoje-lado')); return; }
     OM_MAIS.forEach(function (r) { var a = nav.querySelector('a[href="#' + r + '"]'); if (a) a.remove(); });
     var rota = location.hash.replace('#', ''), b = document.createElement('button');
     b.type = 'button'; b.className = 'om-botao-mais'; b.setAttribute('data-acao', 'om-mais');
