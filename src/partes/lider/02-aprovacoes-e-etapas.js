@@ -548,7 +548,7 @@
   }
 
   /* ---------- propor para uma, várias ou todas as pessoas ---------- */
-  function ltLote(tipo, k) {
+  function ltLote(tipo, k, quem) {
     var ds = ltDiretos(), corpo, titulo;
     var linha = function (p, info, marcado, bloqueado) { return '<label class="lt-check' + (bloqueado ? ' off' : '') + '"><input type="checkbox" data-quem="' + p.id + '"' + (marcado ? ' checked' : '') + (bloqueado ? ' disabled' : '') + '>' + avatar(p) + '<span><b>' + esc(p.nome) + '</b><small>' + info + '</small></span></label>'; };
     if (tipo === 'pdi') {
@@ -556,7 +556,7 @@
       var ordem = ds.slice().sort(function (a, b) { return ((a.competencias[k] || {}).nota || 9) - ((b.competencias[k] || {}).nota || 9); });
       corpo = ltCampo('O que fazer', '<input id="lt-titulo" maxlength="120" value="' + esc(D.acoes[k] || 'Desenvolver ' + comp(k)) + '">', true) + ltCampo('Prazo', '<input id="lt-fim" type="date" value="2027-04-30">', true) + '<div class="lt-linha"><b class="pequeno">Para quem</b>' + ltBotao('marcar', 'todos', 'Todas as pessoas', 'texto') + ltBotao('marcar', 'nenhum', 'Limpar', 'texto') + '</div>' + ordem.map(function (p) {
         var c = p.competencias[k], ja = p.pdi.indexOf(D.acoes[k]) > -1;
-        return linha(p, ja ? 'Já tem esta ação no PDI' : c ? 'Nota ' + c.nota + ' de 4' + (c.nota < 3 ? ' · abaixo do esperado' : '') : 'O cargo não pede esta competência', !ja && c && c.nota < 3, ja);
+        return linha(p, ja ? 'Já tem esta ação no PDI' : c ? 'Nota ' + c.nota + ' de 4' + (c.nota < 3 ? ' · abaixo do esperado' : '') : 'O cargo não pede esta competência', !ja && (quem ? p.id === quem : !!(c && c.nota < 3)), ja);
       }).join('');
     } else {
       var o = D.okrEmpresa.filter(function (z) { return z.id === k; })[0] || D.okrEmpresa[0];
@@ -695,7 +695,7 @@
       if (ch && !(ok && ok.checked)) return ltErro('Confirme que o convite foi alinhado com ' + ch + '.');
       E.convites.push({ pessoa: x[0], vaga: x[1], avisado: p.lider }); ltRegistrar('convite', x[0], x[1]); LT.area = 'vagas'; ltFeito(p, v.titulo + (ch ? ' · avisado também: ' + ch : ''), 'Convidado'); return ltFim(ch ? 'Convite enviado. ' + ch + ' recebeu o aviso.' : 'Convite enviado.');
     }
-    if (acao === 'lote') return ltLote(x[0], x[1]);
+    if (acao === 'lote') return ltLote(x[0], x[1], x[2]);
     if (acao === 'marcar') { [].forEach.call(janela.querySelectorAll('[data-quem]:not(:disabled)'), function (e) { e.checked = x[0] === 'todos'; }); return; }
     if (acao === 'lote-ok') {
       var quem = [].map.call(janela.querySelectorAll('[data-quem]:checked'), function (e) { return pessoa(e.getAttribute('data-quem')); });

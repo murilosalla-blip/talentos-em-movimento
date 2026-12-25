@@ -42,6 +42,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 34 | 25/12 | Minha área em uma tela única: pessoas, competências, lideranças e hierarquia com filtros e comparação, em cartões | feito: proposta aprovada, com gráficos, cartões por extenso e o que pede atenção | menu Minha área |
 | 35 | 25/12 | Cartão de time no mesmo padrão do cartão de pessoa; nome da área na tela | feito | menu Minha área |
 | 36 | 25/12 | Ver também as outras áreas da empresa em Minha área | decisão: depende da regra de quem vê | |
+| 37 | 25/12 | "A desenvolver" abre a proposta de PDI já existente; botão para limpar a seleção de comparação | feito | menu Minha área |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

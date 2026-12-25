@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- Minha área: "A desenvolver" abre a proposta de PDI; botão "Limpar seleção" na comparação.
+
 - Minha área: o cartão de time segue o mesmo padrão do cartão de pessoa.
 
 - Minha área: anel interativo com descrição e competências, animações de entrada e cabeçalho dos cartões de time corrigido.

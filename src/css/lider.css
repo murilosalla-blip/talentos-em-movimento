@@ -3089,3 +3089,11 @@ html body main .mk-pizza li button.ativa { background:#F1F2F5; font-weight:700; 
 @media (prefers-reduced-motion:reduce) { .mk-anima * { animation:none !important; } }
 @media (max-width:620px) { html body main .mk-rosca { width:170px; height:170px; } html body main .mk-rosca span { inset:30px; width:auto; height:auto; padding:0; background:transparent; } }
 .mk-grade > article.mk-card { height:100%; } .mk-card footer { margin-top:auto; }
+/* "A desenvolver" como atalho para o PDI, e seleção da comparação sempre à mão */
+html body main .mk-tags button.alvo { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:3px 10px; border:1px dashed #9AA0AA; border-radius:99px; background:#fff; color:var(--texto); font-size:12px; font-weight:400; }
+html body main .mk-tags button.alvo:hover { border-style:solid; border-color:var(--acao); background:#E8F2FC; }
+.mk-tags button.alvo i { font-style:normal; font-weight:700; color:var(--acao); }
+.mk-tags .nao.feito { border-style:solid; border-color:#BFE3CE; color:#0F5B2E; }
+.mk-sel { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.mk-barra.com-selecao { position:sticky; top:var(--lt-topo,52px); z-index:8; background:#F4F4F6; padding:8px 0; }
+@media (max-width:900px) { html body main .mk-tags button.alvo { min-height:40px; } }
