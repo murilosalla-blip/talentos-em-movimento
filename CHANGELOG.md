@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Espaçamento medido em todas as telas e corrigido (botões apertados, filtros, listas clicáveis, marcos no celular); almoço na mesma régua do trabalho, em azul claro; "Minha área" filtra pelo nome de cada líder.
+
 - Cada indicador ganhou "?" com explicação em palavras simples, nas duas visões; corrigidos rodapés de cartão, barra e linhas de Pendências, contagem no Organograma e quebra de e-mail. Regra R33: problema identificado é corrigido na hora.
 
 - Jornada mostra o intervalo de almoço na linha do tempo, com o tempo de cada dia, no colaborador e no líder; a demonstração passa a ter almoços de durações diferentes.

@@ -2732,8 +2732,9 @@ html body.eh-lider main .painel.pf-topo, html body.eh-lider main section.painel:
 /* a bolinha avança 5 px sobre a borda do bloco sem ser cortada */
 html body main .pf-pagina { padding-right:8px; margin-right:-8px; }
 /* intervalo de almoço na linha do tempo */
-.tp-trilho .bloco.almoco { background:#8FD3C6; top:7px; bottom:7px; }
-.tp-legenda li.l-almoco { --c:#8FD3C6; }
+/* a pausa é da mesma família do trabalho: mesma altura, tom claro do mesmo azul */
+.tp-trilho .bloco.almoco { background:#BBD9F5; }
+.tp-legenda li.l-almoco { --c:#BBD9F5; }
 .tp-total .tp-almoco { display:block; font-size:11px; font-weight:400; color:var(--texto2); white-space:nowrap; }
 @media (max-width:620px) { .tp-total .tp-almoco { font-size:10px; } }
 .tp-total b { white-space:nowrap; }
@@ -2753,3 +2754,32 @@ html body main .dv-rodape .lt-hist { margin:0 !important; width:auto !important;
 @media (min-width:1100px) { html body main .dv-rodape { flex-wrap:nowrap; gap:8px; } }
 /* quatro indicadores no tablet: dois a dois, sem cartão sozinho na segunda linha */
 @media (min-width:621px) and (max-width:900px) { html body main .tp-kpis:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
+
+/* ---------- respiro mínimo (medido por tools/conferir-espaco.js): 8 px entre botões, 10 px nas laterais, 32 px de altura ---------- */
+html body main .lt-dec-acoes { display:flex; flex-wrap:wrap; gap:10px !important; }
+html body main .lt-dec-acoes > button { min-height:36px; padding-left:16px; padding-right:16px; margin:0 !important; }
+html body main .lt-prop .lt-dec { padding-top:12px; padding-bottom:12px; row-gap:10px; }
+html body main .v-barra .v-linha { flex-wrap:wrap !important; gap:8px !important; overflow:visible !important; min-width:0; }
+html body main .v-barra .v-filtro { min-height:32px; padding-left:12px; padding-right:12px; }
+html body main .tag.nao, html body main button.tag { min-height:32px; padding-left:12px; padding-right:12px; }
+html body main li.pendente > button { padding-left:10px; padding-right:10px; }
+html body .dv-nota, html body .tp-nav, html body .o-zoom { gap:8px !important; }
+html body main button.v-filtro { min-height:32px; }
+html body main .tp-nav { column-gap:8px !important; } html body main .tp-nav > button { margin:0 !important; }
+html body main .tp-nav, html body main .tp-semana .cab-painel .pf-acoes, html body main .tp-mes .cab-painel .pf-acoes { row-gap:8px !important; }
+@media (max-width:900px) { html body main .vv-marcos { gap:8px !important; } html body main .vv-marcos li > button { padding-left:10px !important; padding-right:10px !important; } }
+html body main #pf-tp-semana .cab-painel > div, html body main #pf-tp-semana .cab-painel .pf-acoes, html body main #pf-tp-mes .cab-painel > div { row-gap:8px !important; }
+@media (max-width:420px) { html body main .vv-marcos button b { font-size:11px; } html body .om-botao-mais .lt-bola, html body .abas-baixo button.om-botao-mais > .lt-bola { right:12px !important; left:auto !important; } }
+html body main .pf-acoes { column-gap:8px !important; }
+html body main .vv-marcos li > button { padding-left:10px !important; padding-right:10px !important; min-height:32px; }
+/* linhas clicáveis de ranking, custo e mapa: respiro por dentro */
+html body main ul.limpa.lt-custo-p > li > button, html body main ul.limpa.lt-mapa > li > button, html body main ul.limpa > li > button.lt-linha-b, html body main .lt-rank li > button { padding:10px 12px !important; }
+html body main ul.limpa:not(.processo) > li > button:not(.mini):not(.sec):not(.texto) { padding-left:12px; padding-right:12px; }
+html body main button.lt-pick-b, html body main .lt-vista button.lt-pick-b { min-height:32px !important; }
+html body main .lt-botoes, html body main .v-barra, html body main .v-barra .v-linha { row-gap:8px !important; }
+html body main li.lt-dec { padding-top:10px; padding-bottom:10px; }
+html body main button.mini, html body main .pf-filtros button { min-height:32px !important; }
+html body main .v-barra > .v-linha + .v-linha { margin-top:8px; }
+html body main .lt-dec-acoes > button + button { margin-left:0; }
+html body main .v-linha + .v-linha { margin-top:8px !important; }
+@media (max-width:620px) { html body main li.lt-dec { padding-top:14px !important; padding-bottom:14px !important; } html body main .vv-marcos li > button { padding:8px 6px !important; min-height:44px !important; } html body main .vv-marcos li > button, html body main .vv-marcos li > button b, html body main .vv-marcos li > button small { font-size:11px; letter-spacing:-.2px; overflow-wrap:anywhere; } html body main .vv-marcos { grid-template-columns:repeat(2,minmax(0,1fr)) !important; } }
