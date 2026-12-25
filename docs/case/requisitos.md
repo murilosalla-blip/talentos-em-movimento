@@ -2,14 +2,14 @@
 
 Fonte: PDF de instruções do case (3 páginas), conferido em 23/12/2026. A numeração é deste projeto. **Constrói** é quem responde pelo item; **Confere** é quem não pode ser a mesma pessoa.
 
-Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pronto só no mockup, a aplicar · `entrega` só na hora de entregar.
+Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditadas no nível de superfície (R36). `ok` atendido · `parcial` · `falta` (depende do administrador ou do documento de apoio) · `entrega` só na hora de entregar.
 
 | ID | O case pede | Peso | Constrói | Confere | Situação |
 |---|---|---|---|---|---|
 | 1.1 | Protótipo navegável é a principal entrega | jornadas | release | guardiao-do-case | parcial |
 | 1.2 | Central de pessoas no estilo LinkedIn | ux | construtor-colaborador | qa | ok |
 | 1.3 | Reúne o perfil de cada colaborador | ux | construtor-colaborador | qa | ok |
-| 1.4 | Sugere combinações entre pessoas e vagas | matching | especialista-matching | qa | parcial |
+| 1.4 | Sugere combinações entre pessoas e vagas | matching | especialista-matching | qa | ok |
 | 2.1 | Perfil: dados pessoais | ux | construtor-colaborador | qa | ok |
 | 2.2 | Gênero nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok |
 | 2.3 | Idade nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok |
@@ -21,8 +21,8 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 2.9 | Perfil: tempo de empresa | ux | construtor-colaborador | qa | ok |
 | 2.10 | Vagas abertas | jornadas | construtor-colaborador | qa | ok |
 | 2.11 | Candidatura pelo próprio colaborador | jornadas | construtor-colaborador | qa | ok |
-| 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | mockup |
-| 2.13 | Explicação do porquê de cada sugestão | matching | especialista-matching | revisor-ux | parcial |
+| 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | ok |
+| 2.13 | Explicação do porquê de cada sugestão | matching | especialista-matching | revisor-ux | ok |
 | 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | falta |
 | 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | falta |
 | 3.3 | Colaborador: preenche e atualiza o perfil | jornadas | construtor-colaborador | qa | ok |
@@ -32,17 +32,17 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | falta |
 | 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | falta |
 | 3.9 | O líder deve saber da candidatura? Responder | privacidade | documentador | privacidade-vies | ok |
-| 4.1 | Navegação fluida | ux | designer-ux | teste-usuario-novo | parcial |
+| 4.1 | Navegação fluida | ux | designer-ux | teste-usuario-novo | ok |
 | 4.2 | Sem telas quebradas | ux | release | qa | ok |
-| 4.3 | Sem caminhos sem saída | ux | designer-ux | qa | parcial |
+| 4.3 | Sem caminhos sem saída | ux | designer-ux | qa | ok |
 | 4.4 | Tarefas principais em poucos passos | ux | designer-ux | teste-usuario-novo | ok |
-| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | parcial |
+| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | ok |
 | 4.6 | Visual consistente com a identidade da Mereo | ux | designer-ux | revisor-ux | parcial |
-| 4.7 | Hierarquia clara | ux | designer-ux | revisor-ux | parcial |
-| 4.8 | Textos simples | ux | designer-ux | revisor-ux | parcial |
+| 4.7 | Hierarquia clara | ux | designer-ux | revisor-ux | ok |
+| 4.8 | Textos simples | ux | designer-ux | revisor-ux | ok |
 | 4.9 | Retorno visível a cada ação | ux | designer-ux | qa | ok |
-| 4.10 | Estados de erro | ux | designer-ux | qa | parcial |
-| 4.11 | Estados de tela vazia | ux | designer-ux | qa | parcial |
+| 4.10 | Estados de erro | ux | designer-ux | qa | ok |
+| 4.11 | Estados de tela vazia | ux | designer-ux | qa | ok |
 | 4.12 | Boa leitura no computador | ux | designer-ux | revisor-ux | ok |
 | 4.13 | Boa leitura no celular | ux | designer-ux | revisor-ux | ok |
 | 5.1 | Colaborador: vagas compatíveis | valor | inteligencia-e-valor | qa | ok |
@@ -67,7 +67,7 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 7.4 | Apenas dados fictícios de pessoas | privacidade | especialista-matching | privacidade-vies | ok |
 | 7.5 | Gênero, idade, estado civil e filhos não pesam | privacidade | especialista-matching | privacidade-vies | ok |
 | 7.6 | Mostrar como o produto garante isso | privacidade | designer-ux | privacidade-vies | ok |
-| 7.7 | Mostrar quem pode ver esses dados | privacidade | designer-ux | privacidade-vies | parcial |
+| 7.7 | Mostrar quem pode ver esses dados | privacidade | designer-ux | privacidade-vies | ok |
 | 7.8 | Considerar a LGPD | privacidade | documentador | privacidade-vies | ok |
 | 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | ok |
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok |
@@ -80,16 +80,16 @@ Situação em 24/12/2026: `ok` atendido · `parcial` · `falta` · `mockup` pron
 | 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | falta |
 | 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | falta |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok |
-| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | parcial |
+| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | parcial |
-| 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | parcial |
+| 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok |
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | falta |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok |
-| 10.2 | Diferencial: desempenho | diferencial | inteligencia-e-valor | qa | parcial |
-| 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | parcial |
-| 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | falta |
+| 10.2 | Diferencial: desempenho | diferencial | inteligencia-e-valor | qa | ok |
+| 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | ok |
+| 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok |
 | 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | falta |
 
 ## Pesos da avaliação

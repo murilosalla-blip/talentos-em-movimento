@@ -88,3 +88,9 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 ## Conferência automática
 
 `tools/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Erro que se repete ganha uma trava nova aqui.
+
+## Peças da visão do líder
+
+- **Calendário de férias e ausências:** uma linha por pessoa, barra por pedido (férias, outra ausência, esperando a líder), faixa de cobertura com 1 fora e 2 ou mais; legenda sempre visível.
+- **Matriz (salarial e de competências):** linhas são cargos ou competências, colunas são faixas ou lideranças; cor com legenda e toque abre as pessoas.
+- **Gráficos:** barras simples com o valor escrito em cima, sem eixo decorativo; tocar numa barra filtra ou detalha.

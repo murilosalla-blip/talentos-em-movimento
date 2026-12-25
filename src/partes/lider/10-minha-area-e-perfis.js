@@ -89,7 +89,9 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       var chip_ = card.querySelector('.dv-item-topo > span'); if (chip_) chip_.textContent = 'Falta aceitar';
       card.querySelectorAll('[data-acao="dv-andamento"], [data-acao="dv-lanc"]').forEach(function (b) { b.remove(); });
       var rod = card.querySelector('.dv-rodape'), ref = alvo === a ? 'pdi|' + t : alvo === m ? 'meta|' + t : 'okr|' + k.id;
-      if (rod) rod.insertAdjacentHTML('afterbegin', ltBotao('aceitar', ref, 'Aceitar') + ltBotao('recusar', ref, 'Recusar', 'sec mini'));
+      var par = ltBotao('aceitar', ref, 'Aceitar') + ltBotao('recusar', ref, 'Recusar', 'sec mini');
+      // o cartão de OKR não tem rodapé: os botões entram no fim dele
+      if (rod) rod.insertAdjacentHTML('afterbegin', par); else if (!card.querySelector('[data-lt="aceitar"]')) card.insertAdjacentHTML('beforeend', '<div class="dv-rodape">' + par + '</div>');
     });
     if (atual === 'c-inicio') ltArrumarLembretes();
     // um só botão de recusa em quem já tem "Recusar direto"
