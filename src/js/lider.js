@@ -8003,7 +8003,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
       var t = (k.querySelector('small') || {}).textContent || '';
       if (/f[ée]rias|banco de horas/i.test(t)) return;
       [k].concat([].slice.call(k.querySelectorAll('[data-dica]'))).forEach(function (e) { if (/f[ée]rias|banco de horas/i.test(e.getAttribute('data-dica') || '')) e.removeAttribute('data-dica'); });
-      k.querySelectorAll('a.aj-q').forEach(function (a) { if (/ferias|banco|horas/i.test(a.getAttribute('href') || '') && !/hora|jornada|trabalhada|extra/i.test(t)) a.remove(); });
+      k.querySelectorAll('a.aj-q').forEach(function (a) { if (/ferias|banco|horas/i.test(a.getAttribute('href') || '') && !/hora|jornada|trabalhada|extra/i.test(t)) a.hidden = true; });
     });
   }
 
@@ -8040,7 +8040,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     app.querySelectorAll('.lt-pagina .tp-kpi').forEach(function (k) {
       var s = k.querySelector('small'), sub = k.querySelector('span'); if (!s || /trabalhad|hora|f[ée]rias|banco/i.test(s.textContent)) return;
       s.setAttribute('data-dica', s.textContent + (sub ? ': ' + sub.textContent : ''));
-      k.querySelectorAll('a.aj-q').forEach(function (a) { a.remove(); });
+      k.querySelectorAll('a.aj-q').forEach(function (a) { a.hidden = true; });
     });
   }
 
@@ -8116,10 +8116,10 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     var daTela = main.querySelector('.cab-pagina > a.aj-q') || main.querySelector('a.aj-q[href="#c-ajuda-meu-time"]') || main.querySelector('.v-linha > a.aj-q') || main.querySelector('.o-zoom > a.aj-q, .o-barra > a.aj-q');
     if (daTela && h1 && h1.nextElementSibling !== daTela) h1.insertAdjacentElement('afterend', daTela);
     if (daTela && h1 && !daTela.classList.contains('lt-ajuda-titulo')) daTela.classList.add('lt-ajuda-titulo');
-    // um por assunto: o primeiro fica, os repetidos saem
+    // um por assunto: o primeiro fica, os repetidos somem da vista mas ficam no lugar (tirar faria quem os cria repor sem parar)
     var vistos = {};
-    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.matches('.v-linha, .o-zoom, .o-barra')) return; var k = a.getAttribute('href'); if (vistos[k]) a.remove(); else vistos[k] = 1; });
-    main.querySelectorAll('a.aj-q').forEach(function (a) {
+    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.matches('.v-linha, .o-zoom, .o-barra')) return; var k = a.getAttribute('href'); if (vistos[k]) a.hidden = true; else vistos[k] = 1; });
+    main.querySelectorAll('a.aj-q:not([hidden])').forEach(function (a) {
       var pai = a.parentElement; if (!pai || a.classList.contains('lt-ajuda-titulo') || pai.matches('h1, h2, h3, h4, .lt-tit, .cab-painel, .tp-kpi, label, small')) return;
       var antes = a.previousElementSibling; if (antes && antes.matches('h1, h2, h3, b')) return;
       var sec = a.closest('section, article'), tit = sec && sec.querySelector('h2, h3');
@@ -8429,8 +8429,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (aba === 'dev' && sub === 'comp') {
       app.querySelectorAll('main section.pf-bloco').forEach(function (sec) {
         var ks = [].map.call(sec.querySelectorAll('[data-lt="abre-comp"]'), function (x) { return x.getAttribute('data-id'); });
-        var n = quem ? (/Aguardando você/.test(sec.textContent) ? 1 : 0) : ltDiretos().filter(function (p) { return ks.some(function (k) { return p.competencias[k] && p.competencias[k].origem !== 'avaliada'; }); }).length;
-        if (n) por(sec, n);
+        var faltam = quem ? (/Aguardando você/.test(sec.textContent) ? [pessoa(quem)] : []) : ltDiretos().filter(function (p) { return ks.some(function (k) { return p.competencias[k] && p.competencias[k].origem !== 'avaliada'; }); });
+        if (faltam.length) por(sec, faltam.length, faltam.map(function (p) { return ltPrimeiro(p) + ': dar a sua nota'; }));
       });
       return;
     }
@@ -8450,49 +8450,56 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
           bloco = [].filter.call(app.querySelectorAll('main [data-lt="tm"], main .dv-sub button'), function (s) { return (x.tipo === 'okr' ? /^OKRs/ : /^Metas/).test(s.textContent.trim()); })[0];
         }
       }
-      por(bloco, 1);
+      var item = x.tipo === 'pdi' ? x.t : x.tipo === 'meta' ? x.m.objetivo : x.tipo === 'okr' ? x.o && x.o.objetivo : x.v && x.v.titulo;
+      por(bloco, 1, [ltPrimeiro(x.p) + ': ' + LT_VERBO[x.tipo].toLowerCase() + (item ? ' · ' + item : x.tipo === 'aus' ? ' o pedido' : '')]);
     });
   }
 
   // o que espera a própria pessoa nas telas dela
   function ltAlertasMeus(por) {
     var rota = location.hash.replace('#', '');
-    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); if (caixa) por(caixa, ltPropostas(eu()).filter(function (x) { return x.tipo !== 'entrevista'; }).length); return; }
+    if (rota === 'c-inicio') { var caixa = app.querySelector('main .lt-prop'); var props = ltPropostas(eu()).filter(function (x) { return x.tipo !== 'entrevista'; }); if (caixa) por(caixa, props.length, props.map(function (x) { return 'Aceitar ou recusar: ' + x.d; })); return; }
     if (rota === 'c-perfil') {
-      if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), n = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }).length; if (bt && n) por(ltBlocoDe(bt), n); }
+      if (PF.perfil !== 'dados') { var bt = app.querySelector('main [data-acao="pf-completar"]'), falta = ltFaltas().filter(function (f) { return f.rota === 'c-perfil'; }); if (bt && falta.length) por(ltBlocoDe(bt), falta.length, falta.map(function (f) { return f.t; })); }
       return;
     }
     if (rota !== 'c-dev' && rota !== 'c-tempo') return;
     var ativa = app.querySelector('main .pf-abas [aria-pressed="true"]'), aba = rota === 'c-dev' ? (ativa ? ativa.getAttribute('data-id').split(':')[1] : PF.dev) : '';
     var meus = ltFaltas().filter(function (f) { return f.rota === rota && f.aba === aba; });
-    if (rota === 'c-tempo') { // o calendário do mês é onde se informa; o bloco diz quais dias
-      var mes = ltAcharBloco(['Meu mês']), dias = meus.map(function (f) { return f.t.replace(/^.* de /, ''); });
-      if (mes && dias.length) { por(mes, dias.length); mes.insertAdjacentHTML('afterbegin', '<p class="lt-nota lt-motivo">Falta o motivo da hora extra de ' + dias.join(' e ') + '. Toque no dia para informar.</p>'); }
+    if (rota === 'c-tempo') { // o calendário do mês é onde se informa; a dica da bolinha diz quais dias
+      var mes = ltAcharBloco(['Meu mês']);
+      if (mes && meus.length) por(mes, meus.length, meus.map(function (f) { return f.t; }).concat('Toque no dia para informar.'));
       return;
     }
     meus.forEach(function (f) {
       var chave = f.t.indexOf(': ') > -1 ? f.t.split(': ').slice(1).join(': ') : f.t.replace(/^Criar plano para |^Informar o motivo da hora extra de /, '');
-      por((aba === 'passos' && app.querySelector('main .vp-onde')) || ltAcharBloco([chave]) || ltPrimeiroBloco(), 1);
+      por((aba === 'passos' && app.querySelector('main .vp-onde')) || ltAcharBloco([chave]) || ltPrimeiroBloco(), 1, [f.t]);
     });
     if (rota === 'c-dev') ltPropostas(eu()).forEach(function (x) {
       if (x.tipo === 'pdi' ? aba !== 'pdi' : !(aba === 'metas' && (x.tipo === 'meta' || x.tipo === 'okr'))) return;
-      por(ltAcharBloco([x.d]) || ltPrimeiroBloco(), 1);
+      por(ltAcharBloco([x.d]) || ltPrimeiroBloco(), 1, ['Aceitar ou recusar: ' + x.d]);
     });
+  }
+
+  // o que a bolinha conta, um por linha; lista longa é resumida
+  function ltDetalhe(n, linhas) {
+    var max = 6, l = linhas.length > max ? linhas.slice(0, max).concat('e mais ' + (linhas.length - max)) : linhas;
+    return esc(ltPl(n, 'item espera você aqui', 'itens esperam você aqui') + ':\n' + l.map(function (x) { return /^Toque/.test(x) ? x : '• ' + x; }).join('\n'));
   }
 
   var ltVigiaAlertas = new MutationObserver(function () { ltAlertas(); });
   function ltAlertas() {
     ltVigiaAlertas.disconnect();
-    app.querySelectorAll('main .lt-bola-c, main .lt-motivo').forEach(function (b) { b.remove(); });
-    var blocos = [], somas = [];
-    var por = function (bloco, n) { if (!bloco || !n) return; var i = blocos.indexOf(bloco); if (i < 0) { blocos.push(bloco); somas.push(n); } else somas[i] += n; };
+    app.querySelectorAll('main .lt-bola-c').forEach(function (b) { b.remove(); });
+    var blocos = [], somas = [], detalhes = [];
+    var por = function (bloco, n, linhas) { if (!bloco || !n) return; var i = blocos.indexOf(bloco); if (i < 0) { blocos.push(bloco); somas.push(n); detalhes.push(linhas); } else { somas[i] += n; detalhes[i] = detalhes[i].concat(linhas); } };
     if (app.querySelector('main')) {
       if (location.hash === '#c-time') { if (!LT.det && app.querySelector('main .lt-pagina')) ltAlertasDoTime(por); }
       else ltAlertasMeus(por);
     }
     blocos.forEach(function (bloco, i) {
       bloco.classList.add('lt-com-canto');
-      bloco.insertAdjacentHTML('beforeend', ltBola(somas[i], ltPl(somas[i], 'item espera você aqui', 'itens esperam você aqui')).replace('class="lt-bola"', 'class="lt-bola lt-bola-c"'));
+      bloco.insertAdjacentHTML('beforeend', ltBola(somas[i], ltDetalhe(somas[i], detalhes[i])).replace('class="lt-bola"', 'class="lt-bola lt-bola-c" tabindex="0"'));
     });
     ltVigiaAlertas.observe(app, { childList: true, subtree: true });
   }

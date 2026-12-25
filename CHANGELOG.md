@@ -4,6 +4,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
+- Alerta de bloco mostra o detalhe ao passar o mouse ou tocar; saiu a frase solta em "Meu mês". Corrigido o redesenho sem fim em telas com dois ícones de ajuda iguais, que travava as dicas.
+
 - Código e estilos separados por perfil, cada um independente, com trava na CI; "Reiniciar demonstração", que dava erro, volta a funcionar; "Como evoluir" saiu das Competências do colaborador.
 
 - Revisão visual: filtros do colaborador de volta aos botões, abas inteiras em tablet e celular, tabela e mapa de competências sem corte, alinhamentos.

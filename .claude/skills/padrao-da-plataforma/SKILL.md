@@ -215,4 +215,4 @@ Para chamar atenção, marque o que já existe com o ponto laranja. Não crie ca
 
 ## Alerta: um só desenho
 
-Bolinha laranja com número no canto superior direito. Antes de criar qualquer sinal visual, procure o que já existe na plataforma e use igual. Não inventar variação.
+Bolinha laranja com número no canto superior direito. O que falta fazer é contado na dica da própria bolinha (mouse, foco ou toque), nunca num texto inserido no componente. Antes de criar qualquer sinal visual, procure o que já existe na plataforma e use igual. Não inventar variação.

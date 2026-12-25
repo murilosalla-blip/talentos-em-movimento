@@ -233,7 +233,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
       var t = (k.querySelector('small') || {}).textContent || '';
       if (/f[ée]rias|banco de horas/i.test(t)) return;
       [k].concat([].slice.call(k.querySelectorAll('[data-dica]'))).forEach(function (e) { if (/f[ée]rias|banco de horas/i.test(e.getAttribute('data-dica') || '')) e.removeAttribute('data-dica'); });
-      k.querySelectorAll('a.aj-q').forEach(function (a) { if (/ferias|banco|horas/i.test(a.getAttribute('href') || '') && !/hora|jornada|trabalhada|extra/i.test(t)) a.remove(); });
+      k.querySelectorAll('a.aj-q').forEach(function (a) { if (/ferias|banco|horas/i.test(a.getAttribute('href') || '') && !/hora|jornada|trabalhada|extra/i.test(t)) a.hidden = true; });
     });
   }
 
@@ -270,7 +270,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     app.querySelectorAll('.lt-pagina .tp-kpi').forEach(function (k) {
       var s = k.querySelector('small'), sub = k.querySelector('span'); if (!s || /trabalhad|hora|f[ée]rias|banco/i.test(s.textContent)) return;
       s.setAttribute('data-dica', s.textContent + (sub ? ': ' + sub.textContent : ''));
-      k.querySelectorAll('a.aj-q').forEach(function (a) { a.remove(); });
+      k.querySelectorAll('a.aj-q').forEach(function (a) { a.hidden = true; });
     });
   }
 
@@ -346,10 +346,10 @@ function ltMapaJanela(k) { LT_VOLTA_MAPA = k; return ltMapaJanela_base(k); }
     var daTela = main.querySelector('.cab-pagina > a.aj-q') || main.querySelector('a.aj-q[href="#c-ajuda-meu-time"]') || main.querySelector('.v-linha > a.aj-q') || main.querySelector('.o-zoom > a.aj-q, .o-barra > a.aj-q');
     if (daTela && h1 && h1.nextElementSibling !== daTela) h1.insertAdjacentElement('afterend', daTela);
     if (daTela && h1 && !daTela.classList.contains('lt-ajuda-titulo')) daTela.classList.add('lt-ajuda-titulo');
-    // um por assunto: o primeiro fica, os repetidos saem
+    // um por assunto: o primeiro fica, os repetidos somem da vista mas ficam no lugar (tirar faria quem os cria repor sem parar)
     var vistos = {};
-    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.matches('.v-linha, .o-zoom, .o-barra')) return; var k = a.getAttribute('href'); if (vistos[k]) a.remove(); else vistos[k] = 1; });
-    main.querySelectorAll('a.aj-q').forEach(function (a) {
+    [].forEach.call(main.querySelectorAll('a.aj-q'), function (a) { if (a.parentElement.matches('.v-linha, .o-zoom, .o-barra')) return; var k = a.getAttribute('href'); if (vistos[k]) a.hidden = true; else vistos[k] = 1; });
+    main.querySelectorAll('a.aj-q:not([hidden])').forEach(function (a) {
       var pai = a.parentElement; if (!pai || a.classList.contains('lt-ajuda-titulo') || pai.matches('h1, h2, h3, h4, .lt-tit, .cab-painel, .tp-kpi, label, small')) return;
       var antes = a.previousElementSibling; if (antes && antes.matches('h1, h2, h3, b')) return;
       var sec = a.closest('section, article'), tit = sec && sec.querySelector('h2, h3');
