@@ -34,6 +34,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 26 | 25/12 | Auditoria de superfície (R36): corrigir só o que comunica, é coerente, aparece ou expõe dado | feito | |
 | 27 | 25/12 | Fechar o bloco colaborador e líder antes de conversar sobre o administrador | feito | |
 | 28 | 25/12 | Minha área > Perfis em duas colunas: encontrar pessoas à esquerda, gráficos à direita | feito | menu Minha área |
+| 29 | 25/12 | Competências de Minha área: leitura clara, sem divisão confusa | feito | Minha área > Competências |
+| 30 | 25/12 | Ajuda do líder: "Mostrar na tela" apontando o lugar certo, completa antes do administrador | feito | Central de Ajuda |
+| 31 | 25/12 | Central de Ajuda conforme o perfil, sem os botões Colaborador, Líder e Administrador | feito | Central de Ajuda |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

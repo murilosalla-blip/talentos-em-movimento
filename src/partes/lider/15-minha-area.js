@@ -64,21 +64,6 @@
     // filtros à esquerda, gráficos à direita; os gráficos também filtram
     return kpis + '<div class="mk-partes">' + filtros + graf + '</div>' + (grupos || '<p class="pf-vazio painel">Ninguém com esses filtros.</p>');
   }
-  // líder × competência: quantos de cada time atendem (contagem, sem nota de ninguém)
-  function mkMatriz() {
-    var todos = ltDaArea(), lideres = mkLideres(todos), comps = [];
-    todos.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (comps.indexOf(k) < 0) comps.push(k); }); });
-    var geral = function (k) { var t = todos.filter(function (p) { return p.competencias[k]; }); return t.filter(function (p) { return mkTem(p, k); }).length / t.length; };
-    comps.sort(function (a, b) { return geral(a) - geral(b); });
-    var cel = function (g, k, id) {
-      var t = g.filter(function (p) { return p.competencias[k]; }); if (!t.length) return '<td class="mk-sem">—</td>';
-      var n = t.filter(function (p) { return mkTem(p, k); }).length, r = n / t.length, c = !n ? 'z' : r < 0.5 ? 'p' : r < 1 ? 'm' : 't';
-      return '<td><button type="button" class="' + c + '" data-mk="celula" data-v="' + id + '|' + k + '"' + dica(mkNomeLider(id) + ' · ' + comp(k) + ': ' + n + ' de ' + t.length + ' atendem. Toque para ver as pessoas.') + '>' + n + '/' + t.length + '</button></td>';
-    };
-    return '<section class="painel lt-bloco-g mk-matriz">' + ltTitulo('Competências por liderança') + '<div class="mk-rola"><table><thead><tr><th>Competência</th>' + lideres.map(function (id) { return '<th>' + esc(id === EU ? 'Meu time' : ltPrimeiro(pessoa(id))) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      comps.map(function (k) { return '<tr><th scope="row">' + comp(k) + '</th>' + lideres.map(function (id) { return cel(todos.filter(function (p) { return p.lider === id; }), k, id); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
-      '<ul class="mk-legenda"><li class="t">Todos atendem</li><li class="m">Metade ou mais</li><li class="p">Menos da metade</li><li class="z">Ninguém</li></ul></section>';
-  }
   function mkComparar() {
     var ps = MK.cmp.map(pessoa), ks = []; ps.forEach(function (p) { Object.keys(p.competencias).forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); });
     var linha = function (t, f) { return '<tr><th scope="row">' + t + '</th>' + ps.map(function (p) { return '<td>' + f(p) + '</td>'; }).join('') + '</tr>'; };
@@ -91,15 +76,14 @@
     LT.visao = 'area';
     var aba = PF.area === 'comp' ? 'comp' : 'perfis';
     var abas = '<div class="lt-fixo"><div class="seg pf-abas" role="group" aria-label="Seções">' + [['perfis', 'Perfis'], ['comp', 'Competências']].map(function (a) { return '<button type="button" data-acao="pf-aba" data-id="area:' + a[0] + '" aria-pressed="' + (aba === a[0]) + '"><span>' + a[1] + '</span></button>'; }).join('') + '</div></div>';
-    var corpo = aba === 'comp' ? mkMatriz() + ltMapaTela().replace(/<section class="painel pf-topo lt-topo-time">[\s\S]*?<\/section>/, '') : mkPessoas();
-    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p mk"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda().split('meu-time').join('minha-area').split('Ajuda: Meu time').join('Ajuda: Minha área') + '</div>' + abas + corpo + '</div>');
+    var corpo = aba === 'comp' ? ltMapaTela().replace(/<section class="painel pf-topo lt-topo-time">[\s\S]*?<\/section>/, '') : mkPessoas();
+    moldura('c-area', '<div class="pf-pagina lt-pagina lt-area-p mk"><div class="cab-pagina lt-cab-pag"><h1 tabindex="-1">Minha área</h1>' + ltAjuda() + '</div>' + abas + corpo + '</div>');
   }
   function mkRedesenhar() { var y = window.scrollY, f = document.activeElement && document.activeElement.getAttribute('data-mks'); desenhar(); window.scrollTo(0, y); if (f) { var e = app.querySelector('[data-mks="' + f + '"]'); if (e) { e.focus(); if (e.type === 'search') e.setSelectionRange(e.value.length, e.value.length); } } }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-mk]'); if (!b) return;
     var a = b.getAttribute('data-mk'), v = b.getAttribute('data-v');
     if (a === 'comparar') return mkComparar();
-    if (a === 'celula') { var x = v.split('|'); MK.lider = x[0]; MK.comp = x[1]; MK.atende = b.className === 'z' ? 'nao' : 'sim'; MK.cargo = MK.tempo = MK.q = ''; PF.area = 'perfis'; desenhar(); var f = app.querySelector('.mk-filtros'); if (f) f.scrollIntoView(); return; }
     if (a === 'tirar') MK[v] = ''; else if (a === 'lider') MK.lider = v; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; MK.cmp = []; } else MK[a] = MK[a] === v ? '' : v;
     mkRedesenhar();
   });

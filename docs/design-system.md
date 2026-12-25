@@ -92,5 +92,6 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 ## Peças da visão do líder
 
 - **Calendário de férias e ausências:** uma linha por pessoa, barra por pedido (férias, outra ausência, esperando a líder), faixa de cobertura com 1 fora e 2 ou mais; legenda sempre visível.
-- **Matriz (salarial e de competências):** linhas são cargos ou competências, colunas são faixas ou lideranças; cor com legenda e toque abre as pessoas.
+- **Matriz salarial:** linhas são cargos, colunas são faixas; cor com legenda e toque abre as pessoas.
+- **Competências da área:** uma lista só; cada linha em frase ("2 de 3 pessoas atendem"), com o mesmo número por time.
 - **Gráficos:** barras simples com o valor escrito em cima, sem eixo decorativo; tocar numa barra filtra ou detalha.

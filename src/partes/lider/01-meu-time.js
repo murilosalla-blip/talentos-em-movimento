@@ -25,11 +25,11 @@
   function ltPerfis() { return TR_PERFIS.map(function (x) { return x[0] === 'lider' ? x.slice(0, 4).concat(true) : x; }); }
   // o "?" leva ao artigo da aba em que se está
   function ltAjuda() {
-    var aba = PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
+    var area = location.hash === '#c-area', aba = area ? 'area' : PF.time || 'resumo', sub = aba === 'dev' ? LT.sub.dev : aba === 'vagas' ? LT.sub.vagas : aba === 'tempo' ? LT.sub.tempo : '';
     var id = aba === 'vagas' ? (sub === 'calib' ? 'time-candidatos' : 'time-vagas')
       : aba === 'dev' ? ({ comp: 'time-competencias', pdi: 'time-propor', metas: 'time-propor', desempenho: 'time-desempenho', plano: 'time-desempenho', merito: 'time-reconhecimento', rec: 'time-reconhecimento', suc: 'time-sucessao' }[sub] || 'meu-time')
       : aba === 'tempo' ? (sub === 'ferias' ? 'ferias-time' : 'time-jornada')
-      : { pessoas: 'time-pessoas', org: 'organograma', fin: 'time-remuneracao', pend: 'time-pendencias' }[aba] || 'meu-time';
+      : { area: 'minha-area', pessoas: 'time-pessoas', org: 'organograma', fin: 'time-remuneracao', pend: 'time-pendencias' }[aba] || 'meu-time';
     return '<a class="aj-q" href="#c-ajuda-' + id + '" aria-label="Ajuda desta parte" data-dica="Ajuda desta parte">' + icone('ajuda') + '</a>';
   }
   function ltPrimeiro(p) { return p.nome.split(' ')[0]; }
@@ -911,7 +911,7 @@
     oque: ['"Desempenho" resume o time. "Plano de ação" transforma o que falta em passos: prática, troca com alguém e estudo.'],
     passos: ['Abra "Meu time", "Desenvolvimento", "Desempenho".', 'Compare as pessoas em Competências, Metas e PDI e veja as metas por trimestre.', 'Abra "Plano de ação". "Para o time" são ações de grupo; "Individuais", de uma pessoa.', 'Toque no botão de cada item para resolver.'],
     regras: [['Competências', 'Parte das competências do cargo com nota 3 ou mais.'], ['PDI', 'Andamento médio das ações, sem contar canceladas e recusadas.'], ['Metas', 'Atingimento pelo peso de cada meta.'], ['Desempenho geral', 'Média entre Competências e Metas. Exemplo: 86% e 92% dão 89%.'], ['De onde vem o plano', 'Das notas, do PDI, do ponto e das vagas do time.']],
-    demo: [['c-time', '.lt-partes', 'Desempenho e Plano de ação ficam aqui.', '[data-id="time:dev"]'], ['c-time', '.lt-pagina', 'As médias do time.', '[data-lt="sub"][data-id="desempenho"]'], ['c-time', '.lt-pagina', 'O que fazer, para o time e para cada pessoa.', '[data-lt="sub"][data-id="plano"]']] });
+    demo: [['c-time', '.lt-partes', 'Desempenho e Plano de ação ficam aqui.', '[data-id="time:dev"]'], ['c-time', 'main .lt-tres, main .lt-ind', 'As médias do time.', '[data-lt="sub"][data-id="desempenho"]'], ['c-time', 'main section.lt-bloco-g:not(.lt-leitura)', 'O que fazer, para o time e para cada pessoa.', '[data-lt="sub"][data-id="plano"]']] });
   AJUDA.push({ id: 'time-reconhecimento', m: 'time', t: 'Como são indicados o mérito e a promoção?', resumo: 'Uma sugestão para levar à calibragem, pelo desempenho e pela faixa do cargo.',
     oque: ['Mérito é aumento no mesmo cargo. Promoção é mudança de nível. Cada pessoa aparece em uma lista só: quem cumpre os critérios de promoção fica fora do mérito.', 'Os percentuais são de exemplo. Quem decide é a calibragem.'],
     passos: ['Abra "Meu time", "Desenvolvimento", "Reconhecimento".', 'Escolha "Mérito salarial" ou "Promoção".', 'Veja o salário de hoje, o recomendado e a régua da faixa.', 'Toque em "Detalhar" para ver os critérios, a evolução salarial e as entregas do ano.'],
@@ -926,7 +926,7 @@
     oque: ['Em "Gestão do tempo", "Jornada" mostra o ponto. "Horas extras" mostra quem fez, por quê e em que dia da semana.'],
     passos: ['Abra "Meu time", "Gestão do tempo", "Jornada".', 'Em "Dia do time", passe o mouse (ou toque) na faixa de cada pessoa.', 'Veja "Mês do time" e responda "Solicitações do time".', 'Abra "Horas extras", escolha o período e siga "O que fazer".'],
     regras: [['Custo das extras', 'Estimativa: salário ÷ 220 horas, com 50% a mais. Exemplo: R$ 8.000 e 6h50 dão cerca de R$ 373.'], ['Banco de horas', 'Soma do time desde outubro.'], ['Motivo', 'Quem fez a hora extra informa o motivo no dia do ponto. Sem informação, aparece "Não informado".'], ['Cores', 'A legenda da tela explica: trabalho, almoço, em aberto, hora extra, férias, ausência e feriado.']],
-    demo: [['c-time', '.lt-partes', 'Gestão do tempo do time.', '[data-id="time:tempo"]'], ['c-time', '.tp-semana', 'O dia do time, pessoa por pessoa.', '[data-lt="sub"][data-id="pessoa"]'], ['c-time', '.lt-pagina', 'Aqui estão as horas extras e os motivos.', '[data-lt="sub"][data-id="extras"]']] });
+    demo: [['c-time', '.lt-partes', 'Gestão do tempo do time.', '[data-id="time:tempo"]'], ['c-time', '.tp-semana', 'O dia do time, pessoa por pessoa.', '[data-lt="sub"][data-id="pessoa"]'], ['c-time', 'main section.lt-bloco-g', 'Aqui estão as horas extras e os motivos.', '[data-lt="sub"][data-id="extras"]']] });
   // ferias-time: SUBSTITUI o atual
   AJUDA.push({ id: 'ferias-time', m: 'time', t: 'Como acompanho as férias e ausências do time?', resumo: 'Um calendário do time, os pedidos para decidir e o saldo de férias de cada pessoa.',
     oque: ['Fica em "Meu time", "Gestão do tempo", "Férias e ausências". A faixa "Cobertura" mostra os dias com uma pessoa fora e, em destaque, com duas ou mais.'],
@@ -937,7 +937,7 @@
     oque: ['A aba "Remuneração" tem quatro partes: Visão geral, Salários, Matriz salarial e Bônus. Os valores são de exemplo e estimados.'],
     passos: ['Abra "Meu time", "Remuneração".', 'Na "Visão geral", escolha o período e a pessoa; toque num mês para ver só ele.', 'Em "Salários", ordene, abra o holerite ou toque em "Detalhar".', 'Em "Matriz salarial", toque no círculo de uma pessoa.'],
     regras: [['Custo total', 'Salários, horas extras, 13º (1/12 por mês), um terço de férias (1/36 por mês) e FGTS de 8%.'], ['O que fica de fora', 'Bônus, INSS patronal e outros encargos.'], ['Horas extras', 'Aparecem a partir de outubro, quando começa o ponto.'], ['Grade (G)', 'O nível do cargo na tabela de salários. Só aparecem os níveis abaixo do seu.'], ['Faixa', 'Vai do salário mínimo ao máximo do grade.']],
-    demo: [['c-time', '.tp-kpis', 'O custo do período.', '[data-id="time:fin"]'], ['c-time', '.lt-pagina', 'Onde cada pessoa está na faixa.', '[data-lt="fin-sub"][data-id="matriz"]']] });
+    demo: [['c-time', '.tp-kpis', 'O custo do período.', '[data-id="time:fin"]'], ['c-time', 'main section.lt-bloco-g', 'Onde cada pessoa está na faixa.', '[data-lt="fin-sub"][data-id="matriz"]']] });
   AJUDA.push({ id: 'time-pendencias', m: 'time', t: 'Como cobro o que o time ainda precisa fazer?', resumo: 'Uma lista do que falta, da espera mais antiga para a mais nova, com lembrete.',
     oque: ['"Pendências" não são decisões suas: são coisas que as pessoas do time ainda precisam fazer, como lançar o mês de uma meta ou se avaliar.'],
     passos: ['Abra "Meu time", "Pendências".', 'Filtre em "Mostrar".', 'Toque em "Lembrar" em um item, ou marque vários e toque em "Enviar lembrete".', 'Confirme em "Enviar".'],
@@ -945,9 +945,9 @@
     demo: [['c-time', '.lt-pagina .lt-bloco-g', 'A lista do que falta, com o botão de lembrar.', '[data-id="time:pend"]']] });
   // minha-area: SUBSTITUI o atual
   AJUDA.push({ id: 'minha-area', m: 'time', t: 'O que vejo em "Minha área"?', resumo: 'Os perfis e as competências de quem está abaixo do seu nível na sua área.',
-    oque: ['"Meu time" mostra só quem responde a você. "Minha área" mostra todos abaixo do seu nível na sua área, com o perfil profissional e as competências.'],
-    passos: ['Em "Perfis", veja os indicadores e os gráficos por liderança e por cargo.', 'Filtre por liderança, nome ou competência, cargo e tempo no cargo.', 'Toque em "Comparar" para ver pessoas lado a lado, ou em "Ver perfil".', 'Em "Competências", veja quantos de cada liderança atendem e toque numa linha para abrir as pessoas.'],
-    regras: [['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Atende', 'Nota 3 ou mais.'], ['Coberta', 'Metade ou mais das pessoas avaliadas atende.'], ['Poucos atendem', 'Menos da metade atende.'], ['Depende de uma pessoa', 'Só uma pessoa atende.'], ['Ninguém atende', 'É preciso formar ou contratar.'], ['Cores do quadro', 'A legenda da tela explica: todos atendem, metade ou mais, menos da metade, ninguém.']],
-    demo: [['c-area', '.pf-abas', 'Perfis e Competências da área.', '[data-id="area:perfis"]'], ['c-area', '.lt-pagina table, main table, .pf-abas', 'Quem atende cada competência, por liderança.', '[data-id="area:comp"]']] });
+    oque: ['"Meu time" mostra só quem responde a você. "Minha área" mostra todos abaixo do seu nível na sua área, com o perfil profissional e as competências.', 'São duas abas: "Perfis", para encontrar pessoas, e "Competências", para ver o que a área já sabe fazer e o que falta.'],
+    passos: ['Em "Perfis", filtre em "Encontrar pessoas" ou toque numa barra dos gráficos por liderança e por cargo.', 'Toque em "Comparar" para ver pessoas lado a lado, ou em "Ver perfil".', 'Em "Competências", veja os quatro números do alto e depois cada linha.', 'Toque numa linha para ver quem atende, quem ainda não atende e quem pode apoiar.'],
+    regras: [['O que não aparece', 'De quem não é do seu time direto: salário, ponto, notas e dados pessoais.'], ['Como ler uma linha', '"2 de 3 pessoas atendem" quer dizer: três pessoas têm essa competência no perfil e duas atendem. Embaixo, o mesmo número por time.'], ['Atende', 'Nota 3 ou mais.'], ['Coberta', 'Metade ou mais das pessoas atende.'], ['Poucos atendem', 'Menos da metade atende.'], ['Depende de uma pessoa', 'Só uma pessoa atende: é um risco se ela sair.'], ['Ninguém atende', 'É preciso formar ou contratar.']],
+    demo: [['c-area', 'main .tp-kpis', 'O tamanho da sua área: pessoas, lideranças e quem atende tudo.', '[data-id="area:perfis"]'], ['c-area', 'main .mk-filtros', 'Aqui você encontra pessoas por liderança, cargo, competência e tempo no cargo.', '[data-id="area:perfis"]'], ['c-area', 'main .mk-duas', 'Os gráficos por liderança e por cargo também filtram: toque numa barra.', '[data-id="area:perfis"]'], ['c-area', 'main .mk-card', 'Cada cartão é uma pessoa, com o que ela atende e o que falta.', '[data-id="area:perfis"]'], ['c-area', 'main .tp-kpis', 'Em Competências, o resumo: cobertas, poucos atendem, dependem de uma pessoa e ninguém atende.', '[data-id="area:comp"]'], ['c-area', 'main .lt-mapa li', 'Cada linha diz quantas pessoas atendem, na área e em cada time. Toque para ver quem.', '[data-id="area:comp"]']] });
   AJUDA_MODULOS.sort(function (a, b) { return (b.id === 'time') - (a.id === 'time'); });
 

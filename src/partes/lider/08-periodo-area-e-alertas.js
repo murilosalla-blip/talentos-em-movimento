@@ -138,15 +138,22 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
       return { k: k, todos: l, sim: sim, fora: fora, faltaTime: faltaTime, sit: sit, acao: acao, pct: Math.round(sim.length / l.length * 100) };
     }).sort(function (a, b) { var o = { ninguem: 0, uma: 1, poucos: 2, ok: 3 }; return o[a.sit] - o[b.sit] || a.pct - b.pct; });
   }
+  // "Meu time: 2 de 3" para cada liderança que tem alguém com a competência
+  function ltPorLider(x) {
+    return mkLideres(x.todos).map(function (id) {
+      var g = x.todos.filter(function (p) { return p.lider === id; });
+      return esc(id === EU ? 'Meu time' : 'Time de ' + ltPrimeiro(pessoa(id))) + ': ' + g.filter(function (p) { return x.sim.indexOf(p) > -1; }).length + ' de ' + g.length;
+    }).join(' · ');
+  }
   function ltMapaTela_base() {
     var l = ltMapa(LT.mapa), c = function (s) { return l.filter(function (x) { return x.sit === s; }).length; };
     var linhas = function (tipo, titulo) {
       var m = l.filter(function (x) { return D.tipoDe(x.k) === tipo; }); if (!m.length) return '';
       return '<section class="painel lt-bloco-g">' + ltTitulo(titulo) + '<ul class="limpa lt-mapa">' + m.map(function (x) {
-        return '<li><button type="button" data-lt="mapa-comp" data-id="' + x.k + '"><span class="n"><b>' + comp(x.k) + '</b><small>' + x.sim.length + ' de ' + x.todos.length + (x.sim.length === 1 ? ' atende' : ' atendem') + '</small></span><i><s class="' + x.sit + '" style="width:' + x.pct + '%"></s></i>' + ltChip(LT_SIT[x.sit][0], LT_SIT[x.sit][1]) + '<em>' + x.acao + '</em><u aria-hidden="true">›</u></button></li>';
+        return '<li><button type="button" data-lt="mapa-comp" data-id="' + x.k + '"><span class="n"><b>' + comp(x.k) + '</b><small>' + x.sim.length + ' de ' + ltPl(x.todos.length, 'pessoa', 'pessoas') + (x.sim.length === 1 ? ' atende' : ' atendem') + '</small><small class="lt-por-lider">' + ltPorLider(x) + '</small></span><i><s class="' + x.sit + '" style="width:' + x.pct + '%"></s></i>' + ltChip(LT_SIT[x.sit][0], LT_SIT[x.sit][1]) + '<em>' + x.acao + '</em><u aria-hidden="true">›</u></button></li>';
       }).join('') + '</ul></section>';
     };
-    return '<div class="tp-kpis">' + tpCartao('Cobertas', String(c('ok')), '<span>metade ou mais atende</span>') + tpCartao('Poucos atendem', String(c('poucos')), '<span>menos da metade</span>') + tpCartao('Dependem de uma pessoa', String(c('uma')), '<span>risco se ela sair</span>') + tpCartao('Ninguém atende', String(c('ninguem')), '<span>contratar ou formar</span>') + '</div>' + linhas('comportamental', 'Comportamentais') + linhas('tecnica', 'Técnicas') + '<p class="pequeno">Atende quem tem nota 3 ou mais. Os critérios são de exemplo.</p>';
+    return '<div class="tp-kpis">' + tpCartao('Cobertas', String(c('ok')), '<span>metade ou mais atende</span>') + tpCartao('Poucos atendem', String(c('poucos')), '<span>menos da metade</span>') + tpCartao('Dependem de uma pessoa', String(c('uma')), '<span>risco se ela sair</span>') + tpCartao('Ninguém atende', String(c('ninguem')), '<span>contratar ou formar</span>') + '</div>' + '<p class="lt-nota">Cada linha mostra quantas pessoas com a competência no perfil atendem o nível esperado, na área e em cada time. Toque na linha para ver quem.</p>' + linhas('comportamental', 'Competências comportamentais') + linhas('tecnica', 'Competências técnicas') + '<p class="pequeno">Atende quem tem nota 3 ou mais. Os critérios são de exemplo.</p>';
   }
   function ltMapaJanela_base(k) {
     var x = ltMapa(LT.mapa).filter(function (y) { return y.k === k; })[0]; if (!x) return;

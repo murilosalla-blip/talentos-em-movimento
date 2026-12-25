@@ -2078,7 +2078,7 @@
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
       corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
-        '<div class="aj-papeis"><span class="on">Colaborador</span><span>Líder</span><span>Administrador · em breve</span></div></section><div id="aj-resultados">' + ajResultados() + '</div>' +
+        '</section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
         '';
@@ -6809,6 +6809,11 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.', 'Se você lidera, em Remuneração > Bônus escolha o cenário, o bônus alvo, o mínimo e o teto, e toque em "Ver extrato".'],
     regras: [['Conta', 'Salário × bônus alvo (em salários) × atingimento das metas.'], ['Mínimo', 'Abaixo dele não há pagamento. Começa em 80%.'], ['Teto', 'Acima dele o valor não cresce. Começa em 120%.'], ['Exemplo', 'R$ 11.000 × 1 salário × 92% = R$ 10.120.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']],
     demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
+  // a ajuda do colaborador não fala do que só a liderança vê
+  D.ajuda.forEach(function (a) {
+    if (a.regras) a.regras = a.regras.filter(function (r) { return r[0] !== 'Quem lidera'; });
+    if (a.id === 'o-que-e') a.oque = a.oque.map(function (x) { return x.replace('; para quem lidera, também Minha área e Perfil', ''); });
+  });
   function htmlMural(classe) {
     var lista = D.base.recados || [], n = lista.length; if (!n) return '';
     var m = muralRelogio(), ciclo = n * 6, passou = (m.parado ? m.ponto : (Date.now() - m.desde) / 1000) % ciclo;

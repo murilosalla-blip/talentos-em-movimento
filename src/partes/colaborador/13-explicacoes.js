@@ -111,6 +111,11 @@
     passos: ['Abra Desenvolvimento e toque em "Desempenho".', 'Veja o peso e o atingimento de cada meta.', 'Se você lidera, em Remuneração > Bônus escolha o cenário, o bônus alvo, o mínimo e o teto, e toque em "Ver extrato".'],
     regras: [['Conta', 'Salário × bônus alvo (em salários) × atingimento das metas.'], ['Mínimo', 'Abaixo dele não há pagamento. Começa em 80%.'], ['Teto', 'Acima dele o valor não cresce. Começa em 120%.'], ['Exemplo', 'R$ 11.000 × 1 salário × 92% = R$ 10.120.'], ['Quem vê', 'Você vê o seu. A liderança vê o das pessoas do time.']],
     demo: [['c-dev', '.lt-meu-bonus', 'Aqui está a sua simulação.', '[data-id="dev:desempenho"]']] });
+  // a ajuda do colaborador não fala do que só a liderança vê
+  D.ajuda.forEach(function (a) {
+    if (a.regras) a.regras = a.regras.filter(function (r) { return r[0] !== 'Quem lidera'; });
+    if (a.id === 'o-que-e') a.oque = a.oque.map(function (x) { return x.replace('; para quem lidera, também Minha área e Perfil', ''); });
+  });
   function htmlMural(classe) {
     var lista = D.base.recados || [], n = lista.length; if (!n) return '';
     var m = muralRelogio(), ciclo = n * 6, passou = (m.parado ? m.ponto : (Date.now() - m.desde) / 1000) % ciclo;
