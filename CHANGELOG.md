@@ -10,6 +10,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 25/12/2026 · Produto
 
+- "Minha área": liderança escolhida em um clique, por botões com foto, e filtros alinhados numa grade.
+
 - Linhas das tabelas alinhadas de ponta a ponta; data de hoje com cidade e temperatura de exemplo no menu e no Início do celular.
 
 - Auditoria de funcionamento: reenvio de pedido confere as datas, pedido devolvido deixa de contar como ausência, mês da Remuneração filtra os números, recusa pede motivo, voltar do navegador não pula telas e as demonstrações levam até a tela certa.

@@ -2916,3 +2916,19 @@ html body main .lt-faixas-r .lt-faixa-barra button { width:28px !important; heig
   html body table .lt-quem > .avatar, html body table th > .avatar, html body table td > .avatar { display:inline-flex; vertical-align:middle; margin-right:10px; }
   html body table th.lt-quem > div, html body table td.lt-quem > div { display:inline-block; vertical-align:middle; }
 }
+
+/* ---------- Minha área: filtros distribuídos ---------- */
+.mk-quem { display:grid; grid-template-columns:90px minmax(0,1fr); gap:12px; align-items:start; margin-bottom:14px; }
+.mk-quem > span { font-size:12px; font-weight:700; color:var(--texto2); padding-top:10px; }
+.mk-quem > div { display:flex; flex-wrap:wrap; gap:8px; }
+html body main .mk-quem button { display:flex; align-items:center; gap:8px; min-height:38px; padding:4px 14px 4px 6px; border-radius:99px; border:1px solid var(--borda); background:#fff; color:var(--texto); font-weight:400; }
+html body main .mk-quem button > b:first-child { padding-left:8px; }
+html body main .mk-quem button .avatar { width:28px; height:28px; font-size:11px; }
+html body main .mk-quem button b { font-size:13px; font-weight:600; }
+html body main .mk-quem button:hover { background:#F4F8FD; }
+html body main .mk-quem button[aria-pressed="true"] { background:#E8F2FC; border-color:var(--acao); box-shadow:inset 0 0 0 1px var(--acao); }
+.mk-campos { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; align-items:end; }
+.mk-campos .lt-f { display:flex; flex-direction:column; gap:4px; min-width:0; margin:0; }
+html body main .mk-campos .lt-f select, html body main .mk-campos .lt-f input { width:100%; height:40px; min-width:0; margin:0; }
+html body main .mk-filtros .mk-ativos { border-top:1px solid var(--borda); padding-top:12px; }
+@media (max-width:620px) { .mk-quem { grid-template-columns:minmax(0,1fr); gap:6px; } .mk-quem > span { padding-top:0; } .mk-campos { grid-template-columns:minmax(0,1fr); } }

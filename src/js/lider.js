@@ -8713,8 +8713,10 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var kpis = '<div class="tp-kpis">' + tpCartao('Pessoas na área', String(todos.length), '<span>' + todos.filter(ltDireto).length + ' no seu time</span>') + tpCartao('Lideranças', String(lideres.length), '<span>contando você</span>') + tpCartao('Atendem tudo', String(todos.filter(mkTudo).length), '<span>de ' + todos.length + ' pessoas</span>') + tpCartao('Há 2 anos ou mais', String(todos.filter(function (p) { return mkMeses(p) >= 24; }).length), '<span>no mesmo cargo</span>') + '</div>';
     var graf = '<div class="mk-duas">' + mkBarras('Pessoas por liderança', lideres.map(function (id) { return [id, mkNomeLider(id), todos.filter(function (p) { return p.lider === id; }).length]; }), 'lider', MK.lider) +
       mkBarras('Pessoas por cargo', cargos.map(function (c) { return [c, c, todos.filter(function (p) { return pfCargo(p) === c; }).length]; }).sort(function (a, b) { return b[2] - a[2]; }), 'cargo', MK.cargo) + '</div>';
-    var filtros = '<section class="painel mk-filtros"><div class="lt-barra"><label class="lt-f lt-busca"><span>Buscar</span><input type="search" data-mks="q" placeholder="Nome ou competência" value="' + esc(MK.q) + '"></label>' +
-      mkSel('lider', 'Líder', [['', 'Todos']].concat(lideres.map(function (id) { return [id, id === EU ? 'Meu time direto' : nomeDe(id) + ' · ' + pfCargo(pessoa(id))]; }))) +
+    var quem = [['', 'Todas']].concat(lideres.map(function (id) { return [id, id === EU ? 'Meu time' : nomeDe(id)]; }));
+    var filtros = '<section class="painel lt-bloco-g mk-filtros">' + ltTitulo('Encontrar pessoas') +
+      '<div class="mk-quem" role="group" aria-label="Liderança"><span>Liderança</span><div>' + quem.map(function (q) { return '<button type="button" data-mk="lider" data-v="' + q[0] + '" aria-pressed="' + (MK.lider === q[0]) + '"' + (q[0] && q[0] !== EU ? dica(pfCargo(pessoa(q[0]))) : '') + '>' + (q[0] && q[0] !== EU ? avatar(pessoa(q[0])) : '') + '<b>' + esc(q[1]) + '</b></button>'; }).join('') + '</div></div>' +
+      '<div class="mk-campos"><label class="lt-f lt-busca"><span>Buscar</span><input type="search" data-mks="q" placeholder="Nome ou competência" value="' + esc(MK.q) + '"></label>' +
       mkSel('cargo', 'Cargo', [['', 'Todos']].concat(cargos.map(function (c) { return [c, c]; }))) +
       mkSel('comp', 'Competência', [['', 'Qualquer']].concat(comps.map(function (k) { return [k, comp(k)]; }))) +
       (MK.comp ? mkSel('atende', 'Situação', [['sim', 'Atende'], ['nao', 'Ainda não atende']]) : '') +
@@ -8764,7 +8766,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var a = b.getAttribute('data-mk'), v = b.getAttribute('data-v');
     if (a === 'comparar') return mkComparar();
     if (a === 'celula') { var x = v.split('|'); MK.lider = x[0]; MK.comp = x[1]; MK.atende = b.className === 'z' ? 'nao' : 'sim'; MK.cargo = MK.tempo = MK.q = ''; PF.area = 'perfis'; desenhar(); var f = app.querySelector('.mk-filtros'); if (f) f.scrollIntoView(); return; }
-    if (a === 'tirar') MK[v] = ''; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; MK.cmp = []; } else MK[a] = MK[a] === v ? '' : v;
+    if (a === 'tirar') MK[v] = ''; else if (a === 'lider') MK.lider = v; else if (a === 'limpar') { MK.lider = MK.cargo = MK.comp = MK.tempo = MK.q = ''; MK.cmp = []; } else MK[a] = MK[a] === v ? '' : v;
     mkRedesenhar();
   });
   document.addEventListener('change', function (ev) {
