@@ -94,6 +94,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 86 | 26/12 | Menu e aba passam a dizer "Regras globais" | feito | menu, Regras |
 | 87 | 26/12 | Tirar o aviso de regras globais da tela e explicar na Central de Ajuda | feito | Regras, Ajuda |
 | 88 | 26/12 | Padronizar os seletores no desenho de Meu time | feito | Visão geral, design system |
+| 89 | 26/12 | Visão geral do impacto muda a cada ajuste | feito | Regras globais |
+| 90 | 26/12 | Alerta forte dos 100%, com o que ajustar, e publicação travada | feito | Regras globais |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

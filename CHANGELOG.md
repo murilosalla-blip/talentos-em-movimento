@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Visão geral do impacto lista na hora o que cada ajuste muda; soma dos pesos fora de 100% vira alerta, com o que corrigir, e trava a publicação.
+
+## 26/12/2026 · Produto
+
 - Seletores da Visão geral no mesmo desenho das abas de Meu time; regra registrada no design system.
 
 ## 26/12/2026 · Produto
