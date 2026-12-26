@@ -15,6 +15,11 @@
 <script>
 (function () {
   var D = window.Dados, M = window.Matching, linhas = [], falhas = 0;
+  // pré-visualização que não carrega arquivos locais: não é erro do produto, e a página diz isso
+  if (!D || !M) {
+    document.getElementById('saida').textContent = 'Os testes não rodaram: esta visualização não carregou os arquivos do produto.\nRode pelo comando: powershell -ExecutionPolicy Bypass -File tools\\testar.ps1';
+    return;
+  }
   function t(nome, condicao, detalhe) {
     if (!condicao) falhas++;
     linhas.push((condicao ? 'OK    ' : 'FALHA ') + nome + (detalhe ? ' [' + detalhe + ']' : ''));
