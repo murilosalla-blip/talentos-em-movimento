@@ -73,7 +73,7 @@ Decisões do responsável pelo produto:
 3. O RH vê a ficha individual; indicadores de gênero e idade, se vierem a existir, serão só somados, em grupos de 5 ou mais (proposta, não construída). Vê também a candidatura não informada ao líder.
 4. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
 5. Menus novos: Empresa, Pessoas e Configurações. Primeira entrega pela tela Empresa, com mockup antes.
-6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Versão validada marcada em `validado-colaborador-lider`. Mudança que apareça para colaborador ou líder é perguntada antes.
+6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Mudança que apareça para colaborador ou líder é perguntada antes.
 
 ## 25 vagas abertas (26/12/2026)
 
