@@ -42,7 +42,7 @@ A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a lide
 | O que a liderança vê desses dados | não define | nascimento e idade, só do time direto |
 | Candidatura a outra vaga | responder se o líder deve saber | a pessoa escolhe quando informar, até a entrevista |
 
-O case não define quais desses dados o líder vê. A data de nascimento e a idade aparecem só para o time direto, com quem a liderança já convive, para reconhecer aniversários; não entram no cálculo nem são mostradas fora dele. O risco de viés é conhecido, e restringir a dia e mês é uma opção de configuração a validar com a empresa.
+O case não define quais desses dados o líder vê. Para a liderança, a data de nascimento e a idade aparecem só as do time direto, com quem a liderança já convive, para reconhecer aniversários; não entram no cálculo nem são mostradas fora dele. O risco de viés é conhecido, e restringir a dia e mês é uma opção de configuração a validar com a empresa.
 
 ## 3. Jornadas: escolhas e benefícios por perfil
 

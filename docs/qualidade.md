@@ -20,16 +20,16 @@ Avaliação interna, feita por um agente de IA sem participação na construçã
 | UI/UX e fluidez (estimativa) | 25 | 20 |
 | Inteligência e valor percebido (estimativa) | 25 | 23 |
 | Jornadas funcionando (estimativa) | 10 | 9 |
-| Fluência em IA | 15 | 12,5 |
+| Fluência em IA | 15 | 13 |
 | Problema e solução | 10 | 8,5 |
-| Matching | 5 | 4,5 |
-| Privacidade e viés | 5 | 4 |
+| Matching | 5 | 5 |
+| Privacidade e viés | 5 | 4,5 |
 | Priorização, métricas e defesa | 5 | 4,5 |
-| **Total** | **100** | **86** |
+| **Total** | **100** | **87,5** |
 
-Diferencial (integração entre módulos): **4,5 de 5**. A primeira passada do dia deu 82 e 4; a diferença veio dos ajustes feitos em seguida.
+Diferencial (integração entre módulos): **4,5 de 5**. As passadas anteriores do dia deram 82 e 86; a diferença veio dos ajustes feitos em seguida.
 
-O que ainda limita a nota: não há rodada independente registrada sobre a visão do RH; telas do RH e de Minha área usam percentual além da escala de 1 a 4; a liderança direta vê data de nascimento e idade; as métricas ainda não têm meta inicial.
+O que ainda limita a nota: as três notas de uso dependem do teste com usuários; as métricas têm meta de direção, porque ainda não há linha de base; a liderança direta vê data de nascimento e idade, por decisão registrada no documento de apoio; as correções da rodada do RH foram conferidas por quem construiu.
 ## Rodadas independentes registradas
 
 A tabela lista o que cada rodada achou e o que foi feito depois.
