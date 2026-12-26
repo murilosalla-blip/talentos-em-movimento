@@ -114,6 +114,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 106 | 26/12 | Novos títulos para os commits | feito (30 títulos; arquivos, datas e autoria preservados) | histórico do repositório |
 | 107 | 26/12 | Repositório público | feito | https://github.com/murilosalla-blip/talentos-em-movimento |
 | 108 | 26/12 | Revisão da redação dos documentos do repositório | feito | docs/pedidos.md, docs/qualidade.md |
+| 109 | 26/12 | Avaliação contra os critérios do case, melhorias e registro das notas | feito (86/100 e 4,5/5) | docs/qualidade.md |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 

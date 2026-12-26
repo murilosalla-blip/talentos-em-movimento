@@ -11,7 +11,28 @@ Regra central: **quem constrói não aprova o próprio trabalho.** A conferênci
 | Agentes independentes | defeito, padrão visual, privacidade, ajuda, cobertura do case | quando a área do agente mudou (R24) |
 | Responsável pelo produto | decisão, gosto e prioridade | antes de aplicar qualquer desenho (R05) |
 
+## Avaliação contra os critérios do case (26/12/2026)
+
+Avaliação interna, feita por um agente de IA sem participação na construção, a partir do enunciado e do repositório. Considera só o que o case cobra. As notas de UI/UX, valor percebido e jornadas são **estimativas**: quem as define é o teste com usuários.
+
+| Critério | Peso | Nota |
+|---|---|---|
+| UI/UX e fluidez (estimativa) | 25 | 20 |
+| Inteligência e valor percebido (estimativa) | 25 | 23 |
+| Jornadas funcionando (estimativa) | 10 | 9 |
+| Fluência em IA | 15 | 12,5 |
+| Problema e solução | 10 | 8,5 |
+| Matching | 5 | 4,5 |
+| Privacidade e viés | 5 | 4 |
+| Priorização, métricas e defesa | 5 | 4,5 |
+| **Total** | **100** | **86** |
+
+Diferencial (integração entre módulos): **4,5 de 5**. A primeira passada do dia deu 82 e 4; a diferença veio dos ajustes feitos em seguida.
+
+O que ainda limita a nota: não há rodada independente registrada sobre a visão do RH; telas do RH e de Minha área usam percentual além da escala de 1 a 4; a liderança direta vê data de nascimento e idade; as métricas ainda não têm meta inicial.
 ## Rodadas independentes registradas
+
+A tabela lista o que cada rodada achou e o que foi feito depois.
 
 | Data | Agente | Achados | O que aconteceu depois |
 |---|---|---|---|
