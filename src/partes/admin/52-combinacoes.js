@@ -15,12 +15,12 @@
   function cbSituacao(v) {
     var l = cbNomes(v).filter(function (x) { return cbPerto(x.p, v); }), prontos = l.filter(function (x) { return !cbFalta(x.r); }).length;
     if (prontos) return { id: 'pronto', n: prontos, t: adPl(prontos, 'pessoa pronta', 'pessoas prontas') };
-    var quase = l.filter(function (x) { return cbFalta(x.r) === 1; }).length;
+    var quase = l.filter(function (x) { return cbFalta(x.r) <= window.Regras.faltaQuase; }).length;
     if (quase) return { id: 'quase', n: quase, t: adPl(quase, 'pessoa quase pronta', 'pessoas quase prontas') };
     return { id: 'fora', n: 0, t: 'Buscar fora' };
   }
   function cbPct(r) { return Math.round(r.aderencia * 100); }
-  function cbAnel(r) { var n = cbPct(r); return '<span class="cb-anel ' + (!cbFalta(r) ? 'pronto' : cbFalta(r) === 1 ? 'quase' : 'fora') + '" style="--p:' + n + '%" data-dica="Aderência: ' + n + '% das competências pedidas, pelas notas"><b>' + n + '%</b></span>'; }
+  function cbAnel(r) { var n = cbPct(r); return '<span class="cb-anel ' + (!cbFalta(r) ? 'pronto' : cbFalta(r) <= window.Regras.faltaQuase ? 'quase' : 'fora') + '" style="--p:' + n + '%" data-dica="Aderência: ' + n + '% das competências pedidas, pelas notas"><b>' + n + '%</b></span>'; }
   function cbPontos(r) {
     return '<span class="cb-pontos">' + r.itens.map(function (i) {
       var t = (i.nome || comp(i.competencia)) + ': ' + (i.atende || i.ok ? 'atende' : 'ainda não atende');
@@ -115,39 +115,37 @@
   /* ---------- abrir, editar e encerrar vaga ---------- */
   var cbForm = null;
   function cbAbrirVaga(chave, id) {
-    if (id) { var v = vaga(id); cbForm = { id: id, area: v.area, cargo: v.titulo.split(' · ')[0], frente: v.titulo.split(' · ')[1] || '', lider: v.lider, resumo: v.resumo, comps: v.exigencias.map(function (e) { return e.competencia; }) }; }
+    if (id) { var v = vaga(id); cbForm = { id: id, area: v.area, cargo: v.titulo.split(' · ')[0], frente: v.titulo.split(' · ')[1] || '', lider: v.lider, resumo: v.resumo }; }
     else {
       var x = (chave || '').split('|'), area = x[0] || 'com', cargo = x[1] || D.cargos[area][3][0];
-      cbForm = { id: '', area: area, cargo: cargo, frente: '', lider: '', resumo: '', comps: null };
+      cbForm = { id: '', area: area, cargo: cargo, frente: '', lider: '', resumo: '' };
     }
     cbDesenharVaga();
   }
   function cbDesenharVaga() {
     var f = cbForm, degrau = M.degrau(f.cargo);
     var chefes = E.pessoas.filter(function (p) { return p.area === f.area && M.degrau(p.cargo) > degrau && M.degrau(p.cargo) >= 6; }).map(function (p) { return [p.id, p.nome + ' · ' + p.cargo]; });
-    if (f.comps === null) f.comps = (cbExige(f.area, degrau, f.cargo) || { exigencias: [] }).exigencias.map(function (e) { return e.competencia; });
-    var todas = Object.keys(D.competencias).sort(function (a, b) { return (f.comps.indexOf(b) > -1) - (f.comps.indexOf(a) > -1) || comp(a).localeCompare(comp(b), 'pt-BR'); });
+    var exige = f.id ? vaga(f.id).exigencias : exgDo(f.area, f.cargo);
     adJanela(f.id ? 'Editar vaga' : 'Abrir vaga', '<div class="rh-form">' +
       rhCampo('Área', '<select id="rh-v-area" data-rh-sel="vaga-area"' + (f.id ? ' disabled' : '') + '>' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), f.area) + '</select>') +
       rhCampo('Cargo', '<select id="rh-v-cargo" data-rh-sel="vaga-cargo"' + (f.id ? ' disabled' : '') + '>' + rhOpcoes(rhNomeCargo(f.area, f.cargo), f.cargo) + '</select>') +
       rhCampo('Time ou frente', '<input id="rh-v-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') +
       rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(chefes, f.lider) + '</select>') +
       rhCampo('Sobre a vaga', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
-      '<h3>Competências pedidas</h3><div class="rh-marcas">' + todas.map(function (k) { return '<label><input type="checkbox" data-rh-comp="' + k + '"' + (f.comps.indexOf(k) > -1 ? ' checked' : '') + '> ' + comp(k) + '</label>'; }).join('') + '</div>' +
+      '<h3>Exigências, definidas pela liderança</h3><div class="rh-chips">' + exige.map(function (e) { return '<span>' + comp(e.competencia) + ' · nota ' + (e.nivel || window.Regras.notaAtende) + ' · peso ' + M.pesoDe(e.competencia) + '</span>'; }).join('') + '</div>' +
       '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.id ? 'Salvar vaga' : 'Publicar vaga', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
   function cbLerVaga() {
     var f = cbForm; f.frente = rhVal('rh-v-frente'); f.lider = rhVal('rh-v-lider'); f.resumo = rhVal('rh-v-resumo');
-    f.comps = [].map.call(janela.querySelectorAll('[data-rh-comp]:checked'), function (e) { return e.getAttribute('data-rh-comp'); });
   }
   function cbSalvarVaga() {
     cbLerVaga();
     var f = cbForm;
     if (!f.lider) return rhErro('Escolha o gestor da vaga.');
     if (f.resumo.length < 10) return rhErro('Descreva a vaga em uma frase.');
-    if (!f.comps.length) return rhErro('Marque ao menos uma competência.');
     var titulo = f.cargo + (f.frente ? ' · ' + f.frente : '');
-    var campos = { titulo: titulo, resumo: f.resumo, lider: f.lider, exigencias: f.comps.map(function (k) { return { competencia: k, peso: 1 }; }) }, v;
+    var campos = { titulo: titulo, resumo: f.resumo, lider: f.lider }, v;
+    if (!f.id) campos.exigencias = copiar(exgDo(f.area, f.cargo));
     if (f.id) {
       v = vaga(f.id); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; });
       if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = Object.assign(E.ltEdit[v.id] || {}, campos);

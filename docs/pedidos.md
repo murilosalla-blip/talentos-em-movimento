@@ -50,6 +50,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 42 | 25/12 | Construir a tela Empresa do administrador (mockup aprovado) | feito | menu Empresa, perfil Administrador |
 | 43 | 26/12 | Reduzir as vagas abertas para 25 | feito | todas as visões |
 | 44 | 26/12 | Visão do administrador cobrindo o case, muito melhor | feito, aguardando avaliação | Pessoas, Combinações, Configurações, Início |
+| 45 | 26/12 | Regras de cálculo globais só do RH; líder define exigências e só vê pontuação; Configurações mais rica | feito, aguardando avaliação | Configurações, Minha área, formulário de vaga |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

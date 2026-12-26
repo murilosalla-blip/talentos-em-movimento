@@ -888,8 +888,12 @@
 
   // Desenvolvimento: autoavaliações, PDI, metas, OKRs e ciclos fictícios
   var PRAZO_AVALIACAO = '2027-01-31';
+  // regras de cálculo da empresa: valem para todos; só o RH altera (estes são os valores padrão)
+  var REGRAS_PADRAO = { pesoTecnica: 1, pesoComportamental: 1, pesoFormacao: 1, notaAtende: 3, minimoDentro: 2.5, minimoAcima: 3.5, mesesNoCargo: 6,
+    faltaQuase: 1, farolVerde: 100, farolAzul: 80, farolAmarelo: 50, cicloComp: 2.5, cicloCompAcima: 3.5, cicloMetas: 80, cicloMetasAcima: 100, pesoMetas: 'informado' };
+  function regras() { return global.Regras || REGRAS_PADRAO; }
   // faixas de farol do atingimento
-  function faixaFarol(v) { return v >= 100 ? 'verde' : v >= 80 ? 'azul' : v >= 50 ? 'amarelo' : 'vermelho'; }
+  function faixaFarol(v) { var r = regras(); return v >= r.farolVerde ? 'verde' : v >= r.farolAzul ? 'azul' : v >= r.farolAmarelo ? 'amarelo' : 'vermelho'; }
   function realizadoDe(m) {
     var l = (m.lanc || []).slice().sort(function (a, b) { return a.mes < b.mes ? -1 : 1; });
     if (!l.length) return null;
@@ -903,13 +907,15 @@
   }
   function mediaPonderada(metas) {
     var l = metas.filter(function (m) { return (m.status === 'validada' || m.status === 'avaliada') && atingimentoDe(m) !== null; });
-    var peso = l.reduce(function (s, m) { return s + m.peso; }, 0);
-    return peso ? Math.round(l.reduce(function (s, m) { return s + atingimentoDe(m) * m.peso; }, 0) / peso) : null;
+    var vale = function (m) { return regras().pesoMetas === 'igual' ? 1 : m.peso; };
+    var peso = l.reduce(function (s, m) { return s + vale(m); }, 0);
+    return peso ? Math.round(l.reduce(function (s, m) { return s + atingimentoDe(m) * vale(m); }, 0) / peso) : null;
   }
   // o resultado do ciclo nasce dos números: competências (1 a 4) e metas (%)
   function resultadoDe(comp, metas) {
-    if (comp < 2.5 || metas < 80) return 'Abaixo do esperado';
-    return comp >= 3.5 && metas >= 100 ? 'Acima do esperado' : 'Dentro do esperado';
+    var r = regras();
+    if (comp < r.cicloComp || metas < r.cicloMetas) return 'Abaixo do esperado';
+    return comp >= r.cicloCompAcima && metas >= r.cicloMetasAcima ? 'Acima do esperado' : 'Dentro do esperado';
   }
   function feedbackDe(metas, melhor, pior, comp) {
     var t = metas >= 100 ? 'Você superou as metas (' + metas + '%).' : metas >= 80 ? 'Metas perto do combinado (' + metas + '%).' : metas >= 50 ? 'Metas abaixo do combinado (' + metas + '%).' : 'Metas muito abaixo do combinado (' + metas + '%).';
@@ -1155,7 +1161,7 @@
     feriados: FERIADOS, diaMais: diaMais, diaSemana: diaSemana, diaUtil: diaUtil,
     PRAZO: PRAZO_AVALIACAO, farol: faixaFarol, realizado: realizadoDe, atingimento: atingimentoDe, mediaMetas: mediaPonderada, resultado: resultadoDe, okrEmpresa: OKR_EMPRESA,
     holerite: holerite,
-    base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
+    regrasPadrao: REGRAS_PADRAO, base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
     cargosCriticos: cargosCriticos, engajamento: engajamento

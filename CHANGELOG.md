@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Regras de cálculo globais, do RH, com simulação do efeito antes de publicar; liderança define exigências por cargo e vê os pesos sem alterar.
+
+## 26/12/2026 · Produto
+
 - Administrador: menus Pessoas (cadastro completo), Combinações (com simulação de movimentação) e Configurações; pendências do RH no Início.
 
 ## 26/12/2026 · Produto

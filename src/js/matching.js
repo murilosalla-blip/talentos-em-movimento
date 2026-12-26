@@ -17,32 +17,45 @@
   };
   var NOTA_REFERENCIA = 3, MINIMO_DENTRO = 2.5, MINIMO_ACIMA = 3.5, NOTA_MAXIMA = 4;
 
+  // regras publicadas pelo RH; sem nada publicado, valem os padrões
+  function regras() { return global.Regras || { pesoTecnica: 1, pesoComportamental: 1, pesoFormacao: 1, notaAtende: NOTA_REFERENCIA, minimoDentro: MINIMO_DENTRO, minimoAcima: MINIMO_ACIMA }; }
+  function pesoDe(k) { var r = regras(), D = global.Dados; return D && D.tipoDe && D.tipoDe(k) === 'tecnica' ? r.pesoTecnica : r.pesoComportamental; }
+  function aplicarRegras(publicadas) {
+    var D = global.Dados, r = {}, k;
+    for (k in D.regrasPadrao) r[k] = D.regrasPadrao[k];
+    for (k in publicadas || {}) r[k] = publicadas[k];
+    global.Regras = r;
+    D.base.elegibilidade.mesesNoCargo = r.mesesNoCargo;
+    D.base.elegibilidade.textos.tempo = 'Você ainda não completou ' + r.mesesNoCargo + ' meses no cargo atual.';
+  }
+
   // Formação da pessoa que atende a vaga: se houver mais de uma, vale a que bate com a área pedida
   function formacaoAderente(formacoes, area) {
     return (formacoes || []).filter(function (f) { return (!area || f[3] === area) && f[4] !== 'andamento' && f[4] !== 'trancado'; })[0] || null;
   }
   function calcular(competencias, formacoes, vaga) {
     var temFormacao = vaga.formacao !== undefined;
-    var pesoTotal = temFormacao ? 1 : 0;
-    vaga.exigencias.forEach(function (ex) { pesoTotal += ex.peso || 1; });
+    var R = regras(), pesoForma = temFormacao ? R.pesoFormacao : 0;
+    var pesoTotal = pesoForma;
+    vaga.exigencias.forEach(function (ex) { pesoTotal += pesoDe(ex.competencia); });
     var soma = 0, pesos = 0;
     var itens = vaga.exigencias.map(function (ex) {
       var registro = competencias[ex.competencia];
       var declarado = !!registro && registro.origem === 'autodeclarada';
       var nota = registro ? registro.nota : 0; // nota do líder; sem ela, a autoavaliação
-      var peso = ex.peso || 1;
+      var peso = pesoDe(ex.competencia); // o peso é regra da empresa, não de cada vaga
       // competência não informada conta zero e reduz a nota
       soma += nota * peso; pesos += peso;
       return {
         competencia: ex.competencia, peso: peso, parte: peso / pesoTotal, nota: nota,
-        atende: nota >= (ex.nivel || NOTA_REFERENCIA), nivel: ex.nivel || NOTA_REFERENCIA, semAvaliacao: !registro, validado: !!registro && !declarado
+        atende: nota >= (ex.nivel || R.notaAtende), nivel: ex.nivel || R.notaAtende, semAvaliacao: !registro, validado: !!registro && !declarado
       };
     });
     // a formação entra na conta como mais um item: aderente vale 3, sem formação aderente vale 0
     if (temFormacao) {
       var curso = formacaoAderente(formacoes, vaga.formacao), valor = curso ? NOTA_REFERENCIA : 0;
-      soma += valor; pesos += 1;
-      itens.push({ competencia: 'formacao', formacao: true, curso: curso ? curso[0] : null, peso: 1, parte: 1 / pesoTotal, nota: valor,
+      soma += valor * pesoForma; pesos += pesoForma;
+      itens.push({ competencia: 'formacao', formacao: true, curso: curso ? curso[0] : null, peso: pesoForma, parte: pesoForma / pesoTotal, nota: valor,
         atende: !!curso, semAvaliacao: !curso, validado: false });
     }
     var nota = pesos ? Math.round(soma / pesos * 100) / 100 : null;
@@ -50,7 +63,7 @@
     var cru = itens.map(function (i) { return i.parte * 100; }), falta = 100;
     itens.forEach(function (i, n) { i.pct = Math.floor(cru[n]); falta -= i.pct; });
     cru.map(function (x, n) { return { n: n, r: x - Math.floor(x) }; }).sort(function (a, b) { return b.r - a.r || a.n - b.n; }).slice(0, itens.length ? falta : 0).forEach(function (x) { itens[x.n].pct++; });
-    var faixa = nota === null ? FAIXAS.sem : nota >= MINIMO_ACIMA ? FAIXAS.agora : nota >= MINIMO_DENTRO ? FAIXAS.breve : FAIXAS.desenvolvimento;
+    var faixa = nota === null ? FAIXAS.sem : nota >= R.minimoAcima ? FAIXAS.agora : nota >= R.minimoDentro ? FAIXAS.breve : FAIXAS.desenvolvimento;
     return {
       nota: nota, aderencia: nota === null ? 0 : nota / NOTA_MAXIMA, faixa: faixa, itens: itens,
       atendidas: itens.filter(function (i) { return i.atende; }).length, total: itens.length
@@ -160,5 +173,5 @@
     return t;
   }
 
-  global.Matching = { alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { aplicarRegras: aplicarRegras, pesoDe: pesoDe, alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

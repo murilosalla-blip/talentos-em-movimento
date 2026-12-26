@@ -1,5 +1,5 @@
   /* ================= administrador (RH): configurações, início e encaixes ================= */
-  var CF = { aba: 'cargos', area: 'com', cargo: '' };
+  var CF = { aba: 'regras', area: 'com', cargo: '' };
   var CF_ACESSOS = [
     ['Cargo, área e liderança', 'Ver', 'Ver', 'Ver', 'Ver, incluir, alterar, inativar'],
     ['Contato, emergência e nascimento', 'Ver e alterar', 'Ver', '—', 'Ver, incluir, alterar'],
@@ -27,27 +27,12 @@
   }
   function cfVagasDo(cargo) { return cbAbertas().filter(function (v) { return v.area === CF.area && v.titulo.split(' · ')[0] === cargo; }); }
   function cfExigencias() {
-    var cargos = cfCargos(), vagas = cfVagasDo(CF.cargo);
-    var comps = vagas.length ? vagas[0].exigencias.map(function (e) { return e.competencia; }) : D.exigenciasDe(CF.area, M.degrau(CF.cargo), CF.cargo).map(function (x) { return x[0]; });
+    var cargos = cfCargos(), vagas = cfVagasDo(CF.cargo), lista = exgDo(CF.area, CF.cargo);
     var naFuncao = E.pessoas.filter(function (p) { return p.area === CF.area && p.cargo === CF.cargo; }).length;
-    return '<section class="painel rh-painel"><div class="rh-filtros">' + rhCampo('Área', '<select data-rh-sel="cf-area">' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), CF.area) + '</select>') +
+    return '<section class="painel rh-painel"><p class="sub">Quem escolhe o que cada cargo exige é a liderança da área, que conhece o trabalho. O RH define quanto cada coisa pesa, em "Regras de cálculo".</p><div class="rh-filtros">' + rhCampo('Área', '<select data-rh-sel="cf-area">' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), CF.area) + '</select>') +
       rhCampo('Cargo', '<select data-rh-sel="cf-cargo">' + rhOpcoes(cargos.map(function (c) { return [c, c]; }), CF.cargo) + '</select>') + '</div>' +
       '<p class="sub">' + adPl(naFuncao, 'pessoa ocupa', 'pessoas ocupam') + ' este cargo · ' + adPl(vagas.length, 'vaga aberta', 'vagas abertas') + '</p>' +
-      '<div class="rh-marcas">' + Object.keys(D.competencias).sort(function (a, b) { return (comps.indexOf(b) > -1) - (comps.indexOf(a) > -1) || comp(a).localeCompare(comp(b), 'pt-BR'); }).map(function (k) {
-        return '<label><input type="checkbox" data-rh-cf="' + k + '"' + (comps.indexOf(k) > -1 ? ' checked' : '') + (vagas.length ? '' : ' disabled') + '> ' + comp(k) + '</label>';
-      }).join('') + '</div>' +
-      (vagas.length ? '<div class="rh-acoes">' + rhBotao('cf-salvar', '', 'Aplicar às vagas abertas do cargo', '') + '</div>' : '<p class="sub">Sem vaga aberta deste cargo: a exigência é aplicada quando a vaga for aberta.</p>') + '</section>';
-  }
-  function cfSalvar() {
-    var comps = [].map.call(app.querySelectorAll('[data-rh-cf]:checked'), function (e) { return e.getAttribute('data-rh-cf'); });
-    if (!comps.length) return avisar('Marque ao menos uma competência.');
-    var vagas = cfVagasDo(CF.cargo);
-    vagas.forEach(function (v) {
-      v.exigencias = comps.map(function (k) { return { competencia: k, peso: 1 }; });
-      if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = Object.assign(E.ltEdit[v.id] || {}, { exigencias: v.exigencias });
-    });
-    rhRegistrar(CF.cargo, 'exigências de ' + CF.cargo + ' alteradas (' + adPl(vagas.length, 'vaga', 'vagas') + ')');
-    salvar(); desenhar(); avisar('Exigências aplicadas. As sugestões já mudaram para todos.');
+      '<table class="cb-tabela"><thead><tr><th>Competência exigida</th><th>Nota esperada</th><th>Peso (regra do RH)</th></tr></thead><tbody>' + lista.map(function (e) { return '<tr><td>' + comp(e.competencia) + '</td><td>' + e.nivel + '</td><td>' + M.pesoDe(e.competencia) + '</td></tr>'; }).join('') + '</tbody></table></section>';
   }
   function cfCatalogo() {
     var l = Object.keys(D.competencias).map(function (k) {
@@ -66,10 +51,10 @@
   }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    var abas = [['cargos', 'Exigências por cargo'], ['comps', 'Competências'], ['acessos', 'Acessos e privacidade'], ['log', 'Histórico']];
-    moldura('c-rh-config', rhTitulo('Configurações', 'O que alimenta as sugestões e quem pode ver cada informação.', 'Regras do sistema, só para o RH') +
+    var abas = [['regras', 'Regras de cálculo'], ['cargos', 'Exigências por cargo'], ['comps', 'Competências'], ['acessos', 'Acessos e privacidade'], ['log', 'Histórico']];
+    moldura('c-rh-config', rhTitulo('Configurações', 'As regras de cálculo valem para a empresa toda. Ajuste, veja o efeito e só então publique.', 'Regras globais: só o RH altera, todos sentem o efeito') +
       '<div class="seg pf-abas cb-abas">' + abas.map(function (a) { return '<button type="button" data-rh="cf-aba" data-id="' + a[0] + '" aria-pressed="' + (CF.aba === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-      (CF.aba === 'cargos' ? cfExigencias() : CF.aba === 'comps' ? cfCatalogo() : CF.aba === 'acessos' ? cfAcessos() : cfHistorico()));
+      (CF.aba === 'regras' ? lbTela() + lbVersoes() : CF.aba === 'cargos' ? cfExigencias() : CF.aba === 'comps' ? cfCatalogo() : CF.aba === 'acessos' ? cfAcessos() : cfHistorico()));
     return true;
   }
 
@@ -114,7 +99,11 @@
     else if (a === 'encerrar-vaga') cbEncerrar(id);
     else if (a === 'confirma-encerrar') cbConfirmaEncerrar(id);
     else if (a === 'cf-aba') { CF.aba = id; desenhar(); }
-    else if (a === 'cf-salvar') cfSalvar();
+    else if (a === 'lb-preset') lbPreset(id);
+    else if (a === 'lb-publicar') lbPublicar();
+    else if (a === 'lb-confirma') lbAplicar(lbRascunho(), lbResumo(lbRascunho()).join(' · '));
+    else if (a === 'lb-descartar') { LB.r = null; desenhar(); }
+    else if (a === 'lb-voltar') { var v = E.regrasHist[Number(id)]; lbAplicar(v.regras, 'Voltou à versão de ' + data(v.data) + ': ' + v.oque); }
   });
   document.addEventListener('change', function (ev) {
     var e = ev.target; if (!e.getAttribute) return;
@@ -132,7 +121,7 @@
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {
       cbLerVaga(); if (k === 'vaga-area') { cbForm.area = e.value; cbForm.cargo = D.cargos[e.value][3][0]; } else cbForm.cargo = e.value;
-      cbForm.comps = null; cbForm.lider = ''; cbDesenharVaga();
+      cbForm.lider = ''; cbDesenharVaga();
     }
   });
   document.addEventListener('input', function (ev) { if (ev.target.matches && ev.target.matches('[data-rh-busca]')) { RH.q = ev.target.value; rhFiltrar(); } });
@@ -177,6 +166,6 @@
     regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta uma competência.'], ['Buscar fora', 'Ninguém está pronto nem quase.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'O que dá para configurar?', resumo: 'Exigências por cargo, competências, acessos e histórico.',
-    oque: ['Mudar as competências de um cargo atualiza as vagas abertas dele, e as sugestões mudam para todos.'],
-    passos: ['Abra "Configurações".', 'Em "Exigências por cargo", escolha área e cargo, marque e aplique.', 'Em "Acessos e privacidade", veja quem pode o quê.'],
+    oque: ['O RH define as regras de cálculo, que valem para toda a empresa. A liderança define o que cada cargo exige e só enxerga os pesos.'],
+    passos: ['Abra "Configurações".', 'Em "Regras de cálculo", mova um controle ou escolha um modelo e veja o efeito ao lado.', 'Toque em "Publicar para a empresa toda".', 'Para desfazer, use "Voltar a esta versão".'],
     regras: [['Quem vê', 'Só o RH.']], demo: [['c-rh-config', 'main .cb-abas', 'As quatro partes das configurações.']] });

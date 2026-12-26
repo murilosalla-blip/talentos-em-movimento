@@ -84,3 +84,10 @@ stateDiagram-v2
 - Férias que deixam saldo menor que 5 dias: a plataforma avisa e permite enviar.
 - Marco de PDI sem nenhuma ação não conta como alcançado.
 - Mérito: menos de 6 meses no cargo, salário no teto da faixa ou desempenho abaixo de 70% impedem a indicação.
+
+## Quem define o quê (26/12/2026)
+
+- **Liderança:** o que cada cargo exige (competências e nota esperada), em Minha área e no formulário da vaga.
+- **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Configurações, com efeito visto antes e versões que dá para retomar.
+- **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
+- Sem nada publicado, valem os padrões anteriores.

@@ -647,9 +647,9 @@
   // o formulário tem os mesmos campos que o colaborador lê na vaga
   function ltFormVaga_base() {
     var f = LT.form, m = f.base;
-    var total = f.exig.reduce(function (s, e) { return s + e.peso; }, f.formacao === '' ? 0 : 1), pct = function (p) { return Math.round(p / total * 100) + '%'; };
+    var total = f.exig.reduce(function (s, e) { return s + M.pesoDe(e.competencia); }, f.formacao === '' ? 0 : window.Regras.pesoFormacao), pct = function (p) { return Math.round(p / total * 100) + '%'; };
     var comps = f.exig.map(function (e, i) {
-      return '<div class="lt-exig">' + ltSel('lt-ex-c' + i, f.opcoes.map(function (k) { return [k, comp(k)]; }), e.competencia) + '<label>Peso ' + ltSel('lt-ex-p' + i, [1, 2, 3, 4, 5].map(function (n) { return [n, n]; }), e.peso) + '</label><label>Nota esperada ' + ltSel('lt-ex-n' + i, [1, 2, 3, 4].map(function (n) { return [n, n]; }), e.nivel) + '</label>' + '<b class="lt-pct"' + dica('Parte desta competência na nota', true) + '>' + pct(e.peso) + '</b>' + ltBotao('tirar-exig', i, '×', 'sec mini', 'Remover ' + comp(e.competencia)) + '</div>';
+      return '<div class="lt-exig">' + ltSel('lt-ex-c' + i, f.opcoes.map(function (k) { return [k, comp(k)]; }), e.competencia) + '<span class="lt-peso"' + dica('Peso definido pelo RH para toda a empresa: você vê, mas não altera', true) + '>Peso ' + M.pesoDe(e.competencia) + ' · RH</span><label>Nota esperada ' + ltSel('lt-ex-n' + i, [1, 2, 3, 4].map(function (n) { return [n, n]; }), e.nivel) + '</label>' + '<b class="lt-pct"' + dica('Parte desta competência na nota', true) + '>' + pct(M.pesoDe(e.competencia)) + '</b>' + ltBotao('tirar-exig', i, '×', 'sec mini', 'Remover ' + comp(e.competencia)) + '</div>';
     }).join('');
     var areas = [['', 'Não pede formação'], ['*', 'Qualquer área']].concat(Object.keys(D.base.areasFormacao).map(function (k) { return [k, D.base.areasFormacao[k]]; }));
     ltForm(f.id ? 'Editar vaga' : 'Abrir vaga',
@@ -662,12 +662,12 @@
   function ltAbrirForm_base(id, modeloId) {
     var ms = ltModelos(), v = id ? vaga(id) : (ms.filter(function (x) { return x.id === modeloId; })[0] || ms[ms.length - 1]);
     var opcoes = {}; D.vagas.concat(D.vagasFinalizadas).forEach(function (x) { x.exigencias.forEach(function (e) { opcoes[e.competencia] = 1; }); });
-    LT.form = { id: id, base: v, frente: id && v.titulo.indexOf(' · ') > -1 ? v.titulo.split(' · ')[1] : '', modelo: v.modelo || 'Híbrida', resumo: v.resumo || '', desafios: (v.desafios || []).join('\n'), formacao: v.formacao === undefined ? '' : v.formacao || '*', exig: v.exigencias.map(function (e) { return { competencia: e.competencia, peso: e.peso || 1, nivel: e.nivel || 3 }; }), opcoes: Object.keys(opcoes).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); }) };
+    LT.form = { id: id, base: v, frente: id && v.titulo.indexOf(' · ') > -1 ? v.titulo.split(' · ')[1] : '', modelo: v.modelo || 'Híbrida', resumo: v.resumo || '', desafios: (v.desafios || []).join('\n'), formacao: v.formacao === undefined ? '' : v.formacao || '*', exig: v.exigencias.map(function (e) { return { competencia: e.competencia, peso: e.peso || 1, nivel: e.nivel || window.Regras.notaAtende }; }), opcoes: Object.keys(opcoes).sort(function (a, b) { return comp(a).localeCompare(comp(b), 'pt-BR'); }) };
     ltFormVaga();
   }
   function ltLerForm_base() {
     var f = LT.form; f.frente = ltVal('lt-frente'); f.modelo = ltVal('lt-tipo'); f.resumo = ltVal('lt-resumo'); f.desafios = ltVal('lt-desafios'); f.formacao = ltVal('lt-form');
-    f.exig = f.exig.map(function (e, i) { return { competencia: ltVal('lt-ex-c' + i), peso: Number(ltVal('lt-ex-p' + i)), nivel: Number(ltVal('lt-ex-n' + i)) }; });
+    f.exig = f.exig.map(function (e, i) { return { competencia: ltVal('lt-ex-c' + i), peso: 1, nivel: Number(ltVal('lt-ex-n' + i)) }; });
   }
   function ltSalvarVaga_base() {
     ltLerForm();

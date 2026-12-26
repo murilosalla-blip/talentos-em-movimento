@@ -34,8 +34,12 @@
     t('Nota é a média ponderada, e a competência não informada conta zero', ex.nota === 2.25 && ex.faixa.id === 'desenvolvimento' && ex.atendidas === 2 && ex.total === 4, ex.nota + ', ' + ex.faixa.nome);
     var f = function (n) { return M.calcular({ com: { nota: n, origem: 'avaliada' } }, [], { exigencias: [{ competencia: 'com' }] }).faixa.nome; };
     t('Faixas: abaixo, dentro e acima do esperado', f(1) === 'Abaixo do esperado' && f(2) === 'Abaixo do esperado' && f(3) === 'Dentro do esperado' && f(4) === 'Acima do esperado');
-    var pesado = M.calcular({ com: { nota: 4, origem: 'avaliada' }, dad: { nota: 1, origem: 'avaliada' } }, [], { exigencias: [{ competencia: 'com', peso: 3 }, { competencia: 'dad', peso: 1 }] });
-    t('O peso de cada competência entra na média', pesado.nota === 3.25, String(pesado.nota));
+    var duas = { com: { nota: 4, origem: 'avaliada' }, dad: { nota: 1, origem: 'avaliada' } }, par = { exigencias: [{ competencia: 'com' }, { competencia: 'dad', peso: 5 }] };
+    M.aplicarRegras({ pesoComportamental: 3 });
+    var pesado = M.calcular(duas, [], par);
+    t('Peso é regra da empresa, por tipo de competência; o da vaga não conta', pesado.nota === 3.25, String(pesado.nota));
+    M.aplicarRegras({});
+    t('Sem regra publicada, o cálculo volta ao padrão', M.calcular(duas, [], par).nota === 2.5);
     var nada = M.calcular({}, [], regua);
     t('Sem nenhuma competência informada: nota 0, abaixo do esperado', nada.nota === 0 && nada.faixa.id === 'desenvolvimento');
     var pedeTI = { formacao: '06', exigencias: [{ competencia: 'com' }] }, com3 = { com: { nota: 3, origem: 'avaliada' } };

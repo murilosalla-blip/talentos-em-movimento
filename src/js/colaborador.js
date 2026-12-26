@@ -26,6 +26,7 @@
     if (guardado && guardado.pessoas && guardado.candidaturas) E = guardado;
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
+  M.aplicarRegras(E.regras); // regras de cálculo publicadas pelo RH
   function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
 
   /* ---------- utilidades ---------- */

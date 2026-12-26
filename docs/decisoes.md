@@ -80,3 +80,7 @@ Decisão do responsável pelo produto. Substitui o pedido de 22/12 de ter pelo m
 ## Telas do RH (26/12/2026)
 
 Pedido do responsável pelo produto para cobrir o case. Escolhas de construção, a validar por ele: Combinações em menu próprio; pessoa pronta = atende tudo e está no máximo um nível abaixo, quase = falta uma competência; simulação de movimentação em cadeia; RH inativa em vez de excluir e não encerra vaga com candidatura em andamento; exigência por cargo altera as vagas abertas.
+
+## Regras de cálculo são do RH (26/12/2026)
+
+Decisão do responsável pelo produto: exigência por cargo é da liderança; cálculo, match, pontuação e indicadores são do RH, globais; o líder só consulta.

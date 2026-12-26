@@ -22,7 +22,7 @@
   function ltFora(p, v) {
     var r = M.avaliar(p, v), m = [];
     if (r.faixa.ordem > 1) { var f = r.itens.filter(function (i) { return !i.atende; }); m.push(ltPl(f.length, 'requisito a desenvolver', 'requisitos a desenvolver') + ' (nota ' + nota(r.nota) + ' de 4)'); }
-    var fc = M.foraDoCriterio(p, v, D.HOJE, 6);
+    var fc = M.foraDoCriterio(p, v, D.HOJE, D.base.elegibilidade.mesesNoCargo);
     if (fc.indexOf('nivel') > -1) m.push('nível do cargo fora do alcance da vaga');
     if (fc.indexOf('tempo') > -1) m.push('menos de 6 meses no cargo atual');
     return m;
