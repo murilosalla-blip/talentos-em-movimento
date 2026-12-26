@@ -5868,7 +5868,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
 
   /* ---------- remuneração ---------- */
   LT.rp = { per: 'ano', mes: Number(D.HOJE.slice(5, 7)), quem: '' };
-  var LT_CUSTO = [['sal', 'Salários', '#006FD0'], ['ext', 'Horas extras', '#FF6B00'], ['dec', '13º (reserva)', '#6227EB'], ['fer', '1/3 de férias', '#B0479B'], ['fgts', 'FGTS', '#1E8E4E']];
+  var LT_CUSTO = [['sal', 'Salários', '#006FD0'], ['ext', 'Horas extras', '#FF6B00'], ['dec', '13º (reserva)', '#6227EA'], ['fer', '1/3 de férias', '#B0479B'], ['fgts', 'FGTS', '#1E8E4E']];
   var ltHistCache = {};
   document.addEventListener('change', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-rp'); if (!k) return; LT.rp[k] = k === 'mes' ? Number(ev.target.value) : ev.target.value; desenhar(); });
   LT.ordSal = 'sal';

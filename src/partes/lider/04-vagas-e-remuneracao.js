@@ -676,7 +676,7 @@ function ltIr_vagas(a, s) { if (a === 'tempo' && (s === 'pedidos' || s === 'agen
   LT.fin = 'geral';
   function ltFinTela_base() {
     var w = ltEl(ltFin()), ds = ltDiretos(), massa = ds.reduce(function (s, p) { return s + p.salario; }, 0), extra = ds.reduce(function (s, p) { return s + ltCusto(p, ltHorasMes(p).extra); }, 0);
-    var partes = [['Salários', massa * 12, '#006FD0'], ['13º', massa, '#6227EB'], ['1/3 de férias', massa / 3, '#8A3FB8'], ['Horas extras', extra * 12, '#FF6B00'], ['FGTS', (massa * 13 + massa / 3 + extra * 12) * 0.08, '#1E8E4E']], total = partes.reduce(function (s, x) { return s + x[1]; }, 0), ac = 0;
+    var partes = [['Salários', massa * 12, '#006FD0'], ['13º', massa, '#6227EA'], ['1/3 de férias', massa / 3, '#8A3FB8'], ['Horas extras', extra * 12, '#FF6B00'], ['FGTS', (massa * 13 + massa / 3 + extra * 12) * 0.08, '#1E8E4E']], total = partes.reduce(function (s, x) { return s + x[1]; }, 0), ac = 0;
     var conic = partes.map(function (x) { var de = ac / total * 100; ac += x[1]; return x[2] + ' ' + de + '% ' + (ac / total * 100) + '%'; }).join(',');
     var maior = Math.max.apply(null, ds.map(function (p) { return p.salario; }));
     var seg = ltSeg('Remuneração', 'fin-sub', [['geral', 'Visão geral'], ['salarios', 'Salários'], ['matriz', 'Matriz salarial'], ['bonus', 'Bônus']], LT.fin), pega = function (titulo) { return [].filter.call(w.querySelectorAll('.lt-bloco-g'), function (s) { var h = s.querySelector('h3'); return h && h.textContent.indexOf(titulo) === 0; })[0]; };

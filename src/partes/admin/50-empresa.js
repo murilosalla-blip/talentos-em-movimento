@@ -10,7 +10,7 @@
   }
   function vgBola(n, texto) { return n ? '<i class="lt-bola clara" data-dica="' + esc(texto) + '" aria-label="' + esc(texto) + '">' + n + '</i>' : ''; }
   ICONES.empresa = 'M4 21V5l8-3v19M12 8h8v13H12M2 21h20M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2';
-  var VG_COR = { com: '#FF5A36', cs: '#2C7FD1', ops: '#E0A100', tec: '#6227EB', rh: '#1B8F4E', mkt: '#C9382F', fin: '#0F7C8C', dir: '#585C66' };
+  var VG_COR = { com: '#FF5C39', cs: '#2C7FD1', ops: '#E0A100', tec: '#6227EA', rh: '#1B8F4E', mkt: '#C9382F', fin: '#0F7C8C', dir: '#585C66' };
   var VG_SIT = { pronto: ['Com candidato pronto', '#1B8F4E', 'verde'], quase: ['Quase pronto', '#E0A100', 'ambar'], fora: ['Contratar fora', '#C9382F', 'vermelho'] };
 
   function adDias(d) { return Math.round((new Date(D.HOJE) - new Date(d)) / 864e5); }
@@ -63,7 +63,7 @@
     var cr = vgCriticos(), cob = cr.filter(function (c) { return c.sucessores.length; }).length;
     var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'com candidato interno pronto'],
       ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem se candidatar hoje'],
-      ['origem', 'Contratações internas', f.length ? int / f.length * 100 : 0, '#6227EB', f.length ? Math.round(int / f.length * 100) + '%' : '—', int + ' internas, ' + (f.length - int) + ' externas'],
+      ['origem', 'Contratações internas', f.length ? int / f.length * 100 : 0, '#6227EA', f.length ? Math.round(int / f.length * 100) + '%' : '—', int + ' internas, ' + (f.length - int) + ' externas'],
       ['sucessao', 'Sucessão coberta', cr.length ? cob / cr.length * 100 : 0, cob < cr.length ? '#E0A100' : '#1B8F4E', cr.length ? cob + '/' + cr.length : '—', 'cargos críticos com sucessor'],
       ['paradas', 'Vagas paradas', v.length ? pa / v.length * 100 : 0, '#C9382F', String(pa), 'abertas há mais de 60 dias']];
     return '<div class="vg-kpis">' + q.map(function (k) { var olhar = k[0] === 'paradas' ? pa : k[0] === 'sucessao' ? cr.length - cob : 0;
@@ -82,9 +82,9 @@
   }
   function vgFunil(el) {
     var ids = vgGente().map(function (p) { return p.id; }), tem = function (i) { return el.ids.indexOf(i) > -1; };
-    return [['todos', 'Pessoas', ids, '#2C2C38'], ['tempo', 'Cumprem o tempo no cargo', ids.filter(function (i) { return lbMeses(pessoa(i)) >= window.Regras.mesesNoCargo; }), '#6227EB'],
+    return [['todos', 'Pessoas', ids, '#2C2C38'], ['tempo', 'Cumprem o tempo no cargo', ids.filter(function (i) { return lbMeses(pessoa(i)) >= window.Regras.mesesNoCargo; }), '#6227EA'],
       ['elegiveis', 'Atendem, ou quase, uma vaga', ids.filter(tem), '#2C7FD1'], ['prontas', 'Prontas agora', ids.filter(function (i) { return tem(i) && !el.falta[i]; }), '#1B8F4E'],
-      ['querem', 'Prontas e querem mudar', ids.filter(function (i) { return tem(i) && !el.falta[i] && pessoa(i).interesseMudar; }), '#FF5A36']];
+      ['querem', 'Prontas e querem mudar', ids.filter(function (i) { return tem(i) && !el.falta[i] && pessoa(i).interesseMudar; }), '#FF5C39']];
   }
   function vgDetalhe(el) {
     var t = '', c = '', v = vgVagas();

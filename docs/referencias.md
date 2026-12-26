@@ -67,3 +67,14 @@ As fontes são páginas de fornecedores, sem validação independente. Links: ht
 - **Visto só no resultado da busca, sem abrir a página:** tipos de competência sem peso ficam fora do cálculo ([Senior](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-desempenho-carreira/calculos-da-avaliacao-por-competencias)); a Mereo mede o alcance por uma nota de referência definida no ciclo ([Mereo, Dashboard de Competências](https://help.mereo.com/hc/pt-br/articles/24650792954516-Entendendo-a-plataforma-Dashboard-de-Compet%C3%AAncias); a página recusou a leitura).
 - **Não encontrado:** como a Mereo trata peso zero em competência exigida.
 - **Escolha própria:** grupo com 0% deixa de ser exigido; com todos acima de 0%, "pronto" continua sendo atender cada item.
+
+## Identidade visual da Mereo (26/12/2026)
+
+Busca por brand book, style guide e manual de marca não localizou documento público. Fonte usada: o site oficial [mereo.com](https://mereo.com/), com medição direta das cores e fontes da página inicial.
+
+| Elemento | No site | No produto |
+|---|---|---|
+| Coral principal | #FF5C39 | #FF5C39 |
+| Roxo | #6227EA | #6227EA |
+| Fundo escuro da abertura | #14151B | #141720 na tela inicial |
+| Fonte | Graphik (licenciada), Inter e Open Sans | Open Sans no texto, Poppins na marca do protótipo |
