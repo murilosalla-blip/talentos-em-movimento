@@ -122,6 +122,10 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 114 | 26/12 | Retirar a única tag do repositório | feito | histórico do repositório |
 | 115 | 26/12 | Capa do README com a animação do logo do produto | feito | docs/imagens/capa.svg |
 | 116 | 26/12 | Botão voltar do celular fecha a tela quando o link é aberto no aplicativo do Claude | limitação conhecida | no navegador o voltar percorre as telas; o botão do aparelho no aplicativo é controlado por ele |
+| 117 | 26/12 | Testar botões, visual e demonstrações "Mostrar na tela" | feito | 556 cliques sem erro; 120 demonstrações, 1 corrigida |
+| 118 | 26/12 | Busca da Ajuda atender frases livres | feito | ignora palavras de ligação e ordena por relevância |
+| 119 | 26/12 | Documentar a validação em celular, dobrável e tablet | feito | docs/celular.md, docs/qualidade.md e documento de apoio |
+| 120 | 26/12 | README com os formatos de tela e a visão do colaborador | feito | README e docs/imagens |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 

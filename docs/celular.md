@@ -2,7 +2,7 @@
 
 Critérios para decidir o que aparece no celular e no tablet. Registro de 25/12/2026, 10:46.
 
-**Origem:** o responsável pelo produto pediu os critérios e delegou a decisão. Salvo o marcado como **decisão dele**, tudo aqui é julgamento de quem cuida do mobile, sem pesquisa de mercado nem na Mereo (sem fonte). Medidas vistas no navegador embutido em 375 e 768, sem aparelho real. "Fica" descreve a regra; não diz que o código já cumpre.
+**Origem:** o responsável pelo produto pediu os critérios e delegou a decisão. Salvo o marcado como **decisão dele**, tudo aqui é julgamento de quem cuida do mobile, sem pesquisa de mercado nem na Mereo (sem fonte). Os critérios partiram de medidas em 375 e 768 px; a validação posterior está no fim deste documento. "Fica" descreve a regra; não diz que o código já cumpre.
 
 ## Faixas de largura
 
@@ -120,3 +120,24 @@ O que é igual ao colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão 
 ## Administrador (RH)
 
 As telas do RH (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular em 26/12/2026.
+
+## Como o celular foi validado
+
+Conferência de 26/12/2026. Os tamanhos foram simulados no navegador; além disso, o responsável pelo produto usou o link em um celular físico: candidatou-se como colaborador e viu a candidatura na visão do líder.
+
+| Formato | Tamanho conferido | Perfis |
+|---|---|---|
+| Celular | 375 × 812 (captura em 390 × 844) | colaborador, líder e RH |
+| Dobrável fechado | 344 × 882 | colaborador, líder e RH |
+| Dobrável aberto | 690 × 829 | colaborador, líder e RH |
+| Tablet em pé | 768 × 1024 | colaborador, líder e RH |
+| Tablet em pé, maior | 820 × 1180 | líder e RH (colaborador: tela Início) |
+| Tablet deitado | 1024 × 768 | colaborador e RH |
+
+O que foi conferido:
+
+- **Telas:** sem rolagem lateral, elemento fora da tela ou texto cortado em botão e título.
+- **Botões (375 e 1280 px):** um botão de cada tipo por tela, 556 cliques nos três perfis, sem erro e sem botão sem efeito.
+- **Demonstrações da Ajuda (375 e 1280 px):** as 120 demonstrações dos três perfis, passo a passo. Um destaque que não aparecia no celular (avisos do RH) foi corrigido.
+
+Limite: o tamanho simulado não reproduz toque, teclado virtual nem a moldura de cada aparelho. No aplicativo do Claude, o botão voltar do aparelho fecha o produto; aberto no navegador do celular, volta para a tela anterior.

@@ -1,4 +1,4 @@
-﻿# Regrava as capturas do README a partir do próprio protótipo (dados fictícios).
+# Regrava as capturas do README a partir do próprio protótipo (dados fictícios).
 # Trabalha numa cópia temporária de src, com um roteiro que escolhe o perfil, abre a tela e toca no que for preciso.
 $ErrorActionPreference = 'Continue' # o navegador escreve avisos no erro padrão
 $raiz = Split-Path -Parent $PSScriptRoot
@@ -48,7 +48,10 @@ $telas = @(
   @('rh-visao-geral', 'Administrador', 'c-empresa', '', 1440, 900),
   @('rh-recrutamento', 'Administrador', 'c-rh-match', '', 1440, 900),
   @('ajuda', 'Colaborador', 'c-ajuda', '', 1440, 900),
-  @('celular', 'Colaborador', 'c-inicio', '', 500, 900)
+  @('celular', 'Colaborador', 'c-inicio', '', 390, 844),
+  @('celular-dobravel-fechado', 'Colaborador', 'c-inicio', '', 344, 882),
+  @('celular-dobravel-aberto', 'Colaborador', 'c-inicio', '', 690, 829),
+  @('tablet', 'Colaborador', 'c-inicio', '', 820, 1180)
 )
 $i = 0
 foreach ($t in $telas) {
@@ -56,7 +59,21 @@ foreach ($t in $telas) {
   $png = Join-Path $dest "$nome.png"
   $url = if ($perfil) { '{0}?perfil={1}&tela={2}&tocar={3}#entrada' -f $base, [Uri]::EscapeDataString($perfil), $tela, [Uri]::EscapeDataString($tocar) } else { "$base#$tela" }
   $i++
-  $argumentos = @('--headless=new', '--disable-gpu', '--no-first-run', '--log-level=3', "--user-data-dir=$tmp/nav$i", '--hide-scrollbars', '--force-prefers-reduced-motion', "--window-size=$larg,$alt", '--virtual-time-budget=20000', "--screenshot=$png", $url)
+  # tela estreita: o navegador não abre janela menor que 500 px, então o produto é carregado numa moldura e a imagem é recortada
+  $janela = $larg
+  if ($larg -lt 1000) {
+    $moldura = Join-Path $tmp "src/moldura$i.html"
+    [IO.File]::WriteAllText($moldura, "<!doctype html><meta charset=utf-8><body style='margin:0'><iframe src='$($url.Replace("'", '%27').Replace('&', '&amp;'))' style='width:${larg}px;height:${alt}px;border:0;display:block'></iframe>")
+    $url = ([Uri]$moldura).AbsoluteUri
+    $janela = [Math]::Max($larg, 500)
+  }
+  $argumentos = @('--headless=new', '--disable-gpu', '--no-first-run', '--log-level=3', "--user-data-dir=$tmp/nav$i", '--hide-scrollbars', '--force-prefers-reduced-motion', "--window-size=$janela,$alt", '--virtual-time-budget=20000', "--screenshot=$png", $url)
   & $nav @argumentos 2>$null | Out-Null
+  if ($janela -gt $larg) {
+    Add-Type -AssemblyName System.Drawing
+    $img = [Drawing.Bitmap]::FromFile($png)
+    $corte = $img.Clone((New-Object Drawing.Rectangle 0, 0, $larg, $img.Height), $img.PixelFormat)
+    $img.Dispose(); $corte.Save($png, [Drawing.Imaging.ImageFormat]::Png); $corte.Dispose()
+  }
   "$nome.png"
 }

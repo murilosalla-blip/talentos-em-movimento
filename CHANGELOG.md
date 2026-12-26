@@ -2,6 +2,13 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Busca da Ajuda e formatos de tela
+
+- A busca da Central de Ajuda entende frases: ignora palavras de ligação e ordena pelo que mais combina.
+- Ajuda atualizada: a liderança vê data de nascimento e idade só do time direto.
+- No celular, a demonstração dos avisos do RH aponta para a barra de baixo.
+- README com celular, dobrável fechado e aberto e tablet, e a visão do colaborador; registro de como o celular foi validado.
+
 ## 26/12/2026 - Telas estreitas e identidade
 
 - Entre 901 e 1180 px, a lista de vagas fica acima do detalhe, sem cortes.

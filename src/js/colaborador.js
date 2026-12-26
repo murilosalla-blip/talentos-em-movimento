@@ -2057,10 +2057,26 @@
   function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
   function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
   function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
+  // busca por frase: ignora palavras de ligação, aceita variações e ordena pelo que mais combina
+  var AJ_VAZIAS = ' a o as os um uma de da do das dos em no na nos nas para pra por com sem que se e ou como onde quando qual quais quem porque eu meu minha meus minhas seu sua me faco fazer faz posso consigo quero queria preciso gostaria saber ver sobre tem ter ser esta estou isso esse essa ao aos la aqui ja nao sim mais tela sistema plataforma pode podem esqueci esquecer ';
+  var AJ_SINONIMOS = { salario: 'remuneracao', pagamento: 'remuneracao', folga: 'ferias', descanso: 'ferias', emprego: 'vaga', oportunidade: 'vaga', inscrever: 'candidat', inscricao: 'candidat', aplicar: 'candidat', chefe: 'lider', gestor: 'lider', gerente: 'lider', curso: 'formacao', objetivo: 'meta', pontuacao: 'nota', score: 'nota', ponto: 'hora', curriculo: 'perfil' };
+  function ajRaiz(x) { x = AJ_SINONIMOS[x] || AJ_SINONIMOS[x.replace(/s$/, '')] || x; return x.length > 5 ? x.slice(0, -2) : x.length > 3 ? x.replace(/s$/, '') : x; }
+  function ajPalavras(t) { return ' ' + ajSem(t).replace(/[^a-z0-9]+/g, ' ') + ' '; }
+  function ajBuscar(texto) {
+    var termos = ajPalavras(texto).trim().split(' ').filter(function (x) { return x.length > 1 && AJ_VAZIAS.indexOf(' ' + x + ' ') < 0; }).map(ajRaiz);
+    if (!termos.length) return [];
+    var base = AJUDA.map(function (a) { return { a: a, t: ajPalavras(a.t), r: ajPalavras([a.resumo].concat(a.chaves || []).join(' ')), c: ajPalavras(ajTexto(a)) }; });
+    var peso = termos.map(function (x) { var n = base.filter(function (b) { return b.c.indexOf(' ' + x) > -1; }).length; return n ? Math.log(1 + base.length / n) : 0; });
+    var achou = base.map(function (b) {
+      var n = 0, s = 0;
+      termos.forEach(function (x, i) { var q = ' ' + x, v = b.t.indexOf(q) > -1 ? 6 : b.r.indexOf(q) > -1 ? 3 : b.c.indexOf(q) > -1 ? 1 : 0; if (v) { n++; s += v * peso[i]; } });
+      return { a: b.a, n: n, s: s };
+    }).filter(function (y) { return y.n >= Math.ceil(termos.length / 2); }).sort(function (y, z) { return z.s - y.s || z.n - y.n; });
+    return (/\s/.test(texto.trim()) ? achou.slice(0, 8) : achou).map(function (y) { return y.a; });
+  }
   function ajResultados() {
-    var q = ajSem(AJ.q.trim()), termos = q.split(/\s+/).filter(function (x) { return x.length > 1; });
-    if (!termos.length) return '';
-    var l = AJUDA.filter(function (a) { var t = ajTexto(a); return termos.every(function (x) { return t.indexOf(x) > -1; }); });
+    if (AJ.q.trim().length < 2) return '';
+    var l = ajBuscar(AJ.q);
     return '<section class="painel aj-bloco"><h2>' + l.length + (l.length === 1 ? ' resposta' : ' respostas') + '</h2>' + (l.length ? ajLista(l) : '<p class="pequeno">Nada encontrado. Tente outra palavra, como "férias", "nota" ou "PDI".</p>') + '</section>';
   }
   // exemplo calculado com os dados de quem está usando

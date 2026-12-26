@@ -46,11 +46,7 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 
 <table>
   <tr>
-    <td width="50%"><b>A vaga explicada</b><br>Nota de 1 a 4, peso de cada requisito, quem avaliou e o que falta.<br><img src="docs/imagens/vaga-explicada.png" alt="Detalhe da vaga com a explicação da nota"></td>
-    <td width="50%"><b>Perfil profissional</b><br>Dados pessoais e profissionais, formação, histórico e tempo de empresa.<br><img src="docs/imagens/perfil.png" alt="Perfil do colaborador"></td>
-  </tr>
-  <tr>
-    <td><b>Primeiro acesso</b><br>Escolha do perfil já na entrada. Funciona no computador, no tablet e no celular.<br><img src="docs/imagens/boas-vindas.png" alt="Tela de boas-vindas"></td>
+    <td width="50%"><b>Primeiro acesso</b><br>Escolha do perfil já na entrada. Funciona no computador, no tablet e no celular.<br><img src="docs/imagens/boas-vindas.png" alt="Tela de boas-vindas"></td>
     <td><b>Central de Ajuda</b><br>Artigos por assunto, com demonstração na própria tela.<br><img src="docs/imagens/ajuda.png" alt="Central de Ajuda"></td>
   </tr>
 </table>
@@ -60,6 +56,15 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 | **Colaborador** | perfil, vagas, candidatura, próximos passos de carreira, PDI, metas, tempo, organograma, avisos e ajuda |
 | **Líder** | "Meu time" (vagas, perfil, desenvolvimento, tempo, remuneração e pendências) e "Minha área" (perfis e competências) |
 | **Administrador (RH)** | Visão geral (vagas preenchidas internamente, lacunas de competências e riscos), Pessoas, Recrutamento interno e Regras globais |
+
+### Visão do colaborador
+
+<table>
+  <tr>
+    <td width="50%"><b>A vaga explicada</b><br>Nota de 1 a 4, peso de cada requisito, quem avaliou e o que falta.<br><img src="docs/imagens/vaga-explicada.png" alt="Detalhe da vaga com a explicação da nota"></td>
+    <td width="50%"><b>Perfil profissional</b><br>Dados pessoais e profissionais, formação, histórico e tempo de empresa.<br><img src="docs/imagens/perfil.png" alt="Perfil do colaborador"></td>
+  </tr>
+</table>
 
 ### Visão do líder
 
@@ -79,10 +84,20 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
   </tr>
 </table>
 
-### No celular
+### No celular, no dobrável e no tablet
 
-<p align="center"><img src="docs/imagens/celular.png" alt="Início do colaborador no celular" width="320"></p>
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><b>Celular</b><br>390 × 844<br><img src="docs/imagens/celular.png" alt="Início no celular" width="260"></td>
+    <td width="50%" align="center" valign="top"><b>Dobrável fechado</b><br>344 × 882<br><img src="docs/imagens/celular-dobravel-fechado.png" alt="Início no celular dobrável fechado" width="230"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><b>Dobrável aberto</b><br>690 × 829<br><img src="docs/imagens/celular-dobravel-aberto.png" alt="Início no celular dobrável aberto" width="100%"></td>
+    <td align="center" valign="top"><b>Tablet</b><br>820 × 1180<br><img src="docs/imagens/tablet.png" alt="Início no tablet" width="100%"></td>
+  </tr>
+</table>
 
+No celular a navegação fica embaixo; no dobrável aberto e no tablet, na lateral. Como cada formato foi conferido está em [O que vai para o celular](docs/celular.md#como-o-celular-foi-validado).
 ## Matching explicável e sem viés
 
 ```mermaid

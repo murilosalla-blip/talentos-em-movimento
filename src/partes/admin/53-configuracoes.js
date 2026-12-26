@@ -131,7 +131,7 @@
     oque: ['O número no menu soma o que espera o RH naquela tela. No celular, o botão "Mais" soma tudo.'],
     passos: ['Passe o mouse na bolinha para ver o que é.', 'Abra o menu marcado.', 'Resolva no botão que tem a mesma bolinha. Ela some sozinha.'],
     regras: [['Laranja cheia', 'Vaga pronta para publicar, cadastro incompleto ou regra ajustada sem publicar.'], ['Laranja clara', 'Vaga parada, vaga sem candidato interno ou cargo crítico sem sucessor.']],
-    demo: [['c-rh-match', '.gaveta', 'Os avisos ficam no menu e no ponto que resolve.']] });
+    demo: [['c-rh-match', '.gaveta, .abas-baixo', 'Os avisos ficam no menu e no ponto que resolve.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras globais?', resumo: 'No menu Regras globais: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
     passos: ['Abra "Regras globais".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira as alterações e a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],

@@ -45,6 +45,7 @@ A tabela lista o que cada rodada achou e o que foi feito depois.
 | 26/12 | conferência de cobertura contra o enunciado e teste em três larguras | nenhuma função obrigatória ausente; vaga congelada sem identificação na lista; documentos desatualizados | corrigidos |
 | 26/12 | conferência independente da visão do RH (uso, visual, privacidade e coerência) | 7 achados: vaga de diretor não salvava; percentual em vez de nota em duas telas; um texto sem acento; dados de quem está logado na ficha da vaga; formação fora da comparação; lista de liderança sem filtro; "há 1 dias" | os 7 corrigidos e conferidos na tela por quem construiu |
 | 26/12 | usuário de primeira viagem (líder e RH, 10 tarefas) | 10 concluídas sem ajuda externa, 3 com dificuldade; 5 problemas: painel da vaga cortado em tela estreita, menu de regras sobre o conteúdo, campo obrigatório sem indicação, mensagem de cadastro pouco clara e Meu time reabrindo na última aba | 4 corrigidos e conferidos na tela; o retorno à última aba é intencional (R10) |
+| 26/12 | conferência por quem construiu: demonstrações da Ajuda, botões, busca e formatos de tela | destaque ausente em uma demonstração no celular; busca sem resposta para frases; dois artigos com a regra antiga sobre o que a liderança vê | os três corrigidos; [validação em telas](celular.md#como-o-celular-foi-validado) |
 
 ## Aprendizados
 
@@ -55,7 +56,7 @@ A tabela lista o que cada rodada achou e o que foi feito depois.
 ## Limites conhecidos
 
 - Os agentes orientam; quem garante são os testes, o validador e a aprovação do responsável pelo produto.
-- Não houve teste em aparelho físico com toque.
+- O teste em aparelho físico cobriu a candidatura vista pelo colaborador e pelo líder em um celular; os demais formatos foram simulados no navegador.
 - Depois das últimas correções do colaborador, nem toda rodada foi repetida.
 - Os agentes ainda não têm casos de avaliação versionados nem hook que imponha os portões antes do commit.
 - As telas comuns às duas visões existem em cada código; um ajuste que vale para as duas precisa ser feito e conferido nas duas.

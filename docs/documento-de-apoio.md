@@ -12,7 +12,7 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
 | **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa · Recrutamento interno · Regras globais |
 
-**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas em computador, tablet e celular, nos três perfis.
+**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas nos três perfis em computador, tablet, celular e dobrável (fechado e aberto), com tamanhos simulados; a candidatura também foi testada em um celular físico.
 
 ## 1. Problema
 
@@ -74,7 +74,7 @@ Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pod
 
 - **Por escolha:** IA ao vivo no matching; nota de desempenho no cálculo; recrutamento externo; simulador de prazo e de cenários para o colaborador; aviso à liderança sem perguntar no envio.
 - **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do RH.
-- **Limitações conhecidas:** a busca da ajuda não entende frases; alguns alvos de toque são pequenos em celulares estreitos; o código é duplicado entre as visões e precisa ser unificado antes de virar produto; o teste com usuários ainda não foi feito.
+- **Limitações conhecidas:** alguns alvos de toque são pequenos em celulares estreitos; o código é duplicado entre as visões e precisa ser unificado antes de virar produto; o teste com usuários ainda não foi feito.
 
 ## 5. Métricas de sucesso
 
