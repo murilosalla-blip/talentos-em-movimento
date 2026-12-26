@@ -379,9 +379,9 @@ html body main .pg-ativos button { background:#fff; color:var(--texto); border:1
 main .pg-ativos button i { font-style:normal; font-weight:700; margin-left:4px; }
 html body main .pg-colunas > button { display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; }
 html body main .pg-colunas > button > span { min-height:2.6em; line-height:1.3; display:block; }
-html body main .pg-matriz { display:grid; grid-template-columns:minmax(64px,auto) repeat(3,minmax(0,1fr)); gap:5px; align-items:stretch; }
+html body main .pg-matriz { display:grid; grid-template-columns:42px repeat(3,minmax(0,1fr)); gap:5px; align-items:stretch; }
 main .pg-matriz .pg-eixo { font-size:10.5px; color:var(--texto2); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.25; }
-html body main .pg-matriz button { min-height:62px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+html body main .pg-matriz button { min-height:74px; min-width:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
 /* a ficha da vaga dentro do recrutamento, com o mesmo desenho das outras visões */
 main .cb-ver { margin:14px 0 12px; }
 .cb-ficha article.ficha-vaga { padding:0; margin:0; border:0; box-shadow:none; background:none; }
@@ -460,3 +460,13 @@ html body main .rg-tres .rg-muds { overflow:visible; max-height:none; }
 html body main .rg-tres .rg-mud { display:block; min-width:0; }
 html body main .seg.pf-abas.rg-abas { position:static !important; }
 html body main .pg-barra .pg-limpar { height:36px; min-height:36px; margin:0 0 4px; align-self:flex-end; }
+main .pg-matriz .pg-titulo { grid-column:2 / -1; font-weight:700; }
+html body main .pg-matriz button b { font-size:24px; }
+/* Regras: o que está em vigor, dentro do assunto, e o efeito dos pesos em números */
+main .rg-hoje { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin:16px 0 0; padding:8px 12px; border-radius:10px; background:#FFF1EC; font-size:12.5px; }
+html body main .rg-hoje button { background:#fff; color:var(--texto); border:1px solid var(--borda); min-height:30px; padding:2px 12px; font-weight:400; }
+main .rg-efeito { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; }
+main .rg-efeito > div { border:1px solid var(--borda); border-radius:10px; padding:10px 12px; } main .rg-efeito b { display:block; font-size:22px; } main .rg-efeito span { font-size:11.5px; color:var(--texto2); }
+main .rg-todo table { table-layout:auto; max-width:100%; } main .rg-todo td { overflow-wrap:anywhere; }
+html body main .pg-colunas > button > span { font-size:9.5px; overflow-wrap:normal; letter-spacing:-.01em; }
+html body main .pg-colunas { gap:4px; }

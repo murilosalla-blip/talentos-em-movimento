@@ -85,6 +85,10 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 77 | 26/12 | Impacto em pontos que escalam, em todas as regras e no quadro de publicação | feito | Regras |
 | 78 | 26/12 | Regras menos apertadas, um assunto por vez | feito | Regras |
 | 79 | 26/12 | Consulta na Central de Ajuda e histórico de alterações em aba própria | feito | Regras, Ajuda |
+| 80 | 26/12 | Quadros de competências e metas com menos texto e mais espaço | feito | Pessoas |
+| 81 | 26/12 | Texto vazando em Para publicar; manter só a visão geral do impacto | feito | Regras |
+| 82 | 26/12 | Por que o peso muda pouco a nota e os elegíveis | respondido e mostrado na tela | Regras |
+| 83 | 26/12 | Uma só visão de impacto por regra (vagas) | feito | Regras |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

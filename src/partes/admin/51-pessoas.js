@@ -72,10 +72,10 @@
   var RH_EIXO_COMP = ['até 2,7', '2,8 a 3,1', '3,2 ou mais'], RH_EIXO_METAS = ['abaixo de 95%', '95% a 99%', '100% ou mais'];
   function rhMatriz(el) {
     var base = rhFiltradas(el, 'cel');
-    var quadro = function (c) { var n = base.filter(function (p) { return rhQuadro(p) === c; }).length; return rhF('cel', c, '<b>' + n + '</b><span>' + (n === 1 ? 'pessoa' : 'pessoas') + '</span>', 'q' + (Math.floor(c / 3) + c % 3), RH.cel === c); };
-    return '<p class="sub">Cada quadro cruza duas médias da pessoa: a das <b>notas nas competências</b> (1 a 4) e a do <b>atingimento das metas</b> do ciclo. Toque num quadro para filtrar; a ficha mostra cada competência e cada meta.</p>' +
-      '<div class="pg-matriz"><span class="pg-eixo">Metas ↓ · Competências →</span>' + RH_EIXO_COMP.map(function (x) { return '<span class="pg-eixo">' + x + '</span>'; }).join('') +
-      [6, 3, 0].map(function (linha) { return '<span class="pg-eixo">' + RH_EIXO_METAS[linha / 3] + '</span>' + [0, 1, 2].map(function (i) { return quadro(linha + i); }).join(''); }).join('') + '</div>';
+    var quadro = function (c) { var n = base.filter(function (p) { return rhQuadro(p) === c; }).length; return rhF('cel', c, '<b data-dica="' + adPl(n, 'pessoa', 'pessoas') + ': metas ' + RH_EIXO_METAS[Math.floor(c / 3)] + ', competências ' + RH_EIXO_COMP[c % 3] + '">' + n + '</b>', 'q' + (Math.floor(c / 3) + c % 3), RH.cel === c); };
+    return '<p class="sub">Média das notas (colunas) e das metas (linhas). Toque num quadro para filtrar.</p>' +
+      '<div class="pg-matriz"><span class="pg-eixo"></span><span class="pg-eixo pg-titulo">Nota nas competências</span><span class="pg-eixo">Metas</span>' + ['até 2,7', '2,8–3,1', '3,2+'].map(function (x) { return '<span class="pg-eixo">' + x + '</span>'; }).join('') +
+      [6, 3, 0].map(function (linha) { return '<span class="pg-eixo">' + ['&lt;95%', '95–99%', '100%+'][linha / 3] + '</span>' + [0, 1, 2].map(function (i) { return quadro(linha + i); }).join(''); }).join('') + '</div>';
   }
   function rhCartao(p, el) {
     var x = rhNotas(p), faltas = rhFaltas(p), pronto = el.ids.indexOf(p.id) > -1, ina = RH.sit === 'inativos';

@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Matriz de competências e metas mais legível; Para publicar só com a visão geral; uma visão de impacto por regra; efeito dos pesos mostrado em números; ajustes contados por assunto.
+
+## 26/12/2026 · Produto
+
 - Regras com um assunto por vez, antes e depois em pontos proporcionais, quadro de publicação comparando Hoje e Vai ficar e histórico de alterações; X no topo das janelas, nomes com link para o perfil e vaga aberta sem trocar de tela.
 
 ## 26/12/2026 · Produto
