@@ -121,7 +121,7 @@ O quadro item a item, com quem constrói e quem confere, está na [matriz de req
 
 ## Construído por uma equipe de agentes
 
-23 agentes com papel, ferramentas próprias, critério de aceite e formato de entrega. **Quem constrói não confere.**
+23 agentes com papel, ferramentas próprias, critério de aceite e formato de entrega. **A revisão é feita por agente separado de quem constrói**; parte das correções foi reconferida pelo próprio construtor.
 
 ```mermaid
 flowchart LR

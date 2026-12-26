@@ -12,7 +12,7 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
 | **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa · Recrutamento interno · Regras globais |
 
-**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; toda ação mostra retorno; formulários avisam o que corrigir e listas sem resultado dizem o motivo. Telas conferidas em computador, tablet e celular, nos três perfis.
+**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas em computador, tablet e celular, nos três perfis.
 
 ## 1. Problema
 
@@ -60,7 +60,7 @@ A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a lide
 
 ### Como as entregas foram priorizadas
 
-Primeiro o que o case exige, pelo peso de cada critério; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e RH (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
+Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e o que o case exige; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e RH (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
 
 ## 4. O que ficou de fora
 
@@ -91,12 +91,12 @@ O primeiro ciclo mede a linha de base; as metas são definidas a partir dela, co
 
 ## Conexão com os módulos e o que foi além do pedido
 
-| Módulo | No protótipo |
-|---|---|
-| Competências | base da nota, do PDI e do mapa da área |
-| Desempenho, metas e OKR | contexto do perfil, do ciclo e da decisão |
-| Sucessão | cargos críticos com e sem sucessor |
-| Engajamento | indicador por área na visão da empresa, nunca individual |
+| Módulo | O que entra na jornada | Decisão que muda |
+|---|---|---|
+| Competências | notas do líder ou autoavaliação: base da nota da vaga, do PDI e do mapa da área | quem pode concorrer e o que desenvolver |
+| Desempenho, metas e OKR | resultado do ciclo e atingimento, como contexto fora da nota | o gestor avalia o momento da pessoa antes de decidir |
+| Sucessão | cargos críticos com e sem sucessor | onde preparar alguém antes da saída do titular |
+| Engajamento | índice agregado por área, nunca individual | em que área investigar o risco de perda de pessoas |
 
 **Obrigatório:** perfil, vagas com candidatura, sugestões explicadas, duas jornadas para três perfis, indicadores para decidir, privacidade. **Acrescentado:** Central de Ajuda, gestão do tempo, remuneração, organograma, ciclo de PDI e metas, regras globais configuráveis e a conexão com os módulos (diferencial opcional).
 

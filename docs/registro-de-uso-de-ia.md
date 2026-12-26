@@ -23,15 +23,14 @@ Trechos dos pedidos originais, com ortografia ajustada.
 |---|---|---|
 | "Está proibido você inferir e sugerir informações sem antes consultar bases oficiais; na pasta do projeto temos documentações e você também pode buscar na internet, no site da Mereo, Gupy e LinkedIn." | A IA propôs termos próprios | Virou regra verificável (só sugerir com fonte; a Mereo é a base de termos), e termos sem fonte saíram da tela |
 | "A Mereo já dá as notas e status: 1 distante do esperado, 2 atende parcialmente, 3 atende o esperado, 4 supera o esperado. Basta usarmos as notas e status originais." | O cálculo, com percentuais e níveis próprios, estava confuso | Seguido de "vamos usar 100% padrão Mereo, sem criar regras internas": nota de 1 a 4 e faixas do esperado |
-| "Só faz sentido o agente rodar se teve alteração na competência dele." | A equipe de agentes consumia tempo em conferências sem efeito | Quem constrói não confere, e cada agente só roda quando a sua área muda |
+| "Só faz sentido o agente rodar se teve alteração na competência dele." | A equipe de agentes consumia tempo em conferências sem efeito | A revisão passou a ser de agente separado, acionado só quando a sua área muda |
 
 ## O que a IA errou
 
 - Criou termos, escala de 1 a 5 e regra de porcentagem sem consultar a Mereo, que usa escala de 1 a 4.
-- Incluiu elementos que ninguém pediu.
 - Comparou a nota do cargo atual com vagas de outros níveis, mostrando como aderentes vagas fora do alcance da pessoa.
 - Entregou um mockup do líder fora do padrão visual do produto.
-- Quebrou o arquivo de dados em trocas automáticas de texto (aspas curvas); pego por testes e conferência de tela.
+- Quebrou o arquivo de dados em trocas automáticas de texto; pego por testes.
 - Deixou o README e a matriz de requisitos atrás do produto; corrigido na conferência contra o enunciado.
 - Afirmou em documento um indicador de gênero e idade no RH que não existe no produto; uma avaliação independente apontou e o texto passou a tratá-lo como proposta.
 - Na visão do RH, a primeira disposição da tela de regras ficou confusa e foi redesenhada.

@@ -44,7 +44,7 @@ No tablet, o menu fica na lateral, com todos os itens.
 
 ## Abas
 
-No celular, cada nível de abas ocupa **uma linha** e rola de lado, com a aba atual visível. Só o primeiro nível fica preso no topo. Hoje as 8 abas de Meu time ocupam 3 linhas (159 px de 812).
+No celular, cada nível de abas ocupa **uma linha** e rola de lado, com a aba atual visível. Só o primeiro nível fica preso no topo. Antes dessa regra, as 8 abas de Meu time ocupavam 3 linhas (159 px de 812).
 
 ## Mural de recados e data com o clima
 
