@@ -658,7 +658,7 @@
       '<div class="lt-campo largo"><span>Área e senioridade (do cargo)</span><div class="lt-chips">' + ltChip(D.areas[m.area], 'azul') + (D.nivelVisivel(m.senioridade) ? ltChip(D.nivelVisivel(m.senioridade), 'azul') : '') + ltChip('Gestor: ' + esc(eu().nome), 'azul') + '</div></div>' +
       ltCampo('Nome do time ou frente', '<input id="lt-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') + ltCampo('Tipo de vaga', ltSel('lt-tipo', [['Presencial', 'Presencial'], ['Híbrida', 'Híbrida (3 dias)'], ['Remota', 'Remota']], f.modelo)) +
       ltCampo('Sobre a vaga', '<textarea id="lt-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + ltCampo('Desafios (um por linha)', '<textarea id="lt-desafios" rows="3">' + esc(f.desafios) + '</textarea>', true) + ltCampo('Formação pedida' + (f.formacao === '' ? '' : ' · ' + pct(w.formacao) + ' da nota'), ltSel('lt-form', areas, f.formacao), true) +
-      '<div class="lt-campo largo"><span>Competências da vaga</span>' + comps + '<div>' + ltBotao('mais-exig', '', '+ Competência', 'sec mini') + '</div></div>', 'salvar-vaga', f.id ? 'Salvar vaga' : 'Publicar vaga', true);
+      '<div class="lt-campo largo"><span>Competências da vaga</span>' + comps + '<div>' + ltBotao('mais-exig', '', '+ Competência', 'sec mini') + '</div></div>', 'salvar-vaga', f.id ? 'Salvar vaga' : 'Enviar ao RH', true);
   }
   function ltAbrirForm_base(id, modeloId) {
     var ms = ltModelos(), v = id ? vaga(id) : (ms.filter(function (x) { return x.id === modeloId; })[0] || ms[ms.length - 1]);
@@ -679,7 +679,7 @@
     var campos = { titulo: m.titulo.split(' · ')[0] + (f.frente ? ' · ' + f.frente : ''), resumo: f.resumo, desafios: f.desafios.split('\n').filter(Boolean), modelo: f.modelo, diasPresenciais: f.modelo === 'Híbrida' ? 3 : 0, formacao: f.formacao === '' ? undefined : f.formacao === '*' ? null : f.formacao, exigencias: f.exig };
     var v;
     if (f.id) { v = vaga(f.id); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; }); if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = campos; }
-    else { v = JSON.parse(JSON.stringify(m)); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; }); var n = E.ltVagas.length + 1; v.id = 'lt' + n; v.codigo = 'LD' + (1000 + n); v.lider = EU; v.situacao = 'aberta'; E.ltVagas.push(v); D.vagas.push(v); }
+    else { critNovaDaLideranca(f, m, campos); return; }
     LT.vaga = v.id; LT.aberta = true; LT.parte = 'vaga'; PF.time = 'vagas'; LT.sub.vagas = 'suas'; LT.det = null;
     ltFim(f.id ? 'Vaga atualizada. O colaborador já vê a nova versão.' : 'Vaga publicada. Ela já aparece para os colaboradores.');
   }
@@ -891,7 +891,7 @@
     demo: [['c-time', '.pf-abas', 'As abas do Meu time.', '[data-id="time:resumo"]'], ['c-time', '.lt-coluna', 'O que espera a sua resposta.'], ['c-time', '[data-lt="criar"]', 'Aqui você propõe uma ação, meta, OKR ou vaga.']] });
   AJUDA.push({ id: 'time-vagas', m: 'time', t: 'Como abro e cuido das minhas vagas?', resumo: 'Abrir, editar, congelar, encerrar e copiar as vagas em que você é quem decide.',
     oque: ['Aqui você é o gestor da vaga: a pessoa que abriu a vaga e decide o processo. O que você preenche é o que o colaborador lê.'],
-    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com a nota esperada. O peso é definido pelo RH. Publique.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
+    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com a nota esperada. Envie ao RH, que confere e publica.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
     regras: [['Peso', 'É regra do RH para toda a empresa. A janela mostra a porcentagem de cada item, só para leitura.'], ['Obrigatório', 'Uma descrição curta e ao menos uma competência, sem repetir.'], ['Congelar', 'Pausa o processo. Pede o motivo, que os candidatos veem. Pode ser retomada com o mesmo ID.'], ['Encerrar', 'Tira a vaga do ar e pede o motivo. Sem contratação, ainda pode ser reaberta.'], ['Comparar', 'Mostra, lado a lado, o que cada candidato atende (✓) e o que falta (!).'], ['Idioma', 'É informativo e não entra na nota.']],
     demo: [['c-time', '.v-barra', 'Aqui ficam os filtros e o botão de abrir vaga.', '[data-id="time:vagas"]'], ['c-time', '.lt-detalhe, .v-lista', 'As suas vagas; ao escolher uma, aparecem as ações.']] });
   AJUDA.push({ id: 'time-candidatos', m: 'time', t: 'Como conduzo candidatos, convites e calibragem?', resumo: 'Cada candidatura avança uma etapa de cada vez, da avaliação ao resultado.',

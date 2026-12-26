@@ -92,3 +92,7 @@ Aprovado pelo responsável pelo produto, com mockup: Visão geral, Pessoas, Recr
 ## Abertura de vaga em três passos (26/12/2026)
 
 Aprovado pelo responsável pelo produto: o RH abre com os dados, o gestor define competências, notas e formação, o RH publica ou devolve com comentário. Depois de publicada, o RH altera dados, congela, reabre e encerra; área e cargo não mudam. A vaga aberta direto pela liderança continua como antes.
+
+## Vaga do líder também passa pelo RH (26/12/2026)
+
+Decisão do responsável pelo produto, por coerência: a vaga aberta pela liderança segue com os critérios para o RH conferir e só aparece depois de publicada ou volta com comentário.

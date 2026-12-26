@@ -278,7 +278,7 @@
     ltLerForm(); var f = LT.form;
     ltSalvarVaga_base();
     if (janela.querySelector('#lt-resumo')) return;
-    var v = vaga(LT.vaga); v.diasPresenciais = f.modelo === 'Híbrida' ? f.dias : 0; if (E.ltEdit[v.id]) E.ltEdit[v.id].diasPresenciais = v.diasPresenciais; salvar(); desenhar();
+    var v = vaga(LT.vaga); if (!v) return; v.diasPresenciais = f.modelo === 'Híbrida' ? f.dias : 0; if (E.ltEdit[v.id]) E.ltEdit[v.id].diasPresenciais = v.diasPresenciais; salvar(); desenhar();
   }
 
   /* ---------- 15. PDI e metas por etapa ---------- */
@@ -616,7 +616,7 @@
     onde.insertAdjacentHTML('beforeend', '<div class="lt-campo largo"><span>Idiomas (informativo)</span>' + f.idiomas.map(function (i, n) { return '<div class="lt-idi">' + ltSel('lt-id-l' + n, LT_IDIOMAS.map(function (x) { return [x, x]; }), i[0]) + ltSel('lt-id-n' + n, PF_NIVEL_IDIOMA.map(function (x) { return [x, x]; }), i[1]) + ltBotao('tirar-idioma', n, '×', 'sec mini', 'Remover idioma') + '</div>'; }).join('') + '<div>' + ltBotao('mais-idioma', '', '+ Idioma', 'sec mini') + '</div></div>'); }).apply(this, arguments);
   }
   function ltLerForm() { var f = LT.form; if (f.idiomas && janela.querySelector('#lt-id-l0')) f.idiomas = f.idiomas.map(function (i, n) { return [ltVal('lt-id-l' + n), ltVal('lt-id-n' + n)]; }); ltLerForm_aprovacoes(); }
-  function ltSalvarVaga() { ltLerForm(); var idi = LT.form.idiomas || []; ltSalvarVaga_aprovacoes(); if (janela.querySelector('#lt-resumo')) return; var v = vaga(LT.vaga); v.idiomas = idi; E.ltIdi[v.id] = idi; salvar(); desenhar(); }
+  function ltSalvarVaga() { ltLerForm(); var idi = LT.form.idiomas || []; ltSalvarVaga_aprovacoes(); if (janela.querySelector('#lt-resumo')) return; var v = vaga(LT.vaga); if (!v) return; v.idiomas = idi; E.ltIdi[v.id] = idi; salvar(); desenhar(); }
 
   /* ---------- as telas do colaborador, vistas pela liderança ---------- */
   function ltComo(id, fn) { var a = EU, g = modoGestor; EU = id; modoGestor = true; var h = ''; try { h = fn(); } finally { EU = a; modoGestor = g; } return h; }

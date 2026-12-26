@@ -54,15 +54,24 @@
     r.exig = lista; r.formacao = document.getElementById('crit-formacao').value; r.status = 'revisao'; r.comentario = '';
     salvar(); fecharJanela(); desenhar(); avisar('Critérios enviados. O RH confere e publica.');
   }
+  // o líder que abre a vaga já leva os critérios: ela vai direto para a conferência do RH
+  function critNovaDaLideranca(f, m, campos) {
+    var r = { id: 'r' + (Date.now() % 1e7), status: 'revisao', origem: 'lider', area: m.area, cargo: m.titulo.split(' · ')[0], frente: f.frente, lider: EU, resumo: f.resumo, modelo: f.modelo, posicoes: 1, prazo: D.diaMais(D.HOJE, 30),
+      desafios: campos.desafios, idiomas: f.idiomas || [], exig: copiar(f.exig), formacao: f.formacao, comentario: '', criada: D.HOJE };
+    E.rascunhos.push(r); critLog(r.id, 'Vaga aberta pela liderança', 'Enviada ao RH para conferência');
+    LT.vaga = ''; LT.det = null; ltFim('Vaga enviada ao RH. Ela aparece para as pessoas depois de publicada.');
+  }
   // a pendência aparece no alto do Início e do Meu time de quem é o gestor
   function critPainel() {
     var h = location.hash; if (h !== '#c-inicio' && h !== '#c-time') return;
-    var main = app.querySelector('main'), l = critMeus();
-    if (!main || !l.length || main.querySelector('.crit-painel')) return;
+    var main = app.querySelector('main'), l = critMeus(), rh = E.rascunhos.filter(function (r) { return r.lider === EU && r.status === 'revisao'; });
+    if (!main || (!l.length && !rh.length) || main.querySelector('.crit-painel')) return;
     // antes do primeiro bloco da tela, abaixo da saudação ou do título
     var alvo = main.querySelector('.lt-chama, .vv-jornada, .lt-pagina');
-    var html = '<section class="painel crit-painel"><h2>' + ltPl(l.length, 'vaga espera', 'vagas esperam') + ' os seus critérios</h2>' + l.map(function (r) {
+    var html = '<section class="painel crit-painel"><h2>' + (l.length ? ltPl(l.length, 'vaga espera', 'vagas esperam') + ' os seus critérios' : ltPl(rh.length, 'vaga sua aguarda', 'vagas suas aguardam') + ' o RH publicar') + '</h2>' + l.map(function (r) {
       return '<div class="crit-linha"><div><b>' + esc(critTitulo(r)) + '</b><span class="sub">Aberta pelo RH em ' + data(r.criada) + (r.comentario ? ' · devolvida com comentário' : '') + '</span></div><button type="button" class="mini" data-crit-abrir="' + r.id + '">Definir critérios</button></div>';
+    }).join('') + rh.map(function (r) {
+      return '<div class="crit-linha"><div><b>' + esc(critTitulo(r)) + '</b><span class="sub">Aguardando o RH conferir e publicar</span></div>' + critPassos('revisao') + '<button type="button" class="sec mini" data-crit-hist="' + r.id + '">Histórico</button></div>';
     }).join('') + '</section>';
     if (alvo) alvo.insertAdjacentHTML('beforebegin', html); else main.insertAdjacentHTML('beforeend', html);
   }
@@ -76,10 +85,11 @@
   document.addEventListener('click', function (ev) {
     if (!ev.target.closest) return;
     var a = ev.target.closest('[data-crit-abrir]'), e = ev.target.closest('[data-crit-enviar]');
+    var h = ev.target.closest('[data-crit-hist]'); if (h) abrirJanela('Histórico da vaga', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + critHist(h.getAttribute('data-crit-hist')), 'exg-janela');
     if (a) critJanela(a.getAttribute('data-crit-abrir')); else if (e) critEnviar(e.getAttribute('data-crit-enviar'));
   });
   AJUDA.push({ id: 'criterios', m: 'time', t: 'O RH abriu uma vaga para mim. O que faço?', resumo: 'Defina as competências, a nota esperada e a formação, e envie ao RH.',
-    oque: ['Quando o RH abre uma vaga em que você é o gestor, ela aparece no alto do "Início" e do "Meu time".', 'A vaga só fica visível para as pessoas depois que o RH publica.'],
+    oque: ['Quando o RH abre uma vaga em que você é o gestor, ela aparece no alto do "Início" e do "Meu time".', 'Se quem abre é você, em "Meu time", ela já segue com os critérios para o RH conferir.', 'A vaga só fica visível para as pessoas depois que o RH publica.'],
     passos: ['Toque em "Definir critérios".', 'Marque as competências e a nota esperada.', 'Escolha a formação, se a vaga pedir.', 'Toque em "Enviar ao RH".'],
     regras: [['Peso', 'É regra do RH para toda a empresa.'], ['Devolvida', 'Se o RH devolver, o comentário aparece na janela; ajuste e envie de novo.']],
     demo: [['c-inicio', 'main', 'As vagas que esperam os seus critérios aparecem no alto.']] });

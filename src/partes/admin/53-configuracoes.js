@@ -32,6 +32,7 @@
     else if (a === 'reabrir-vaga') cbSituar(id, 'aberta');
     else if (/^lb-/.test(a)) lbAcao(a, id);
     else if (a === 'sucessao') adSucessao();
+    else if (/^p-/.test(a)) rhFiltro(a, id);
   });
   document.addEventListener('change', function (ev) {
     var e = ev.target; if (!e.getAttribute) return;
@@ -42,7 +43,7 @@
       return desenhar();
     }
     var k = e.getAttribute('data-rh-sel'); if (!k) return;
-    if (k === 'area' || k === 'sit') { RH[k] = e.value; desenhar(); }
+    if (k === 'sit') { RH.sit = e.value; rhFiltrar(); }
     else if (k === 'pessoa') { CB.pessoa = e.value; desenhar(); }
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {
@@ -84,7 +85,7 @@
     oque: ['Pessoas é o cadastro da empresa. Alterar o cargo acrescenta a mudança à trajetória da pessoa.'],
     passos: ['Abra "Pessoas".', 'Para incluir, toque em "+ Incluir pessoa".', 'Para alterar ou inativar, toque na pessoa e use os botões da ficha.'],
     regras: [['Inativar', 'Não apaga. Pede motivo e pode ser desfeito em "Situação: Inativas".'], ['Quando não dá', 'Quem tem time, vaga aberta ou está no plano de sucessão precisa ser ajustado antes.'], ['O próprio cadastro', 'Área, cargo e salário são alterados por outra pessoa do RH.']],
-    demo: [['c-rh-pessoas', 'main .rh-filtros', 'Busque e filtre aqui.'], ['c-rh-pessoas', 'main .rh-lista', 'Toque numa pessoa para abrir a ficha.']] });
+    demo: [['c-rh-pessoas', 'main .pg-tres', 'Toque num gráfico para filtrar.'], ['c-rh-pessoas', 'main .pg-cartoes', 'Toque numa pessoa para abrir a ficha.']] });
   AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
@@ -96,7 +97,7 @@
     regras: [['RH altera', 'Time, modalidade, posições, prazo, gestor e descrição; congela, reabre e encerra.'], ['Gestor define', 'Competências, notas e formação.'], ['Área e cargo', 'Depois de publicada, não mudam: encerre e abra outra.']],
     demo: [['c-rh-match', 'main .cb-vagas', 'As vagas publicadas e congeladas.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
-    oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'No topo, "Pessoas elegíveis agora" mostra quantas entram ou saem a cada ajuste.'],
-    passos: ['Abra "Regras".', 'Escolha o assunto à esquerda.', 'Ajuste com os botões e veja o efeito à direita.', 'Toque em "Publicar para a empresa toda".', 'Para desfazer, abra "Publicações" e use "Voltar a esta".'],
+    oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'A faixa do alto mostra o antes e o depois de quatro números a cada ajuste.'],
+    passos: ['Abra "Regras".', 'Ajuste o controle na linha da regra; o efeito abre logo abaixo.', 'Veja o antes e o depois na faixa do alto.', 'Toque em "Publicar para todos".', 'Para voltar atrás, abra "Publicações" e use "Voltar a esta".'],
     regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Pesos por parte', 'Precisam somar 100%.'], ['Antes de publicar', 'Ninguém é afetado.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
-demo: [['c-rh-config', 'main .lb-eleg', 'Quantas pessoas são elegíveis, ao vivo.'], ['c-rh-config', 'main .lb-indice', 'Os assuntos, com o valor atual de cada um.'], ['c-rh-config', 'main .lb-efeito', 'O efeito do ajuste.']] });
+demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.'], ['c-rh-config', 'main .rg-lista', 'Cada regra com o controle na própria linha.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });

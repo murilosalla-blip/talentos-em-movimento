@@ -4375,7 +4375,7 @@
       '<div class="lt-campo largo"><span>Área e senioridade (do cargo)</span><div class="lt-chips">' + ltChip(D.areas[m.area], 'azul') + (D.nivelVisivel(m.senioridade) ? ltChip(D.nivelVisivel(m.senioridade), 'azul') : '') + ltChip('Gestor: ' + esc(eu().nome), 'azul') + '</div></div>' +
       ltCampo('Nome do time ou frente', '<input id="lt-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') + ltCampo('Tipo de vaga', ltSel('lt-tipo', [['Presencial', 'Presencial'], ['Híbrida', 'Híbrida (3 dias)'], ['Remota', 'Remota']], f.modelo)) +
       ltCampo('Sobre a vaga', '<textarea id="lt-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + ltCampo('Desafios (um por linha)', '<textarea id="lt-desafios" rows="3">' + esc(f.desafios) + '</textarea>', true) + ltCampo('Formação pedida' + (f.formacao === '' ? '' : ' · ' + pct(w.formacao) + ' da nota'), ltSel('lt-form', areas, f.formacao), true) +
-      '<div class="lt-campo largo"><span>Competências da vaga</span>' + comps + '<div>' + ltBotao('mais-exig', '', '+ Competência', 'sec mini') + '</div></div>', 'salvar-vaga', f.id ? 'Salvar vaga' : 'Publicar vaga', true);
+      '<div class="lt-campo largo"><span>Competências da vaga</span>' + comps + '<div>' + ltBotao('mais-exig', '', '+ Competência', 'sec mini') + '</div></div>', 'salvar-vaga', f.id ? 'Salvar vaga' : 'Enviar ao RH', true);
   }
   function ltAbrirForm_base(id, modeloId) {
     var ms = ltModelos(), v = id ? vaga(id) : (ms.filter(function (x) { return x.id === modeloId; })[0] || ms[ms.length - 1]);
@@ -4396,7 +4396,7 @@
     var campos = { titulo: m.titulo.split(' · ')[0] + (f.frente ? ' · ' + f.frente : ''), resumo: f.resumo, desafios: f.desafios.split('\n').filter(Boolean), modelo: f.modelo, diasPresenciais: f.modelo === 'Híbrida' ? 3 : 0, formacao: f.formacao === '' ? undefined : f.formacao === '*' ? null : f.formacao, exigencias: f.exig };
     var v;
     if (f.id) { v = vaga(f.id); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; }); if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = campos; }
-    else { v = JSON.parse(JSON.stringify(m)); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; }); var n = E.ltVagas.length + 1; v.id = 'lt' + n; v.codigo = 'LD' + (1000 + n); v.lider = EU; v.situacao = 'aberta'; E.ltVagas.push(v); D.vagas.push(v); }
+    else { critNovaDaLideranca(f, m, campos); return; }
     LT.vaga = v.id; LT.aberta = true; LT.parte = 'vaga'; PF.time = 'vagas'; LT.sub.vagas = 'suas'; LT.det = null;
     ltFim(f.id ? 'Vaga atualizada. O colaborador já vê a nova versão.' : 'Vaga publicada. Ela já aparece para os colaboradores.');
   }
@@ -4608,7 +4608,7 @@
     demo: [['c-time', '.pf-abas', 'As abas do Meu time.', '[data-id="time:resumo"]'], ['c-time', '.lt-coluna', 'O que espera a sua resposta.'], ['c-time', '[data-lt="criar"]', 'Aqui você propõe uma ação, meta, OKR ou vaga.']] });
   AJUDA.push({ id: 'time-vagas', m: 'time', t: 'Como abro e cuido das minhas vagas?', resumo: 'Abrir, editar, congelar, encerrar e copiar as vagas em que você é quem decide.',
     oque: ['Aqui você é o gestor da vaga: a pessoa que abriu a vaga e decide o processo. O que você preenche é o que o colaborador lê.'],
-    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com a nota esperada. O peso é definido pelo RH. Publique.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
+    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com a nota esperada. Envie ao RH, que confere e publica.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
     regras: [['Peso', 'É regra do RH para toda a empresa. A janela mostra a porcentagem de cada item, só para leitura.'], ['Obrigatório', 'Uma descrição curta e ao menos uma competência, sem repetir.'], ['Congelar', 'Pausa o processo. Pede o motivo, que os candidatos veem. Pode ser retomada com o mesmo ID.'], ['Encerrar', 'Tira a vaga do ar e pede o motivo. Sem contratação, ainda pode ser reaberta.'], ['Comparar', 'Mostra, lado a lado, o que cada candidato atende (✓) e o que falta (!).'], ['Idioma', 'É informativo e não entra na nota.']],
     demo: [['c-time', '.v-barra', 'Aqui ficam os filtros e o botão de abrir vaga.', '[data-id="time:vagas"]'], ['c-time', '.lt-detalhe, .v-lista', 'As suas vagas; ao escolher uma, aparecem as ações.']] });
   AJUDA.push({ id: 'time-candidatos', m: 'time', t: 'Como conduzo candidatos, convites e calibragem?', resumo: 'Cada candidatura avança uma etapa de cada vez, da avaliação ao resultado.',
@@ -4955,7 +4955,7 @@
     ltLerForm(); var f = LT.form;
     ltSalvarVaga_base();
     if (janela.querySelector('#lt-resumo')) return;
-    var v = vaga(LT.vaga); v.diasPresenciais = f.modelo === 'Híbrida' ? f.dias : 0; if (E.ltEdit[v.id]) E.ltEdit[v.id].diasPresenciais = v.diasPresenciais; salvar(); desenhar();
+    var v = vaga(LT.vaga); if (!v) return; v.diasPresenciais = f.modelo === 'Híbrida' ? f.dias : 0; if (E.ltEdit[v.id]) E.ltEdit[v.id].diasPresenciais = v.diasPresenciais; salvar(); desenhar();
   }
 
   /* ---------- 15. PDI e metas por etapa ---------- */
@@ -5293,7 +5293,7 @@
     onde.insertAdjacentHTML('beforeend', '<div class="lt-campo largo"><span>Idiomas (informativo)</span>' + f.idiomas.map(function (i, n) { return '<div class="lt-idi">' + ltSel('lt-id-l' + n, LT_IDIOMAS.map(function (x) { return [x, x]; }), i[0]) + ltSel('lt-id-n' + n, PF_NIVEL_IDIOMA.map(function (x) { return [x, x]; }), i[1]) + ltBotao('tirar-idioma', n, '×', 'sec mini', 'Remover idioma') + '</div>'; }).join('') + '<div>' + ltBotao('mais-idioma', '', '+ Idioma', 'sec mini') + '</div></div>'); }).apply(this, arguments);
   }
   function ltLerForm() { var f = LT.form; if (f.idiomas && janela.querySelector('#lt-id-l0')) f.idiomas = f.idiomas.map(function (i, n) { return [ltVal('lt-id-l' + n), ltVal('lt-id-n' + n)]; }); ltLerForm_aprovacoes(); }
-  function ltSalvarVaga() { ltLerForm(); var idi = LT.form.idiomas || []; ltSalvarVaga_aprovacoes(); if (janela.querySelector('#lt-resumo')) return; var v = vaga(LT.vaga); v.idiomas = idi; E.ltIdi[v.id] = idi; salvar(); desenhar(); }
+  function ltSalvarVaga() { ltLerForm(); var idi = LT.form.idiomas || []; ltSalvarVaga_aprovacoes(); if (janela.querySelector('#lt-resumo')) return; var v = vaga(LT.vaga); if (!v) return; v.idiomas = idi; E.ltIdi[v.id] = idi; salvar(); desenhar(); }
 
   /* ---------- as telas do colaborador, vistas pela liderança ---------- */
   function ltComo(id, fn) { var a = EU, g = modoGestor; EU = id; modoGestor = true; var h = ''; try { h = fn(); } finally { EU = a; modoGestor = g; } return h; }
@@ -9273,15 +9273,24 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     r.exig = lista; r.formacao = document.getElementById('crit-formacao').value; r.status = 'revisao'; r.comentario = '';
     salvar(); fecharJanela(); desenhar(); avisar('Critérios enviados. O RH confere e publica.');
   }
+  // o líder que abre a vaga já leva os critérios: ela vai direto para a conferência do RH
+  function critNovaDaLideranca(f, m, campos) {
+    var r = { id: 'r' + (Date.now() % 1e7), status: 'revisao', origem: 'lider', area: m.area, cargo: m.titulo.split(' · ')[0], frente: f.frente, lider: EU, resumo: f.resumo, modelo: f.modelo, posicoes: 1, prazo: D.diaMais(D.HOJE, 30),
+      desafios: campos.desafios, idiomas: f.idiomas || [], exig: copiar(f.exig), formacao: f.formacao, comentario: '', criada: D.HOJE };
+    E.rascunhos.push(r); critLog(r.id, 'Vaga aberta pela liderança', 'Enviada ao RH para conferência');
+    LT.vaga = ''; LT.det = null; ltFim('Vaga enviada ao RH. Ela aparece para as pessoas depois de publicada.');
+  }
   // a pendência aparece no alto do Início e do Meu time de quem é o gestor
   function critPainel() {
     var h = location.hash; if (h !== '#c-inicio' && h !== '#c-time') return;
-    var main = app.querySelector('main'), l = critMeus();
-    if (!main || !l.length || main.querySelector('.crit-painel')) return;
+    var main = app.querySelector('main'), l = critMeus(), rh = E.rascunhos.filter(function (r) { return r.lider === EU && r.status === 'revisao'; });
+    if (!main || (!l.length && !rh.length) || main.querySelector('.crit-painel')) return;
     // antes do primeiro bloco da tela, abaixo da saudação ou do título
     var alvo = main.querySelector('.lt-chama, .vv-jornada, .lt-pagina');
-    var html = '<section class="painel crit-painel"><h2>' + ltPl(l.length, 'vaga espera', 'vagas esperam') + ' os seus critérios</h2>' + l.map(function (r) {
+    var html = '<section class="painel crit-painel"><h2>' + (l.length ? ltPl(l.length, 'vaga espera', 'vagas esperam') + ' os seus critérios' : ltPl(rh.length, 'vaga sua aguarda', 'vagas suas aguardam') + ' o RH publicar') + '</h2>' + l.map(function (r) {
       return '<div class="crit-linha"><div><b>' + esc(critTitulo(r)) + '</b><span class="sub">Aberta pelo RH em ' + data(r.criada) + (r.comentario ? ' · devolvida com comentário' : '') + '</span></div><button type="button" class="mini" data-crit-abrir="' + r.id + '">Definir critérios</button></div>';
+    }).join('') + rh.map(function (r) {
+      return '<div class="crit-linha"><div><b>' + esc(critTitulo(r)) + '</b><span class="sub">Aguardando o RH conferir e publicar</span></div>' + critPassos('revisao') + '<button type="button" class="sec mini" data-crit-hist="' + r.id + '">Histórico</button></div>';
     }).join('') + '</section>';
     if (alvo) alvo.insertAdjacentHTML('beforebegin', html); else main.insertAdjacentHTML('beforeend', html);
   }
@@ -9295,10 +9304,11 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   document.addEventListener('click', function (ev) {
     if (!ev.target.closest) return;
     var a = ev.target.closest('[data-crit-abrir]'), e = ev.target.closest('[data-crit-enviar]');
+    var h = ev.target.closest('[data-crit-hist]'); if (h) abrirJanela('Histórico da vaga', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + critHist(h.getAttribute('data-crit-hist')), 'exg-janela');
     if (a) critJanela(a.getAttribute('data-crit-abrir')); else if (e) critEnviar(e.getAttribute('data-crit-enviar'));
   });
   AJUDA.push({ id: 'criterios', m: 'time', t: 'O RH abriu uma vaga para mim. O que faço?', resumo: 'Defina as competências, a nota esperada e a formação, e envie ao RH.',
-    oque: ['Quando o RH abre uma vaga em que você é o gestor, ela aparece no alto do "Início" e do "Meu time".', 'A vaga só fica visível para as pessoas depois que o RH publica.'],
+    oque: ['Quando o RH abre uma vaga em que você é o gestor, ela aparece no alto do "Início" e do "Meu time".', 'Se quem abre é você, em "Meu time", ela já segue com os critérios para o RH conferir.', 'A vaga só fica visível para as pessoas depois que o RH publica.'],
     passos: ['Toque em "Definir critérios".', 'Marque as competências e a nota esperada.', 'Escolha a formação, se a vaga pedir.', 'Toque em "Enviar ao RH".'],
     regras: [['Peso', 'É regra do RH para toda a empresa.'], ['Devolvida', 'Se o RH devolver, o comentário aparece na janela; ajuste e envie de novo.']],
     demo: [['c-inicio', 'main', 'As vagas que esperam os seus critérios aparecem no alto.']] });

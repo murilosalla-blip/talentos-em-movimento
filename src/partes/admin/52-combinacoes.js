@@ -211,6 +211,8 @@
     Object.assign(v, { id: 'lt' + n, codigo: 'RH' + (1000 + n), titulo: critTitulo(r), resumo: r.resumo, lider: r.lider, exigencias: copiar(r.exig), modelo: r.modelo, diasPresenciais: r.modelo === 'Híbrida' ? 3 : 0, posicoes: r.posicoes, prazo: r.prazo,
       area: r.area, degrau: degrau, nivel: degrau, funcao: M.funcao(r.cargo), familia: D.familiaDe(r.cargo), situacao: 'aberta', aberta: D.HOJE });
     if (r.formacao === '') delete v.formacao; else v.formacao = r.formacao === '*' ? null : r.formacao;
+    if (r.desafios) v.desafios = r.desafios;
+    if (r.idiomas) { v.idiomas = r.idiomas; E.ltIdi[v.id] = r.idiomas; }
     delete v.abertaEm;
     E.ltVagas.push(v); D.vagas.push(v);
     E.vagaHist[v.id] = E.vagaHist[id] || []; delete E.vagaHist[id]; critLog(v.id, 'Vaga publicada', 'Publicada pelo RH');

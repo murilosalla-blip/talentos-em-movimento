@@ -1,6 +1,6 @@
   /* ================= administrador (RH): base comum e cadastro de pessoas ================= */
   E.rh = E.rh || { log: [], inativos: [] };
-  var RH = { q: '', area: '', sit: '' };
+  var RH = { q: '', area: '', sit: '', tempo: null, nivel: null, cel: null, atalho: '' };
 
   function rhEhRH() { return EU === D.base.personaRH; }
   // toda mudança do RH fica registrada: quem, quando e o quê
@@ -26,34 +26,80 @@
     return f;
   }
 
-  /* ---------- tela ---------- */
-  function rhLinhas() {
-    var inativos = RH.sit === 'inativos';
-    var l = (inativos ? E.rh.inativos.map(function (x) { return x.pessoa; }) : E.pessoas).slice().sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
-    return l.filter(function (p) { return (!RH.area || p.area === RH.area) && (RH.sit !== 'incompletos' || rhFaltas(p).length); }).map(function (p) {
-      var f = rhFaltas(p);
-      return '<button type="button" class="rh-linha" data-rh="ficha" data-id="' + p.id + '" data-busca="' + esc((p.nome + ' ' + pfCargo(p) + ' ' + D.areas[p.area]).toLowerCase()) + '">' + avatar(p) +
-        '<span class="rh-quem"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + '</small></span><span class="rh-col">' + D.areas[p.area] + '</span><span class="rh-col">' + (p.lider ? esc(nomeDe(p.lider)) : '—') + '</span>' +
-        '<span class="rh-etq ' + (inativos ? 'cinza' : f.length ? 'ambar' : 'verde') + '">' + (inativos ? 'Inativa' : f.length ? 'Falta ' + f.join(', ') : 'Completo') + '</span></button>';
-    }).join('');
+  /* ---------- tela: os gráficos são os filtros ---------- */
+  var RH_TEMPOS = ['< 6 m', '6–12 m', '1–2 anos', '2–4 anos', '4+ anos'], RH_NIVEIS = ['Entrada', 'Júnior e pleno', 'Sênior', 'Coordenação', 'Gerência +'];
+  function rhFaixaTempo(p) { var m = lbMeses(p); return m < 6 ? 0 : m < 12 ? 1 : m < 24 ? 2 : m < 48 ? 3 : 4; }
+  function rhFaixaNivel(p) { var g = M.degrau(p.cargo); return g <= 2 ? 0 : g <= 4 ? 1 : g === 5 ? 2 : g === 6 ? 3 : 4; }
+  function rhNotas(p) { var n = Object.keys(p.competencias).map(function (k) { return p.competencias[k].nota; }); return { comp: n.length ? n.reduce(function (s, x) { return s + x; }, 0) / n.length : null, metas: D.mediaMetas(p.metas || []) }; }
+  function rhQuadro(p) { var x = rhNotas(p); return x.comp === null || x.metas === null ? null : (x.metas < 95 ? 0 : x.metas < 100 ? 1 : 2) * 3 + (x.comp < 2.8 ? 0 : x.comp < 3.2 ? 1 : 2); }
+  function rhBase() { return RH.sit === 'inativos' ? E.rh.inativos.map(function (x) { return x.pessoa; }) : E.pessoas; }
+  function rhFiltradas(el, semQuadro) {
+    var q = RH.q.toLowerCase();
+    return rhBase().filter(function (p) {
+      return (!RH.area || p.area === RH.area) && (RH.sit !== 'incompletos' || rhFaltas(p).length) && (RH.tempo === null || rhFaixaTempo(p) === RH.tempo) && (RH.nivel === null || rhFaixaNivel(p) === RH.nivel) &&
+        (semQuadro || RH.cel === null || rhQuadro(p) === RH.cel) && (RH.atalho !== 'querem' || p.interesseMudar) && (RH.atalho !== 'prontas' || (el.ids.indexOf(p.id) > -1 && !el.falta[p.id])) &&
+        (!q || (p.nome + ' ' + p.cargo + ' ' + D.areas[p.area]).toLowerCase().indexOf(q) > -1);
+    }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
   }
-  function rhFiltrar() {
-    var q = RH.q.toLowerCase(), n = 0;
-    [].forEach.call(app.querySelectorAll('.rh-linha[data-busca]'), function (e) { var ok = !q || e.getAttribute('data-busca').indexOf(q) > -1; e.hidden = !ok; if (ok) n++; });
-    var c = app.querySelector('.rh-conta'); if (c) c.textContent = adPl(n, 'pessoa na lista', 'pessoas na lista');
+  function rhF(acao, id, corpo, classe, apertado) { return '<button type="button" class="' + (classe || '') + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + !!apertado + '">' + corpo + '</button>'; }
+  function rhRosca(total) {
+    var tot = rhBase().length || 1, soma = 0, areas = adAreas().concat('dir');
+    var aros = areas.map(function (a) {
+      var n = rhBase().filter(function (p) { return p.area === a; }).length, f = n / tot * 100, s = '<circle cx="75" cy="75" r="56" pathLength="100" stroke="' + VG_COR[a] + '" stroke-dasharray="' + f + ' ' + (100 - f) + '" stroke-dashoffset="' + (-soma) + '" transform="rotate(-90 75 75)" data-rh="p-area" data-id="' + a + '" opacity="' + (!RH.area || RH.area === a ? 1 : 0.25) + '" data-dica="' + D.areas[a] + ': ' + n + '"/>';
+      soma += f; return s;
+    }).join('');
+    return '<div class="pg-rosca"><svg viewBox="0 0 150 150">' + aros + '<text x="75" y="78" text-anchor="middle" class="n">' + total + '</text><text x="75" y="95" text-anchor="middle" font-size="10">' + (total === 1 ? 'pessoa' : 'pessoas') + '</text></svg><div class="pg-leg">' + adAreas().map(function (a) { return rhF('area', a, '<i style="background:' + VG_COR[a] + '"></i>' + D.areas[a] + ' <b>' + rhBase().filter(function (p) { return p.area === a; }).length + '</b>', '', RH.area === a); }).join('') + '</div></div>';
+  }
+  function rhColunas(rotulos, faixa, chave, lista) {
+    var n = rotulos.map(function (_, i) { return lista.filter(function (p) { return faixa(p) === i; }).length; });
+    var max = Math.max.apply(null, rotulos.map(function (_, i) { return rhBase().filter(function (p) { return faixa(p) === i && (!RH.area || p.area === RH.area); }).length; }).concat(1));
+    return '<div class="pg-colunas">' + rotulos.map(function (r, i) { return rhF(chave, i, '<b>' + n[i] + '</b><i style="height:' + (n[i] / max * 70) + '%"></i><span>' + r + '</span>', '', RH[chave] === i); }).join('') + '</div>';
+  }
+  function rhMatriz(el) {
+    var base = rhFiltradas(el, true);
+    return '<div class="pg-matriz">' + [6, 7, 8, 3, 4, 5, 0, 1, 2].map(function (c) {
+      var bom = Math.floor(c / 3) + c % 3;
+      return rhF('cel', c, '<b>' + base.filter(function (p) { return rhQuadro(p) === c; }).length + '</b>' + ['Metas abaixo', 'Metas perto', 'Metas batidas'][Math.floor(c / 3)] + '<br>competências ' + ['em formação', 'no esperado', 'acima'][c % 3], 'q' + bom, RH.cel === c);
+    }).join('') + '</div>';
+  }
+  function rhCartao(p, el) {
+    var x = rhNotas(p), faltas = rhFaltas(p), pronto = el.ids.indexOf(p.id) > -1, ina = RH.sit === 'inativos';
+    var barra = function (rot, v, texto, cor) { return '<span class="pg-mini"><span>' + rot + '</span><i class="vg-barra"><i style="width:' + Math.min(v, 100) + '%;background:' + cor + '"></i></i><span>' + texto + '</span></span>'; };
+    return '<button type="button" class="pg-cartao" data-rh="ficha" data-id="' + p.id + '"><span class="pg-topo">' + vgAvatar(p) + '<span class="vg-t"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + '</small></span></span>' +
+      barra('Competências', (x.comp || 0) * 25, x.comp === null ? '—' : x.comp.toFixed(1).replace('.', ','), '#2C7FD1') + barra('Metas', x.metas || 0, x.metas === null ? '—' : x.metas + '%', '#1B8F4E') +
+      '<span class="pg-etqs">' + (ina ? vgEtq('cinza', 'Inativa') : (pronto ? vgEtq(el.falta[p.id] ? 'ambar' : 'verde', el.falta[p.id] ? 'Quase pronta' : 'Pronta para vaga') : '') + (p.interesseMudar ? vgEtq('azul', 'Quer mudar') : '') + (faltas.length ? vgEtq('ambar', 'Falta ' + faltas.join(', ')) : '')) + '</span></button>';
+  }
+  function rhCorpo() {
+    var el = lbElegiveis(window.Regras), l = rhFiltradas(el), prontas = el.ids.filter(function (i) { return !el.falta[i]; }).length;
+    var querem = E.pessoas.filter(function (p) { return p.interesseMudar; }), qp = querem.filter(function (p) { return el.ids.indexOf(p.id) > -1 && !el.falta[p.id]; }).length;
+    var parados = E.pessoas.filter(function (p) { return lbMeses(p) >= 48; }).length;
+    var filtrado = RH.area || RH.tempo !== null || RH.nivel !== null || RH.cel !== null || RH.atalho || RH.q;
+    var aviso = function (cor, acao, id, t, s, apertado) { return '<button type="button" class="vg-aviso" style="--c:' + cor + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + apertado + '"><b>' + t + '</b><span class="sub">' + s + '</span><em>Filtrar ›</em></button>'; };
+    return '<div class="vg-avisos">' + aviso('#1B8F4E', 'atalho', 'querem', adPl(querem.length, 'pessoa quer mudar', 'pessoas querem mudar'), qp + (qp === 1 ? ' já está pronta' : ' já estão prontas') + ' para uma vaga.', RH.atalho === 'querem') +
+      aviso('#2C7FD1', 'atalho', 'prontas', adPl(prontas, 'pessoa pronta para se mover', 'pessoas prontas para se mover'), 'Atendem tudo o que alguma vaga aberta pede.', RH.atalho === 'prontas') +
+      aviso('#E0A100', 'tempo', 4, parados + ' há 4 anos ou mais no cargo', 'Risco de estagnação: vale uma conversa de carreira.', RH.tempo === 4) + '</div>' +
+      '<div class="pg-tres"><section class="painel vg-p"><h2>Por área</h2>' + rhRosca(l.length) + '</section><section class="painel vg-p"><h2>Tempo no cargo</h2>' + rhColunas(RH_TEMPOS, rhFaixaTempo, 'tempo', l) + '<h2>Nível</h2>' + rhColunas(RH_NIVEIS, rhFaixaNivel, 'nivel', l) + '</section><section class="painel vg-p"><h2>Competências x metas</h2>' + rhMatriz(el) + '</section></div>' +
+      '<div class="vg-cab"><h2 class="rh-conta">' + adPl(l.length, 'pessoa', 'pessoas') + '</h2>' + (filtrado ? rhF('zera', '', 'Limpar filtros', 'vg-limpar') : '') + '</div>' +
+      '<div class="pg-cartoes">' + (l.map(function (p) { return rhCartao(p, el); }).join('') || '<p class="sub">Ninguém com esses filtros.</p>') + '</div>';
   }
   function telaRhPessoas() {
     if (!rhEhRH()) return false;
     var incompletos = E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length;
-    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo da empresa. Toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos'), rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
-      '<section class="painel rh-painel"><div class="rh-filtros">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome, cargo ou área" value="' + esc(RH.q) + '">') +
-      rhCampo('Área', '<select data-rh-sel="area">' + rhOpcoes([['', 'Todas']].concat(rhAreas()), RH.area) + '</select>') +
-      rhCampo('Situação', '<select data-rh-sel="sit">' + rhOpcoes([['', 'Ativas'], ['incompletos', 'Com cadastro incompleto'], ['inativos', 'Inativas']], RH.sit) + '</select>') + '</div>' +
-      '<p class="sub rh-conta"></p><div class="rh-lista">' + (rhLinhas() || '<p class="sub">Ninguém com esses filtros.</p>') + '</div></section>');
-    rhFiltrar();
+    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os gráficos filtram a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos'), rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
+      '<div class="rh-filtros pg-filtros">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome, cargo ou área" value="' + esc(RH.q) + '">') +
+      rhCampo('Situação', '<select data-rh-sel="sit">' + rhOpcoes([['', 'Ativas'], ['incompletos', 'Com cadastro incompleto'], ['inativos', 'Inativas']], RH.sit) + '</select>') + '</div><div class="pg anima">' + rhCorpo() + '</div>');
     return true;
   }
-
+  // a busca e os gráficos refazem só o miolo, sem perder o cursor nem a posição
+  function rhFiltrar() { var c = app.querySelector('.pg'); if (c) { c.classList.remove('anima'); c.innerHTML = rhCorpo(); } }
+  function rhFiltro(a, id) {
+    var chave = a.slice(2);
+    if (chave === 'zera') { RH.area = ''; RH.tempo = RH.nivel = RH.cel = null; RH.atalho = ''; RH.q = ''; var b = app.querySelector('[data-rh-busca]'); if (b) b.value = ''; }
+    else if (chave === 'area') RH.area = RH.area === id ? '' : id;
+    else if (chave === 'atalho') RH.atalho = RH.atalho === id ? '' : id;
+    else RH[chave] = RH[chave] === Number(id) ? null : Number(id);
+    rhFiltrar();
+  }
   /* ---------- ficha ---------- */
   function rhDl(pares) { return '<dl class="rh-dl">' + pares.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
   function rhReais(n) { return n ? 'R$ ' + Number(n).toLocaleString('pt-BR') : '—'; }
@@ -66,8 +112,13 @@
       '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || '—')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
       '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
       '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Ainda sem avaliação.</p>') +
-      '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
+      rhCombina(p, ina) + '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
       '<div class="dlg-botoes">' + (ina ? rhBotao('reativar', id, 'Reativar', '') : rhBotao('editar', id, 'Alterar cadastro', '') + rhBotao('simular-pessoa', id, 'Ver vagas que combinam', 'sec') + rhBotao('inativar', id, 'Inativar', 'sec')) + '</div>');
+  }
+  function rhCombina(p, ina) {
+    if (ina) return '';
+    var l = cbAbertas().map(function (v) { var x = cbAoAlcance(v).filter(function (y) { return y.p.id === p.id; })[0]; return x && cbFalta(x.r) <= window.Regras.faltaQuase ? { v: v, f: cbFalta(x.r) } : null; }).filter(Boolean).sort(function (a, b) { return a.f - b.f; }).slice(0, 4);
+    return '<h3>Vagas que combinam</h3>' + (l.length ? '<ul class="rh-log">' + l.map(function (x) { return '<li><b>' + esc(x.v.titulo) + '</b><span>' + vgEtq(x.f ? 'ambar' : 'verde', x.f ? 'quase pronta' : 'pronta') + '</span></li>'; }).join('') + '</ul>' : '<p class="sub">Nenhuma vaga aberta ao alcance agora.</p>');
   }
   function rhItemLog(x) { return '<li><b>' + esc(x.oque) + '</b><span class="sub">' + data(x.data) + ' · ' + esc(nomeDe(x.por)) + '</span></li>'; }
 
