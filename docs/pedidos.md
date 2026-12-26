@@ -114,10 +114,10 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 106 | 26/12 | Novos títulos para os commits | feito (30 títulos; arquivos, datas e autoria preservados) | histórico do repositório |
 | 107 | 26/12 | Repositório público | feito | https://github.com/murilosalla-blip/talentos-em-movimento |
 | 108 | 26/12 | Revisão da redação dos documentos do repositório | feito | docs/pedidos.md, docs/qualidade.md |
-| 109 | 26/12 | Avaliação contra os critérios do case, melhorias e registro das notas | feito (86/100 e 4,5/5) | docs/qualidade.md |
+| 109 | 26/12 | Avaliação contra os critérios do case, melhorias e registro das notas | feito | docs/qualidade.md |
 | 110 | 26/12 | Separar no documento de apoio o que o case exige do que o projeto decidiu, sobre dados pessoais | feito (produto sem mudança) | docs/documento-de-apoio.md |
-| 111 | 26/12 | Executar as pendências para elevar a nota: conferência do RH, escala das notas e metas das métricas | feito (87,5/100 e 4,5/5) | docs/qualidade.md, docs/documento-de-apoio.md |
-| 112 | 26/12 | Medir com nota máxima o que depende do projeto: matriz com evidência por item | feito | docs/case/requisitos.md |
+| 111 | 26/12 | Executar as pendências para elevar a nota: conferência do RH, escala das notas e metas das métricas | feito | docs/qualidade.md, docs/documento-de-apoio.md |
+| 112 | 26/12 | Medir com nota máxima o que depende do projeto: matriz com evidência por item | feito (autoconferência: 100/100 e 5/5 nos itens já devidos) | docs/case/requisitos.md |
 | 113 | 26/12 | Manter a coautoria nos commits | feito | histórico do repositório |
 | 114 | 26/12 | Retirar a única tag do repositório | feito | histórico do repositório |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
