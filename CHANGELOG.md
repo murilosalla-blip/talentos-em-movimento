@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Central de Ajuda detalhada
+
+- Os 50 artigos explicam para que servem e de onde vem a informação; os de tela descrevem cada parte dela.
+- "Mostrar na tela" percorre a tela inteira.
+- "?" em Gestão do tempo, Desempenho, abas do Meu time e telas do RH, cada um abrindo o seu artigo.
+
 ## 26/12/2026 - Busca da Ajuda e formatos de tela
 
 - A busca da Central de Ajuda entende frases: ignora palavras de ligação e ordena pelo que mais combina.

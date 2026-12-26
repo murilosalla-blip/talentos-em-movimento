@@ -2077,10 +2077,11 @@
     var d = AJ_IR[k]; location.hash = d[0];
     setTimeout(function () { var b = d[1] && app.querySelector(d[1]); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); window.scrollTo(0, 0); }, 120);
   }
-  function ajArtigo(id) { return AJUDA.filter(function (a) { return a.id === id; })[0]; }
+  function ajDetalhar(a) { return a && Object.assign(a, (window.AJUDA_DETALHE || {})[a.id]); }
+  function ajArtigo(id) { return ajDetalhar(AJUDA.filter(function (a) { return a.id === id; })[0]); }
   function ajModulo(id) { return AJUDA_MODULOS.filter(function (m) { return m.id === id; })[0]; }
   function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
+  function ajTexto(a) { ajDetalhar(a); return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, [a.serve, a.depois, a.origem], a.responde || [], (a.blocos || []).map(function (r) { return r.join(' '); }), (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
   function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
   // busca por frase: ignora palavras de ligação, aceita variações e ordena pelo que mais combina
   var AJ_VAZIAS = ' a o as os um uma de da do das dos em no na nos nas para pra por com sem que se e ou como onde quando qual quais quem porque eu meu minha meus minhas seu sua me faco fazer faz posso consigo quero queria preciso gostaria saber ver sobre tem ter ser esta estou isso esse essa ao aos la aqui ja nao sim mais tela sistema plataforma pode podem esqueci esquecer ';
@@ -2126,10 +2127,15 @@
       var m = ajModulo(a.m), irmaos = AJUDA.filter(function (x) { return x.m === a.m && x.id !== a.id; });
       corpo = '<p class="aj-voltar"><a class="botao sec mini" href="#c-ajuda">← Voltar à Central de Ajuda</a></p><div class="aj-duas"><article class="painel aj-artigo"><h1 tabindex="-1">' + a.t + '</h1><p class="aj-resumo">' + a.resumo + '</p>' +
         (a.demo ? '<div class="aj-demo"><button type="button" data-acao="aj-tour" data-id="' + a.id + '">▶ Mostrar na tela</button></div>' : '') +
-        (a.oque ? '<h2>O que é</h2>' + a.oque.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '') +
+        (a.serve ? '<h2>Para que serve</h2><p>' + a.serve + '</p>' : '') +
+        (a.origem ? '<h2>De onde vem a informação</h2><p>' + a.origem + '</p>' : '') +
+        (a.oque ? '<h2>' + (a.blocos && !a.serve ? 'Para que serve' : 'O que é') + '</h2>' + a.oque.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '') +
         ajPainel(a) +
+        (a.responde ? '<h2>Perguntas que a tela responde</h2><ul class="aj-responde">' + a.responde.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        (a.blocos ? '<h2>Cada parte da tela</h2>' + a.blocos.map(function (b) { return '<section class="aj-parte"><h3>' + b[0] + '</h3><dl><dt>Mostra</dt><dd>' + b[1] + '</dd><dt>De onde vem</dt><dd>' + b[2] + '</dd><dt>Como usar</dt><dd>' + b[3] + '</dd></dl></section>'; }).join('') : '') +
         (a.antes ? '<h2>Antes de começar</h2><ul>' + a.antes.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ul>' : '') +
         '<h2>Passo a passo</h2><ol class="aj-passos">' + a.passos.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ol>' +
+        (a.depois ? '<h2>O que acontece depois</h2><p>' + a.depois + '</p>' : '') +
         (a.palavras ? '<h2>Palavras que você vai ver</h2><table class="aj-tabela"><tbody>' + a.palavras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
         (a.regras ? '<h2>Regras e critérios</h2><table class="aj-tabela"><tbody>' + a.regras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + ajLink(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
         (a.exemplo && a.id !== 'metas' ? '<h2>Exemplo com os seus dados</h2><div class="aj-exemplo">' + ajExemplo(a.exemplo) + '</div>' : '') +
@@ -2244,10 +2250,10 @@
     ['#pf-sobre h2, #pf-experiencia h2, #pf-formacao h2, #pf-certificacao h2, #pf-idioma h2, #pf-contato h2, #pf-competencias h2', 'partes-perfil'],
     ['.pf-forca h2', 'completar'], ['#pf-pessoais h2, #pf-pessoais h3.pf-sub, #pf-profissionais h2', 'meus-dados'], ['#pf-privacidade h2', 'quem-ve'],
     ['#pf-dv-comportamental h2, #pf-dv-tecnica h2', 'avaliacao'], ['.dv-topo .pf-filtros, #pf-sugestoes h2', 'pdi'], ['.dv-placar-num > small', 'metas'],
-    ['.dv-kpis .dv-kpi:first-child > small, #pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
-    ['.tp-kpis .tp-kpi:nth-child(3) > small, #pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['.tp-kpis .tp-kpi:nth-child(4) > small, #pf-tp-pedidos h2', 'ferias'],
+    ['#pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
+    ['#pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['#pf-tp-pedidos h2', 'ferias'],
     ['.o-barra', 'organograma'],
-    ['.vp-plano .vp-titulo h3, .vp-apoio h3', 'proximos-passos'], ['.vv-frase h2', 'jornada']
+    ['.vp-quero > span, .vp-plano .vp-titulo h3, .vp-apoio h3', 'proximos-passos'], ['.vv-frase h2', 'jornada']
   ];
   function ajSecoes() {
     if (location.hash.indexOf('#c-ajuda') === 0) return;
@@ -2260,6 +2266,18 @@
       l.innerHTML = icone('ajuda');
       el.appendChild(l);
     };
+    // no "Meu time", cada aba tem o seu "?" no primeiro título, apontando para o artigo da liderança
+    if (location.hash === '#c-time') {
+      var ativa = function (s) { var b = app.querySelector('main ' + s + '[aria-pressed="true"]'); return b ? b.getAttribute('data-id') : ''; };
+      var aba = ativa('[data-id^="time:"]'), sub = ativa('[data-lt="sub"]');
+      var art = aba === 'time:pessoas' ? 'time-pessoas' : aba === 'time:fin' ? 'time-remuneracao' : aba === 'time:vagas' && sub === 'suas' ? 'time-vagas' :
+        aba === 'time:dev' ? { comp: 'time-competencias', pdi: 'time-propor', metas: 'time-propor', desempenho: 'time-desempenho' }[sub] : '';
+      if (art && !app.querySelector('main a.aj-q[href="#c-ajuda-' + art + '"]')) {
+        var titulo = [].filter.call(app.querySelectorAll('main .lt-pagina .lt-tit, main .lt-pagina h2, main .lt-pagina .pf-topo, main .lt-pagina .tp-kpis'), function (e) { return e.getClientRects().length && !e.querySelector(':scope > .aj-q'); })[0];
+        if (titulo) por(titulo.querySelector('h2, h3') || titulo, art);
+      }
+      app.querySelectorAll('main .v-barra a.aj-q[href="#c-ajuda-quais-vagas"]').forEach(function (e) { e.hidden = true; });
+    }
     AJ_SECOES.forEach(function (r) { if (r[2] && location.hash !== '#' + r[2]) return; app.querySelectorAll(r[0]).forEach(function (el) { por(el, r[1]); }); });
     // seções do detalhe da vaga
     app.querySelectorAll('main h3.titulo-grupo').forEach(function (el) {

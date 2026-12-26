@@ -2077,10 +2077,11 @@
     var d = AJ_IR[k]; location.hash = d[0];
     setTimeout(function () { var b = d[1] && app.querySelector(d[1]); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); window.scrollTo(0, 0); }, 120);
   }
-  function ajArtigo(id) { return AJUDA.filter(function (a) { return a.id === id; })[0]; }
+  function ajDetalhar(a) { return a && Object.assign(a, (window.AJUDA_DETALHE || {})[a.id]); }
+  function ajArtigo(id) { return ajDetalhar(AJUDA.filter(function (a) { return a.id === id; })[0]); }
   function ajModulo(id) { return AJUDA_MODULOS.filter(function (m) { return m.id === id; })[0]; }
   function ajSem(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function ajTexto(a) { return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
+  function ajTexto(a) { ajDetalhar(a); return ajSem([a.t, a.resumo].concat(a.oque || [], (a.palavras || []).map(function (r) { return r.join(' '); }), a.passos, [a.serve, a.depois, a.origem], a.responde || [], (a.blocos || []).map(function (r) { return r.join(' '); }), (a.regras || []).map(function (r) { return r.join(' '); }), a.chaves || []).join(' ')); }
   function ajLista(l) { return '<ul class="aj-lista">' + l.map(function (a) { return '<li><a href="#c-ajuda-' + a.id + '"><b>' + a.t + '</b><span>' + a.resumo + '</span></a></li>'; }).join('') + '</ul>'; }
   // busca por frase: ignora palavras de ligação, aceita variações e ordena pelo que mais combina
   var AJ_VAZIAS = ' a o as os um uma de da do das dos em no na nos nas para pra por com sem que se e ou como onde quando qual quais quem porque eu meu minha meus minhas seu sua me faco fazer faz posso consigo quero queria preciso gostaria saber ver sobre tem ter ser esta estou isso esse essa ao aos la aqui ja nao sim mais tela sistema plataforma pode podem esqueci esquecer ';
@@ -2126,10 +2127,15 @@
       var m = ajModulo(a.m), irmaos = AJUDA.filter(function (x) { return x.m === a.m && x.id !== a.id; });
       corpo = '<p class="aj-voltar"><a class="botao sec mini" href="#c-ajuda">← Voltar à Central de Ajuda</a></p><div class="aj-duas"><article class="painel aj-artigo"><h1 tabindex="-1">' + a.t + '</h1><p class="aj-resumo">' + a.resumo + '</p>' +
         (a.demo ? '<div class="aj-demo"><button type="button" data-acao="aj-tour" data-id="' + a.id + '">▶ Mostrar na tela</button></div>' : '') +
-        (a.oque ? '<h2>O que é</h2>' + a.oque.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '') +
+        (a.serve ? '<h2>Para que serve</h2><p>' + a.serve + '</p>' : '') +
+        (a.origem ? '<h2>De onde vem a informação</h2><p>' + a.origem + '</p>' : '') +
+        (a.oque ? '<h2>' + (a.blocos && !a.serve ? 'Para que serve' : 'O que é') + '</h2>' + a.oque.map(function (x) { return '<p>' + x + '</p>'; }).join('') : '') +
         ajPainel(a) +
+        (a.responde ? '<h2>Perguntas que a tela responde</h2><ul class="aj-responde">' + a.responde.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+        (a.blocos ? '<h2>Cada parte da tela</h2>' + a.blocos.map(function (b) { return '<section class="aj-parte"><h3>' + b[0] + '</h3><dl><dt>Mostra</dt><dd>' + b[1] + '</dd><dt>De onde vem</dt><dd>' + b[2] + '</dd><dt>Como usar</dt><dd>' + b[3] + '</dd></dl></section>'; }).join('') : '') +
         (a.antes ? '<h2>Antes de começar</h2><ul>' + a.antes.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ul>' : '') +
         '<h2>Passo a passo</h2><ol class="aj-passos">' + a.passos.map(function (x) { return '<li>' + ajLink(x) + '</li>'; }).join('') + '</ol>' +
+        (a.depois ? '<h2>O que acontece depois</h2><p>' + a.depois + '</p>' : '') +
         (a.palavras ? '<h2>Palavras que você vai ver</h2><table class="aj-tabela"><tbody>' + a.palavras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
         (a.regras ? '<h2>Regras e critérios</h2><table class="aj-tabela"><tbody>' + a.regras.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + ajLink(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
         (a.exemplo && a.id !== 'metas' ? '<h2>Exemplo com os seus dados</h2><div class="aj-exemplo">' + ajExemplo(a.exemplo) + '</div>' : '') +
@@ -2244,10 +2250,10 @@
     ['#pf-sobre h2, #pf-experiencia h2, #pf-formacao h2, #pf-certificacao h2, #pf-idioma h2, #pf-contato h2, #pf-competencias h2', 'partes-perfil'],
     ['.pf-forca h2', 'completar'], ['#pf-pessoais h2, #pf-pessoais h3.pf-sub, #pf-profissionais h2', 'meus-dados'], ['#pf-privacidade h2', 'quem-ve'],
     ['#pf-dv-comportamental h2, #pf-dv-tecnica h2', 'avaliacao'], ['.dv-topo .pf-filtros, #pf-sugestoes h2', 'pdi'], ['.dv-placar-num > small', 'metas'],
-    ['.dv-kpis .dv-kpi:first-child > small, #pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
-    ['.tp-kpis .tp-kpi:nth-child(3) > small, #pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['.tp-kpis .tp-kpi:nth-child(4) > small, #pf-tp-pedidos h2', 'ferias'],
+    ['#pf-evolucao h2, #pf-comps h2, #pf-metasc h2, #pf-pdic h2', 'desempenho'],
+    ['#pf-tp-semana h2, #pf-tp-mes h2', 'horas'], ['#pf-tp-pedidos h2', 'ferias'],
     ['.o-barra', 'organograma'],
-    ['.vp-plano .vp-titulo h3, .vp-apoio h3', 'proximos-passos'], ['.vv-frase h2', 'jornada']
+    ['.vp-quero > span, .vp-plano .vp-titulo h3, .vp-apoio h3', 'proximos-passos'], ['.vv-frase h2', 'jornada']
   ];
   function ajSecoes() {
     if (location.hash.indexOf('#c-ajuda') === 0) return;
@@ -2260,6 +2266,18 @@
       l.innerHTML = icone('ajuda');
       el.appendChild(l);
     };
+    // no "Meu time", cada aba tem o seu "?" no primeiro título, apontando para o artigo da liderança
+    if (location.hash === '#c-time') {
+      var ativa = function (s) { var b = app.querySelector('main ' + s + '[aria-pressed="true"]'); return b ? b.getAttribute('data-id') : ''; };
+      var aba = ativa('[data-id^="time:"]'), sub = ativa('[data-lt="sub"]');
+      var art = aba === 'time:pessoas' ? 'time-pessoas' : aba === 'time:fin' ? 'time-remuneracao' : aba === 'time:vagas' && sub === 'suas' ? 'time-vagas' :
+        aba === 'time:dev' ? { comp: 'time-competencias', pdi: 'time-propor', metas: 'time-propor', desempenho: 'time-desempenho' }[sub] : '';
+      if (art && !app.querySelector('main a.aj-q[href="#c-ajuda-' + art + '"]')) {
+        var titulo = [].filter.call(app.querySelectorAll('main .lt-pagina .lt-tit, main .lt-pagina h2, main .lt-pagina .pf-topo, main .lt-pagina .tp-kpis'), function (e) { return e.getClientRects().length && !e.querySelector(':scope > .aj-q'); })[0];
+        if (titulo) por(titulo.querySelector('h2, h3') || titulo, art);
+      }
+      app.querySelectorAll('main .v-barra a.aj-q[href="#c-ajuda-quais-vagas"]').forEach(function (e) { e.hidden = true; });
+    }
     AJ_SECOES.forEach(function (r) { if (r[2] && location.hash !== '#' + r[2]) return; app.querySelectorAll(r[0]).forEach(function (el) { por(el, r[1]); }); });
     // seções do detalhe da vaga
     app.querySelectorAll('main h3.titulo-grupo').forEach(function (el) {
@@ -9390,7 +9408,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   function adDias(d) { return Math.round((new Date(D.HOJE) - new Date(d)) / 864e5); }
   function adNota(p, k) { return (p.competencias[k] || {}).nota || 0; }
   function adPl(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
-  function adAjuda(texto) { return '<span class="adm-q" tabindex="0" data-dica="' + texto + '" aria-label="' + texto + '">?</span>'; }
+  function adAjuda(texto, art) { if (art) return '<a class="adm-q" href="#c-ajuda-' + art + '" data-dica="' + texto + ' Toque para abrir a ajuda." aria-label="Ajuda desta tela">?</a>'; return '<span class="adm-q" tabindex="0" data-dica="' + texto + '" aria-label="' + texto + '">?</span>'; }
   // o mesmo diálogo do produto: ícone, título, quadro da vaga, conteúdo e botões
   function adJanela(titulo, corpo, icone, intro, vid) {
     dialogo({ titulo: titulo, icone: icone || 'olho', vaga: vid, intro: intro, tom: 'adm-janela', corpo: '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo });
@@ -9531,7 +9549,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   function telaEmpresa() {
     if (EU !== D.base.personaRH) return false;
-    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
+    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.', 'empresa') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
     return true;
   }
   // só o miolo é refeito: a animação de entrada acontece uma vez e a página não pula
@@ -9585,11 +9603,33 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   /* ---------- ajuda ---------- */
   AJUDA_MODULOS.unshift({ id: 'gente', nome: 'Gente e Gestão', icone: 'empresa', texto: 'Para o RH: o retrato da empresa, o cadastro, as vagas e as regras de cálculo.' });
-  AJUDA.push({ id: 'empresa', m: 'gente', t: 'O que mostra a Visão geral?', resumo: 'Onde agir primeiro, quem pode se mover e o que desenvolver, tudo clicável.',
-    oque: ['Os avisos no alto apontam o que fazer. Os cinco indicadores abrem a lista por trás de cada número.', 'O radar, o mapa das áreas, o caminho até o movimento e as competências respondem ao toque. No mapa e no caminho, a lista abre ao lado. Só as etiquetas de área mudam a tela toda.'],
-    passos: ['Abra "Visão geral".', 'Escolha uma área nas etiquetas, se quiser.', 'Toque em um indicador, numa bolha, numa faixa ou numa célula.', 'Toque em uma pessoa para abrir a ficha.'],
-    regras: [['Pessoa elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase para alguma vaga aberta.'], ['Vaga parada', 'Aberta há mais de 60 dias.'], ['Contratações internas', 'Vagas de 2026 preenchidas por quem já trabalhava aqui, sobre todas.'], ['No radar', 'Altura: pessoas prontas. Largura: dias aberta. Tamanho: quantas se aproximam.'], ['Quem vê', 'Só o RH.']],
-    demo: [['c-empresa', 'main .vg-kpis', 'Cada indicador abre a sua lista.'], ['c-empresa', 'main .vg-radar', 'Toque numa bolha para ver quem pode ocupar a vaga.'], ['c-empresa', 'main .vg-mapa', 'O mapa filtra a tela por área.']] });
+  AJUDA.push({ id: 'empresa', m: 'gente', t: 'Como leio a Visão geral?', resumo: 'O que cada bloco responde, de onde vem o número e o que fazer com ele.',
+    oque: ['É o ponto de partida do RH para decidir onde agir: que vaga destravar, quem convidar para se mover, que cargo está em risco e o que desenvolver. Os números são calculados na hora, a partir do cadastro das pessoas, das vagas e das Regras globais. Só o RH vê.'],
+    responde: ['Que vagas dá para preencher com gente da casa?', 'Quem já pode ser convidado para uma vaga?', 'Que área precisa de atenção primeiro?', 'Que cargo crítico ficaria sem ninguém?', 'Que competência falta e quem está perto de ter?'],
+    blocos: [
+      ['Etiquetas de área', 'A empresa toda ou uma área. A bolinha soma vagas paradas, vagas sem candidato interno e cargos críticos sem sucessor.', 'Área de cada pessoa, vaga e cargo crítico.', 'Escolha uma área antes de conversar com a liderança dela. O filtro vale para a tela toda, menos o Mapa das áreas, que sempre compara todas.'],
+      ['Avisos no alto', 'O que pede decisão: vagas sem candidato interno, pessoas prontas que querem mudar e vagas quase resolvidas. Cada aviso só aparece quando existe caso.', 'Perfis comparados com as vagas abertas.', 'Comece o dia por aqui: abra o aviso e siga a lista.'],
+      ['Vagas com gente pronta', 'Vagas abertas em que alguém atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
+      ['Pessoas elegíveis', 'Quem está pronto, ou a uma exigência disso, para alguma vaga aberta.', 'A mesma comparação, mais o tempo mínimo no cargo definido em Regras globais.', 'É a lista de quem vale convidar ou preparar.'],
+      ['Contratações internas', 'De cada vaga preenchida em 2026, quantas ficaram com quem já trabalhava aqui.', 'Histórico de vagas preenchidas. Nesta demonstração, vem pronto.', 'Mostra se a mobilidade interna está acontecendo de fato.'],
+      ['Sucessão coberta', 'Cargos críticos, os que param a operação se a pessoa sair, com alguém indicado para assumir.', 'Lista de cargos críticos com ocupante, risco de saída e sucessores. Nesta demonstração, vem pronta.', 'Trate primeiro o cargo descoberto e de risco alto.'],
+      ['Vagas paradas', 'Vagas abertas há mais de 60 dias.', 'Data de abertura de cada vaga.', 'Revise a exigência da vaga ou decida contratar fora.'],
+      ['Radar das vagas', 'Cada bolha é uma vaga aberta. Para a direita, mais dias aberta; para o alto, mais pessoas prontas; bolha maior, mais gente perto. A cor diz a situação.', 'A mesma comparação entre vagas e perfis, com os dias de cada vaga.', 'No alto, há quem convidar. Embaixo e à direita, a vaga está parada e sem ninguém pronto.'],
+      ['Lista ao lado do radar', 'Quem ou o que está por trás do indicador ou da bolha tocada.', 'Os mesmos dados do item tocado. Na vaga, mostra o que falta a cada pessoa ou a nota de 0 a 4.', 'Toque na pessoa para abrir a ficha.'],
+      ['Caminho até o movimento', 'Cinco etapas, cada uma dentro da anterior: todas as pessoas, com tempo no cargo, atendem ou quase, prontas agora e prontas que querem mudar.', 'Cadastro, Regras globais e o interesse em mudar, que nesta demonstração vem pronto.', 'A maior queda entre etapas mostra onde está o gargalo.'],
+      ['Mapa das áreas', 'As áreas lado a lado em quatro medidas. Verde vai bem; vermelho pede atenção.', 'Vagas, elegíveis e paradas são calculados. O engajamento é a nota de 0 a 100 da última pesquisa, só por área; nesta demonstração, é fictício.', 'Toque num quadro para ver quem está por trás e escolher a área prioritária.'],
+      ['Competências: procura x oferta', 'Laranja: quantas vagas pedem a competência. Verde: quantas pessoas têm nota 4. Mostra seis.', 'Exigências das vagas abertas e notas de competência do perfil, avaliadas ou autodeclaradas.', 'Toque numa competência para ver quem tem nota 3 e priorizar o desenvolvimento.']
+    ],
+    passos: ['Abra "Visão geral".', 'Leia os avisos do alto.', 'Escolha uma área, se quiser.', 'Toque num número, numa bolha ou num quadro para ver quem está por trás.', 'Toque em uma pessoa para abrir a ficha.'],
+    regras: [['Pronta', 'Atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
+    chaves: ['indicadores', 'radar', 'mapa', 'sucessão', 'engajamento', 'elegível'],
+    demo: [['c-empresa', 'main .vg-areas', 'Escolha a empresa toda ou uma área. A bolinha diz quantos pontos pedem atenção.'],
+      ['c-empresa', 'main .vg-avisos', 'Comece por aqui: o que pede decisão hoje.'],
+      ['c-empresa', 'main .vg-kpis', 'Cinco respostas rápidas. Toque num número para ver quem está por trás.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-radar)', 'Cada bolha é uma vaga. A lista ao lado mostra quem pode ocupá-la.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-funil)', 'Do total de pessoas até quem está pronta e quer mudar: veja onde o caminho afunila.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-mapa)', 'Compare as áreas e toque num quadro para abrir a lista.'],
+      ['c-empresa', 'main .vg-p:has(.vg-gap)', 'O que as vagas pedem e quantas pessoas têm. É a base do plano de desenvolvimento.']] });
   /* ================= administrador (RH): base comum e cadastro de pessoas ================= */
   E.rh = E.rh || { log: [], inativos: [] };
   var RH = { q: '', area: '', cargo: '', senior: '', sit: '', tempo: null, nivel: null, cel: null, atalho: '' };
@@ -9617,7 +9657,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   function rhErro(texto) { var e = janela.querySelector('.rh-erro'); if (e) e.textContent = texto; }
   function rhAreas() { return Object.keys(D.areas).map(function (a) { return [a, D.areas[a]]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'pt-BR'); }); }
   function rhTitulo(titulo, ajuda, sub, acoes) {
-    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda) + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
+    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda, titulo === 'Pessoas' ? 'rh-pessoas' : /Recrutamento/.test(titulo) ? 'rh-combinacoes' : '') + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
   }
   function rhBotao(acao, id, rotulo, classe) { return '<button type="button" class="' + (classe || '') + ' mini" data-rh="' + acao + '" data-id="' + esc(id || '') + '">' + rotulo + '</button>'; }
 
@@ -10537,7 +10577,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-config', '<div class="adm-topo"><div><h1 tabindex="-1">Regras globais<a class="adm-q" href="#c-ajuda-rh-acesso" data-dica="O que são regras globais e quem pode alterar" aria-label="O que são regras globais e quem pode alterar">?</a></h1><p class="sub">Ajuste, compare o antes e o depois e publique</p></div></div><div class="rg">' + lbMiolo() + '</div>');
+    moldura('c-rh-config', '<div class="adm-topo"><div><h1 tabindex="-1">Regras globais<a class="adm-q" href="#c-ajuda-rh-config" data-dica="O que são regras globais e quem pode alterar" aria-label="O que são regras globais e quem pode alterar">?</a></h1><p class="sub">Ajuste, compare o antes e o depois e publique</p></div></div><div class="rg">' + lbMiolo() + '</div>');
     return true;
   }
 

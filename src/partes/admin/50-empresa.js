@@ -16,7 +16,7 @@
   function adDias(d) { return Math.round((new Date(D.HOJE) - new Date(d)) / 864e5); }
   function adNota(p, k) { return (p.competencias[k] || {}).nota || 0; }
   function adPl(n, um, varios) { return n + ' ' + (n === 1 ? um : varios); }
-  function adAjuda(texto) { return '<span class="adm-q" tabindex="0" data-dica="' + texto + '" aria-label="' + texto + '">?</span>'; }
+  function adAjuda(texto, art) { if (art) return '<a class="adm-q" href="#c-ajuda-' + art + '" data-dica="' + texto + ' Toque para abrir a ajuda." aria-label="Ajuda desta tela">?</a>'; return '<span class="adm-q" tabindex="0" data-dica="' + texto + '" aria-label="' + texto + '">?</span>'; }
   // o mesmo diálogo do produto: ícone, título, quadro da vaga, conteúdo e botões
   function adJanela(titulo, corpo, icone, intro, vid) {
     dialogo({ titulo: titulo, icone: icone || 'olho', vaga: vid, intro: intro, tom: 'adm-janela', corpo: '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + corpo });
@@ -157,7 +157,7 @@
   }
   function telaEmpresa() {
     if (EU !== D.base.personaRH) return false;
-    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
+    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.', 'empresa') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
     return true;
   }
   // só o miolo é refeito: a animação de entrada acontece uma vez e a página não pula
@@ -211,8 +211,30 @@
   }
   /* ---------- ajuda ---------- */
   AJUDA_MODULOS.unshift({ id: 'gente', nome: 'Gente e Gestão', icone: 'empresa', texto: 'Para o RH: o retrato da empresa, o cadastro, as vagas e as regras de cálculo.' });
-  AJUDA.push({ id: 'empresa', m: 'gente', t: 'O que mostra a Visão geral?', resumo: 'Onde agir primeiro, quem pode se mover e o que desenvolver, tudo clicável.',
-    oque: ['Os avisos no alto apontam o que fazer. Os cinco indicadores abrem a lista por trás de cada número.', 'O radar, o mapa das áreas, o caminho até o movimento e as competências respondem ao toque. No mapa e no caminho, a lista abre ao lado. Só as etiquetas de área mudam a tela toda.'],
-    passos: ['Abra "Visão geral".', 'Escolha uma área nas etiquetas, se quiser.', 'Toque em um indicador, numa bolha, numa faixa ou numa célula.', 'Toque em uma pessoa para abrir a ficha.'],
-    regras: [['Pessoa elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase para alguma vaga aberta.'], ['Vaga parada', 'Aberta há mais de 60 dias.'], ['Contratações internas', 'Vagas de 2026 preenchidas por quem já trabalhava aqui, sobre todas.'], ['No radar', 'Altura: pessoas prontas. Largura: dias aberta. Tamanho: quantas se aproximam.'], ['Quem vê', 'Só o RH.']],
-    demo: [['c-empresa', 'main .vg-kpis', 'Cada indicador abre a sua lista.'], ['c-empresa', 'main .vg-radar', 'Toque numa bolha para ver quem pode ocupar a vaga.'], ['c-empresa', 'main .vg-mapa', 'O mapa filtra a tela por área.']] });
+  AJUDA.push({ id: 'empresa', m: 'gente', t: 'Como leio a Visão geral?', resumo: 'O que cada bloco responde, de onde vem o número e o que fazer com ele.',
+    oque: ['É o ponto de partida do RH para decidir onde agir: que vaga destravar, quem convidar para se mover, que cargo está em risco e o que desenvolver. Os números são calculados na hora, a partir do cadastro das pessoas, das vagas e das Regras globais. Só o RH vê.'],
+    responde: ['Que vagas dá para preencher com gente da casa?', 'Quem já pode ser convidado para uma vaga?', 'Que área precisa de atenção primeiro?', 'Que cargo crítico ficaria sem ninguém?', 'Que competência falta e quem está perto de ter?'],
+    blocos: [
+      ['Etiquetas de área', 'A empresa toda ou uma área. A bolinha soma vagas paradas, vagas sem candidato interno e cargos críticos sem sucessor.', 'Área de cada pessoa, vaga e cargo crítico.', 'Escolha uma área antes de conversar com a liderança dela. O filtro vale para a tela toda, menos o Mapa das áreas, que sempre compara todas.'],
+      ['Avisos no alto', 'O que pede decisão: vagas sem candidato interno, pessoas prontas que querem mudar e vagas quase resolvidas. Cada aviso só aparece quando existe caso.', 'Perfis comparados com as vagas abertas.', 'Comece o dia por aqui: abra o aviso e siga a lista.'],
+      ['Vagas com gente pronta', 'Vagas abertas em que alguém atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
+      ['Pessoas elegíveis', 'Quem está pronto, ou a uma exigência disso, para alguma vaga aberta.', 'A mesma comparação, mais o tempo mínimo no cargo definido em Regras globais.', 'É a lista de quem vale convidar ou preparar.'],
+      ['Contratações internas', 'De cada vaga preenchida em 2026, quantas ficaram com quem já trabalhava aqui.', 'Histórico de vagas preenchidas. Nesta demonstração, vem pronto.', 'Mostra se a mobilidade interna está acontecendo de fato.'],
+      ['Sucessão coberta', 'Cargos críticos, os que param a operação se a pessoa sair, com alguém indicado para assumir.', 'Lista de cargos críticos com ocupante, risco de saída e sucessores. Nesta demonstração, vem pronta.', 'Trate primeiro o cargo descoberto e de risco alto.'],
+      ['Vagas paradas', 'Vagas abertas há mais de 60 dias.', 'Data de abertura de cada vaga.', 'Revise a exigência da vaga ou decida contratar fora.'],
+      ['Radar das vagas', 'Cada bolha é uma vaga aberta. Para a direita, mais dias aberta; para o alto, mais pessoas prontas; bolha maior, mais gente perto. A cor diz a situação.', 'A mesma comparação entre vagas e perfis, com os dias de cada vaga.', 'No alto, há quem convidar. Embaixo e à direita, a vaga está parada e sem ninguém pronto.'],
+      ['Lista ao lado do radar', 'Quem ou o que está por trás do indicador ou da bolha tocada.', 'Os mesmos dados do item tocado. Na vaga, mostra o que falta a cada pessoa ou a nota de 0 a 4.', 'Toque na pessoa para abrir a ficha.'],
+      ['Caminho até o movimento', 'Cinco etapas, cada uma dentro da anterior: todas as pessoas, com tempo no cargo, atendem ou quase, prontas agora e prontas que querem mudar.', 'Cadastro, Regras globais e o interesse em mudar, que nesta demonstração vem pronto.', 'A maior queda entre etapas mostra onde está o gargalo.'],
+      ['Mapa das áreas', 'As áreas lado a lado em quatro medidas. Verde vai bem; vermelho pede atenção.', 'Vagas, elegíveis e paradas são calculados. O engajamento é a nota de 0 a 100 da última pesquisa, só por área; nesta demonstração, é fictício.', 'Toque num quadro para ver quem está por trás e escolher a área prioritária.'],
+      ['Competências: procura x oferta', 'Laranja: quantas vagas pedem a competência. Verde: quantas pessoas têm nota 4. Mostra seis.', 'Exigências das vagas abertas e notas de competência do perfil, avaliadas ou autodeclaradas.', 'Toque numa competência para ver quem tem nota 3 e priorizar o desenvolvimento.']
+    ],
+    passos: ['Abra "Visão geral".', 'Leia os avisos do alto.', 'Escolha uma área, se quiser.', 'Toque num número, numa bolha ou num quadro para ver quem está por trás.', 'Toque em uma pessoa para abrir a ficha.'],
+    regras: [['Pronta', 'Atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
+    chaves: ['indicadores', 'radar', 'mapa', 'sucessão', 'engajamento', 'elegível'],
+    demo: [['c-empresa', 'main .vg-areas', 'Escolha a empresa toda ou uma área. A bolinha diz quantos pontos pedem atenção.'],
+      ['c-empresa', 'main .vg-avisos', 'Comece por aqui: o que pede decisão hoje.'],
+      ['c-empresa', 'main .vg-kpis', 'Cinco respostas rápidas. Toque num número para ver quem está por trás.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-radar)', 'Cada bolha é uma vaga. A lista ao lado mostra quem pode ocupá-la.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-funil)', 'Do total de pessoas até quem está pronta e quer mudar: veja onde o caminho afunila.'],
+      ['c-empresa', 'main .vg-duas:has(.vg-mapa)', 'Compare as áreas e toque num quadro para abrir a lista.'],
+      ['c-empresa', 'main .vg-p:has(.vg-gap)', 'O que as vagas pedem e quantas pessoas têm. É a base do plano de desenvolvimento.']] });

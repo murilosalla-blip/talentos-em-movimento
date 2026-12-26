@@ -3,6 +3,17 @@ name: ajuda
 description: Padrão dos artigos da Central de Ajuda. Use ao escrever ou revisar a ajuda de qualquer função.
 ---
 
+# Formato aprovado (26/12/2026)
+
+Explicar para que serve e de onde vem, não só o que aparece. Textos curtos.
+
+- **Artigo de tela:** para que serve, perguntas que responde e cada parte da tela (mostra, de onde vem, como usar).
+- **Artigo "como faço":** para que serve e o que acontece depois.
+- **Artigo de regra ou cálculo:** para que serve e de onde vem a informação.
+- A demonstração cobre a tela inteira, um passo por bloco.
+- Toda tela e aba tem um "?" que abre o artigo dela, nos três perfis.
+- Os detalhes ficam em `src/js/ajuda.js`, um por artigo, para os três perfis.
+
 # Padrão de um artigo
 
 Escrito para um estagiário no primeiro dia. Frases curtas, sem jargão; termo novo é explicado na primeira vez.
@@ -17,4 +28,4 @@ Escrito para um estagiário no primeiro dia. Frases curtas, sem jargão; termo n
 8. **Cores, ícones e status**: o que cada um significa.
 9. **E se der errado**: estados vazios, bloqueios e como voltar.
 
-Tudo dentro da plataforma (R12). Os textos ficam em `dados.js` (R15).
+Tudo dentro da plataforma (R12). Os textos ficam em `dados.js` e `ajuda.js` (R15).

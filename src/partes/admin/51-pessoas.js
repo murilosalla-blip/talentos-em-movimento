@@ -25,7 +25,7 @@
   function rhErro(texto) { var e = janela.querySelector('.rh-erro'); if (e) e.textContent = texto; }
   function rhAreas() { return Object.keys(D.areas).map(function (a) { return [a, D.areas[a]]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'pt-BR'); }); }
   function rhTitulo(titulo, ajuda, sub, acoes) {
-    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda) + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
+    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda, titulo === 'Pessoas' ? 'rh-pessoas' : /Recrutamento/.test(titulo) ? 'rh-combinacoes' : '') + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
   }
   function rhBotao(acao, id, rotulo, classe) { return '<button type="button" class="' + (classe || '') + ' mini" data-rh="' + acao + '" data-id="' + esc(id || '') + '">' + rotulo + '</button>'; }
 

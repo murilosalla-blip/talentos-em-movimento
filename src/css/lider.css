@@ -1076,6 +1076,12 @@ main .pf-pagina > :last-child, main .v-tela > :last-child { margin-bottom:0; }
 .painel.aj-artigo > h2, .painel.aj-artigo > .aj-demo, .painel.aj-artigo > .aj-util, .painel.aj-artigo > .pf-leis { margin-top:var(--esp); }
 .painel.aj-artigo > .aj-acao { display:block; }
 .aj-artigo > p { line-height:1.6; }
+.aj-responde { margin:0; padding-left:18px; line-height:1.7; }
+.aj-parte { border:1px solid var(--borda); border-radius:10px; padding:12px 14px; margin:0 0 10px; }
+.aj-parte h3 { font-size:14px; margin:0 0 8px; }
+.aj-parte dl { display:grid; grid-template-columns:100px 1fr; gap:6px 12px; margin:0; font-size:13px; line-height:1.5; }
+.aj-parte dt { color:var(--texto2); font-weight:600; } .aj-parte dd { margin:0; }
+@media (max-width:600px) { .aj-parte dl { grid-template-columns:1fr; gap:2px; } .aj-parte dd { margin-bottom:6px; } }
 .aj-modulo span { line-height:1.5; }
 .aj-ir { display:inline; min-height:0; padding:0; font:inherit; font-weight:700; text-align:left; }
 .aj-q { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin-left:4px; vertical-align:middle; color:var(--texto2); border-radius:50%; flex:none; }

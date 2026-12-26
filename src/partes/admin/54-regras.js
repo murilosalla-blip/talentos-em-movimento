@@ -247,7 +247,7 @@
   }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-config', '<div class="adm-topo"><div><h1 tabindex="-1">Regras globais<a class="adm-q" href="#c-ajuda-rh-acesso" data-dica="O que são regras globais e quem pode alterar" aria-label="O que são regras globais e quem pode alterar">?</a></h1><p class="sub">Ajuste, compare o antes e o depois e publique</p></div></div><div class="rg">' + lbMiolo() + '</div>');
+    moldura('c-rh-config', '<div class="adm-topo"><div><h1 tabindex="-1">Regras globais<a class="adm-q" href="#c-ajuda-rh-config" data-dica="O que são regras globais e quem pode alterar" aria-label="O que são regras globais e quem pode alterar">?</a></h1><p class="sub">Ajuste, compare o antes e o depois e publique</p></div></div><div class="rg">' + lbMiolo() + '</div>');
     return true;
   }
 
