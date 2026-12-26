@@ -24,6 +24,8 @@ svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke
 .gaveta { position:fixed; top:52px; bottom:0; left:0; width:232px; background:var(--menu); color:#fff; overflow:auto; z-index:11; padding:14px 0 24px; }
 .gaveta .periodo { text-align:center; font-size:12px; color:#C9CAD1; padding:0 12px 12px; border-bottom:1px solid #43434F; margin-bottom:8px; }
 .gaveta h2 { font-size:12px; color:#B9BAC3; padding:14px 16px 6px; }
+.gaveta .menu-grupo { margin:10px 0 2px; padding:0 16px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--texto2); opacity:.75; flex:0 0 auto; }
+.gaveta .menu-grupo.sem-nome { margin:8px 16px 0; padding:0; height:1px; background:var(--borda); opacity:1; }
 .gaveta a, .gaveta button { display:flex; align-items:center; gap:10px; width:100%; color:#fff; text-decoration:none; padding:10px 16px; background:none; border:0; border-left:4px solid transparent; border-radius:0; font-weight:600; text-align:left; }
 .gaveta a:hover, .gaveta button:hover { background:#3A3A47; }
 .gaveta a[aria-current="page"] { border-left-color:var(--coral); background:#3A3A47; }
@@ -2922,3 +2924,5 @@ button.confirmando { color:#B3240C !important; font-weight:800; text-decoration:
 /* seletor que não cabe rola dentro dele mesmo, sem empurrar a tela de lado */
 @media (max-width:900px) { html body main .cab-painel .seg { max-width:100%; min-width:0; overflow-x:auto; scrollbar-width:none; } html body main .cab-painel .seg button { flex:0 0 auto; } }
 html.toque .mk-acoes { scroll-snap-type:none; }
+/* menu fixo compacto, igual nos três perfis */
+@media (min-width:901px) { html body .gaveta a, html body .gaveta button.menu-item { padding-top:5px; padding-bottom:5px; min-height:0; font-size:13px; } html body .gaveta .menu-grupo { margin-top:7px; } html body .gaveta .hoje-menu { padding-top:6px; padding-bottom:6px; } html body .gaveta > a[href="#c-inicio"] { margin-top:4px; } }

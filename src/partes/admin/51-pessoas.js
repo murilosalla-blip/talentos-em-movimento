@@ -109,7 +109,7 @@
     if (!rhEhRH()) return false;
     rhExemplos();
     var incompletos = E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length;
-    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os filtros e os gráficos mudam a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos') + ' · ' + adPl(E.rh.inativos.length, 'inativa', 'inativas'), rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
+    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os filtros e os gráficos mudam a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos') + ' · ' + adPl(E.rh.inativos.length, 'inativa', 'inativas'), (incompletos ? '<span class="rh-com-bola">' + rhF('atalho-incompletos', '', 'Completar cadastros', 'sec mini') + ltBola(incompletos, adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos')) + '</span>' : '') + rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
       '<section class="painel pg-barra">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome ou cargo" value="' + esc(RH.q) + '">') + '<div class="pg-selects">' + rhBarra() + '</div></section><div class="pg anima">' + rhCorpo() + '</div>');
     return true;
   }  // a busca e os gráficos refazem só o miolo, sem perder o cursor nem a posição
@@ -117,6 +117,7 @@
   function rhFiltro(a, id) {
     var chave = a.slice(2);
     if (chave === 'zera') { RH.area = RH.cargo = RH.senior = RH.sit = ''; RH.tempo = RH.nivel = RH.cel = null; RH.atalho = ''; RH.q = ''; var b = app.querySelector('[data-rh-busca]'); if (b) b.value = ''; }
+    else if (chave === 'atalho-incompletos') RH.sit = 'incompletos';
     else if (chave === 'area') { RH.area = RH.area === id ? '' : id; RH.cargo = ''; }
     else if (chave === 'atalho') RH.atalho = RH.atalho === id ? '' : id;
     else RH[chave] = RH[chave] === Number(id) ? null : Number(id);

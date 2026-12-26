@@ -1046,7 +1046,7 @@
     { id: 'topo', m: 'comeco', t: 'Para que servem os botões do alto da tela?', resumo: 'Trocar de perfil, ver em outro aparelho, abrir a ajuda, os avisos e a sua conta.',
       oque: ['No alto da tela ficam os atalhos que valem para a plataforma inteira.'],
       passos: ['O botão de trocar perfil muda a pessoa fictícia da demonstração.', 'O botão de aparelho mostra como a plataforma fica no celular e no tablet.', 'O "?" abre a Central de Ajuda e o sino mostra os avisos.', 'As suas iniciais abrem o menu com "Perfil" e "Sair".'],
-      regras: [['Período de gestão', 'O ciclo em que as metas e avaliações valem, mostrado no menu.']],
+      regras: [['Menu', 'Os itens aparecem em grupos, conforme o seu papel: Minha jornada, Minha liderança e Gente e Gestão.']],
       demo: [['c-inicio', '.topo [data-acao="ajuda"]', 'Este botão abre a Central de Ajuda.'], ['c-inicio', '.topo [data-acao="avisos"]', 'O sino mostra os avisos.'], ['c-inicio', '.topo [data-acao="tm-conta"]', 'Aqui ficam o seu perfil e a saída.']] },
     { id: 'nota-vaga', m: 'vagas', t: 'Como é calculada a minha nota em uma vaga?', resumo: 'A nota mostra o quanto o seu perfil atende o que a vaga pede, de 1 a 4.', exemplo: 'nota',
       oque: ['Cada vaga pede algumas competências e, às vezes, uma formação. Competência é o conhecimento ou o comportamento necessário para fazer o trabalho, como "Negociação" ou "Análise de dados".',

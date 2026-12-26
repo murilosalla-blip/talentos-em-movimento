@@ -3,7 +3,7 @@
   var VG = { area: '', kpi: 'prontas', vaga: '', funil: '', gap: 'falta', comp: '' };
   ICONES.empresa = 'M4 21V5l8-3v19M12 8h8v13H12M2 21h20M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2';
   var VG_COR = { com: '#FF5A36', cs: '#2C7FD1', ops: '#E0A100', tec: '#6227EB', rh: '#1B8F4E', mkt: '#C9382F', fin: '#0F7C8C', dir: '#585C66' };
-  var VG_SIT = { pronto: ['Com alguém pronto', '#1B8F4E', 'verde'], quase: ['Quase', '#E0A100', 'ambar'], fora: ['Buscar fora', '#C9382F', 'vermelho'] };
+  var VG_SIT = { pronto: ['Com candidato pronto', '#1B8F4E', 'verde'], quase: ['Quase pronto', '#E0A100', 'ambar'], fora: ['Contratar fora', '#C9382F', 'vermelho'] };
 
   function adDias(d) { return Math.round((new Date(D.HOJE) - new Date(d)) / 864e5); }
   function adNota(p, k) { return (p.competencias[k] || {}).nota || 0; }
@@ -20,7 +20,7 @@
     origem: 'Das vagas preenchidas em 2026, quantas ficaram com quem já trabalhava aqui.',
     sucessao: 'Cargos críticos são aqueles em que a saída da pessoa para a operação. Coberto é o que já tem sucessor indicado.',
     paradas: 'Vaga parada é a que está aberta há mais de 60 dias sem ser preenchida. Atrasa a área e costuma acabar com contratação de fora.',
-    pr: 'Parte das vagas abertas da área que já têm alguém pronto.', el: 'Parte das pessoas da área que podem disputar uma vaga hoje.',
+    pr: 'Parte das vagas abertas da área que já têm candidato interno pronto.', el: 'Parte das pessoas da área que podem se candidatar a uma vaga hoje.',
     pa: 'Quantidade de vagas da área abertas há mais de 60 dias.', en: 'Engajamento é a nota de 0 a 100 da última pesquisa com a área: o quanto as pessoas se sentem envolvidas com o trabalho. Aparece só somado por área, sem respostas individuais.'
   };
   function adAreas() { return Object.keys(D.areas).filter(function (a) { return a !== 'dir'; }).sort(function (a, b) { return D.areas[a].localeCompare(D.areas[b], 'pt-BR'); }); }
@@ -41,25 +41,26 @@
     var l = [], fora = {};
     cbAbertas().forEach(function (v) { if (cbSituacao(v).id === 'fora') fora[v.area] = (fora[v.area] || 0) + 1; });
     var pior = Object.keys(fora).sort(function (a, b) { return fora[b] - fora[a]; })[0];
-    if (pior && !VG.area) l.push(['#C9382F', D.areas[pior] + ' precisa buscar fora', adPl(fora[pior], 'vaga sem', 'vagas sem') + ' ninguém pronto nem quase.', 'fora', pior, fora[pior] === 1 ? 'Ver a vaga' : 'Ver as vagas']);
-    else if (VG.area && fora[VG.area]) l.push(['#C9382F', adPl(fora[VG.area], 'vaga pede', 'vagas pedem') + ' busca fora', 'Ninguém da empresa está pronto nem quase.', 'fora', VG.area, 'Ver quais']);
+    if (pior && !VG.area) l.push(['#C9382F', D.areas[pior] + ': sem candidato interno', adPl(fora[pior], 'vaga que nenhum colaborador atende hoje', 'vagas que nenhum colaborador atende hoje') + '. Considere contratação externa.', 'fora', pior, fora[pior] === 1 ? 'Ver a vaga' : 'Ver as vagas']);
+    else if (VG.area && fora[VG.area]) l.push(['#C9382F', adPl(fora[VG.area], 'vaga sem candidato interno', 'vagas sem candidato interno'), 'Nenhum colaborador atende hoje. Considere contratação externa.', 'fora', VG.area, 'Ver quais']);
     var q = el.ids.filter(function (i) { var p = pessoa(i); return !el.falta[i] && p.interesseMudar && vgDaArea(p.area); }).length;
-    if (q) l.push(['#1B8F4E', adPl(q, 'pessoa quer mudar e já está pronta', 'pessoas querem mudar e já estão prontas'), 'Vale convidar antes que procurem fora.', 'kpi', 'querem', 'Ver quem são']);
+    if (q) l.push(['#1B8F4E', adPl(q, 'pessoa quer mudar e já está pronta', 'pessoas querem mudar e já estão prontas'), 'Convide antes que busquem oportunidades fora da empresa.', 'kpi', 'querem', 'Ver quem são']);
     var quase = vgVagas().filter(function (v) { return cbSituacao(v).id === 'quase'; }).length;
-    if (quase) l.push(['#E0A100', adPl(quase, 'vaga está quase resolvida por dentro', 'vagas estão quase resolvidas por dentro'), 'Um plano de desenvolvimento curto pode bastar.', 'kpi', 'quase', 'Ver quais']);
-    return '<div class="vg-avisos">' + l.map(function (x) { return vgBt(x[3], x[4], '<b>' + x[1] + '</b><span class="sub">' + x[2] + '</span><em>' + x[5] + ' ›</em>', 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
+    if (quase) l.push(['#E0A100', adPl(quase, 'vaga tem candidato interno quase pronto', 'vagas têm candidatos internos quase prontos'), 'Um plano de desenvolvimento pode completar o que falta.', 'kpi', 'quase', 'Ver quais']);
+    return '<div class="vg-avisos">' + l.map(function (x) { return vgBt(x[3], x[4], '<b>' + x[1] + '</b><span class="sub">' + x[2] + '</span><em>' + x[5] + ' ›</em>' + (x[3] === 'fora' ? '<i class="lt-bola clara" data-dica="Vagas sem candidato interno">' + Object.keys(fora).reduce(function (s, k) { return s + (VG.area && k !== VG.area ? 0 : fora[k]); }, 0) + '</i>' : ''), 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
   }
   function vgIndicadores(el) {
     var g = vgGente(), v = vgVagas(), ids = el.ids.filter(function (i) { return vgDaArea(pessoa(i).area); });
     var pr = v.filter(function (x) { return cbSituacao(x).id === 'pronto'; }).length, pa = v.filter(function (x) { return adDias(x.aberta) > 60; }).length;
     var f = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }), int = f.filter(function (x) { return x.origem === 'interna'; }).length;
     var cr = vgCriticos(), cob = cr.filter(function (c) { return c.sucessores.length; }).length;
-    var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'alguém já atende tudo'],
-      ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem disputar hoje'],
+    var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'com candidato interno pronto'],
+      ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem se candidatar hoje'],
       ['origem', 'Contratações internas', f.length ? int / f.length * 100 : 0, '#6227EB', f.length ? Math.round(int / f.length * 100) + '%' : '—', int + ' internas, ' + (f.length - int) + ' externas'],
       ['sucessao', 'Sucessão coberta', cr.length ? cob / cr.length * 100 : 0, cob < cr.length ? '#E0A100' : '#1B8F4E', cr.length ? cob + '/' + cr.length : '—', 'cargos críticos com sucessor'],
       ['paradas', 'Vagas paradas', v.length ? pa / v.length * 100 : 0, '#C9382F', String(pa), 'abertas há mais de 60 dias']];
-    return '<div class="vg-kpis">' + q.map(function (k) { return vgBt('kpi', k[0], '<b>' + k[1] + adDica(VG_DICAS[k[0]]) + '</b>' + vgMedidor(k[2], k[3], k[4]) + '<small>' + k[5] + '</small>', 'vg-kpi', ' aria-pressed="' + (VG.kpi === k[0]) + '"'); }).join('') + '</div>';
+    return '<div class="vg-kpis">' + q.map(function (k) { var olhar = k[0] === 'paradas' ? pa : k[0] === 'sucessao' ? cr.length - cob : 0;
+      return vgBt('kpi', k[0], '<b>' + k[1] + adDica(VG_DICAS[k[0]]) + '</b>' + vgMedidor(k[2], k[3], k[4]) + '<small>' + k[5] + '</small>' + (olhar ? '<i class="lt-bola clara" data-dica="Vale olhar">' + olhar + '</i>' : ''), 'vg-kpi', ' aria-pressed="' + (VG.kpi === k[0]) + '"'); }).join('') + '</div>';
   }
   function vgRadar() {
     var x = function (d) { return 40 + Math.min(d, 90) / 90 * 500; }, y = function (n) { return 220 - Math.min(n, 8) / 8 * 190; };
@@ -70,7 +71,7 @@
     var eixo = [0, 30, 60, 90].map(function (d) { return '<text x="' + x(d) + '" y="236" font-size="10" text-anchor="middle">' + d + '</text>'; }).join('') + [0, 4, 8].map(function (n) { return '<text x="30" y="' + (y(n) + 3) + '" font-size="10" text-anchor="end">' + n + '</text>'; }).join('');
     return '<section class="painel vg-p"><div class="vg-cab"><h2>Radar das vagas</h2><span class="sub">Toque numa bolha</span></div><svg class="vg-radar" viewBox="0 0 560 260"><rect x="' + x(60) + '" y="20" width="' + (540 - x(60)) + '" height="200" fill="#FDE7E6" opacity=".6"/><text x="' + (x(60) + 6) + '" y="34" font-size="11" fill="#B3261E">paradas</text><line x1="40" y1="220" x2="540" y2="220" stroke="#bbb"/><line x1="40" y1="20" x2="40" y2="220" stroke="#bbb"/>' + eixo +
       '<text x="290" y="254" font-size="11" text-anchor="middle">dias aberta</text><text x="12" y="125" font-size="11" text-anchor="middle" transform="rotate(-90 12 125)">pessoas prontas</text>' + bolhas + '</svg>' +
-      '<p class="sub">' + vgEtq('verde', 'com alguém pronto') + ' ' + vgEtq('ambar', 'quase') + ' ' + vgEtq('vermelho', 'buscar fora') + ' · o tamanho mostra quantas pessoas se aproximam</p></section>';
+      '<p class="sub">' + vgEtq('verde', 'com candidato pronto') + ' ' + vgEtq('ambar', 'quase pronto') + ' ' + vgEtq('vermelho', 'contratar fora') + ' · o tamanho mostra quantas pessoas se aproximam</p></section>';
   }
   function vgFunil(el) {
     var ids = vgGente().map(function (p) { return p.id; }), tem = function (i) { return el.ids.indexOf(i) > -1; };
@@ -82,7 +83,7 @@
     var t = '', c = '', v = vgVagas();
     if (VG.vaga && vaga(VG.vaga)) {
       var q = vaga(VG.vaga); t = q.titulo;
-      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adDias(q.aberta) + ' dias</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : cbPct(x.r) + '%')); }).join('') || '<p class="sub">Ninguém pronto nem quase: buscar fora.</p>');
+      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adDias(q.aberta) + ' dias</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : cbPct(x.r) + '%')); }).join('') || '<p class="sub">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>');
     } else if (VG.funil) {
       var e = vgFunil(el).filter(function (x) { return x[0] === VG.funil; })[0]; t = e[1]; c = e[2].map(function (i) { return vgPessoa(pessoa(i)); }).join('');
     } else if (VG.kpi === 'querem' || VG.kpi === 'elegiveis') {
@@ -95,7 +96,7 @@
         return '<div class="vg-li"><span class="vg-t"><b>' + x.cargo + '</b><small>Hoje com ' + esc(nomeDe(x.titular)) + ' · risco de saída ' + x.risco.toLowerCase() + '</small><small>' + (x.sucessores.map(function (s) { return esc(nomeDe(s[0])) + ', ' + s[1].toLowerCase(); }).join(' · ') || 'Sem sucessor indicado') + '</small></span>' + vgEtq(x.sucessores.length ? 'verde' : 'vermelho', x.sucessores.length ? 'coberto' : 'descoberto') + '</div>';
       }).join('') + (vgCriticos().some(function (x) { return !x.sucessores.length; }) ? '<p>' + vgBt('assumir', '', 'Ver quem pode assumir', 'vg-acao') + '</p>' : '');
     } else if (VG.kpi === 'paradas') { t = 'Vagas paradas'; c = v.filter(function (x) { return adDias(x.aberta) > 60; }).sort(function (a, b) { return a.aberta < b.aberta ? -1 : 1; }).map(vgVagaLi).join(''); }
-    else if (VG.kpi === 'fora') { t = 'Vagas para buscar fora'; c = v.filter(function (x) { return cbSituacao(x).id === 'fora'; }).map(vgVagaLi).join(''); }
+    else if (VG.kpi === 'fora') { t = 'Vagas sem candidato interno'; c = v.filter(function (x) { return cbSituacao(x).id === 'fora'; }).map(vgVagaLi).join(''); }
     else if (VG.kpi === 'quase') { t = 'Quase resolvidas por dentro'; c = v.filter(function (x) { return cbSituacao(x).id === 'quase'; }).map(vgVagaLi).join(''); }
     else { t = 'Vagas com gente pronta'; c = v.filter(function (x) { return cbSituacao(x).id === 'pronto'; }).map(vgVagaLi).join(''); }
     return '<section class="painel vg-p vg-detalhe"><div class="vg-cab"><h2>' + esc(t) + '</h2>' + '<span class="vg-acoes">' + (VG.vaga ? vgBt('detalhar', VG.vaga, 'Detalhar vaga', 'vg-acao') : '') + (VG.vaga || VG.funil ? vgBt('volta', '', 'Voltar', 'vg-limpar') : '') + '</span>' + '</div><div class="vg-lista">' + (c || '<p class="sub">Nada aqui nesta área.</p>') + '</div></section>';
@@ -135,7 +136,7 @@
   }
   function telaEmpresa() {
     if (EU !== D.base.personaRH) return false;
-    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque em qualquer número, bolha, faixa ou célula · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
+    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
     return true;
   }
   // só o miolo é refeito: a animação de entrada acontece uma vez e a página não pula

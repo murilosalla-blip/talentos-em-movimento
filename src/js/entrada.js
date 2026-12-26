@@ -49,6 +49,12 @@
 
   function estilos() { [].forEach.call(document.querySelectorAll('link[data-perfil]'), function (l) { l.media = l.getAttribute('data-perfil') === window.Perfil.ativo ? 'all' : 'not all'; }); }
   estilos();
+  // tela que o perfil não tem: volta ao Início, sem beco sem saída
+  function telaDoPerfil() {
+    var p = window.Perfil.ativo, h = location.hash;
+    if ((p !== 'admin' && /^#c-(empresa|rh-)/.test(h)) || (p === 'colaborador' && /^#c-(time|area)/.test(h))) location.hash = 'c-inicio';
+  }
+  telaDoPerfil();
 
   /* ---------- troca de visão sem recarregar ---------- */
   // tudo o que a visão liga fora dos próprios elementos fica anotado, para desligar na troca
@@ -103,6 +109,7 @@
         m.a.forEach(function (x) { m.e.setAttribute(x[0], x[1]); });
       });
       estilos();
+      telaDoPerfil();
       carregar(['js/' + novo + '.js'], function () { atual.remove(); window.scrollTo(0, 0); trocando = false; });
     });
   }

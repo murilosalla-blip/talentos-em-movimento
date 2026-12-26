@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Menu em grupos nos três perfis, sem o período de gestão; bolinhas de alerta do RH; textos revisados; ações da vaga em barra própria; Regras com aviso de alcance global, seis indicadores ao vivo e exemplo com perfis inventados; troca de perfil não cai mais em página inexistente.
+
+## 26/12/2026 · Produto
+
 - Detalhe da vaga dentro da Visão geral, explicações ao passar o mouse, filtros e exemplos em Pessoas, janelas do RH no diálogo padrão, sucessão redesenhada e senioridades na simulação.
 
 ## 26/12/2026 · Produto

@@ -54,15 +54,19 @@
   function lbTitulo(t, sub) { return '<div><h2>' + t + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>'; }
 
   /* ---------- cada assunto: os controles e o que muda ---------- */
+  // exemplo ilustrativo: dois perfis inventados numa vaga modelo, sem usar ninguém da empresa
+  var LB_MODELO = { vaga: ['ven', 'neg', 'dad', 'com', 'col'], perfis: [['Perfil A · mais forte no técnico', [4, 4, 3, 2, 3], true], ['Perfil B · mais forte no comportamental', [3, 2, 3, 4, 4], false]] };
   function lbExemplo() {
-    var v = cbAbertas().filter(function (x) { return x.id === 'cs-sr'; })[0] || cbAbertas()[0];
-    var nomes = lbCom(lbAtual(), function () { return cbNomes(v).slice(0, 2); });
-    return '<div><p class="sub">Um exemplo real, na vaga ' + esc(v.titulo) + '</p></div>' + nomes.map(function (x) {
-      var a = cbPct(lbCom(lbAtual(), function () { return M.avaliar(x.p, v); })), r = lbCom(lbR(), function () { return M.avaliar(x.p, v); }), b = cbPct(r);
-      return '<div class="lb-pessoa"><div class="lb-topo"><b>' + esc(x.p.nome) + '</b><span>' + (a !== b ? '<s>' + a + '%</s> ' : '') + '<span class="lb-num">' + b + '%</span></span></div>' + r.itens.map(function (i) {
-        return '<div class="lb-item"><span>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</span><span class="lb-barra"><i class="' + (i.formacao ? 'amarelo' : D.tipoDe(i.competencia) === 'tecnica' ? 'azul' : 'roxo') + '" style="width:' + (i.nota / 4 * 100) + '%"></i></span><span>nota ' + i.nota + '</span></div>';
+    var v = { formacao: null, exigencias: LB_MODELO.vaga.map(function (k) { return { competencia: k }; }) };
+    var linhas = LB_MODELO.perfis.map(function (p) {
+      var comps = {}; LB_MODELO.vaga.forEach(function (k, i) { comps[k] = { nota: p[1][i], origem: 'avaliada' }; });
+      var formacoes = p[2] ? [['Graduação', 'Exemplo', 2020, 'x']] : [];
+      var a = cbPct(lbCom(lbAtual(), function () { return M.calcular(comps, formacoes, v); })), r = lbCom(lbR(), function () { return M.calcular(comps, formacoes, v); }), b = cbPct(r);
+      return '<div class="lb-pessoa"><div class="lb-topo"><b>' + p[0] + '</b><span>' + (a !== b ? '<s>' + a + '%</s> ' : '') + '<span class="lb-num">' + b + '%</span></span></div>' + r.itens.map(function (i) {
+        return '<div class="lb-item"><span>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</span><span class="lb-barra"><i class="' + (i.formacao ? 'amarelo' : D.tipoDe(i.competencia) === 'tecnica' ? 'azul' : 'roxo') + '" style="width:' + (i.nota / 4 * 100) + '%"></i></span><span>' + (i.formacao ? (i.atende ? 'tem' : 'não tem') : 'nota ' + i.nota) + '</span></div>';
       }).join('') + '</div>';
-    }).join('') + '<p class="lb-leg"><span><i class="lb-cor azul"></i>Técnica</span><span><i class="lb-cor roxo"></i>Comportamental</span></p>';
+    }).join('');
+    return '<p class="sub">Exemplo ilustrativo: dois perfis inventados numa vaga modelo. Não é nenhuma pessoa da empresa.</p><div class="rg-exemplos">' + linhas + '</div><p class="lb-leg"><span><i class="lb-cor azul"></i>Técnica</span><span><i class="lb-cor roxo"></i>Comportamental</span><span><i class="lb-cor amarelo"></i>Formação</span></p>';
   }
   /* ---------- a tela: o impacto no alto, as regras em lista, o que falta publicar ao lado ---------- */
   function lbVagasSit(regras) { return lbCom(regras, function () { return cbAbertas().map(function (v) { return { v: v, s: cbSituacao(v).id }; }); }); }
@@ -72,21 +76,28 @@
         var media = n.reduce(function (s, x) { return s + x; }, 0) / n.length, t = D.resultado(media, m); return [media, m, t === 'Abaixo do esperado' ? 0 : t === 'Dentro do esperado' ? 1 : 2]; }).filter(Boolean);
     });
   }
-  function lbImpacto() {
+  // cada indicador diz de quais regras depende: ao abrir a regra, os dele acendem; ao tocar nele, a regra abre
+  function lbIndicadores() {
     var a = lbAtual(), r = lbR();
-    var cartao = function (rot, f, sufixo, bomSubir) {
-      var x = f(a), y = f(r);
-      return '<div><small>' + rot + '</small>' + (x !== y ? '<s>' + x + '</s> ' : '') + '<b>' + y + '</b> <span>' + sufixo + '</span>' + (x !== y ? '<em class="' + ((y > x) === bomSubir ? 'mais' : 'menos') + '">' + (y > x ? '▲ ' : '▼ ') + Math.abs(y - x) + '</em>' : '') + '</div>';
-    };
-    return '<div class="rg-impacto" aria-live="polite">' + cartao('Pessoas elegíveis', function (g) { return lbElegiveis(g).total; }, 'de ' + E.pessoas.length, true) +
-      cartao('Vagas com gente pronta', function (g) { return lbVagasSit(g).filter(function (x) { return x.s === 'pronto'; }).length; }, 'de ' + cbAbertas().length, true) +
-      cartao('Cumprem o tempo no cargo', function (g) { return E.pessoas.filter(function (p) { return lbMeses(p) >= g.mesesNoCargo; }).length; }, 'pessoas', true) +
-      cartao('Abaixo do esperado no ciclo', function (g) { return lbCiclo(g).filter(function (x) { return x[2] === 0; }).length; }, 'pessoas', false) + '</div>';
-  }
-  function lbQuadros() {
+    var vagas = function (g, k) { return lbVagasSit(g).filter(function (x) { return x.s === k; }).length; };
+    var verdes = function (g) { return lbCom(g, function () { var n = 0; E.pessoas.forEach(function (p) { (p.metas || []).forEach(function (m) { var x = D.atingimento(m); if (x !== null && D.farol(x) === 'verde') n++; }); }); return n; }); };
+    var cartoes = [
+      ['Pessoas elegíveis', function (g) { return lbElegiveis(g).total; }, 'de ' + E.pessoas.length, true, ['atende', 'falta', 'meses']],
+      ['Vagas com candidato pronto', function (g) { return vagas(g, 'pronto'); }, 'de ' + cbAbertas().length, true, ['atende']],
+      ['Vagas para contratar fora', function (g) { return vagas(g, 'fora'); }, 'de ' + cbAbertas().length, false, ['atende', 'falta']],
+      ['Cumprem o tempo no cargo', function (g) { return E.pessoas.filter(function (p) { return lbMeses(p) >= g.mesesNoCargo; }).length; }, 'pessoas', true, ['meses']],
+      ['Metas em verde', verdes, 'metas', true, ['farol']],
+      ['Abaixo do esperado no ciclo', function (g) { return lbCiclo(g).filter(function (x) { return x[2] === 0; }).length; }, 'pessoas', false, ['dentro']]];
+    var nomes = {}; LB_GRUPOS.forEach(function (g) { g[1].forEach(function (x) { nomes[x.id] = x.t; }); });
+    return '<div class="rg-kpis" aria-live="polite">' + cartoes.map(function (c) {
+      var x = c[1](a), y = c[1](r), ligado = c[4].indexOf(LB.ir) > -1;
+      return '<button type="button" class="rg-kpi' + (ligado ? ' ligado' : '') + (x !== y ? ' mudou' : '') + '" data-rh="lb-kpi" data-id="' + c[4][0] + '" data-dica="Muda com: ' + c[4].map(function (i) { return nomes[i]; }).join(', ') + '"><span>' + c[0] + '</span><b>' + y + ' <small>' + c[2] + '</small></b>' +
+        (x !== y ? '<em class="' + ((y > x) === c[3] ? 'mais' : 'menos') + '">' + (y > x ? '▲ ' : '▼ ') + Math.abs(y - x) + ' (era ' + x + ')</em>' : '<em class="igual">regra atual</em>') + '</button>';
+    }).join('') + '</div>';
+  }  function lbQuadros() {
     var a = lbVagasSit(lbAtual()), b = lbVagasSit(lbR()), n = function (l, k) { return l.filter(function (x) { return x.s === k; }).length; };
     return '<p class="sub">Cada quadrado é uma vaga aberta. Passe o mouse para ver qual.</p><div class="rg-quadros">' + b.map(function (x) { return '<i class="' + x.s + '" data-dica="' + esc(x.v.titulo) + '"></i>'; }).join('') + '</div><p class="lb-leg">' +
-      [['pronto', 'verde', 'Com alguém pronto'], ['quase', 'amarelo', 'Quase'], ['fora', 'vermelho', 'Buscar fora']].map(function (t) { return '<span><i class="lb-cor ' + t[1] + '"></i>' + t[2] + ' <b>' + n(b, t[0]) + '</b> ' + lbDelta(n(a, t[0]), n(b, t[0])) + '</span>'; }).join('') + '</p>';
+      [['pronto', 'verde', 'Com candidato pronto'], ['quase', 'amarelo', 'Quase pronto'], ['fora', 'vermelho', 'Contratar fora']].map(function (t) { return '<span><i class="lb-cor ' + t[1] + '"></i>' + t[2] + ' <b>' + n(b, t[0]) + '</b> ' + lbDelta(n(a, t[0]), n(b, t[0])) + '</span>'; }).join('') + '</p>';
   }
   function lbTempoNoCargo() {
     var meses = E.pessoas.map(lbMeses), faixas = []; for (var i = 0; i < 24; i++) faixas.push(meses.filter(function (m) { return m === i; }).length);
@@ -137,14 +148,16 @@
   }
   function lbLado() {
     var m = lbMudancas(), a = lbAtual(), r = lbR();
-    var vigor = E.regrasHist && E.regrasHist[0] ? data(E.regrasHist[0].data) + ' · ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
-    return '<b>Para publicar</b>' + (m.length ? m.map(function (k) { return '<div class="rg-mud"><div>' + LB_NOMES[k] + '<small>' + lbValor(k, a[k]) + ' → <b>' + lbValor(k, r[k]) + '</b></small></div><button type="button" data-rh="lb-desfazer" data-id="' + k + '">desfazer</button></div>'; }).join('') : '<p class="sub">Nenhuma mudança. Ajuste uma regra ao lado.</p>') +
-      '<button type="button" class="mini" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para todos</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') + '<p class="sub">Em vigor: ' + vigor + '</p>';
-  }
-  function lbMiolo() { return lbImpacto() + '<div class="rg-area"><div class="rg-lista">' + lbLista() + '</div><aside class="painel rg-lado">' + lbLado() + '</aside></div>'; }
+    var vigor = E.regrasHist && E.regrasHist[0] && E.regrasHist[0].por ? 'publicada em ' + data(E.regrasHist[0].data) + ' por ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
+    return '<div class="rg-cab"><b>Para publicar</b>' + (m.length ? ltBola(m.length, adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar')) : '') + '</div>' +
+      (m.length ? '<div class="rg-muds">' + m.map(function (k) { return '<div class="rg-mud"><div><span>' + LB_NOMES[k] + '</span><p><s>' + lbValor(k, a[k]) + '</s><i aria-hidden="true">→</i><b>' + lbValor(k, r[k]) + '</b></p></div><button type="button" data-rh="lb-desfazer" data-id="' + k + '" aria-label="Desfazer ' + LB_NOMES[k] + '">desfazer</button></div>'; }).join('') + '</div>' :
+        '<p class="rg-vazio">Nada para publicar. Ajuste uma regra e veja os indicadores mudarem.</p>') +
+      '<button type="button" class="mini rg-publicar" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para a empresa toda</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') +
+      '<p class="rg-vigor">Versão em vigor: ' + vigor + '.</p>';
+  }  function lbMiolo() { return lbIndicadores() + '<div class="rg-area"><div class="rg-lista">' + lbLista() + '</div><aside class="painel rg-lado">' + lbLado() + '</aside></div>'; }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-config', rhTitulo('Regras', 'O que a plataforma usa para calcular. Só o RH altera, e vale para a empresa toda depois de publicado.', 'Ajuste, veja o impacto no alto e publique') + '<div class="rg">' + lbMiolo() + '</div>');
+    moldura('c-rh-config', rhTitulo('Regras', 'O que a plataforma usa para calcular. Só o RH altera.', 'Ajuste, veja os indicadores e publique') + '<p class="rg-global">' + icone('ajuste') + '<span><b>Regras globais.</b> Valem para todas as vagas, todas as pessoas e todos os ciclos da empresa, assim que publicadas. Não há ajuste vaga a vaga.</span></p><div class="rg">' + lbMiolo() + '</div>');
     return true;
   }
 
@@ -154,12 +167,13 @@
     if (a === 'lb-ir') LB.ir = LB.ir === id ? '' : id;
     else if (a === 'lb-passo') { var p = id.split('|'), r = lbR(); r[p[0]] = Math.round(Math.min(Number(p[3]), Math.max(Number(p[2]), r[p[0]] + Number(p[1]))) * 10) / 10; LB.ir = lbRegraDe(p[0]); }
     else if (a === 'lb-op') { var o = id.split('|'); lbR()[o[0]] = o[0] === 'modoPeso' ? o[1] : Number(o[1]); LB.ir = lbRegraDe(o[0]); }
+    else if (a === 'lb-kpi') LB.ir = id;
     else if (a === 'lb-desfazer') lbR()[id] = lbAtual()[id];
     else if (a === 'lb-descartar') LB.r = null;
     else if (a === 'lb-publicar') return lbPublicar();
     else if (a === 'lb-confirma') return lbAplicar(lbR(), lbResumo().join(' · '));
     else if (a === 'lb-voltar') { var v = E.regrasHist[Number(id)]; return lbAplicar(v.regras, 'Voltou à versão de ' + data(v.data) + ': ' + v.oque); }
-    var c = app.querySelector('.rg'); if (c) c.innerHTML = lbMiolo();
+    var c = app.querySelector('.rg'); if (c) c.innerHTML = lbMiolo(); rhBolas();
   }
   function lbResumo() { var a = lbAtual(), r = lbR(); return lbMudancas().map(function (k) { return LB_NOMES[k] + ': ' + lbValor(k, a[k]) + ' → ' + lbValor(k, r[k]); }); }
   function lbPublicar() {

@@ -131,6 +131,16 @@
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
   var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma', 'c-ajuda': 'Central de Ajuda', 'c-time': 'Meu time' };
+  // o menu fixo em grupos, pelo papel da pessoa; quem soma papéis vê os grupos somados
+  function menuGrupos() {
+    var g = app.querySelector('.gaveta'); if (!g) return;
+    var sair = g.querySelector('a[href="#entrada"]');
+    [['Minha jornada', ['c-vagas', 'c-perfil', 'c-dev', 'c-tempo', 'c-pessoas']], ['Minha liderança', ['c-time', 'c-area']], ['Gente e Gestão', ['c-empresa', 'c-rh-pessoas', 'c-rh-match', 'c-rh-config']], ['', ['c-ajuda']]].forEach(function (grupo) {
+      var links = grupo[1].map(function (r) { return g.querySelector('a[href="#' + r + '"]'); }).filter(Boolean); if (!links.length) return;
+      var t = document.createElement('p'); t.className = 'menu-grupo' + (grupo[0] ? '' : ' sem-nome'); t.textContent = grupo[0]; g.insertBefore(t, sair);
+      links.forEach(function (a) { g.insertBefore(a, sair); });
+    });
+  }
   function moldura_base(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : snTotal();
@@ -147,11 +157,12 @@
         '<div class="tm-menu" hidden><p>' + esc(eu().nome) + '</p><button type="button" data-acao="meu-perfil">' + icone('pessoa') + 'Perfil</button><a href="#entrada">' + icone('sair') + 'Sair</a></div>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
-        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' + htmlHoje('hoje-menu') +
+        '<nav class="gaveta" aria-label="Principal">' + htmlHoje('hoje-menu') +
         lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>' + htmlMural('mural-menu') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + lidMenu().filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
+    menuGrupos();
     if (ADM) ADM.moldura();
   }
 
@@ -5478,6 +5489,7 @@
     var n = ltContagemMenu_aprovacoes(), q = ltPropostas(eu()).filter(function (x) { return x.tipo === 'oferta'; }).length;
     if (q) { n['c-dev'] -= q; n['c-vagas'] = (n['c-vagas'] || 0) + q; }
     ltDevolvidos(eu()).forEach(function (y) { var r = y.tipo === 'aus' ? 'c-tempo' : 'c-dev'; n[r] = (n[r] || 0) + 1; });
+    if (ADM) ADM.contar(n);
     return n;
   }
   function detalheVaga_aprovacoes3(v, emJanela) {
@@ -9296,6 +9308,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   new MutationObserver(critPainel).observe(app, { childList: true, subtree: true });
   function critSino(l) {
+    if (ADM) ADM.sino(l);
     var n = critMeus().length;
     if (n) l.push({ id: 'criterios', n: n, ic: 'editar', t: 'O RH abriu vaga para você', d: ltPl(n, 'vaga sem critérios', 'vagas sem critérios'), acao: 'Definir no Início', tipo: 'inicio', urgente: true });
     var p = EU === D.base.personaRH ? E.rascunhos.filter(function (r) { return r.status === 'revisao'; }).length : 0;
@@ -9317,7 +9330,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   var VG = { area: '', kpi: 'prontas', vaga: '', funil: '', gap: 'falta', comp: '' };
   ICONES.empresa = 'M4 21V5l8-3v19M12 8h8v13H12M2 21h20M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2';
   var VG_COR = { com: '#FF5A36', cs: '#2C7FD1', ops: '#E0A100', tec: '#6227EB', rh: '#1B8F4E', mkt: '#C9382F', fin: '#0F7C8C', dir: '#585C66' };
-  var VG_SIT = { pronto: ['Com alguém pronto', '#1B8F4E', 'verde'], quase: ['Quase', '#E0A100', 'ambar'], fora: ['Buscar fora', '#C9382F', 'vermelho'] };
+  var VG_SIT = { pronto: ['Com candidato pronto', '#1B8F4E', 'verde'], quase: ['Quase pronto', '#E0A100', 'ambar'], fora: ['Contratar fora', '#C9382F', 'vermelho'] };
 
   function adDias(d) { return Math.round((new Date(D.HOJE) - new Date(d)) / 864e5); }
   function adNota(p, k) { return (p.competencias[k] || {}).nota || 0; }
@@ -9334,7 +9347,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     origem: 'Das vagas preenchidas em 2026, quantas ficaram com quem já trabalhava aqui.',
     sucessao: 'Cargos críticos são aqueles em que a saída da pessoa para a operação. Coberto é o que já tem sucessor indicado.',
     paradas: 'Vaga parada é a que está aberta há mais de 60 dias sem ser preenchida. Atrasa a área e costuma acabar com contratação de fora.',
-    pr: 'Parte das vagas abertas da área que já têm alguém pronto.', el: 'Parte das pessoas da área que podem disputar uma vaga hoje.',
+    pr: 'Parte das vagas abertas da área que já têm candidato interno pronto.', el: 'Parte das pessoas da área que podem se candidatar a uma vaga hoje.',
     pa: 'Quantidade de vagas da área abertas há mais de 60 dias.', en: 'Engajamento é a nota de 0 a 100 da última pesquisa com a área: o quanto as pessoas se sentem envolvidas com o trabalho. Aparece só somado por área, sem respostas individuais.'
   };
   function adAreas() { return Object.keys(D.areas).filter(function (a) { return a !== 'dir'; }).sort(function (a, b) { return D.areas[a].localeCompare(D.areas[b], 'pt-BR'); }); }
@@ -9355,25 +9368,26 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var l = [], fora = {};
     cbAbertas().forEach(function (v) { if (cbSituacao(v).id === 'fora') fora[v.area] = (fora[v.area] || 0) + 1; });
     var pior = Object.keys(fora).sort(function (a, b) { return fora[b] - fora[a]; })[0];
-    if (pior && !VG.area) l.push(['#C9382F', D.areas[pior] + ' precisa buscar fora', adPl(fora[pior], 'vaga sem', 'vagas sem') + ' ninguém pronto nem quase.', 'fora', pior, fora[pior] === 1 ? 'Ver a vaga' : 'Ver as vagas']);
-    else if (VG.area && fora[VG.area]) l.push(['#C9382F', adPl(fora[VG.area], 'vaga pede', 'vagas pedem') + ' busca fora', 'Ninguém da empresa está pronto nem quase.', 'fora', VG.area, 'Ver quais']);
+    if (pior && !VG.area) l.push(['#C9382F', D.areas[pior] + ': sem candidato interno', adPl(fora[pior], 'vaga que nenhum colaborador atende hoje', 'vagas que nenhum colaborador atende hoje') + '. Considere contratação externa.', 'fora', pior, fora[pior] === 1 ? 'Ver a vaga' : 'Ver as vagas']);
+    else if (VG.area && fora[VG.area]) l.push(['#C9382F', adPl(fora[VG.area], 'vaga sem candidato interno', 'vagas sem candidato interno'), 'Nenhum colaborador atende hoje. Considere contratação externa.', 'fora', VG.area, 'Ver quais']);
     var q = el.ids.filter(function (i) { var p = pessoa(i); return !el.falta[i] && p.interesseMudar && vgDaArea(p.area); }).length;
-    if (q) l.push(['#1B8F4E', adPl(q, 'pessoa quer mudar e já está pronta', 'pessoas querem mudar e já estão prontas'), 'Vale convidar antes que procurem fora.', 'kpi', 'querem', 'Ver quem são']);
+    if (q) l.push(['#1B8F4E', adPl(q, 'pessoa quer mudar e já está pronta', 'pessoas querem mudar e já estão prontas'), 'Convide antes que busquem oportunidades fora da empresa.', 'kpi', 'querem', 'Ver quem são']);
     var quase = vgVagas().filter(function (v) { return cbSituacao(v).id === 'quase'; }).length;
-    if (quase) l.push(['#E0A100', adPl(quase, 'vaga está quase resolvida por dentro', 'vagas estão quase resolvidas por dentro'), 'Um plano de desenvolvimento curto pode bastar.', 'kpi', 'quase', 'Ver quais']);
-    return '<div class="vg-avisos">' + l.map(function (x) { return vgBt(x[3], x[4], '<b>' + x[1] + '</b><span class="sub">' + x[2] + '</span><em>' + x[5] + ' ›</em>', 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
+    if (quase) l.push(['#E0A100', adPl(quase, 'vaga tem candidato interno quase pronto', 'vagas têm candidatos internos quase prontos'), 'Um plano de desenvolvimento pode completar o que falta.', 'kpi', 'quase', 'Ver quais']);
+    return '<div class="vg-avisos">' + l.map(function (x) { return vgBt(x[3], x[4], '<b>' + x[1] + '</b><span class="sub">' + x[2] + '</span><em>' + x[5] + ' ›</em>' + (x[3] === 'fora' ? '<i class="lt-bola clara" data-dica="Vagas sem candidato interno">' + Object.keys(fora).reduce(function (s, k) { return s + (VG.area && k !== VG.area ? 0 : fora[k]); }, 0) + '</i>' : ''), 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
   }
   function vgIndicadores(el) {
     var g = vgGente(), v = vgVagas(), ids = el.ids.filter(function (i) { return vgDaArea(pessoa(i).area); });
     var pr = v.filter(function (x) { return cbSituacao(x).id === 'pronto'; }).length, pa = v.filter(function (x) { return adDias(x.aberta) > 60; }).length;
     var f = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }), int = f.filter(function (x) { return x.origem === 'interna'; }).length;
     var cr = vgCriticos(), cob = cr.filter(function (c) { return c.sucessores.length; }).length;
-    var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'alguém já atende tudo'],
-      ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem disputar hoje'],
+    var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'com candidato interno pronto'],
+      ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem se candidatar hoje'],
       ['origem', 'Contratações internas', f.length ? int / f.length * 100 : 0, '#6227EB', f.length ? Math.round(int / f.length * 100) + '%' : '—', int + ' internas, ' + (f.length - int) + ' externas'],
       ['sucessao', 'Sucessão coberta', cr.length ? cob / cr.length * 100 : 0, cob < cr.length ? '#E0A100' : '#1B8F4E', cr.length ? cob + '/' + cr.length : '—', 'cargos críticos com sucessor'],
       ['paradas', 'Vagas paradas', v.length ? pa / v.length * 100 : 0, '#C9382F', String(pa), 'abertas há mais de 60 dias']];
-    return '<div class="vg-kpis">' + q.map(function (k) { return vgBt('kpi', k[0], '<b>' + k[1] + adDica(VG_DICAS[k[0]]) + '</b>' + vgMedidor(k[2], k[3], k[4]) + '<small>' + k[5] + '</small>', 'vg-kpi', ' aria-pressed="' + (VG.kpi === k[0]) + '"'); }).join('') + '</div>';
+    return '<div class="vg-kpis">' + q.map(function (k) { var olhar = k[0] === 'paradas' ? pa : k[0] === 'sucessao' ? cr.length - cob : 0;
+      return vgBt('kpi', k[0], '<b>' + k[1] + adDica(VG_DICAS[k[0]]) + '</b>' + vgMedidor(k[2], k[3], k[4]) + '<small>' + k[5] + '</small>' + (olhar ? '<i class="lt-bola clara" data-dica="Vale olhar">' + olhar + '</i>' : ''), 'vg-kpi', ' aria-pressed="' + (VG.kpi === k[0]) + '"'); }).join('') + '</div>';
   }
   function vgRadar() {
     var x = function (d) { return 40 + Math.min(d, 90) / 90 * 500; }, y = function (n) { return 220 - Math.min(n, 8) / 8 * 190; };
@@ -9384,7 +9398,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var eixo = [0, 30, 60, 90].map(function (d) { return '<text x="' + x(d) + '" y="236" font-size="10" text-anchor="middle">' + d + '</text>'; }).join('') + [0, 4, 8].map(function (n) { return '<text x="30" y="' + (y(n) + 3) + '" font-size="10" text-anchor="end">' + n + '</text>'; }).join('');
     return '<section class="painel vg-p"><div class="vg-cab"><h2>Radar das vagas</h2><span class="sub">Toque numa bolha</span></div><svg class="vg-radar" viewBox="0 0 560 260"><rect x="' + x(60) + '" y="20" width="' + (540 - x(60)) + '" height="200" fill="#FDE7E6" opacity=".6"/><text x="' + (x(60) + 6) + '" y="34" font-size="11" fill="#B3261E">paradas</text><line x1="40" y1="220" x2="540" y2="220" stroke="#bbb"/><line x1="40" y1="20" x2="40" y2="220" stroke="#bbb"/>' + eixo +
       '<text x="290" y="254" font-size="11" text-anchor="middle">dias aberta</text><text x="12" y="125" font-size="11" text-anchor="middle" transform="rotate(-90 12 125)">pessoas prontas</text>' + bolhas + '</svg>' +
-      '<p class="sub">' + vgEtq('verde', 'com alguém pronto') + ' ' + vgEtq('ambar', 'quase') + ' ' + vgEtq('vermelho', 'buscar fora') + ' · o tamanho mostra quantas pessoas se aproximam</p></section>';
+      '<p class="sub">' + vgEtq('verde', 'com candidato pronto') + ' ' + vgEtq('ambar', 'quase pronto') + ' ' + vgEtq('vermelho', 'contratar fora') + ' · o tamanho mostra quantas pessoas se aproximam</p></section>';
   }
   function vgFunil(el) {
     var ids = vgGente().map(function (p) { return p.id; }), tem = function (i) { return el.ids.indexOf(i) > -1; };
@@ -9396,7 +9410,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var t = '', c = '', v = vgVagas();
     if (VG.vaga && vaga(VG.vaga)) {
       var q = vaga(VG.vaga); t = q.titulo;
-      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adDias(q.aberta) + ' dias</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : cbPct(x.r) + '%')); }).join('') || '<p class="sub">Ninguém pronto nem quase: buscar fora.</p>');
+      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adDias(q.aberta) + ' dias</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : cbPct(x.r) + '%')); }).join('') || '<p class="sub">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>');
     } else if (VG.funil) {
       var e = vgFunil(el).filter(function (x) { return x[0] === VG.funil; })[0]; t = e[1]; c = e[2].map(function (i) { return vgPessoa(pessoa(i)); }).join('');
     } else if (VG.kpi === 'querem' || VG.kpi === 'elegiveis') {
@@ -9409,7 +9423,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
         return '<div class="vg-li"><span class="vg-t"><b>' + x.cargo + '</b><small>Hoje com ' + esc(nomeDe(x.titular)) + ' · risco de saída ' + x.risco.toLowerCase() + '</small><small>' + (x.sucessores.map(function (s) { return esc(nomeDe(s[0])) + ', ' + s[1].toLowerCase(); }).join(' · ') || 'Sem sucessor indicado') + '</small></span>' + vgEtq(x.sucessores.length ? 'verde' : 'vermelho', x.sucessores.length ? 'coberto' : 'descoberto') + '</div>';
       }).join('') + (vgCriticos().some(function (x) { return !x.sucessores.length; }) ? '<p>' + vgBt('assumir', '', 'Ver quem pode assumir', 'vg-acao') + '</p>' : '');
     } else if (VG.kpi === 'paradas') { t = 'Vagas paradas'; c = v.filter(function (x) { return adDias(x.aberta) > 60; }).sort(function (a, b) { return a.aberta < b.aberta ? -1 : 1; }).map(vgVagaLi).join(''); }
-    else if (VG.kpi === 'fora') { t = 'Vagas para buscar fora'; c = v.filter(function (x) { return cbSituacao(x).id === 'fora'; }).map(vgVagaLi).join(''); }
+    else if (VG.kpi === 'fora') { t = 'Vagas sem candidato interno'; c = v.filter(function (x) { return cbSituacao(x).id === 'fora'; }).map(vgVagaLi).join(''); }
     else if (VG.kpi === 'quase') { t = 'Quase resolvidas por dentro'; c = v.filter(function (x) { return cbSituacao(x).id === 'quase'; }).map(vgVagaLi).join(''); }
     else { t = 'Vagas com gente pronta'; c = v.filter(function (x) { return cbSituacao(x).id === 'pronto'; }).map(vgVagaLi).join(''); }
     return '<section class="painel vg-p vg-detalhe"><div class="vg-cab"><h2>' + esc(t) + '</h2>' + '<span class="vg-acoes">' + (VG.vaga ? vgBt('detalhar', VG.vaga, 'Detalhar vaga', 'vg-acao') : '') + (VG.vaga || VG.funil ? vgBt('volta', '', 'Voltar', 'vg-limpar') : '') + '</span>' + '</div><div class="vg-lista">' + (c || '<p class="sub">Nada aqui nesta área.</p>') + '</div></section>';
@@ -9449,7 +9463,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   function telaEmpresa() {
     if (EU !== D.base.personaRH) return false;
-    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque em qualquer número, bolha, faixa ou célula · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
+    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: onde agir primeiro, quem pode se mover e o que desenvolver. Só o RH vê.') + '</h1><p class="sub">Toque nos números e gráficos para ver os detalhes · situação em ' + data(D.HOJE) + '</p></div></div><div class="vg anima">' + vgCorpo() + '</div>');
     return true;
   }
   // só o miolo é refeito: a animação de entrada acontece uma vez e a página não pula
@@ -9617,7 +9631,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (!rhEhRH()) return false;
     rhExemplos();
     var incompletos = E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length;
-    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os filtros e os gráficos mudam a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos') + ' · ' + adPl(E.rh.inativos.length, 'inativa', 'inativas'), rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
+    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os filtros e os gráficos mudam a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos') + ' · ' + adPl(E.rh.inativos.length, 'inativa', 'inativas'), (incompletos ? '<span class="rh-com-bola">' + rhF('atalho-incompletos', '', 'Completar cadastros', 'sec mini') + ltBola(incompletos, adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos')) + '</span>' : '') + rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
       '<section class="painel pg-barra">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome ou cargo" value="' + esc(RH.q) + '">') + '<div class="pg-selects">' + rhBarra() + '</div></section><div class="pg anima">' + rhCorpo() + '</div>');
     return true;
   }  // a busca e os gráficos refazem só o miolo, sem perder o cursor nem a posição
@@ -9625,6 +9639,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   function rhFiltro(a, id) {
     var chave = a.slice(2);
     if (chave === 'zera') { RH.area = RH.cargo = RH.senior = RH.sit = ''; RH.tempo = RH.nivel = RH.cel = null; RH.atalho = ''; RH.q = ''; var b = app.querySelector('[data-rh-busca]'); if (b) b.value = ''; }
+    else if (chave === 'atalho-incompletos') RH.sit = 'incompletos';
     else if (chave === 'area') { RH.area = RH.area === id ? '' : id; RH.cargo = ''; }
     else if (chave === 'atalho') RH.atalho = RH.atalho === id ? '' : id;
     else RH[chave] = RH[chave] === Number(id) ? null : Number(id);
@@ -9786,7 +9801,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (prontos) return { id: 'pronto', n: prontos, t: adPl(prontos, 'pessoa pronta', 'pessoas prontas') };
     var quase = l.filter(function (x) { return cbFalta(x.r) <= window.Regras.faltaQuase; }).length;
     if (quase) return { id: 'quase', n: quase, t: adPl(quase, 'pessoa quase pronta', 'pessoas quase prontas') };
-    return { id: 'fora', n: 0, t: 'Buscar fora' };
+    return { id: 'fora', n: 0, t: 'Contratar fora' };
   }
   function cbPct(r) { return Math.round(r.aderencia * 100); }
   function cbAnel(r) { var n = cbPct(r); return '<span class="cb-anel ' + (!cbFalta(r) ? 'pronto' : cbFalta(r) <= window.Regras.faltaQuase ? 'quase' : 'fora') + '" style="--p:' + n + '%" data-dica="Aderência: ' + n + '% das competências pedidas, pelas notas"><b>' + n + '%</b></span>'; }
@@ -9811,15 +9826,15 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   function cbDetalheVaga(v) {
     var l = cbNomes(v).slice(0, 8);
-    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div><div class="rh-acoes">' + rhBotao('editar-vaga', v.id, 'Editar', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, 'Reabrir', '') : rhBotao('congelar-vaga', v.id, 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, 'Encerrar', 'sec') + '</div></div>' +
+    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div></div><div class="cb-acoes" role="toolbar" aria-label="Ações da vaga">' + rhBotao('editar-vaga', v.id, icone('editar') + 'Editar dados', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, icone('retomar') + 'Reabrir vaga', '') : rhBotao('congelar-vaga', v.id, icone('relogio') + 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, icone('sair') + 'Encerrar vaga', 'sec encerra') + '</div>' +
       '<div class="cb-regua">' + critPassos('publicada') + '</div><details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       (CB.cmp.length > 1 ? '<div class="cb-barra">' + rhBotao('comparar', v.id, 'Comparar ' + CB.cmp.length + ' pessoas', '') + rhBotao('limpar-cmp', '', 'Limpar', 'sec') + '</div>' : '') +
-      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Ninguém está pronto nem quase para esta vaga. Vale buscar fora.</p>') + '</section>';
+      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Nenhum colaborador atende aos requisitos desta vaga hoje. Considere contratação externa.</p>') + '</section>';
   }
   function cbPorVaga() {
     var l = D.vagas.filter(function (v) { return v.situacao === 'aberta' || v.situacao === 'congelada'; }).map(function (v) { return { v: v, s: v.situacao === 'congelada' ? { id: 'congelada', t: 'Congelada' } : cbSituacao(v) }; });
     var conta = function (id) { return l.filter(function (x) { return x.s.id === id; }).length; };
-    var placar = '<div class="cb-placar">' + [['pronto', 'com alguém pronto aqui dentro'], ['quase', 'com alguém quase pronto'], ['fora', 'pedem busca fora']].map(function (t) {
+    var placar = '<div class="cb-placar">' + [['pronto', 'com candidato interno pronto'], ['quase', 'com candidato quase pronto'], ['fora', 'pedem contratação externa']].map(function (t) {
       return '<button type="button" class="painel cb-num ' + t[0] + '" data-rh="filtro" data-id="' + t[0] + '" aria-pressed="' + (CB.filtro === t[0]) + '"><b>' + conta(t[0]) + '</b><span>' + (conta(t[0]) === 1 ? 'vaga ' : 'vagas ') + t[1] + '</span></button>';
     }).join('') + '</div>';
     var vis = l.filter(function (x) { return !CB.filtro || x.s.id === CB.filtro; }).sort(function (a, b) { return a.v.aberta < b.v.aberta ? -1 : 1; });
@@ -9861,7 +9876,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var fato = function (r, val) { return '<div><dt>' + r + '</dt><dd>' + val + '</dd></div>'; };
     adJanela(v.titulo, '<dl class="rh-dl">' + fato('Área', D.areas[v.area]) + fato('Gestor da vaga', esc(nomeDe(v.lider))) + fato('Aberta há', adPl(adDias(v.aberta), 'dia', 'dias')) + fato('Modalidade', esc(v.modelo || '—')) + fato('Situação', v.situacao === 'congelada' ? 'Congelada' : s.t) + '</dl>' +
       '<p>' + esc(v.resumo || '') + '</p><h3>O que a vaga pede</h3><div class="rh-chips">' + v.exigencias.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + (e.nivel || window.Regras.notaAtende) + '</b></span>'; }).join('') + '</div>' +
-      '<h3>Quem combina</h3>' + (nomes.length ? '<div class="su-lista curta">' + nomes.map(function (x) { var f = cbFalta(x.r); return '<button type="button" class="su-p" data-rh="ficha" data-id="' + x.p.id + '">' + vgAvatar(x.p) + '<span class="vg-t"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.cargo) + '</small></span>' + vgEtq(f ? 'ambar' : 'verde', f ? 'falta ' + f : cbPct(x.r) + '%') + '</button>'; }).join('') + '</div>' : '<p class="su-vazio">Ninguém pronto nem quase: vale buscar fora.</p>') +
+      '<h3>Quem combina</h3>' + (nomes.length ? '<div class="su-lista curta">' + nomes.map(function (x) { var f = cbFalta(x.r); return '<button type="button" class="su-p" data-rh="ficha" data-id="' + x.p.id + '">' + vgAvatar(x.p) + '<span class="vg-t"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.cargo) + '</small></span>' + vgEtq(f ? 'ambar' : 'verde', f ? 'falta ' + f : cbPct(x.r) + '%') + '</button>'; }).join('') + '</div>' : '<p class="su-vazio">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>') +
       '<details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       '<div class="dlg-botoes">' + (nomes.length ? rhBotao('cascata', v.id + '|' + nomes[0].p.id, 'Simular movimentação', '') : '') + rhBotao('editar-vaga', v.id, 'Editar dados', 'sec') + '</div>', 'vaga', 'ID ' + v.codigo);
   }
@@ -9892,12 +9907,12 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   function cbCascata(chave) {
     var x = chave.split('|'), v = vaga(x[0]), c = cbCadeia(v, x[1]);
-    adJanela('Se ' + pessoa(x[1]).nome + ' assumir', '<p>Uma vaga preenchida por dentro abre outra. Veja quem pode ocupar cada uma.</p><div class="rh-rola"><ol class="cb-cadeia">' + c.passos.map(function (s, i) {
+    adJanela('Se ' + pessoa(x[1]).nome + ' assumir', '<p>Ao preencher uma vaga internamente, outra se abre. Veja quem pode ocupar cada uma.</p><div class="rh-rola"><ol class="cb-cadeia">' + c.passos.map(function (s, i) {
       var destino = i ? M.degrau(c.passos[i - 1].p.cargo) : v.degrau;
       return '<li><span class="cb-n">' + (i + 1) + '</span><div><b>' + esc(s.p.nome) + '</b> passa a <b>' + esc(s.para) + '</b>' + cbSalto(M.degrau(s.p.cargo), destino) + '<p class="sub">Hoje: ' + esc(s.p.cargo) + ' · aderência ' + cbPct(s.r) + '%</p></div></li>';
-    }).join('') + '<li class="fim"><span class="cb-n">!</span><div>Sobra a vaga de <b>' + esc(c.sobra.cargo) + '</b> (' + CB_NIVEL[M.degrau(c.sobra.cargo)].toLowerCase() + ') em ' + D.areas[c.sobra.area] + '<p class="sub">' + c.motivo + '</p></div></li></ol></div>' +
-      '<p class="cb-saldo"><b>' + adPl(c.passos.length, 'pessoa cresce', 'pessoas crescem') + '</b>, e a busca passa a ser por 1 vaga de ' + esc(c.sobra.cargo) + '.</p>' +
-      '<p class="sub">É uma simulação: nada muda no cadastro. Quem decide é o gestor de cada vaga.</p><div class="dlg-botoes">' + rhBotao('nova-vaga', c.sobra.area + '|' + c.sobra.cargo, 'Abrir a vaga que sobra', '') + '</div>');
+    }).join('') + '<li class="fim"><span class="cb-n">!</span><div>Fica aberta a vaga de <b>' + esc(c.sobra.cargo) + '</b> (' + CB_NIVEL[M.degrau(c.sobra.cargo)].toLowerCase() + ') em ' + D.areas[c.sobra.area] + '<p class="sub">' + c.motivo + '</p></div></li></ol></div>' +
+      '<p class="cb-saldo"><b>' + adPl(c.passos.length, 'pessoa cresce', 'pessoas crescem') + '</b>. Resta 1 vaga a preencher: ' + esc(c.sobra.cargo) + '.</p>' +
+      '<p class="sub">É uma simulação: nada muda no cadastro. Quem decide é o gestor de cada vaga.</p><div class="dlg-botoes">' + rhBotao('nova-vaga', c.sobra.area + '|' + c.sobra.cargo, 'Abrir essa vaga', '') + '</div>');
   }
 
   /* ---------- abrir (o RH) , definir critérios (o gestor) e publicar (o RH) ---------- */
@@ -9970,7 +9985,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     return '<section class="painel cb-prep"><h2>Em preparação</h2>' + E.rascunhos.map(function (r) {
       var rev = r.status === 'revisao';
       return '<div class="cb-rasc"><div class="cb-rasc-q"><b>' + esc(critTitulo(r)) + '</b><span class="sub">' + D.areas[r.area] + ' · gestor: ' + esc(nomeDe(r.lider)) + '</span></div>' + critPassos(r.status) +
-        '<div class="rh-acoes">' + (rev ? rhBotao('conferir', r.id, 'Conferir e publicar', '') : '<span class="rh-etq ambar">Esperando ' + esc(nomeDe(r.lider)) + '</span>' + rhBotao('editar-vaga', r.id, 'Editar dados', 'sec')) + rhBotao('historico-vaga', r.id, 'Histórico', 'sec') + rhBotao('cancelar-rasc', r.id, 'Cancelar vaga', 'sec') + '</div></div>';
+        '<div class="rh-acoes">' + (rev ? '<span class="rh-com-bola">' + rhBotao('conferir', r.id, 'Conferir e publicar', '') + ltBola(1, 'Critérios prontos: conferir e publicar') + '</span>' : '<span class="rh-etq ambar">Esperando ' + esc(nomeDe(r.lider)) + '</span>' + rhBotao('editar-vaga', r.id, 'Editar dados', 'sec')) + rhBotao('historico-vaga', r.id, 'Histórico', 'sec') + rhBotao('cancelar-rasc', r.id, 'Cancelar vaga', 'sec') + '</div></div>';
     }).join('') + '</section>';
   }
   function cbHistorico(id) { var r = critRasc(id); adJanela('Histórico · ' + (r ? critTitulo(r) : vaga(id).titulo), critHist(id)); }
@@ -10087,8 +10102,33 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   ICONES.combina = 'M8 7h12l-3-3M16 17H4l3 3M7 12h10';
   ICONES.ajuste = 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4';
   TRILHAS['c-empresa'] = 'Visão geral'; TRILHAS['c-rh-pessoas'] = 'Pessoas'; TRILHAS['c-rh-match'] = 'Recrutamento interno'; TRILHAS['c-rh-config'] = 'Regras';
-  var AD_GRUPOS = [['c-vagas', 'Minha jornada'], ['c-time', 'Minha liderança'], ['c-empresa', 'Gente e Gestão'], ['c-ajuda', 'Apoio']];
   var AD_ITENS = [['c-empresa', 'Visão geral', 'empresa'], ['c-rh-pessoas', 'Pessoas', 'cadastro'], ['c-rh-match', 'Recrutamento interno', 'combina'], ['c-rh-config', 'Regras', 'ajuste']];
+  /* ---------- bolinhas: cheia onde o RH precisa agir, clara onde vale olhar ---------- */
+  function rhPend() {
+    return {
+      publicar: E.rascunhos.filter(function (r) { return r.status === 'revisao'; }),
+      incompletos: E.pessoas.filter(function (p) { return rhFaltas(p).length; }),
+      regras: LB.r ? lbMudancas() : []
+    };
+  }
+  function rhOlhar() {
+    var abertas = cbAbertas(), parar = abertas.filter(function (v) { return adDias(v.aberta) > 60; }).length, fora = abertas.filter(function (v) { return cbSituacao(v).id === 'fora'; }).length;
+    var sem = D.cargosCriticos.filter(function (c) { return !c.sucessores.length; }).length;
+    return { paradas: parar, fora: fora, sem: sem, total: parar + fora + sem, texto: [parar ? adPl(parar, 'vaga parada', 'vagas paradas') : '', fora ? adPl(fora, 'vaga sem candidato interno', 'vagas sem candidato interno') : '', sem ? adPl(sem, 'cargo crítico sem sucessor', 'cargos críticos sem sucessor') : ''].filter(Boolean).join(' · ') };
+  }
+  function rhBolas() {
+    if (!rhEhRH()) return;
+    var p = rhPend(), o = rhOlhar();
+    var dicas = { 'c-rh-match': adPl(p.publicar.length, 'vaga esperando publicação', 'vagas esperando publicação'), 'c-rh-pessoas': adPl(p.incompletos.length, 'cadastro incompleto', 'cadastros incompletos'), 'c-rh-config': adPl(p.regras.length, 'ajuste sem publicar', 'ajustes sem publicar') };
+    var qtd = { 'c-rh-match': p.publicar.length, 'c-rh-pessoas': p.incompletos.length, 'c-rh-config': p.regras.length };
+    app.querySelectorAll('.gaveta a[href^="#c-"], .abas-baixo a[href^="#c-"]').forEach(function (a) {
+      var r = a.getAttribute('href').slice(1), b = a.querySelector('.lt-bola');
+      if (r === 'c-empresa') { if (!b && o.total) a.insertAdjacentHTML('beforeend', '<i class="lt-bola clara" data-dica="' + esc(o.texto) + '" aria-label="' + esc(o.texto) + '">' + o.total + '</i>'); return; }
+      if (qtd[r] === undefined) return;
+      if (b) b.remove();
+      if (qtd[r]) a.insertAdjacentHTML('beforeend', ltBola(qtd[r], dicas[r]));
+    });
+  }
   ADM = {
     menu: function (m) {
       if (!rhEhRH()) return m;
@@ -10098,12 +10138,18 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     rota: function (rota) {
       return rota === 'c-empresa' ? telaEmpresa() : rota === 'c-rh-pessoas' ? telaRhPessoas() : rota === 'c-rh-match' ? telaRhMatch() : rota === 'c-rh-config' ? telaRhConfig() : false;
     },
-    moldura: function () {
-      var gaveta = app.querySelector('.gaveta'); if (!gaveta) return;
-      AD_GRUPOS.forEach(function (g) {
-        var a = gaveta.querySelector('a[href="#' + g[0] + '"]'); if (a) a.insertAdjacentHTML('beforebegin', '<p class="adm-grupo">' + g[1] + '</p>');
-      });
+    contar: function (n) {
+      if (!rhEhRH()) return;
+      var p = rhPend();
+      [['c-rh-match', p.publicar.length], ['c-rh-pessoas', p.incompletos.length], ['c-rh-config', p.regras.length]].forEach(function (x) { if (x[1]) n[x[0]] = x[1]; });
     },
+    sino: function (l) {
+      if (!rhEhRH()) return;
+      var p = rhPend();
+      if (p.incompletos.length) l.push({ id: 'rh-cadastro', n: p.incompletos.length, ic: 'pessoa', t: 'Cadastros incompletos', d: adPl(p.incompletos.length, 'pessoa com dado faltando', 'pessoas com dado faltando'), acao: 'Ver em Pessoas', tipo: 'inicio', urgente: false });
+      if (p.regras.length) l.push({ id: 'rh-regras', n: p.regras.length, ic: 'lista', t: 'Regras sem publicar', d: adPl(p.regras.length, 'ajuste esperando publicação', 'ajustes esperando publicação'), acao: 'Ver em Regras', tipo: 'inicio', urgente: false });
+    },
+    moldura: function () { setTimeout(rhBolas, 0); setTimeout(rhBolas, 200); },
     mais: function (itens) { itens.splice.apply(itens, [0, 0].concat(AD_ITENS.slice(1), [['c-dev', 'Desenvolvimento', 'lista']])); }
   };
   // no celular a barra de baixo tem cinco lugares: o restante vai para "Mais"
@@ -10118,18 +10164,23 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
-    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras (padrão: uma).'], ['Buscar fora', 'Ninguém está pronto nem quase.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
+    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
   AJUDA.push({ id: 'rh-vagas', m: 'gente', t: 'Como abro e publico uma vaga?', resumo: 'O RH abre, o gestor define os critérios e o RH publica.',
     oque: ['A vaga só aparece para as pessoas depois de publicada. Até lá ela fica em "Em preparação".'],
     passos: ['Em "Recrutamento interno", toque em "+ Abrir vaga" e envie ao gestor.', 'O gestor define competências, notas e formação.', 'Toque em "Conferir e publicar". Se precisar, devolva com um comentário.'],
     regras: [['RH altera', 'Time, modalidade, posições, prazo, gestor e descrição; congela, reabre e encerra.'], ['Gestor define', 'Competências, notas e formação.'], ['Área e cargo', 'Depois de publicada, não mudam: encerre e abra outra.']],
     demo: [['c-rh-match', 'main .cb-vagas', 'As vagas publicadas e congeladas.']] });
+  AJUDA.push({ id: 'rh-alertas', m: 'gente', t: 'O que são as bolinhas laranjas do RH?', resumo: 'Cheia pede ação; clara só chama a atenção.',
+    oque: ['O número no menu soma o que espera o RH naquela tela. No celular, o botão "Mais" soma tudo.'],
+    passos: ['Passe o mouse na bolinha para ver o que é.', 'Abra o menu marcado.', 'Resolva no botão que tem a mesma bolinha. Ela some sozinha.'],
+    regras: [['Laranja cheia', 'Vaga pronta para publicar, cadastro incompleto ou regra ajustada sem publicar.'], ['Laranja clara', 'Vaga parada, vaga sem candidato interno ou cargo crítico sem sucessor.']],
+    demo: [['c-rh-match', '.gaveta', 'Os avisos ficam no menu e no ponto que resolve.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
-    oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'A faixa do alto mostra o antes e o depois de quatro números a cada ajuste.'],
-    passos: ['Abra "Regras".', 'Ajuste o controle na linha da regra; o efeito abre logo abaixo.', 'Veja o antes e o depois na faixa do alto.', 'Toque em "Publicar para todos".', 'Para voltar atrás, abra "Publicações" e use "Voltar a esta".'],
-    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Pesos por parte', 'Precisam somar 100%.'], ['Antes de publicar', 'Ninguém é afetado.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
-demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.'], ['c-rh-config', 'main .rg-lista', 'Cada regra com o controle na própria linha.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });
+    oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
+    passos: ['Abra "Regras".', 'Ajuste o controle na linha da regra; o efeito abre logo abaixo.', 'Veja nos indicadores o número novo e o anterior.', 'Confira o quadro "Para publicar" e toque em "Publicar para a empresa toda".', 'Para voltar atrás, abra "Publicações" e use "Voltar a esta".'],
+    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Pesos por parte', 'Precisam somar 100%.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Exemplo dos pesos', 'Usa dois perfis inventados, nunca pessoas da empresa.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
+demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as regras.'], ['c-rh-config', 'main .rg-lista', 'Cada regra com o controle na própria linha.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });
   /* ================= administrador (RH): Regras, um assunto por vez, com o efeito ao lado ================= */
   var LB = { r: null, ir: 'nota', ultimo: null };
   var LB_NOMES = { modoPeso: 'Forma de pesar', pesoTec: 'Peso das técnicas', pesoComp: 'Peso das comportamentais', pesoForm: 'Peso da formação', notaAtende: 'Nota para atender',
@@ -10186,15 +10237,19 @@ demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.']
   function lbTitulo(t, sub) { return '<div><h2>' + t + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>'; }
 
   /* ---------- cada assunto: os controles e o que muda ---------- */
+  // exemplo ilustrativo: dois perfis inventados numa vaga modelo, sem usar ninguém da empresa
+  var LB_MODELO = { vaga: ['ven', 'neg', 'dad', 'com', 'col'], perfis: [['Perfil A · mais forte no técnico', [4, 4, 3, 2, 3], true], ['Perfil B · mais forte no comportamental', [3, 2, 3, 4, 4], false]] };
   function lbExemplo() {
-    var v = cbAbertas().filter(function (x) { return x.id === 'cs-sr'; })[0] || cbAbertas()[0];
-    var nomes = lbCom(lbAtual(), function () { return cbNomes(v).slice(0, 2); });
-    return '<div><p class="sub">Um exemplo real, na vaga ' + esc(v.titulo) + '</p></div>' + nomes.map(function (x) {
-      var a = cbPct(lbCom(lbAtual(), function () { return M.avaliar(x.p, v); })), r = lbCom(lbR(), function () { return M.avaliar(x.p, v); }), b = cbPct(r);
-      return '<div class="lb-pessoa"><div class="lb-topo"><b>' + esc(x.p.nome) + '</b><span>' + (a !== b ? '<s>' + a + '%</s> ' : '') + '<span class="lb-num">' + b + '%</span></span></div>' + r.itens.map(function (i) {
-        return '<div class="lb-item"><span>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</span><span class="lb-barra"><i class="' + (i.formacao ? 'amarelo' : D.tipoDe(i.competencia) === 'tecnica' ? 'azul' : 'roxo') + '" style="width:' + (i.nota / 4 * 100) + '%"></i></span><span>nota ' + i.nota + '</span></div>';
+    var v = { formacao: null, exigencias: LB_MODELO.vaga.map(function (k) { return { competencia: k }; }) };
+    var linhas = LB_MODELO.perfis.map(function (p) {
+      var comps = {}; LB_MODELO.vaga.forEach(function (k, i) { comps[k] = { nota: p[1][i], origem: 'avaliada' }; });
+      var formacoes = p[2] ? [['Graduação', 'Exemplo', 2020, 'x']] : [];
+      var a = cbPct(lbCom(lbAtual(), function () { return M.calcular(comps, formacoes, v); })), r = lbCom(lbR(), function () { return M.calcular(comps, formacoes, v); }), b = cbPct(r);
+      return '<div class="lb-pessoa"><div class="lb-topo"><b>' + p[0] + '</b><span>' + (a !== b ? '<s>' + a + '%</s> ' : '') + '<span class="lb-num">' + b + '%</span></span></div>' + r.itens.map(function (i) {
+        return '<div class="lb-item"><span>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</span><span class="lb-barra"><i class="' + (i.formacao ? 'amarelo' : D.tipoDe(i.competencia) === 'tecnica' ? 'azul' : 'roxo') + '" style="width:' + (i.nota / 4 * 100) + '%"></i></span><span>' + (i.formacao ? (i.atende ? 'tem' : 'não tem') : 'nota ' + i.nota) + '</span></div>';
       }).join('') + '</div>';
-    }).join('') + '<p class="lb-leg"><span><i class="lb-cor azul"></i>Técnica</span><span><i class="lb-cor roxo"></i>Comportamental</span></p>';
+    }).join('');
+    return '<p class="sub">Exemplo ilustrativo: dois perfis inventados numa vaga modelo. Não é nenhuma pessoa da empresa.</p><div class="rg-exemplos">' + linhas + '</div><p class="lb-leg"><span><i class="lb-cor azul"></i>Técnica</span><span><i class="lb-cor roxo"></i>Comportamental</span><span><i class="lb-cor amarelo"></i>Formação</span></p>';
   }
   /* ---------- a tela: o impacto no alto, as regras em lista, o que falta publicar ao lado ---------- */
   function lbVagasSit(regras) { return lbCom(regras, function () { return cbAbertas().map(function (v) { return { v: v, s: cbSituacao(v).id }; }); }); }
@@ -10204,21 +10259,28 @@ demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.']
         var media = n.reduce(function (s, x) { return s + x; }, 0) / n.length, t = D.resultado(media, m); return [media, m, t === 'Abaixo do esperado' ? 0 : t === 'Dentro do esperado' ? 1 : 2]; }).filter(Boolean);
     });
   }
-  function lbImpacto() {
+  // cada indicador diz de quais regras depende: ao abrir a regra, os dele acendem; ao tocar nele, a regra abre
+  function lbIndicadores() {
     var a = lbAtual(), r = lbR();
-    var cartao = function (rot, f, sufixo, bomSubir) {
-      var x = f(a), y = f(r);
-      return '<div><small>' + rot + '</small>' + (x !== y ? '<s>' + x + '</s> ' : '') + '<b>' + y + '</b> <span>' + sufixo + '</span>' + (x !== y ? '<em class="' + ((y > x) === bomSubir ? 'mais' : 'menos') + '">' + (y > x ? '▲ ' : '▼ ') + Math.abs(y - x) + '</em>' : '') + '</div>';
-    };
-    return '<div class="rg-impacto" aria-live="polite">' + cartao('Pessoas elegíveis', function (g) { return lbElegiveis(g).total; }, 'de ' + E.pessoas.length, true) +
-      cartao('Vagas com gente pronta', function (g) { return lbVagasSit(g).filter(function (x) { return x.s === 'pronto'; }).length; }, 'de ' + cbAbertas().length, true) +
-      cartao('Cumprem o tempo no cargo', function (g) { return E.pessoas.filter(function (p) { return lbMeses(p) >= g.mesesNoCargo; }).length; }, 'pessoas', true) +
-      cartao('Abaixo do esperado no ciclo', function (g) { return lbCiclo(g).filter(function (x) { return x[2] === 0; }).length; }, 'pessoas', false) + '</div>';
-  }
-  function lbQuadros() {
+    var vagas = function (g, k) { return lbVagasSit(g).filter(function (x) { return x.s === k; }).length; };
+    var verdes = function (g) { return lbCom(g, function () { var n = 0; E.pessoas.forEach(function (p) { (p.metas || []).forEach(function (m) { var x = D.atingimento(m); if (x !== null && D.farol(x) === 'verde') n++; }); }); return n; }); };
+    var cartoes = [
+      ['Pessoas elegíveis', function (g) { return lbElegiveis(g).total; }, 'de ' + E.pessoas.length, true, ['atende', 'falta', 'meses']],
+      ['Vagas com candidato pronto', function (g) { return vagas(g, 'pronto'); }, 'de ' + cbAbertas().length, true, ['atende']],
+      ['Vagas para contratar fora', function (g) { return vagas(g, 'fora'); }, 'de ' + cbAbertas().length, false, ['atende', 'falta']],
+      ['Cumprem o tempo no cargo', function (g) { return E.pessoas.filter(function (p) { return lbMeses(p) >= g.mesesNoCargo; }).length; }, 'pessoas', true, ['meses']],
+      ['Metas em verde', verdes, 'metas', true, ['farol']],
+      ['Abaixo do esperado no ciclo', function (g) { return lbCiclo(g).filter(function (x) { return x[2] === 0; }).length; }, 'pessoas', false, ['dentro']]];
+    var nomes = {}; LB_GRUPOS.forEach(function (g) { g[1].forEach(function (x) { nomes[x.id] = x.t; }); });
+    return '<div class="rg-kpis" aria-live="polite">' + cartoes.map(function (c) {
+      var x = c[1](a), y = c[1](r), ligado = c[4].indexOf(LB.ir) > -1;
+      return '<button type="button" class="rg-kpi' + (ligado ? ' ligado' : '') + (x !== y ? ' mudou' : '') + '" data-rh="lb-kpi" data-id="' + c[4][0] + '" data-dica="Muda com: ' + c[4].map(function (i) { return nomes[i]; }).join(', ') + '"><span>' + c[0] + '</span><b>' + y + ' <small>' + c[2] + '</small></b>' +
+        (x !== y ? '<em class="' + ((y > x) === c[3] ? 'mais' : 'menos') + '">' + (y > x ? '▲ ' : '▼ ') + Math.abs(y - x) + ' (era ' + x + ')</em>' : '<em class="igual">regra atual</em>') + '</button>';
+    }).join('') + '</div>';
+  }  function lbQuadros() {
     var a = lbVagasSit(lbAtual()), b = lbVagasSit(lbR()), n = function (l, k) { return l.filter(function (x) { return x.s === k; }).length; };
     return '<p class="sub">Cada quadrado é uma vaga aberta. Passe o mouse para ver qual.</p><div class="rg-quadros">' + b.map(function (x) { return '<i class="' + x.s + '" data-dica="' + esc(x.v.titulo) + '"></i>'; }).join('') + '</div><p class="lb-leg">' +
-      [['pronto', 'verde', 'Com alguém pronto'], ['quase', 'amarelo', 'Quase'], ['fora', 'vermelho', 'Buscar fora']].map(function (t) { return '<span><i class="lb-cor ' + t[1] + '"></i>' + t[2] + ' <b>' + n(b, t[0]) + '</b> ' + lbDelta(n(a, t[0]), n(b, t[0])) + '</span>'; }).join('') + '</p>';
+      [['pronto', 'verde', 'Com candidato pronto'], ['quase', 'amarelo', 'Quase pronto'], ['fora', 'vermelho', 'Contratar fora']].map(function (t) { return '<span><i class="lb-cor ' + t[1] + '"></i>' + t[2] + ' <b>' + n(b, t[0]) + '</b> ' + lbDelta(n(a, t[0]), n(b, t[0])) + '</span>'; }).join('') + '</p>';
   }
   function lbTempoNoCargo() {
     var meses = E.pessoas.map(lbMeses), faixas = []; for (var i = 0; i < 24; i++) faixas.push(meses.filter(function (m) { return m === i; }).length);
@@ -10269,14 +10331,16 @@ demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.']
   }
   function lbLado() {
     var m = lbMudancas(), a = lbAtual(), r = lbR();
-    var vigor = E.regrasHist && E.regrasHist[0] ? data(E.regrasHist[0].data) + ' · ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
-    return '<b>Para publicar</b>' + (m.length ? m.map(function (k) { return '<div class="rg-mud"><div>' + LB_NOMES[k] + '<small>' + lbValor(k, a[k]) + ' → <b>' + lbValor(k, r[k]) + '</b></small></div><button type="button" data-rh="lb-desfazer" data-id="' + k + '">desfazer</button></div>'; }).join('') : '<p class="sub">Nenhuma mudança. Ajuste uma regra ao lado.</p>') +
-      '<button type="button" class="mini" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para todos</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') + '<p class="sub">Em vigor: ' + vigor + '</p>';
-  }
-  function lbMiolo() { return lbImpacto() + '<div class="rg-area"><div class="rg-lista">' + lbLista() + '</div><aside class="painel rg-lado">' + lbLado() + '</aside></div>'; }
+    var vigor = E.regrasHist && E.regrasHist[0] && E.regrasHist[0].por ? 'publicada em ' + data(E.regrasHist[0].data) + ' por ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
+    return '<div class="rg-cab"><b>Para publicar</b>' + (m.length ? ltBola(m.length, adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar')) : '') + '</div>' +
+      (m.length ? '<div class="rg-muds">' + m.map(function (k) { return '<div class="rg-mud"><div><span>' + LB_NOMES[k] + '</span><p><s>' + lbValor(k, a[k]) + '</s><i aria-hidden="true">→</i><b>' + lbValor(k, r[k]) + '</b></p></div><button type="button" data-rh="lb-desfazer" data-id="' + k + '" aria-label="Desfazer ' + LB_NOMES[k] + '">desfazer</button></div>'; }).join('') + '</div>' :
+        '<p class="rg-vazio">Nada para publicar. Ajuste uma regra e veja os indicadores mudarem.</p>') +
+      '<button type="button" class="mini rg-publicar" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para a empresa toda</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') +
+      '<p class="rg-vigor">Versão em vigor: ' + vigor + '.</p>';
+  }  function lbMiolo() { return lbIndicadores() + '<div class="rg-area"><div class="rg-lista">' + lbLista() + '</div><aside class="painel rg-lado">' + lbLado() + '</aside></div>'; }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-config', rhTitulo('Regras', 'O que a plataforma usa para calcular. Só o RH altera, e vale para a empresa toda depois de publicado.', 'Ajuste, veja o impacto no alto e publique') + '<div class="rg">' + lbMiolo() + '</div>');
+    moldura('c-rh-config', rhTitulo('Regras', 'O que a plataforma usa para calcular. Só o RH altera.', 'Ajuste, veja os indicadores e publique') + '<p class="rg-global">' + icone('ajuste') + '<span><b>Regras globais.</b> Valem para todas as vagas, todas as pessoas e todos os ciclos da empresa, assim que publicadas. Não há ajuste vaga a vaga.</span></p><div class="rg">' + lbMiolo() + '</div>');
     return true;
   }
 
@@ -10286,12 +10350,13 @@ demo: [['c-rh-config', 'main .rg-impacto', 'O impacto, com o antes e o depois.']
     if (a === 'lb-ir') LB.ir = LB.ir === id ? '' : id;
     else if (a === 'lb-passo') { var p = id.split('|'), r = lbR(); r[p[0]] = Math.round(Math.min(Number(p[3]), Math.max(Number(p[2]), r[p[0]] + Number(p[1]))) * 10) / 10; LB.ir = lbRegraDe(p[0]); }
     else if (a === 'lb-op') { var o = id.split('|'); lbR()[o[0]] = o[0] === 'modoPeso' ? o[1] : Number(o[1]); LB.ir = lbRegraDe(o[0]); }
+    else if (a === 'lb-kpi') LB.ir = id;
     else if (a === 'lb-desfazer') lbR()[id] = lbAtual()[id];
     else if (a === 'lb-descartar') LB.r = null;
     else if (a === 'lb-publicar') return lbPublicar();
     else if (a === 'lb-confirma') return lbAplicar(lbR(), lbResumo().join(' · '));
     else if (a === 'lb-voltar') { var v = E.regrasHist[Number(id)]; return lbAplicar(v.regras, 'Voltou à versão de ' + data(v.data) + ': ' + v.oque); }
-    var c = app.querySelector('.rg'); if (c) c.innerHTML = lbMiolo();
+    var c = app.querySelector('.rg'); if (c) c.innerHTML = lbMiolo(); rhBolas();
   }
   function lbResumo() { var a = lbAtual(), r = lbR(); return lbMudancas().map(function (k) { return LB_NOMES[k] + ': ' + lbValor(k, a[k]) + ' → ' + lbValor(k, r[k]); }); }
   function lbPublicar() {

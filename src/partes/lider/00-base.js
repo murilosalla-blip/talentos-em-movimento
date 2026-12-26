@@ -131,6 +131,16 @@
     return '<a href="#' + i[0] + '"' + (atual === i[0] ? ' aria-current="page"' : '') + '>' + icone(i[2]) + '<span>' + i[1] + '</span></a>';
   }
   var TRILHAS = { 'c-vagas': 'Vagas', 'c-dev': 'Desenvolvimento', 'c-tempo': 'Gestão do tempo', 'c-perfil': 'Perfil', 'c-pessoas': 'Organograma', 'c-ajuda': 'Central de Ajuda', 'c-time': 'Meu time' };
+  // o menu fixo em grupos, pelo papel da pessoa; quem soma papéis vê os grupos somados
+  function menuGrupos() {
+    var g = app.querySelector('.gaveta'); if (!g) return;
+    var sair = g.querySelector('a[href="#entrada"]');
+    [['Minha jornada', ['c-vagas', 'c-perfil', 'c-dev', 'c-tempo', 'c-pessoas']], ['Minha liderança', ['c-time', 'c-area']], ['Gente e Gestão', ['c-empresa', 'c-rh-pessoas', 'c-rh-match', 'c-rh-config']], ['', ['c-ajuda']]].forEach(function (grupo) {
+      var links = grupo[1].map(function (r) { return g.querySelector('a[href="#' + r + '"]'); }).filter(Boolean); if (!links.length) return;
+      var t = document.createElement('p'); t.className = 'menu-grupo' + (grupo[0] ? '' : ' sem-nome'); t.textContent = grupo[0]; g.insertBefore(t, sair);
+      links.forEach(function (a) { g.insertBefore(a, sair); });
+    });
+  }
   function moldura_base(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : snTotal();
@@ -147,11 +157,12 @@
         '<div class="tm-menu" hidden><p>' + esc(eu().nome) + '</p><button type="button" data-acao="meu-perfil">' + icone('pessoa') + 'Perfil</button><a href="#entrada">' + icone('sair') + 'Sair</a></div>') +
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
-        '<nav class="gaveta" aria-label="Principal"><p class="periodo">Período de gestão: ' + D.base.periodo.nome + '<br>' + data(D.base.periodo.inicio) + ' - ' + data(D.base.periodo.fim) + '</p>' + htmlHoje('hoje-menu') +
+        '<nav class="gaveta" aria-label="Principal">' + htmlHoje('hoje-menu') +
         lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>' + htmlMural('mural-menu') + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + lidMenu().filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
+    menuGrupos();
     if (ADM) ADM.moldura();
   }
 

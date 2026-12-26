@@ -77,6 +77,7 @@
   }
   new MutationObserver(critPainel).observe(app, { childList: true, subtree: true });
   function critSino(l) {
+    if (ADM) ADM.sino(l);
     var n = critMeus().length;
     if (n) l.push({ id: 'criterios', n: n, ic: 'editar', t: 'O RH abriu vaga para você', d: ltPl(n, 'vaga sem critérios', 'vagas sem critérios'), acao: 'Definir no Início', tipo: 'inicio', urgente: true });
     var p = EU === D.base.personaRH ? E.rascunhos.filter(function (r) { return r.status === 'revisao'; }).length : 0;

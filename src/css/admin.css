@@ -1,5 +1,4 @@
 /* Só o que é do administrador (RH). O restante vem do estilo do líder. */
-.gaveta .adm-grupo { margin:12px 12px 4px; padding:0; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; opacity:.65; }
 main .adm-topo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:20px; }
 main .adm-topo h1, main .adm-topo p { margin:0; }
 main .adm-filtro { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--texto2); }
@@ -325,3 +324,42 @@ html body .dialogo.adm-janela .su-p { justify-content:flex-start; min-height:0; 
 .su-p .vg-t small { font-size:12px; color:var(--texto2); }
 .dialogo.adm-janela .rh-rola h3 { border-top:1px solid var(--borda); padding-top:10px; }
 .dialogo.adm-janela .rh-rola h3:first-child { border-top:0; padding-top:0; }
+/* menu do RH: tem mais itens, então em tela baixa o mural sai para o menu caber sem rolar */
+@media (min-width:901px) and (max-height:900px) { .gaveta .mural-menu { display:none; } }
+/* ações da vaga e bolinhas nos pontos de ação */
+main .cb-acoes { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; padding:10px; background:var(--cab); border:1px solid var(--borda); border-radius:10px; }
+html body main .cb-acoes button { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:1 1 150px; min-height:38px; }
+main .cb-acoes svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+html body main .cb-acoes button.encerra { color:#B3261E; border-color:#E8B4B1; }
+main .rh-com-bola { position:relative; display:inline-flex; }
+html body main .vg button.vg-kpi { position:relative; }
+main .vg-kpi > .lt-bola { position:absolute; }
+/* Regras: aviso de alcance, indicadores ligados às regras, controles em grade e o quadro de publicação */
+main .rg-global { display:flex; gap:10px; align-items:center; background:#EEF5FD; border:1px solid #C9DFF5; border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:13px; }
+main .rg-global svg { flex:0 0 20px; width:20px; height:20px; fill:none; stroke:var(--acao); stroke-width:1.8; stroke-linecap:round; }
+main .rg-kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px; position:sticky; top:var(--rg-topo,50px); z-index:5; background:var(--fundo); padding:6px 0; }
+html body main .rg button.rg-kpi { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:4px; height:auto; text-align:left; white-space:normal; background:#fff; color:var(--texto); font-weight:400; border:1px solid var(--borda); border-top:4px solid var(--borda); border-radius:12px; padding:10px 12px; transition:border-color .25s, box-shadow .25s; }
+html body main .rg button.rg-kpi.ligado { border-top-color:var(--acao); box-shadow:0 4px 14px rgba(0,111,208,.16); }
+html body main .rg button.rg-kpi.mudou { border-top-color:var(--coral); }
+main .rg-kpi span { font-size:12px; color:var(--texto2); line-height:1.3; min-height:31px; } main .rg-kpi b { font-size:26px; line-height:1.1; } main .rg-kpi small { font-size:11px; font-weight:400; color:var(--texto2); }
+main .rg-kpi em { font-style:normal; font-size:11px; font-weight:700; } main .rg-kpi em.igual { font-weight:400; color:var(--texto2); }
+main .rg-area { grid-template-columns:minmax(0,1fr) 290px; }
+main .rg-ctl { display:grid; grid-template-columns:repeat(3,minmax(0,max-content)); gap:12px 24px; align-items:end; justify-content:start; }
+main .rg-ctl > .lb-seg, main .rg-ctl > .lb-pilha, main .rg-ctl > .lb-soma { grid-column:1/-1; }
+main .rg-ctl .lb-seg { justify-self:start; } main .rg-ctl > .lb-passo { grid-column:1/-1; justify-self:start; }
+main .rg-exemplos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+main .rg-lado { top:175px; padding:0; overflow:hidden; gap:0; }
+main .rg-cab { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:var(--cab); border-bottom:1px solid var(--borda); }
+main .rg-cab .lt-bola { position:static; box-shadow:none; }
+main .rg-muds { display:flex; flex-direction:column; gap:8px; padding:12px 16px 0; max-height:30vh; overflow-y:auto; }
+main .rg-mud { border:1px solid var(--borda); border-radius:10px; padding:8px 10px; }
+main .rg-mud span { font-size:12px; color:var(--texto2); } main .rg-mud p { display:flex; gap:8px; align-items:center; margin:2px 0 0; } main .rg-mud p i { font-style:normal; color:var(--texto2); } main .rg-mud p b { color:#C0391B; }
+main .rg-lado .rg-vazio { padding:14px 16px 0; font-size:13px; color:var(--texto2); }
+html body main .rg-lado > button { margin:12px 16px 0; }
+html body main .rg-lado > button.sec { margin-top:8px; }
+main .rg-lado .rg-vigor { padding:12px 16px 14px; font-size:11px; color:var(--texto2); }
+@media (max-width:1250px) { main .rg-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:1150px) { main .rg-area { grid-template-columns:1fr; } }
+@media (max-width:700px) { main .rg-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); position:static; } main .rg-ctl { grid-template-columns:repeat(2,minmax(0,max-content)); } main .rg-exemplos { grid-template-columns:1fr; } }
+html body main .vg button.vg-aviso { position:relative; }
+main .vg-aviso > .lt-bola { position:absolute; }

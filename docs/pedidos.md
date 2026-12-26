@@ -63,6 +63,12 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 55 | 26/12 | Pessoas: filtros de área, cargo, senioridade; situação com exemplos; legenda à esquerda; limpar no alto; cartões alinhados | feito | Pessoas |
 | 56 | 26/12 | Janelas do RH no padrão do produto, sucessão com layout | feito | janelas |
 | 57 | 26/12 | Recrutamento: espaçamento da régua e senioridades na simulação | feito | Recrutamento interno |
+| 58 | 26/12 | Revisar textos ruins ("ninguém pronto nem quase") | feito | Visão geral, Recrutamento interno |
+| 59 | 26/12 | Bolinhas de alerta na visão do administrador | feito | menus, sino, botões |
+| 60 | 26/12 | Grupos no menu também nos perfis colaborador e líder | feito | menu |
+| 61 | 26/12 | Tirar o período de gestão do menu; RH com o mínimo de rolagem | feito | menu |
+| 62 | 26/12 | Melhor distribuição dos botões de ação da vaga | feito | Recrutamento interno |
+| 63 | 26/12 | Regras globais explícitas, exemplo sem colaboradores, controles, quadro de publicação e indicadores | feito | Regras |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

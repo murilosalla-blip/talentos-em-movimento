@@ -801,6 +801,7 @@
     var n = ltContagemMenu_aprovacoes(), q = ltPropostas(eu()).filter(function (x) { return x.tipo === 'oferta'; }).length;
     if (q) { n['c-dev'] -= q; n['c-vagas'] = (n['c-vagas'] || 0) + q; }
     ltDevolvidos(eu()).forEach(function (y) { var r = y.tipo === 'aus' ? 'c-tempo' : 'c-dev'; n[r] = (n[r] || 0) + 1; });
+    if (ADM) ADM.contar(n);
     return n;
   }
   function detalheVaga_aprovacoes3(v, emJanela) {
