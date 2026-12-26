@@ -4,15 +4,15 @@
 
 <p align="center">
   <a href="https://github.com/murilosalla-blip/talentos-em-movimento/actions/workflows/qualidade.yml"><img src="https://github.com/murilosalla-blip/talentos-em-movimento/actions/workflows/qualidade.yml/badge.svg" alt="qualidade"></a>
-  <img src="https://img.shields.io/badge/testes-75%20regras-00753A" alt="75 testes de regras">
-  <img src="https://img.shields.io/badge/agentes-20-6227EB" alt="20 agentes">
+  <img src="https://img.shields.io/badge/testes-79%20regras-00753A" alt="79 testes de regras">
+  <img src="https://img.shields.io/badge/agentes-23-6227EB" alt="23 agentes">
   <img src="https://img.shields.io/badge/depend%C3%AAncias-zero%20no%20servidor-006FD0" alt="sem servidor">
   <img src="https://img.shields.io/badge/dados-100%25%20fict%C3%ADcios-FF5A36" alt="dados fictícios">
 </p>
 
 # Talentos em Movimento
 
-**Autor:** Murilo Salla · **O que é:** case técnico para uma oportunidade na Mereo · **Situação:** em construção, atualizado em 25/12/2026
+**Autor:** Murilo Salla · **O que é:** case técnico para uma oportunidade na Mereo · **Situação:** duas jornadas funcionando nos três perfis, atualizado em 26/12/2026
 
 Uma central de pessoas no estilo de rede profissional que liga cada colaborador às vagas internas, **sempre dizendo o porquê, o que falta e o próximo passo**.
 
@@ -22,6 +22,16 @@ Uma central de pessoas no estilo de rede profissional que liga cada colaborador 
 | O que o case pede x o que está feito | [matriz de requisitos](docs/case/requisitos.md) |
 | Como os agentes trabalham | [equipe de agentes](docs/agentes.md) |
 | Uso de IA | [registro](docs/registro-de-uso-de-ia.md) |
+
+## Como acessar e usar
+
+Abra o protótipo, escolha o perfil na tela inicial e toque em **Acessar**. Para trocar de perfil, use **Sair**. Não há instalação; o que for alterado fica só no navegador de quem testa. As dúvidas de uso são respondidas no menu **Central de Ajuda**.
+
+| Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
+|---|---|---|
+| **Administrador (RH)** | Pessoas: cadastro, inclusão e plano de sucessão | Recrutamento interno: sugestões entre vagas e perfis |
+| **Colaborador** | Perfil: preencher e atualizar | Vagas: ver o porquê da nota e candidatar-se |
+| **Líder** | Minha área e Organograma: perfis das pessoas | Meu time > Vagas: candidatos e sugeridos |
 
 ## O problema
 
@@ -44,11 +54,11 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
   </tr>
 </table>
 
-| Perfil de acesso | Situação |
+| Perfil de acesso | No produto |
 |---|---|
-| **Colaborador** | pronto: perfil, vagas, candidatura, próximos passos de carreira, PDI, metas, tempo, organograma, avisos e ajuda |
-| **Líder** | no produto: "Meu time" (vagas, perfil, desenvolvimento, tempo, remuneração e pendências) e "Minha área" (perfis e competências) |
-| **Administrador** | não iniciado |
+| **Colaborador** | perfil, vagas, candidatura, próximos passos de carreira, PDI, metas, tempo, organograma, avisos e ajuda |
+| **Líder** | "Meu time" (vagas, perfil, desenvolvimento, tempo, remuneração e pendências) e "Minha área" (perfis e competências) |
+| **Administrador (RH)** | Visão geral (vagas preenchidas internamente, lacunas de competências e riscos), Pessoas, Recrutamento interno e Regras globais |
 
 ### Visão do líder
 
@@ -76,22 +86,23 @@ A pessoa escolhe ao enviar. Se não informar, a liderança direta só é avisada
 
 ## Os critérios do case
 
-| Critério | Pontos | Onde ver | Situação |
-|---|:-:|---|---|
-| UI/UX e fluidez | 25 | protótipo, [padrão da plataforma](.claude/skills/padrao-da-plataforma/SKILL.md) | parcial: colaborador construído, em refinamento |
-| Inteligência e valor | 25 | vagas compatíveis, o que falta, próximos passos | colaborador e líder no produto |
-| Fluência no uso de IA | 15 | [registro](docs/registro-de-uso-de-ia.md), [agentes](docs/agentes.md), [qualidade](docs/qualidade.md) | em andamento |
-| Jornadas funcionando | 10 | central de pessoas e matching | parcial: falta administrador |
-| Problema e solução | 10 | este README, [decisões](docs/decisoes.md) | documento de apoio pendente |
-| Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) | nota explicada e pessoas sugeridas no produto |
-| Privacidade e viés | 5 | [privacidade](docs/apoio-privacidade.md) | parcial: pronto no colaborador, falta nas outras visões |
-| Priorização, métricas e defesa | 5 | documento de apoio e apresentação | pendente |
+| Critério | Pontos | Onde ver |
+|---|:-:|---|
+| UI/UX e fluidez | 25 | protótipo, [design system](docs/design-system.md) |
+| Inteligência e valor | 25 | vagas compatíveis, o que falta, próximos passos; Minha área; Visão geral |
+| Fluência no uso de IA | 15 | [registro](docs/registro-de-uso-de-ia.md), [agentes](docs/agentes.md), [qualidade](docs/qualidade.md) |
+| Jornadas funcionando | 10 | central de pessoas e matching, nos três perfis |
+| Problema e solução | 10 | este README, [decisões](docs/decisoes.md) |
+| Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) |
+| Privacidade e viés | 5 | [privacidade](docs/apoio-privacidade.md), "Como protegemos esses dados" no Perfil |
+| Priorização, métricas e defesa | 5 | documento de apoio (enviado com a entrega) |
+| Diferencial: outros módulos | +5 | competências, desempenho, metas e OKR, sucessão e engajamento |
 
 O quadro item a item, com quem constrói e quem confere, está na [matriz de requisitos](docs/case/requisitos.md).
 
 ## Construído por uma equipe de agentes
 
-Dezoito agentes com papel, ferramentas próprias, critério de aceite e formato de entrega. **Quem constrói não confere.**
+23 agentes com papel, ferramentas próprias, critério de aceite e formato de entrega. **Quem constrói não confere.**
 
 ```mermaid
 flowchart LR
@@ -109,17 +120,17 @@ Eles já reprovaram entregas: veja o [registro das rodadas](docs/qualidade.md#ro
 
 ## Arquitetura
 
-Página única, sem servidor e sem framework. Cada perfil tem código e estilo próprios, montados de `src/partes/<perfil>` por `tools/montar.ps1`; a CI reprova se divergirem ou se um perfil alcançar o outro. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
+Página única, sem servidor e sem framework. Cada perfil tem código e estilo próprios, montados de `src/partes/<perfil>` por `tools/montar.ps1`; o administrador soma as partes do líder; a CI reprova se os pacotes divergirem. Duas dependências externas opcionais: a fonte (Google Fonts) e o gerador de QR code. Detalhes em [arquitetura](docs/arquitetura.md).
 
 ```
 talentos-em-movimento/
 ├── src/                  protótipo: index.html, css/, js/ (dados, matching, entrada, um pacote por perfil)
-│   └── partes/           código-fonte, uma pasta por perfil: colaborador e lider
+│   └── partes/           código-fonte, uma pasta por perfil: colaborador, lider e admin
 ├── tests/                testes das regras
 ├── tools/                montar · validar · testar · capturar telas · conferências de tela
 ├── docs/                 regras, arquitetura, decisões, qualidade, uso de IA
 │   └── case/             matriz de requisitos e regras rígidas
-├── .claude/              20 agentes e suas skills
+├── .claude/              23 agentes e suas skills
 └── .github/workflows/    integração contínua
 ```
 
@@ -132,11 +143,9 @@ pwsh tools/testar.ps1     # testes das regras (FALHAS: 0)
 pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 ```
 
-## O que falta
+## O que ficou de fora e próximos passos
 
-1. Construir a visão do administrador, já em código próprio como as outras duas.
-2. Documento de apoio (até 3 páginas): problema, decisões, o que ficou de fora, métricas e próximos passos.
-3. Liberar o link público, testar sem conta e em um aparelho físico.
+Login e permissões reais, servidor, integrações, notificações e recrutamento externo ficaram de fora por se tratar de um protótipo. Os próximos passos são o teste de usabilidade, a unificação do código entre as visões e a integração com os módulos.
 
 ## Documentação
 

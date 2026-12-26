@@ -2,7 +2,7 @@
 
 Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador é o RH (Gente e Gestão), com papéis que se somam (decisões em `decisoes.md`). Pronta a tela Empresa, só de leitura; a coluna fica "a definir" para os fluxos ainda não construídos.
 
-Situação: a visão colaborador está no produto (`src/`). A visão líder está em mockup; o que só existe nele vale como proposta até ser aplicado.
+Situação: as visões do colaborador, do líder e do administrador (RH) estão no produto (`src/`).
 
 ## Fluxos com dois lados
 

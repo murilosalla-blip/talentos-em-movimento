@@ -1,12 +1,12 @@
 # Matriz de requisitos
 
-Fonte: PDF de instruções do case (3 páginas), conferido em 23/12/2026. A numeração é deste projeto. **Constrói** é quem responde pelo item; **Confere** é quem não pode ser a mesma pessoa.
+Fonte: PDF de instruções do case (3 páginas) e e-mail do desafio, conferidos em 26/12/2026. A numeração é deste projeto. **Constrói** é quem responde pelo item; **Confere** é quem não pode ser a mesma pessoa.
 
-Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditadas no nível de superfície (R36). `ok` atendido · `parcial` · `falta` (depende do administrador ou do documento de apoio) · `entrega` só na hora de entregar.
+Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o enunciado e o e-mail do desafio. `ok` atendido · `parcial` · `falta` (não entregue) · `entrega` só na hora de entregar.
 
 | ID | O case pede | Peso | Constrói | Confere | Situação |
 |---|---|---|---|---|---|
-| 1.1 | Protótipo navegável é a principal entrega | jornadas | release | guardiao-do-case | parcial |
+| 1.1 | Protótipo navegável é a principal entrega | jornadas | release | guardiao-do-case | ok |
 | 1.2 | Central de pessoas no estilo LinkedIn | ux | construtor-colaborador | qa | ok |
 | 1.3 | Reúne o perfil de cada colaborador | ux | construtor-colaborador | qa | ok |
 | 1.4 | Sugere combinações entre pessoas e vagas | matching | especialista-matching | qa | ok |
@@ -29,8 +29,8 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok |
 | 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | ok |
 | 3.6 | Líder: vê quem se candidatou ou foi sugerido | jornadas | construtor-lider | qa | ok |
-| 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | falta |
-| 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | falta |
+| 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | parcial |
+| 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | parcial |
 | 3.9 | O líder deve saber da candidatura? Responder | privacidade | documentador | privacidade-vies | ok |
 | 4.1 | Navegação fluida | ux | designer-ux | teste-usuario-novo | ok |
 | 4.2 | Sem telas quebradas | ux | release | qa | ok |
@@ -53,7 +53,7 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | ok |
 | 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | ok |
 | 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok |
-| 5.9 | Cada informação leva a uma decisão ou ação | valor | inteligencia-e-valor | guardiao-do-case | parcial |
+| 5.9 | Cada informação leva a uma decisão ou ação | valor | inteligencia-e-valor | guardiao-do-case | ok |
 | 6.1 | Registro de uso de IA com até 1 página | ia | documentador | guardiao-do-case | ok |
 | 6.2 | Ferramentas e em que etapas | ia | documentador | guardiao-do-case | ok |
 | 6.3 | Dois ou três prompts decisivos e o refino | ia | documentador | guardiao-do-case | ok |
@@ -72,25 +72,28 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | ok |
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok |
 | 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | parcial |
-| 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | falta |
-| 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | falta |
-| 8.4 | Documento: problema | problema | documentador | guardiao-do-case | falta |
-| 8.5 | Documento: decisões | problema | documentador | guardiao-do-case | falta |
-| 8.6 | Documento: o que ficou de fora | defesa | documentador | guardiao-do-case | falta |
-| 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | falta |
-| 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | falta |
+| 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | ok |
+| 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | parcial |
+| 8.4 | Documento: problema | problema | documentador | guardiao-do-case | parcial |
+| 8.5 | Documento: decisões | problema | documentador | guardiao-do-case | parcial |
+| 8.6 | Documento: o que ficou de fora | defesa | documentador | guardiao-do-case | parcial |
+| 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | parcial |
+| 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | parcial |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok |
 | 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok |
+| 8.15 | Instruções de acesso, navegação e utilização (e-mail do desafio) | ux | documentador | guardiao-do-case | ok |
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | falta |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok |
 | 10.2 | Diferencial: desempenho | diferencial | inteligencia-e-valor | qa | ok |
 | 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | ok |
 | 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok |
-| 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | falta |
+| 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok |
+
+Os itens 3.7, 3.8 e 8.3 a 8.8 estão no documento de apoio, em revisão antes do envio.
 
 ## Pesos da avaliação
 

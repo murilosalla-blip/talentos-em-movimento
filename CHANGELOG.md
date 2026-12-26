@@ -2,6 +2,10 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 · Documentação
+
+- README, matriz de requisitos e registro de uso de IA atualizados para as duas jornadas nos três perfis.
+
 ## 26/12/2026 · Produto
 
 - Assinatura do projeto no pé do menu lateral e no menu "Mais" do celular, nos três perfis.

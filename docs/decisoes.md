@@ -1,5 +1,7 @@
 # Decisões de produto
 
+As entradas com data retratam o momento da decisão: o que aparece como mockup ou a construir foi depois publicado no produto.
+
 ## O líder atual deve saber da candidatura?
 
 Recomendamos o alinhamento, sem obrigar. Ao enviar a candidatura, a pessoa escolhe:
@@ -39,11 +41,11 @@ Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reser
 
 ## Escolha de perfil na tela inicial e dentro do portal
 
-O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do responsável pelo produto, 24/12/2026). A troca de perfil no alto do portal continua. Líder e Administrador aparecem como "Em breve" até as suas visões serem construídas.
+O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do responsável pelo produto, 24/12/2026). A troca de perfil no alto do portal continua.
 
 ## Aprovar um candidato encerra a vaga
 
-Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do responsável pelo produto, 24/12/2026). Vale para a visão do líder, ainda em mockup.
+Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do responsável pelo produto, 24/12/2026).
 
 ## Proposta da liderança pode ser recusada (24/12/2026)
 O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede outro horário de entrevista. A recusa exige motivo; a liderança vê, propõe outra ou arquiva. Visão em mockup.
