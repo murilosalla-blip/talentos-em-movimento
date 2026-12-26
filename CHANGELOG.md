@@ -4,6 +4,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 - Retenção
 
+- Reativar abre o recadastro, com tipo de retorno e histórico salarial; quem saiu tem ficha completa e perfil lateral.
 - Movimento do quadro mês a mês no lugar do gráfico de entradas e saídas; mais saídas na base de demonstração.
 - Pronta para a vaga passa a exigir o tempo mínimo no cargo, no RH e nas sugestões.
 - Nova aba Retenção em Pessoas: retenção, rotatividade, quanto tempo as pessoas ficam por ano de entrada, motivos, tempo de casa, áreas e quem saiu, com perfil, holerites e custo de cada um, com artigo na Central de Ajuda.

@@ -175,3 +175,5 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 135 | 26/12 | Trocar o gráfico de churn pela curva de permanência | feito | src/partes/admin/55-retencao.js |
 | 136 | 26/12 | Aumentar a amostra de desligados e pedidos de demissão | feito | src/js/dados.js |
 | 137 | 26/12 | Quadro mensal no lugar de Entradas e saídas | feito | src/partes/admin/55-retencao.js |
+| 138 | 26/12 | Reativar abre o recadastro completo, com histórico de remuneração | feito | src/partes/admin/51-pessoas.js |
+| 139 | 26/12 | Perfil completo e lateral de quem saiu | feito | src/partes/lider/00-base.js |

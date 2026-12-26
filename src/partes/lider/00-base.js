@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v35';
+  var CHAVE = 'talentos-v36';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -1161,7 +1161,8 @@
   function oIcone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + OI[n] + '"/></svg>'; }
   // Só o cartão profissional: sem dados protegidos, resultados, rumo ou candidaturas
   function verPerfil_base(id) {
-    var p = pessoa(id), c = p.contato, chefe = p.lider && pessoa(p.lider), time = equipe(p.id).length;
+    var saiu = !pessoa(id) && E.rh && E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
+    var p = saiu ? saiu.pessoa : pessoa(id), c = p.contato || {}, chefe = p.lider && pessoa(p.lider), time = saiu ? 0 : equipe(p.id).length;
     var contato = function (icone_, rotulo, valor, abre) {
       return '<li>' + abre + oIcone(icone_) + '<span><small>' + rotulo + '</small><b>' + esc(valor) + '</b></span>' + (abre.indexOf('<a') === 0 ? '</a>' : '</button>') + '</li>';
     };
@@ -1171,16 +1172,18 @@
     };
     abrirJanela(p.nome,
       '<header class="pf-capa ' + oNivel(p)[0] + '"><button type="button" class="pf-x" data-acao="fechar" aria-label="Fechar">×</button></header>' +
-      '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + tempoDeCasa(p) + ' de empresa</p></div>' +
+      '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + (saiu ? 'Saiu em ' + data(saiu.data) + ' · ' + esc(saiu.motivo) : tempoDeCasa(p) + ' de empresa') + '</p></div>' +
       '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(pfCargo(p)) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div>' + (pfNivel(p) ? '<div><dt>Senioridade</dt><dd>' + pfNivel(p) + '</dd></div>' : '') + '</dl>' +
       '<section><h3>Contato</h3><ul class="pf-contato">' +
-      contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') +
-      contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
-      contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
+      (c.email ? contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') : '') +
+      (c.celular ? contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') : '') +
+      (saiu && c.emailPessoal ? contato('email', 'E-mail pessoal', c.emailPessoal, '<a href="mailto:' + c.emailPessoal + '">') : '') +
+      (saiu && c.celularPessoal ? contato('fone', 'Celular pessoal', c.celularPessoal, '<a href="tel:' + c.celularPessoal.replace(/\D/g, '') + '">') : '') +
+      (c.linkedin ? contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') : '') + '</ul></section>' +
       '<section><h3>Na organização</h3>' +
       (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(pfLinha(chefe)) + '</small></span></button>' : '') +
-      '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
-      '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
+      (saiu ? '' : '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
+      '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button>') + '</section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
       '<section><h3>Experiência</h3>' + (p.historico.length ? '' : '<p class="pequeno">Sem experiência anterior registrada.</p>') + '<ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
       '<section><h3>Formação</h3>' + listaFormacao(p) + '</section>' +

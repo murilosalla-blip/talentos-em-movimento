@@ -9,7 +9,12 @@
   // quem saiu são os cadastros inativos por demissão ou desligamento: os da demonstração e os que o RH inativar
   function rtSaidas() {
     rhExemplos();
-    return E.rh.inativos.filter(function (x) { return x.motivo === 'Desligamento' || x.motivo === 'Pedido de demissão'; }).map(function (x) {
+    // quem foi recontratado mantém as saídas anteriores
+    var antigas = [];
+    E.rh.inativos.map(function (x) { return x.pessoa; }).concat(E.pessoas).forEach(function (p) {
+      (p.vinculos || []).forEach(function (v) { if (rhDemitido(v)) antigas.push({ pessoa: { id: p.id, nome: p.nome, area: v.area, cargo: v.cargo, admissao: v.admissao, salario: v.salario }, data: v.saida, motivo: v.motivo, detalhe: v.detalhe, desempenho: v.desempenho }); });
+    });
+    return E.rh.inativos.concat(antigas).filter(function (x) { return rhDemitido(x); }).map(function (x) {
       var p = x.pessoa; return { id: p.id, nome: p.nome, area: p.area, cargo: p.cargo, admissao: p.admissao, saida: x.data, tipo: x.motivo === 'Desligamento' ? 'desligado' : 'pediu', motivo: x.detalhe || 'Não informado', desempenho: x.desempenho === undefined ? null : x.desempenho, salario: p.salario };
     });
   }
@@ -197,11 +202,14 @@
     var extra = sal / 12 + sal / 36, base = sal + extra, fgts = base * 0.08, patronal = base * 0.2, multa = tipo === 'desligado' ? fgts * 0.4 : 0;
     return { total: base + fgts + patronal + multa + ben, linhas: [['Salários pagos', sal], ['13º e adicional de férias', extra], ['FGTS (8%)', fgts], ['INSS patronal (20%)', patronal], ['Benefícios', ben]].concat(multa ? [['Multa do FGTS (40%)', multa]] : []) };
   }
+  function rhContatos(l) { return '<dl class="rh-dl rh-contatos">' + l.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1] || '—') + '</dd></div>'; }).join('') + '</dl>'; }
   function rtFicha(id) {
     var x = rtSaidas().filter(function (y) { return y.id === id; })[0];
     var ina = E.rh.inativos.filter(function (y) { return y.pessoa.id === id; })[0];
-    if (!x || !ina) return;
+    if (!ina) return rhFicha(id);
+    if (!x) return;
     var p = ina.pessoa, t = rtCasa(x.admissao, x.saida), folha = rtFolha(p, x.saida), custo = rtCustoPessoa(folha, x.tipo), c = p.contato || {};
+    var ps = p.pessoais || {}, comps = Object.keys(p.competencias || {});
     var casa = t < 12 ? adPl(t, 'mês', 'meses') : adPl(Math.floor(t / 12), 'ano', 'anos') + (t % 12 ? ' e ' + adPl(t % 12, 'mês', 'meses') : '');
     var anos = folha.meses.map(function (m) { return m.ano; }).filter(function (a, i, l) { return l.indexOf(a) === i; }).reverse();
     var holerites = anos.map(function (a, i) {
@@ -212,10 +220,16 @@
     AD_ABERTA = ['ficha', id];
     adJanela(x.nome, '<p class="sub rh-centro">' + esc(x.cargo) + ' · ' + D.areas[x.area] + '</p><div class="rh-rola">' +
       '<h3>Saída</h3>' + rhDl([['Como saiu', RT_TIPO[x.tipo][0]], ['Motivo', esc(x.motivo)], ['Último desempenho', x.desempenho === null ? 'Não informado' : x.desempenho + '%'], ['Saída', data(x.saida)]]) +
-      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(x.admissao)], ['Tempo de casa', casa], ['E-mail', esc(c.email || '—')]]) +
+      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(x.admissao)], ['Tempo de casa', casa]]) +
+      '<h3>Contato profissional</h3>' + rhContatos([['E-mail', c.email], ['Celular', c.celular], ['LinkedIn', c.linkedin]]) +
+      '<h3>Contato pessoal</h3>' + rhContatos([['E-mail', c.emailPessoal], ['Celular', c.celularPessoal]]) +
+      '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || 'Não informado')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
+      '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
+      '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Sem avaliação.</p>') +
+      '<h3>Formação e idiomas</h3>' + listaFormacao(p) + ((p.idiomas || []).length ? '<div class="rh-chips">' + p.idiomas.map(function (i) { return '<span>' + esc(i[0]) + ' <b>' + esc(i[1]) + '</b></span>'; }).join('') + '</div>' : '') + rhVinculos(p) +
       '<h3>Quanto custou para a empresa</h3><p class="rt-custo">' + rtDinheiro(custo.total) + '</p><table class="rt-hol">' + custo.linhas.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + rtDinheiro(l[1]) + '</td></tr>'; }).join('') + '</table><p class="sub">Estimativa com dados fictícios. Repor esta pessoa custa de ' + rtCusto([x]) + '.</p>' +
       '<h3>Trajetória salarial</h3><ul class="rh-log">' + folha.marcos.map(function (m) { return '<li><b>' + m.motivo + ' · ' + rtDinheiro(m.valor) + '</b><span class="sub">' + data(m.data) + ' · ' + esc(m.cargo) + '</span></li>'; }).join('') + '</ul>' +
-      '<h3>Histórico de holerites</h3>' + holerites + '</div><div class="dlg-botoes">' + rhBotao('reativar', id, 'Reativar', 'sec') + '</div>', 'pessoa');
+      '<h3>Histórico de holerites</h3>' + holerites + '</div><div class="dlg-botoes"><button type="button" class="mini" data-acao="ver-perfil" data-id="' + esc(id) + '">Ver perfil</button>' + rhBotao('reativar', id, 'Reativar', 'sec') + '</div>', 'pessoa');
   }  function rtIr() { RH.aba = 'ret'; if (location.hash === '#c-rh-pessoas') desenhar(); else location.hash = 'c-rh-pessoas'; }
   function rtAcao(a, id) {
     if (a === 'aba') { RH.aba = id; return desenhar(); }
@@ -250,7 +264,7 @@
       ['Quanto tempo ficam', 'Duas curvas: quem entrou no ano passado e neste ano, e quantos % continuam após 3, 6, 9, 12 e 18 meses.', 'Admissão e saída de cada pessoa. Um marco só aparece quando metade da turma já teve tempo de chegar lá.', 'Veja onde a curva cai mais: é o momento de agir antes.'],
       ['Motivos e tempo de casa', 'Por que pediram demissão e há quanto tempo estavam.', 'O motivo da entrevista de saída. Nesta demonstração, vem pronto.', 'Toque numa barra para ver quem.'],
       ['Retenção por área', 'Um cartão por área, da menor retenção para a maior. A cor mostra a faixa.', 'As mesmas contas, por área.', 'Toque na área para filtrar a tela.'],
-      ['Quem saiu', 'Cada saída, com o tipo e a data.', 'Registros de saída e cadastros inativados pelo RH.', 'Toque na pessoa para ver o perfil: saída, vínculo, custo para a empresa, trajetória salarial e holerites.']
+      ['Quem saiu', 'A lista de quem saiu e a ficha completa de cada um: saída, contatos, dados pessoais, custo, salários e holerites.', 'Cadastro de cada pessoa que saiu.', 'Toque no nome; "Ver perfil" abre o perfil lateral. "Reativar" abre o recadastro: recontratação (contrato novo, a saída anterior continua contando) ou reintegração (o contrato volta, a saída deixa de contar).'],
     ],
     passos: ['Abra "Pessoas" e toque em "Retenção".', 'Escolha o período e a área.', 'Leia os avisos do alto.', 'Toque num motivo, num tempo de casa ou numa área.', 'Abra a pessoa na lista.'],
     regras: [['Voluntária', 'A pessoa pediu demissão.'], ['Desligamento', 'A empresa decidiu a saída.'], ['O que não é saída', 'Afastamento longo e cadastro duplicado não entram.'], ['Quem vê', 'Só o RH.']],

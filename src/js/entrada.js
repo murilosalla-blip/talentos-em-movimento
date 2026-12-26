@@ -4,7 +4,7 @@
    mantendo o que está na tela até a nova aparecer. */
 (function () {
   'use strict';
-  var CHAVE = 'talentos-v35', D = window.Dados, passando = null;
+  var CHAVE = 'talentos-v36', D = window.Dados, passando = null;
 
   // o que ficou guardado; sem armazenamento, o estado passa de uma visão para a outra pela memória.
   // O nome da janela não é usado: é ele que identifica o aparelho simulado.

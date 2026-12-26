@@ -119,3 +119,10 @@ stateDiagram-v2
 
 - A cada mês: ativos no início, mais entradas, menos desligados e pedidos de demissão, igual aos ativos no fim.
 - **Churn:** saídas divididas pelo quadro médio, a mesma conta da Rotatividade.
+
+## Reativar é recadastrar (26/12/2026)
+
+- **Recontratação:** contrato novo, com admissão e salário informados de novo; o vínculo anterior fica guardado e a saída continua na Retenção.
+- **Reintegração:** o contrato anterior volta a valer, com a admissão original; a saída deixa de contar.
+- Afastamento e cadastro inativado por engano: retorno ao quadro, com a admissão original.
+- O perfil de quem saiu continua consultável pelo RH, com contatos profissionais e pessoais.

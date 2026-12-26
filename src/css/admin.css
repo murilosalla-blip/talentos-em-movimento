@@ -552,3 +552,11 @@ html body main .vg button.rt-num:hover, html body main .vg button.rt-num[aria-pr
 main .rt-churn-v { display:inline-block; padding:2px 3px; border-radius:5px; font-size:11px; }
 main .rt-churn-v.alto { background:#F7C9C7; } main .rt-churn-v.acima { background:#FBE7B0; }
 @media (max-width:700px) { main .rt-mov-t.largo { display:none; } main .rt-mov-t.estreito { display:table; font-size:11px; } main .rt-mov-t th i { display:none; } }
+
+#janela .rh-contatos { grid-template-columns:1fr; }
+#janela .rh-apoio { background:#F5F5F7; border-radius:10px; padding:10px 12px; max-height:170px; overflow:auto; text-align:left; }
+#janela .rh-apoio h3 { margin-top:0; }
+#janela .rh-dica { font-weight:600; }
+#janela .rh-dl .largo { grid-column:1 / -1; }
+#janela .rh-apoio { flex:none; }
+@media (min-width:900px) { #janela .fundo-janela.com-perfil { padding-right:340px; } }

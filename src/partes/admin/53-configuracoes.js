@@ -12,6 +12,7 @@
     else if (a === 'inativar') rhInativar(id);
     else if (a === 'confirma-inativar') rhConfirmaInativar(id);
     else if (a === 'reativar') rhReativar(id);
+    else if (a === 'salvar-volta') rhSalvarVolta();
     else if (a === 'simular-pessoa') { CB.modo = 'pessoa'; CB.pessoa = id; fecharJanela(); location.hash = 'c-rh-match'; }
     else if (a === 'modo') { CB.modo = id; desenhar(); }
     else if (a === 'filtro') { CB.filtro = CB.filtro === id ? '' : id; CB.cmp = []; desenhar(); }
@@ -48,6 +49,7 @@
     var k = e.getAttribute('data-rh-sel'); if (!k) return;
     if (k === 'area' || k === 'cargo' || k === 'senior' || k === 'sit') { RH[k] = e.value; if (k === 'area') RH.cargo = ''; rhFiltrar(); }
     else if (k === 'pessoa') { CB.pessoa = e.value; desenhar(); }
+    else if (k === 'form-tipo') rhTipoVolta(e.value);
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {
       cbLerVaga(); if (k === 'vaga-area') { cbForm.area = e.value; cbForm.cargo = D.cargos[e.value][3][0]; } else cbForm.cargo = e.value;

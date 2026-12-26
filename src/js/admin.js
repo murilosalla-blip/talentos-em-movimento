@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'admin') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v35';
+  var CHAVE = 'talentos-v36';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -1161,7 +1161,8 @@
   function oIcone(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + OI[n] + '"/></svg>'; }
   // Só o cartão profissional: sem dados protegidos, resultados, rumo ou candidaturas
   function verPerfil_base(id) {
-    var p = pessoa(id), c = p.contato, chefe = p.lider && pessoa(p.lider), time = equipe(p.id).length;
+    var saiu = !pessoa(id) && E.rh && E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
+    var p = saiu ? saiu.pessoa : pessoa(id), c = p.contato || {}, chefe = p.lider && pessoa(p.lider), time = saiu ? 0 : equipe(p.id).length;
     var contato = function (icone_, rotulo, valor, abre) {
       return '<li>' + abre + oIcone(icone_) + '<span><small>' + rotulo + '</small><b>' + esc(valor) + '</b></span>' + (abre.indexOf('<a') === 0 ? '</a>' : '</button>') + '</li>';
     };
@@ -1171,16 +1172,18 @@
     };
     abrirJanela(p.nome,
       '<header class="pf-capa ' + oNivel(p)[0] + '"><button type="button" class="pf-x" data-acao="fechar" aria-label="Fechar">×</button></header>' +
-      '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + tempoDeCasa(p) + ' de empresa</p></div>' +
+      '<div class="pf-quem">' + avatar(p, true) + '<h2>' + esc(p.nome) + (p.id === EU ? ' <em>Você</em>' : '') + '</h2><p>' + (saiu ? 'Saiu em ' + data(saiu.data) + ' · ' + esc(saiu.motivo) : tempoDeCasa(p) + ' de empresa') + '</p></div>' +
       '<dl class="pf-blocos"><div><dt>Cargo</dt><dd>' + esc(pfCargo(p)) + '</dd></div><div><dt>Área</dt><dd>' + D.areas[p.area] + '</dd></div>' + (pfNivel(p) ? '<div><dt>Senioridade</dt><dd>' + pfNivel(p) + '</dd></div>' : '') + '</dl>' +
       '<section><h3>Contato</h3><ul class="pf-contato">' +
-      contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') +
-      contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') +
-      contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') + '</ul></section>' +
+      (c.email ? contato('email', 'E-mail corporativo', c.email, '<a href="mailto:' + c.email + '">') : '') +
+      (c.celular ? contato('fone', 'Celular corporativo', c.celular, '<a href="tel:' + c.celular.replace(/\D/g, '') + '">') : '') +
+      (saiu && c.emailPessoal ? contato('email', 'E-mail pessoal', c.emailPessoal, '<a href="mailto:' + c.emailPessoal + '">') : '') +
+      (saiu && c.celularPessoal ? contato('fone', 'Celular pessoal', c.celularPessoal, '<a href="tel:' + c.celularPessoal.replace(/\D/g, '') + '">') : '') +
+      (c.linkedin ? contato('linkedin', 'LinkedIn', c.linkedin, '<button type="button" data-acao="o-linkedin">') : '') + '</ul></section>' +
       '<section><h3>Na organização</h3>' +
       (chefe ? '<button type="button" class="pf-lider" data-acao="ver-perfil" data-id="' + chefe.id + '">' + avatar(chefe) + '<span><small>Líder direto</small><b>' + esc(chefe.nome) + '</b><small>' + esc(pfLinha(chefe)) + '</small></span></button>' : '') +
-      '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
-      '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
+      (saiu ? '' : '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
+      '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button>') + '</section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
       '<section><h3>Experiência</h3>' + (p.historico.length ? '' : '<p class="pequeno">Sem experiência anterior registrada.</p>') + '<ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
       '<section><h3>Formação</h3>' + listaFormacao(p) + '</section>' +
@@ -9641,6 +9644,14 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   E.rh = E.rh || { log: [], inativos: [] };
   var RH = { q: '', area: '', cargo: '', senior: '', sit: '', tempo: null, nivel: null, cel: null, atalho: '' };
   // exemplos para os filtros de situação terem o que mostrar: três cadastros sem e-mail e três pessoas inativas, todos fictícios
+  // completa o cadastro de quem saiu com dados fictícios, partindo de um colega do mesmo cargo
+  function rhCompletar(p, n) {
+    var m = E.pessoas.filter(function (x) { return x.cargo === p.cargo && x.formacao.length; })[0] || E.pessoas.filter(function (x) { return x.area === p.area && x.formacao.length; })[0] || eu();
+    var login = p.nome.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '.'), dois = function (v) { return (v < 10 ? '0' : '') + v; };
+    p.contato = { email: login + '@empresa.example', celular: '(11) 90000-' + (1000 + n * 37), linkedin: 'linkedin.com/in/' + login.replace('.', '-'), emailPessoal: login + '@pessoal.example', celularPessoal: '(11) 90000-' + (5000 + n * 41) };
+    p.pessoais = { nascimento: (1975 + n % 25) + '-' + dois(1 + n * 5 % 12) + '-' + dois(1 + n * 7 % 28), genero: '', estadoCivil: ['Solteiro(a)', 'Casado(a)', 'União estável'][n % 3], filhos: n % 3 };
+    p.competencias = copiar(m.competencias); p.formacao = copiar(m.formacao); p.certificacoes = copiar(m.certificacoes); p.idiomas = copiar(m.idiomas || []);
+  }
   function rhExemplos() {
     if (E.rh.exemplos) return; E.rh.exemplos = true;
     E.pessoas.filter(function (p) { return PERSONAS.indexOf(p.id) < 0 && p.id !== D.base.personaRH && p.contato && !E.pessoas.some(function (x) { return x.lider === p.id; }); }).slice(20, 23).forEach(function (p) { p.contato.email = ''; });
@@ -9648,14 +9659,14 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       var chefe = E.pessoas.filter(function (p) { return p.area === x[1] && /^Coordena|^Supervis/.test(p.cargo); })[0];
       var p = rhNovaPessoa({ cargo: x[2], area: x[1], admissao: '2023-03-06' });
       p.id = 'ina' + (i + 1); p.nome = x[0]; p.area = x[1]; p.cargo = x[2]; p.lider = chefe ? chefe.id : null; p.admissao = '2023-03-06'; p.salario = 6000;
-      p.contato = { email: x[0].toLowerCase().replace(/[^a-z ]/g, '').replace(' ', '.') + '@empresa.example', celular: '' };
+      p.historico = [[x[2], '2023-03-06', x[4]]]; rhCompletar(p, 90 + i);
       E.rh.inativos.push({ pessoa: p, data: x[4], motivo: x[3], candidaturas: [], detalhe: x[3] === 'Desligamento' ? 'Reestruturação' : '', desempenho: x[3] === 'Desligamento' ? 68 : null });
     });
-    D.saidas.forEach(function (x) {
+    D.saidas.forEach(function (x, n) {
       var p = rhNovaPessoa({ cargo: x.cargo, area: x.area, admissao: x.admissao });
       var chefe = E.pessoas.filter(function (c) { return c.area === x.area && /^Coordena|^Supervis/.test(c.cargo); })[0];
       p.id = x.id; p.nome = x.nome; p.area = x.area; p.cargo = x.cargo; p.lider = chefe ? chefe.id : null; p.admissao = x.admissao; p.historico = [[x.cargo, x.admissao, x.saida]];
-      p.contato = { email: x.nome.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '.') + '@empresa.example', celular: '' };
+      rhCompletar(p, n);
       E.rh.inativos.push({ pessoa: p, data: x.saida, motivo: x.tipo === 'desligado' ? 'Desligamento' : 'Pedido de demissão', candidaturas: [], detalhe: x.motivo, desempenho: x.desempenho });
     });
     salvar();
@@ -9794,7 +9805,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     rhFiltrar();
   }
   /* ---------- ficha ---------- */
-  function rhDl(pares) { return '<dl class="rh-dl">' + pares.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
+  function rhDl(pares) { return '<dl class="rh-dl">' + pares.map(function (x) { return '<div' + (String(x[1]).indexOf('@') > 0 ? ' class="largo"' : '') + '><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>'; }
   function rhReais(n) { return n ? 'R$ ' + Number(n).toLocaleString('pt-BR') : '—'; }
   function rhFicha(id) {
     var p = pessoa(id), ina = E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
@@ -9807,8 +9818,11 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || '—')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
       '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
       '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Ainda sem avaliação.</p>') +
-      rhMetas(p) + rhCombina(p, ina) + '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
+      rhVinculos(p) + rhMetas(p) + rhCombina(p, ina) + '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
       '<div class="dlg-botoes">' + (ina ? rhBotao('reativar', id, 'Reativar', '') : rhBotao('editar', id, 'Alterar cadastro', '') + rhBotao('simular-pessoa', id, 'Ver vagas que combinam', 'sec') + rhBotao('inativar', id, 'Inativar', 'sec')) + '</div>', 'pessoa');
+  }
+  function rhVinculos(p) {
+    return (p.vinculos || []).length ? '<h3>Vínculos anteriores</h3><ul class="rh-log">' + p.vinculos.map(function (v) { return '<li><b>' + esc(v.cargo) + ' · ' + rhReais(v.salario) + '</b><span class="sub">' + data(v.admissao) + ' a ' + data(v.saida) + ' · ' + esc(v.motivo) + (v.detalhe ? ': ' + esc(v.detalhe) : '') + '</span></li>'; }).join('') + '</ul>' : '';
   }
   function rhMetas(p) {
     var l = (p.metas || []).filter(function (m) { return m.status !== 'recusada'; }), x = rhNotas(p), cor = { verde: 'verde', azul: 'azul', amarelo: 'ambar', vermelho: 'vermelho' };
@@ -9835,31 +9849,34 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   }
   function rhAbrirForm(id) {
     var p = id ? pessoa(id) : null;
-    rhForm = p ? { id: id, nome: p.nome, area: p.area, cargo: p.cargo, lider: p.lider, admissao: p.admissao, salario: p.salario || '', email: (p.contato || {}).email || '', celular: (p.contato || {}).celular || '', nascimento: (p.pessoais || {}).nascimento || '', genero: (p.pessoais || {}).genero || '', estadoCivil: (p.pessoais || {}).estadoCivil || '', filhos: (p.pessoais || {}).filhos }
-      : { id: '', nome: '', area: 'com', cargo: rhCargos('com')[0], lider: 'paula', admissao: D.HOJE, salario: '', email: '', celular: '', nascimento: '', genero: '', estadoCivil: '', filhos: 0 };
+    rhForm = p ? { id: id, nome: p.nome, area: p.area, cargo: p.cargo, lider: p.lider, admissao: p.admissao, salario: p.salario || '', email: (p.contato || {}).email || '', celular: (p.contato || {}).celular || '', emailp: (p.contato || {}).emailPessoal || '', celp: (p.contato || {}).celularPessoal || '', nascimento: (p.pessoais || {}).nascimento || '', genero: (p.pessoais || {}).genero || '', estadoCivil: (p.pessoais || {}).estadoCivil || '', filhos: (p.pessoais || {}).filhos }
+      : { id: '', nome: '', area: 'com', cargo: rhCargos('com')[0], lider: 'paula', admissao: D.HOJE, salario: '', email: '', celular: '', emailp: '', celp: '', nascimento: '', genero: '', estadoCivil: '', filhos: 0 };
     rhDesenharForm();
   }
   function rhDesenharForm() {
-    var f = rhForm, proprio = f.id === EU, trava = proprio ? ' disabled' : '';
-    adJanela(f.id ? 'Alterar cadastro' : 'Incluir pessoa', '<div class="rh-form">' +
+    var f = rhForm, volta = f.volta, proprio = f.id === EU, trava = proprio ? ' disabled' : '';
+    adJanela(volta ? 'Recadastrar ' + volta.pessoa.nome : f.id ? 'Alterar cadastro' : 'Incluir pessoa', (volta ? rhApoio() : '') + '<div class="rh-form">' +
+      (volta ? rhCampo('Tipo de retorno', '<select id="rh-tipo" data-rh-sel="form-tipo">' + rhOpcoes([['', 'Escolha']].concat(rhTipos(volta)), f.tipo) + '</select>', true) : '') +
       rhCampo('Nome completo', '<input id="rh-nome" maxlength="60" value="' + esc(f.nome) + '">', true) +
       rhCampo('Área', '<select id="rh-area" data-rh-sel="form-area"' + trava + '>' + rhOpcoes(rhAreas(), f.area) + '</select>') +
       rhCampo('Cargo', '<select id="rh-cargo"' + trava + '>' + rhOpcoes(rhNomeCargo(f.area, f.cargo), f.cargo) + '</select>') +
       rhCampo('Líder direto', '<select id="rh-lider">' + rhOpcoes(rhLideres(f.id, f.area, f.lider), f.lider) + '</select>', true) +
-      rhCampo('Admissão', '<input id="rh-admissao" type="date" value="' + f.admissao + '">') +
-      rhCampo('Salário (R$)', '<input id="rh-salario" type="number" min="0" step="100" value="' + f.salario + '"' + trava + '>') +
+      rhCampo('Admissão', '<input id="rh-admissao" type="date" value="' + f.admissao + '"' + (volta && f.tipo && f.tipo !== 'recontratacao' ? ' disabled' : '') + '>') +
+      rhCampo('Salário (R$)', '<input id="rh-salario" type="number" min="0" step="100" value="' + f.salario + '"' + (volta ? ' placeholder="último: ' + rhReais(volta.pessoa.salario) + '"' : '') + trava + '>') +
       rhCampo('E-mail da empresa', '<input id="rh-email" type="email" maxlength="80" value="' + esc(f.email) + '" placeholder="nome@empresa.example">') +
       rhCampo('Celular', '<input id="rh-celular" maxlength="20" value="' + esc(f.celular) + '">') +
+      rhCampo('E-mail pessoal', '<input id="rh-emailp" type="email" maxlength="80" value="' + esc(f.emailp) + '">') +
+      rhCampo('Celular pessoal', '<input id="rh-celp" maxlength="20" value="' + esc(f.celp) + '">') +
       rhCampo('Nascimento', '<input id="rh-nascimento" type="date" value="' + f.nascimento + '">') +
       rhCampo('Gênero', '<select id="rh-genero">' + rhOpcoes([['', 'Não informado'], ['Feminino', 'Feminino'], ['Masculino', 'Masculino'], ['Outro', 'Outro']], f.genero) + '</select>') +
       rhCampo('Estado civil', '<input id="rh-estado" maxlength="30" value="' + esc(f.estadoCivil) + '">') +
       rhCampo('Filhos', '<input id="rh-filhos" type="number" min="0" max="20" value="' + (f.filhos == null ? 0 : f.filhos) + '">') +
       '</div>' + (proprio ? '<p class="sub">Área, cargo e salário do próprio cadastro são alterados por outra pessoa do RH.</p>' : '') +
-      '<p class="sub">Gênero, idade, estado civil e filhos não entram em sugestão.</p><p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-pessoa', f.id, 'Salvar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>', 'editar');
+      '<p class="sub">Gênero, idade, estado civil e filhos não entram em sugestão.</p><p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao(volta ? 'salvar-volta' : 'salvar-pessoa', f.id, volta ? 'Salvar e reativar' : 'Salvar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>', 'editar');
   }
   function rhLerForm() {
     var f = rhForm;
-    ['nome', 'area', 'cargo', 'lider', 'admissao', 'salario', 'email', 'celular', 'nascimento', 'genero'].forEach(function (k) { f[k] = rhVal('rh-' + k); });
+    ['nome', 'area', 'cargo', 'lider', 'admissao', 'salario', 'email', 'celular', 'nascimento', 'genero', 'emailp', 'celp'].forEach(function (k) { f[k] = rhVal('rh-' + k); });
     f.estadoCivil = rhVal('rh-estado'); f.filhos = Number(rhVal('rh-filhos') || 0);
   }
   function rhSalvarPessoa() {
@@ -9883,7 +9900,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     }
     p.nome = f.nome; p.area = f.area; p.cargo = f.cargo; p.lider = f.lider; p.admissao = f.admissao; p.salario = Number(f.salario) || 0;
     p.nivel = (E.pessoas.filter(function (x) { return x !== p && x.cargo === f.cargo; })[0] || p).nivel;
-    p.contato = p.contato || {}; p.contato.email = f.email; p.contato.celular = f.celular;
+    p.contato = p.contato || {}; p.contato.email = f.email; p.contato.celular = f.celular; p.contato.emailPessoal = f.emailp; p.contato.celularPessoal = f.celp;
     ['nascimento', 'genero', 'estadoCivil', 'filhos'].forEach(function (k) { p.pessoais[k] = f[k]; });
     rhRegistrar(p.id, mudou.length ? mudou.join(' · ') : 'dados de contato e pessoais atualizados');
     rhGravar(f.id ? 'Cadastro atualizado.' : 'Cadastro de ' + p.nome + ' criado como ' + p.cargo + '. Confira e complete os dados na ficha.');
@@ -9927,12 +9944,54 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     rhRegistrar(id, 'cadastro inativado: ' + motivo);
     rhGravar('Cadastro inativado.');
   }
+  // reativar é recadastrar: o RH confere tudo de novo, com o histórico ao lado, e nada do que aconteceu se apaga
+  var RH_TIPOS = { recontratacao: ['Recontratação', 'Contrato novo: admissão e salário novos. A saída anterior continua na Retenção.'], reintegracao: ['Reintegração', 'O contrato anterior volta a valer: mantém a admissão e a saída deixa de contar.'], retorno: ['Retorno ao quadro', 'Mantém a admissão original.'] };
+  function rhDemitido(x) { return /Desligamento|Pedido de demiss/.test(x.motivo); }
+  function rhTipos(x) { return (rhDemitido(x) ? ['recontratacao', 'reintegracao'] : ['retorno']).map(function (k) { return [k, RH_TIPOS[k][0]]; }); }
+  function rhApoio() {
+    var x = rhForm.volta, p = x.pessoa, marcos = rtFolha(p, x.data).marcos;
+    return '<div class="rh-apoio"><h3>Histórico para apoiar o preenchimento</h3><p class="sub">Saiu em ' + data(x.data) + ' · ' + esc(x.motivo) + (x.detalhe ? ': ' + esc(x.detalhe) : '') + ' · admissão em ' + data(p.admissao) + '</p><ul class="rh-log">' +
+      marcos.map(function (m) { return '<li><b>' + m.motivo + ' · ' + rtDinheiro(m.valor) + '</b><span class="sub">' + data(m.data) + ' · ' + esc(m.cargo) + '</span></li>'; }).join('') + '</ul></div>' +
+      '<p class="sub rh-dica">' + (rhForm.tipo ? RH_TIPOS[rhForm.tipo][1] : 'Escolha o tipo de retorno e confira os dados.') + '</p>';
+  }
   function rhReativar(id) {
     var x = E.rh.inativos.filter(function (i) { return i.pessoa.id === id; })[0]; if (!x) return;
+    var p = x.pessoa, c = p.contato || {}, ps = p.pessoais || {}, unico = rhDemitido(x) ? '' : 'retorno';
+    rhForm = { volta: x, tipo: unico, id: id, nome: p.nome, area: p.area, cargo: p.cargo, lider: pessoa(p.lider) ? p.lider : '', admissao: unico ? p.admissao : D.HOJE, salario: unico ? p.salario || '' : '', email: c.email || '', celular: c.celular || '', emailp: c.emailPessoal || '', celp: c.celularPessoal || '', nascimento: ps.nascimento || '', genero: ps.genero || '', estadoCivil: ps.estadoCivil || '', filhos: ps.filhos };
+    rhDesenharForm();
+  }
+  function rhTipoVolta(tipo) {
+    rhLerForm(); var p = rhForm.volta.pessoa; rhForm.tipo = tipo;
+    rhForm.admissao = tipo === 'recontratacao' || !tipo ? D.HOJE : p.admissao;
+    rhForm.salario = tipo === 'reintegracao' ? p.salario : '';
+    rhDesenharForm();
+  }
+  function rhSalvarVolta() {
+    rhLerForm();
+    var f = rhForm, x = f.volta, p = x.pessoa;
+    if (!f.tipo) return rhErro('Escolha o tipo de retorno.');
+    if (f.nome.split(' ').length < 2) return rhErro('Informe nome e sobrenome.');
+    if (!pessoa(f.lider)) return rhErro('Escolha o líder direto.');
+    if (!f.admissao || f.admissao > D.HOJE || (f.tipo === 'recontratacao' && f.admissao <= x.data)) return rhErro('A nova admissão precisa ser depois da saída e não pode ser no futuro.');
+    if (!(Number(f.salario) > 0)) return rhErro('Informe o salário.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return rhErro('Informe o e-mail da empresa.');
+    if (!f.celular) return rhErro('Informe o celular.');
+    if (!f.nascimento || f.nascimento >= D.HOJE) return rhErro('Informe a data de nascimento.');
+    if (f.tipo === 'recontratacao') {
+      p.vinculos = (p.vinculos || []).concat({ admissao: p.admissao, saida: x.data, motivo: x.motivo, detalhe: x.detalhe || '', desempenho: x.desempenho === undefined ? null : x.desempenho, cargo: p.cargo, area: p.area, salario: p.salario });
+      p.historico.forEach(function (h) { if (!h[2]) h[2] = x.data; });
+      p.historico.push([f.cargo, f.admissao, null]);
+    } else {
+      p.historico.forEach(function (h) { if (h[2] === x.data) h[2] = null; });
+      if (p.cargo !== f.cargo) { p.historico.forEach(function (h) { if (!h[2]) h[2] = D.HOJE; }); p.historico.push([f.cargo, D.HOJE, null]); }
+    }
+    p.nome = f.nome; p.area = f.area; p.cargo = f.cargo; p.lider = f.lider; p.admissao = f.admissao; p.salario = Number(f.salario);
+    p.contato = p.contato || {}; p.contato.email = f.email; p.contato.celular = f.celular; p.contato.emailPessoal = f.emailp; p.contato.celularPessoal = f.celp;
+    p.pessoais = p.pessoais || {}; ['nascimento', 'genero', 'estadoCivil', 'filhos'].forEach(function (k) { p.pessoais[k] = f[k]; });
     E.rh.inativos = E.rh.inativos.filter(function (i) { return i !== x; });
-    E.pessoas.push(x.pessoa); E.candidaturas = E.candidaturas.concat(x.candidaturas);
-    rhRegistrar(id, 'cadastro reativado');
-    rhGravar('Cadastro reativado.');
+    E.pessoas.push(p); if (f.tipo !== 'recontratacao') E.candidaturas = E.candidaturas.concat(x.candidaturas);
+    rhRegistrar(p.id, RH_TIPOS[f.tipo][0].toLowerCase() + ' como ' + f.cargo);
+    rhGravar('Cadastro de ' + p.nome + ' reativado.');
   }
   /* ================= administrador (RH): combinações entre vagas e perfis ================= */
   var CB = { modo: 'vaga', vaga: '', pessoa: '', filtro: '', cmp: [] };
@@ -10219,6 +10278,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     else if (a === 'inativar') rhInativar(id);
     else if (a === 'confirma-inativar') rhConfirmaInativar(id);
     else if (a === 'reativar') rhReativar(id);
+    else if (a === 'salvar-volta') rhSalvarVolta();
     else if (a === 'simular-pessoa') { CB.modo = 'pessoa'; CB.pessoa = id; fecharJanela(); location.hash = 'c-rh-match'; }
     else if (a === 'modo') { CB.modo = id; desenhar(); }
     else if (a === 'filtro') { CB.filtro = CB.filtro === id ? '' : id; CB.cmp = []; desenhar(); }
@@ -10255,6 +10315,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var k = e.getAttribute('data-rh-sel'); if (!k) return;
     if (k === 'area' || k === 'cargo' || k === 'senior' || k === 'sit') { RH[k] = e.value; if (k === 'area') RH.cargo = ''; rhFiltrar(); }
     else if (k === 'pessoa') { CB.pessoa = e.value; desenhar(); }
+    else if (k === 'form-tipo') rhTipoVolta(e.value);
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {
       cbLerVaga(); if (k === 'vaga-area') { cbForm.area = e.value; cbForm.cargo = D.cargos[e.value][3][0]; } else cbForm.cargo = e.value;
@@ -10662,7 +10723,12 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   // quem saiu são os cadastros inativos por demissão ou desligamento: os da demonstração e os que o RH inativar
   function rtSaidas() {
     rhExemplos();
-    return E.rh.inativos.filter(function (x) { return x.motivo === 'Desligamento' || x.motivo === 'Pedido de demissão'; }).map(function (x) {
+    // quem foi recontratado mantém as saídas anteriores
+    var antigas = [];
+    E.rh.inativos.map(function (x) { return x.pessoa; }).concat(E.pessoas).forEach(function (p) {
+      (p.vinculos || []).forEach(function (v) { if (rhDemitido(v)) antigas.push({ pessoa: { id: p.id, nome: p.nome, area: v.area, cargo: v.cargo, admissao: v.admissao, salario: v.salario }, data: v.saida, motivo: v.motivo, detalhe: v.detalhe, desempenho: v.desempenho }); });
+    });
+    return E.rh.inativos.concat(antigas).filter(function (x) { return rhDemitido(x); }).map(function (x) {
       var p = x.pessoa; return { id: p.id, nome: p.nome, area: p.area, cargo: p.cargo, admissao: p.admissao, saida: x.data, tipo: x.motivo === 'Desligamento' ? 'desligado' : 'pediu', motivo: x.detalhe || 'Não informado', desempenho: x.desempenho === undefined ? null : x.desempenho, salario: p.salario };
     });
   }
@@ -10850,11 +10916,14 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var extra = sal / 12 + sal / 36, base = sal + extra, fgts = base * 0.08, patronal = base * 0.2, multa = tipo === 'desligado' ? fgts * 0.4 : 0;
     return { total: base + fgts + patronal + multa + ben, linhas: [['Salários pagos', sal], ['13º e adicional de férias', extra], ['FGTS (8%)', fgts], ['INSS patronal (20%)', patronal], ['Benefícios', ben]].concat(multa ? [['Multa do FGTS (40%)', multa]] : []) };
   }
+  function rhContatos(l) { return '<dl class="rh-dl rh-contatos">' + l.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1] || '—') + '</dd></div>'; }).join('') + '</dl>'; }
   function rtFicha(id) {
     var x = rtSaidas().filter(function (y) { return y.id === id; })[0];
     var ina = E.rh.inativos.filter(function (y) { return y.pessoa.id === id; })[0];
-    if (!x || !ina) return;
+    if (!ina) return rhFicha(id);
+    if (!x) return;
     var p = ina.pessoa, t = rtCasa(x.admissao, x.saida), folha = rtFolha(p, x.saida), custo = rtCustoPessoa(folha, x.tipo), c = p.contato || {};
+    var ps = p.pessoais || {}, comps = Object.keys(p.competencias || {});
     var casa = t < 12 ? adPl(t, 'mês', 'meses') : adPl(Math.floor(t / 12), 'ano', 'anos') + (t % 12 ? ' e ' + adPl(t % 12, 'mês', 'meses') : '');
     var anos = folha.meses.map(function (m) { return m.ano; }).filter(function (a, i, l) { return l.indexOf(a) === i; }).reverse();
     var holerites = anos.map(function (a, i) {
@@ -10865,10 +10934,16 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     AD_ABERTA = ['ficha', id];
     adJanela(x.nome, '<p class="sub rh-centro">' + esc(x.cargo) + ' · ' + D.areas[x.area] + '</p><div class="rh-rola">' +
       '<h3>Saída</h3>' + rhDl([['Como saiu', RT_TIPO[x.tipo][0]], ['Motivo', esc(x.motivo)], ['Último desempenho', x.desempenho === null ? 'Não informado' : x.desempenho + '%'], ['Saída', data(x.saida)]]) +
-      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(x.admissao)], ['Tempo de casa', casa], ['E-mail', esc(c.email || '—')]]) +
+      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(x.admissao)], ['Tempo de casa', casa]]) +
+      '<h3>Contato profissional</h3>' + rhContatos([['E-mail', c.email], ['Celular', c.celular], ['LinkedIn', c.linkedin]]) +
+      '<h3>Contato pessoal</h3>' + rhContatos([['E-mail', c.emailPessoal], ['Celular', c.celularPessoal]]) +
+      '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || 'Não informado')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
+      '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
+      '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Sem avaliação.</p>') +
+      '<h3>Formação e idiomas</h3>' + listaFormacao(p) + ((p.idiomas || []).length ? '<div class="rh-chips">' + p.idiomas.map(function (i) { return '<span>' + esc(i[0]) + ' <b>' + esc(i[1]) + '</b></span>'; }).join('') + '</div>' : '') + rhVinculos(p) +
       '<h3>Quanto custou para a empresa</h3><p class="rt-custo">' + rtDinheiro(custo.total) + '</p><table class="rt-hol">' + custo.linhas.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + rtDinheiro(l[1]) + '</td></tr>'; }).join('') + '</table><p class="sub">Estimativa com dados fictícios. Repor esta pessoa custa de ' + rtCusto([x]) + '.</p>' +
       '<h3>Trajetória salarial</h3><ul class="rh-log">' + folha.marcos.map(function (m) { return '<li><b>' + m.motivo + ' · ' + rtDinheiro(m.valor) + '</b><span class="sub">' + data(m.data) + ' · ' + esc(m.cargo) + '</span></li>'; }).join('') + '</ul>' +
-      '<h3>Histórico de holerites</h3>' + holerites + '</div><div class="dlg-botoes">' + rhBotao('reativar', id, 'Reativar', 'sec') + '</div>', 'pessoa');
+      '<h3>Histórico de holerites</h3>' + holerites + '</div><div class="dlg-botoes"><button type="button" class="mini" data-acao="ver-perfil" data-id="' + esc(id) + '">Ver perfil</button>' + rhBotao('reativar', id, 'Reativar', 'sec') + '</div>', 'pessoa');
   }  function rtIr() { RH.aba = 'ret'; if (location.hash === '#c-rh-pessoas') desenhar(); else location.hash = 'c-rh-pessoas'; }
   function rtAcao(a, id) {
     if (a === 'aba') { RH.aba = id; return desenhar(); }
@@ -10903,7 +10978,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       ['Quanto tempo ficam', 'Duas curvas: quem entrou no ano passado e neste ano, e quantos % continuam após 3, 6, 9, 12 e 18 meses.', 'Admissão e saída de cada pessoa. Um marco só aparece quando metade da turma já teve tempo de chegar lá.', 'Veja onde a curva cai mais: é o momento de agir antes.'],
       ['Motivos e tempo de casa', 'Por que pediram demissão e há quanto tempo estavam.', 'O motivo da entrevista de saída. Nesta demonstração, vem pronto.', 'Toque numa barra para ver quem.'],
       ['Retenção por área', 'Um cartão por área, da menor retenção para a maior. A cor mostra a faixa.', 'As mesmas contas, por área.', 'Toque na área para filtrar a tela.'],
-      ['Quem saiu', 'Cada saída, com o tipo e a data.', 'Registros de saída e cadastros inativados pelo RH.', 'Toque na pessoa para ver o perfil: saída, vínculo, custo para a empresa, trajetória salarial e holerites.']
+      ['Quem saiu', 'A lista de quem saiu e a ficha completa de cada um: saída, contatos, dados pessoais, custo, salários e holerites.', 'Cadastro de cada pessoa que saiu.', 'Toque no nome; "Ver perfil" abre o perfil lateral. "Reativar" abre o recadastro: recontratação (contrato novo, a saída anterior continua contando) ou reintegração (o contrato volta, a saída deixa de contar).'],
     ],
     passos: ['Abra "Pessoas" e toque em "Retenção".', 'Escolha o período e a área.', 'Leia os avisos do alto.', 'Toque num motivo, num tempo de casa ou numa área.', 'Abra a pessoa na lista.'],
     regras: [['Voluntária', 'A pessoa pediu demissão.'], ['Desligamento', 'A empresa decidiu a saída.'], ['O que não é saída', 'Afastamento longo e cadastro duplicado não entram.'], ['Quem vê', 'Só o RH.']],
