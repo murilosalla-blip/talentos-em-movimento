@@ -11,9 +11,9 @@ Modelos: Claude Sonnet 5.6 na maior parte do trabalho; Claude Opus 5.6 e Claude 
 | Entendimento do case, pesquisa e visão do colaborador (22/12) | Claude Code, busca na web, Claude in Chrome, mockups | 11 h |
 | Colaborador: Central de Ajuda, celular e acabamento (23/12) | Claude Code, navegador embutido, subagentes | 9 h |
 | Visão do líder (24 e 25/12) | Claude Code, mockups, subagentes, testes | 10,5 h |
-| Visão do administrador (RH) e documentação (26/12) | Claude Code, Git, GitHub Actions | 5,5 h |
+| Visão do administrador (RH), retenção, conferência e documentação (26/12) | Claude Code, Git, GitHub Actions | 8,5 h |
 
-Cerca de 36 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
+Cerca de 39 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
 
 ## Três pedidos decisivos e o refino
 

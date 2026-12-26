@@ -559,3 +559,4 @@ main .rt-churn-v.alto { background:#F7C9C7; } main .rt-churn-v.acima { backgroun
 #janela .rh-ficha .rh-log li { padding:8px 0; gap:2px; font-size:14px; } #janela .rh-ficha .rh-log li .sub { font-size:12px; }
 @media (max-width:420px) { #janela .rh-ficha .rh-dl { grid-template-columns:minmax(0,1fr); } #janela .rh-ficha .rt-hol { font-size:11px; } }
 main .rt-barra .lt-per { max-width:260px; } main .rt-mov-t.largo tr > :first-child { width:132px; }
+main .rt-barra .lt-per { min-width:0; flex:1 1 auto; max-width:260px; }

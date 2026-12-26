@@ -2982,3 +2982,5 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 @media (min-width:901px) { html body .gaveta > .autoria { flex:0 0 auto; } html body .gaveta > .mural-menu { margin-top:auto; padding-bottom:2px; } }
 /* computador estreito: lista em cima, detalhe embaixo, na largura toda */
 @media (min-width:901px) and (max-width:1179px) { .v-duas, .lt-vtela .v-duas { grid-template-columns:minmax(0,1fr); height:auto; } .v-duas > .v-lista { max-height:340px; overflow:auto; } }
+/* dobravel aberto estreito (600 a 759 px): as tres abas do painel cabem sem rolagem lateral */
+@media (min-width:600px) and (max-width:759px) { main .cab-painel .seg { margin-left:0; margin-right:0; } main .cab-painel .seg button { padding-left:2px; padding-right:2px; } }

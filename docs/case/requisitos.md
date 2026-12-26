@@ -52,7 +52,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | ok | Líder > Minha área: competências cobertas, escassas e sem ninguém |
 | 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | ok | RH > Visão geral: contratações internas |
 | 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | ok | RH > Visão geral e Pessoas: procura x oferta de competências |
-| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok | RH > Visão geral: vagas paradas, sucessão e contratação externa |
+| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok | RH > Visão geral: vagas paradas, sucessão e contratação externa; RH > Pessoas > Retenção |
 | 5.9 | Cada informação leva a uma decisão ou ação | valor | inteligencia-e-valor | guardiao-do-case | ok | [Documento de apoio](../documento-de-apoio.md): informação e decisão que ela permite |
 | 6.1 | Registro de uso de IA com até 1 página | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md); o PDF de 1 página segue na entrega |
 | 6.2 | Ferramentas e em que etapas | ia | documentador | guardiao-do-case | ok | [Registro](../registro-de-uso-de-ia.md): ferramentas, etapas e tempo |

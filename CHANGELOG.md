@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Documentos de apoio atualizados.
+
+- Documento de apoio: Retenção no roteiro e nas decisões, argumento sobre a liderança saber da candidatura e guarda dos dados de quem saiu.
+- Dobrável aberto estreito: abas de vagas do Início e filtro de período da Retenção sem rolagem lateral.
+- Registro de uso de IA: tempo de 26/12 atualizado.
+
 ## 26/12/2026 - Retenção com filtro de período em calendário; ficha de quem saiu reorganizada; mais saídas na base.
 - Retenção
 

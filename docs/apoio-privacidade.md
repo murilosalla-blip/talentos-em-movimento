@@ -27,6 +27,8 @@ A Lei 9.029/1995 proíbe práticas discriminatórias no acesso e na manutenção
 
 **Quem vê.** A plataforma mostra, informação por informação, quem tem acesso: a própria pessoa, a liderança, os colegas, o RH e a nota da vaga.
 
+**Quem saiu da empresa.** Na plataforma, a ficha completa de ex-colaboradores (contatos pessoais, dados cadastrais e histórico) fica no RH, para obrigações legais e para o recadastro em caso de retorno. Ela não entra no matching nem nas sugestões. O prazo de guarda é definido com o jurídico.
+
 **Direitos do titular (no produto).** Um canal na própria plataforma para pedir:
 
 - confirmação e acesso aos dados;

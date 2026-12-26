@@ -10,7 +10,7 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 |---|---|
 | **Colaborador** | Vagas → abrir uma vaga e ver o porquê da nota → Candidatar-se · Desenvolvimento → Próximos passos · Perfil → Meus dados → "Como protegemos esses dados" |
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
-| **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa · Recrutamento interno · Regras globais |
+| **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
 
 **Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas nos três perfis em computador, tablet, celular e dobrável (fechado e aberto), com tamanhos simulados; a candidatura também foi testada em um celular físico.
 
@@ -30,11 +30,11 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 ### O líder deve saber que alguém da sua área se candidatou a outra vaga?
 
-**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e cada empresa configuraria o momento do aviso.
+**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e cada empresa configuraria o momento do aviso. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. O custo, um prazo menor para a liderança, é aceito para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
-A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. O produto mostra essa tabela, informação por informação. Proposta para o produto real: indicadores de gênero e idade apenas somados, em grupos de 5 ou mais, ainda não construídos; além disso, base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
+A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica no RH, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Proposta para o produto real: indicadores de gênero e idade apenas somados, em grupos de 5 ou mais, ainda não construídos; além disso, base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
 
 | Ponto | Exigência do case | Decisão do projeto |
 |---|---|---|
@@ -65,6 +65,7 @@ O case não define quais desses dados o líder vê. Para a liderança, a data de
 | Vagas paradas e sem candidato interno | Rever requisitos ou abrir recrutamento externo |
 | Pessoas prontas que querem mudar | Convidar antes que busquem fora |
 | Cargos críticos sem sucessor | Preparar sucessão |
+| Retenção por área, perdas com impacto e movimento do quadro | Agir onde as saídas se concentram e conversar antes que virem saída |
 
 ### Como as entregas foram priorizadas
 
@@ -106,7 +107,7 @@ Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indica
 | Sucessão | cargos críticos com e sem sucessor | onde preparar alguém antes da saída do titular |
 | Engajamento | índice agregado por área, nunca individual | em que área investigar o risco de perda de pessoas |
 
-**Obrigatório:** perfil, vagas com candidatura, sugestões explicadas, duas jornadas para três perfis, indicadores para decidir, privacidade. **Acrescentado:** Central de Ajuda, gestão do tempo, remuneração, organograma, ciclo de PDI e metas, regras globais configuráveis e a conexão com os módulos (diferencial opcional).
+**Obrigatório:** perfil, vagas com candidatura, sugestões explicadas, duas jornadas para três perfis, indicadores para decidir, privacidade. **Acrescentado:** Central de Ajuda, gestão do tempo, retenção, remuneração, organograma, ciclo de PDI e metas, regras globais configuráveis e a conexão com os módulos (diferencial opcional).
 
 ## Fontes
 
