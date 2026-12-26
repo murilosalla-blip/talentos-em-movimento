@@ -30,7 +30,7 @@ Não foi encontrada documentação da Mereo sobre o painel financeiro do líder.
 | Fonte | O que veio |
 |---|---|
 | LGPD, princípio da necessidade | Só o dado necessário à finalidade, para quem precisa dele |
-| Sem fonte específica | A escolha de liberar aniversário (dia e mês) e contato de emergência é deste projeto, pedida pelo responsável pelo produto |
+| Sem fonte específica | A escolha de liberar aniversário (dia e mês) e contato de emergência é deste projeto, pedida pelo responsável pelo produto; no produto, a liderança direta vê data de nascimento e idade |
 ## Perfis da área e mapa de competências (24/12/2026)
 
 | Fonte | O que veio |
