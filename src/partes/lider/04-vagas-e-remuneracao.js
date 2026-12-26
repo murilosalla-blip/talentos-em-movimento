@@ -398,7 +398,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     d.querySelectorAll('ul.comps li').forEach(function (li) { li.querySelectorAll(':scope > i, .resultado, .quem').forEach(function (e) { e.remove(); }); li.className = 'simples'; });
     d.querySelectorAll('.cab-comps').forEach(function (c) { [].slice.call(c.children).forEach(function (s) { if (/^(Resultado|Avaliado por)$/.test(s.textContent.trim())) s.remove(); }); c.classList.add('simples'); });
     [].slice.call(d.querySelectorAll('span, em, small, b')).forEach(function (e) { if (/^\s*[✓!]?\s*Você:/.test(e.textContent)) e.remove(); });
-    return d.innerHTML;
+    return d.innerHTML + critHist(v.id);
   }
 
   // 7. o sino para de pedir quando o alinhamento já foi respondido
@@ -474,6 +474,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
   // "lidSino": a anterior e, em ordem, os passos acrescentados
   function lidSino(l) {
     lidSino_vagas.apply(this, arguments);
+    critSino(l);
     (function (l) { var q = ltPropostas(eu()).length; if (q) l.push({ id: 'proposta-lider', ic: 'conversa', t: 'Sua liderança aguarda a sua resposta', d: ltPl(q, 'proposta', 'propostas'), acao: 'Responder no Início', tipo: 'inicio', urgente: true }); }).apply(this, arguments);
   }
   // "telaTime": a anterior e, em ordem, os passos acrescentados

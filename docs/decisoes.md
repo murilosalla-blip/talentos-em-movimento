@@ -88,3 +88,7 @@ Decisão do responsável pelo produto: exigência por cargo é da liderança; c�
 ## Quatro menus do RH (26/12/2026)
 
 Aprovado pelo responsável pelo produto, com mockup: Visão geral, Pessoas, Recrutamento interno e Regras. Saem a consulta de exigências, o catálogo de competências e o quadro repetido no Início. Pesos passam a percentual por parte (técnicas, comportamentais, formação). Elegível = cumpre o tempo no cargo e está pronto ou quase para alguma vaga aberta.
+
+## Abertura de vaga em três passos (26/12/2026)
+
+Aprovado pelo responsável pelo produto: o RH abre com os dados, o gestor define competências, notas e formação, o RH publica ou devolve com comentário. Depois de publicada, o RH altera dados, congela, reabre e encerra; área e cargo não mudam. A vaga aberta direto pela liderança continua como antes.

@@ -46,20 +46,21 @@
   }
   function cbDetalheVaga(v) {
     var l = cbNomes(v).slice(0, 8);
-    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div><div class="rh-acoes">' + rhBotao('editar-vaga', v.id, 'Editar', 'sec') + rhBotao('encerrar-vaga', v.id, 'Encerrar', 'sec') + '</div></div>' +
+    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div><div class="rh-acoes">' + rhBotao('editar-vaga', v.id, 'Editar', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, 'Reabrir', '') : rhBotao('congelar-vaga', v.id, 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, 'Encerrar', 'sec') + '</div></div>' +
+      critPassos('publicada') + '<details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       (CB.cmp.length > 1 ? '<div class="cb-barra">' + rhBotao('comparar', v.id, 'Comparar ' + CB.cmp.length + ' pessoas', '') + rhBotao('limpar-cmp', '', 'Limpar', 'sec') + '</div>' : '') +
       (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Ninguém está pronto nem quase para esta vaga. Vale buscar fora.</p>') + '</section>';
   }
   function cbPorVaga() {
-    var l = cbAbertas().map(function (v) { return { v: v, s: cbSituacao(v) }; });
+    var l = D.vagas.filter(function (v) { return v.situacao === 'aberta' || v.situacao === 'congelada'; }).map(function (v) { return { v: v, s: v.situacao === 'congelada' ? { id: 'congelada', t: 'Congelada' } : cbSituacao(v) }; });
     var conta = function (id) { return l.filter(function (x) { return x.s.id === id; }).length; };
     var placar = '<div class="cb-placar">' + [['pronto', 'com alguém pronto aqui dentro'], ['quase', 'com alguém quase pronto'], ['fora', 'pedem busca fora']].map(function (t) {
       return '<button type="button" class="painel cb-num ' + t[0] + '" data-rh="filtro" data-id="' + t[0] + '" aria-pressed="' + (CB.filtro === t[0]) + '"><b>' + conta(t[0]) + '</b><span>' + (conta(t[0]) === 1 ? 'vaga ' : 'vagas ') + t[1] + '</span></button>';
     }).join('') + '</div>';
     var vis = l.filter(function (x) { return !CB.filtro || x.s.id === CB.filtro; }).sort(function (a, b) { return a.v.aberta < b.v.aberta ? -1 : 1; });
     if (!vis.some(function (x) { return x.v.id === CB.vaga; })) CB.vaga = vis.length ? vis[0].v.id : '';
-    return placar + '<div class="cb-duas"><div class="painel cb-vagas">' + (vis.map(function (x) {
-      return '<button type="button" class="cb-vaga" data-rh="vaga" data-id="' + x.v.id + '" aria-pressed="' + (CB.vaga === x.v.id) + '"><b>' + esc(x.v.titulo) + '</b><small>' + D.areas[x.v.area] + ' · há ' + adDias(x.v.aberta) + ' dias</small><span class="rh-etq ' + (x.s.id === 'pronto' ? 'verde' : x.s.id === 'quase' ? 'ambar' : 'vermelho') + '">' + x.s.t + '</span></button>';
+    return cbEmPreparacao() + placar + '<div class="cb-duas"><div class="painel cb-vagas">' + (vis.map(function (x) {
+      return '<button type="button" class="cb-vaga" data-rh="vaga" data-id="' + x.v.id + '" aria-pressed="' + (CB.vaga === x.v.id) + '"><b>' + esc(x.v.titulo) + '</b><small>' + D.areas[x.v.area] + ' · há ' + adDias(x.v.aberta) + ' dias</small><span class="rh-etq ' + (x.s.id === 'pronto' ? 'verde' : x.s.id === 'quase' ? 'ambar' : x.s.id === 'congelada' ? 'cinza' : 'vermelho') + '">' + x.s.t + '</span></button>';
     }).join('') || '<p class="sub">Nenhuma vaga nesta situação.</p>') + '</div>' + (CB.vaga ? cbDetalheVaga(vaga(CB.vaga)) : '') + '</div>';
   }
   function cbPorPessoa() {
@@ -70,7 +71,7 @@
       .filter(function (x) { return x.s || x.c; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia; }).slice(0, 8);
     return '<section class="painel cb-detalhe"><div class="rh-filtros">' + rhCampo('Pessoa', '<select data-rh-sel="pessoa">' + rhOpcoes(gente.map(function (x) { return [x.id, x.nome + ' · ' + x.cargo]; }), CB.pessoa) + '</select>', true) + '</div>' +
       (l.length ? '<div class="cb-lista">' + l.map(function (x) {
-        return '<article class="cb-item">' + cbAnel(x.r) + '<div class="cb-meio"><div class="cb-nome"><b>' + esc(x.v.titulo) + '</b>' + (x.c ? '<span class="rh-etq azul">Candidatou-se</span>' : '') + '</div><p class="sub">' + D.areas[x.v.area] + ' · gestor da vaga: ' + esc(nomeDe(x.v.lider)) + '</p>' + cbPontos(x.r) + '<p class="cb-porque">' + cbPorque(x.r) + '</p></div><div class="cb-botoes">' + rhBotao('cascata', x.v.id + '|' + p.id, 'Simular movimentação', '') + rhBotao('ver-vaga', x.v.id, 'Ver nomes da vaga', 'sec') + '</div></article>';
+        return '<article class="cb-item">' + cbAnel(x.r) + '<div class="cb-meio"><div class="cb-nome"><b>' + esc(x.v.titulo) + '</b>' + (x.c ? '<span class="rh-etq azul">Candidatou-se</span>' : '') + '</div><p class="sub">' + D.areas[x.v.area] + ' · gestor da vaga: ' + esc(nomeDe(x.v.lider)) + '</p>' + cbPontos(x.r) + '<p class="cb-porque">' + cbPorque(x.r) + '</p></div><div class="cb-botoes">' + rhBotao('cascata', x.v.id + '|' + p.id, 'Simular movimentação', '') + rhBotao('ver-vaga', x.v.id, 'Abrir a vaga', 'sec') + '</div></article>';
       }).join('') + '</div>' : '<p class="sub">Nenhuma vaga aberta está ao alcance desta pessoa agora.</p>') + '</section>';
   }
   function telaRhMatch() {
@@ -116,66 +117,128 @@
       '<p class="sub">É uma simulação: nada muda no cadastro. Quem decide é o gestor de cada vaga.</p><div class="dlg-botoes">' + rhBotao('nova-vaga', c.sobra.area + '|' + c.sobra.cargo, 'Abrir a vaga que sobra', '') + '</div>');
   }
 
-  /* ---------- abrir, editar e encerrar vaga ---------- */
+  /* ---------- abrir (o RH) , definir critérios (o gestor) e publicar (o RH) ---------- */
   var cbForm = null;
+  var CB_MODELOS = [['Presencial', 'Presencial'], ['Híbrida', 'Híbrida (3 dias)'], ['Remota', 'Remota']];
+  function cbChefes(area, cargo) {
+    var degrau = M.degrau(cargo);
+    return E.pessoas.filter(function (p) { return p.area === area && M.degrau(p.cargo) > degrau && M.degrau(p.cargo) >= 6; })
+      .sort(function (a, b) { return (PERSONAS.indexOf(b.id) > -1) - (PERSONAS.indexOf(a.id) > -1) || a.nome.localeCompare(b.nome, 'pt-BR'); })
+      .map(function (p) { return [p.id, p.nome + ' · ' + p.cargo + (PERSONAS.indexOf(p.id) > -1 ? ' (perfil da demonstração)' : '')]; });
+  }
+  function cbDados(o) { return { area: o.area, cargo: o.cargo, frente: o.frente, lider: o.lider, resumo: o.resumo, modelo: o.modelo, posicoes: o.posicoes, prazo: o.prazo }; }
+  // chave: "área|cargo" para uma vaga nova; id de rascunho ou de vaga publicada para alterar
   function cbAbrirVaga(chave, id) {
-    if (id) { var v = vaga(id); cbForm = { id: id, area: v.area, cargo: v.titulo.split(' · ')[0], frente: v.titulo.split(' · ')[1] || '', lider: v.lider, resumo: v.resumo }; }
+    var r = id && critRasc(id), v = id && !r && vaga(id);
+    if (r) cbForm = Object.assign({ id: id, tipo: 'rascunho' }, cbDados(r));
+    else if (v) cbForm = { id: id, tipo: 'publicada', area: v.area, cargo: v.titulo.split(' · ')[0], frente: v.titulo.split(' · ')[1] || '', lider: v.lider, resumo: v.resumo, modelo: v.modelo || 'Híbrida', posicoes: v.posicoes || 1, prazo: v.prazo || D.diaMais(D.HOJE, 30) };
     else {
       var x = (chave || '').split('|'), area = x[0] || 'com', cargo = x[1] || D.cargos[area][3][0];
-      cbForm = { id: '', area: area, cargo: cargo, frente: '', lider: '', resumo: '' };
+      cbForm = { id: '', tipo: 'nova', area: area, cargo: cargo, frente: '', lider: '', resumo: '', modelo: 'Híbrida', posicoes: 1, prazo: D.diaMais(D.HOJE, 30) };
     }
     cbDesenharVaga();
   }
   function cbDesenharVaga() {
-    var f = cbForm, degrau = M.degrau(f.cargo);
-    var chefes = E.pessoas.filter(function (p) { return p.area === f.area && M.degrau(p.cargo) > degrau && M.degrau(p.cargo) >= 6; }).map(function (p) { return [p.id, p.nome + ' · ' + p.cargo]; });
-    var exige = f.id ? vaga(f.id).exigencias : exgDo(f.area, f.cargo);
-    adJanela(f.id ? 'Editar vaga' : 'Abrir vaga', '<div class="rh-form">' +
-      rhCampo('Área', '<select id="rh-v-area" data-rh-sel="vaga-area"' + (f.id ? ' disabled' : '') + '>' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), f.area) + '</select>') +
-      rhCampo('Cargo', '<select id="rh-v-cargo" data-rh-sel="vaga-cargo"' + (f.id ? ' disabled' : '') + '>' + rhOpcoes(rhNomeCargo(f.area, f.cargo), f.cargo) + '</select>') +
+    var f = cbForm, fixo = f.tipo === 'publicada' ? ' disabled' : '';
+    adJanela(f.tipo === 'nova' ? 'Abrir vaga' : 'Dados da vaga', (f.tipo === 'publicada' ? '' : critPassos('novo')) + '<div class="rh-form">' +
+      rhCampo('Área', '<select id="rh-v-area" data-rh-sel="vaga-area"' + fixo + '>' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), f.area) + '</select>') +
+      rhCampo('Cargo', '<select id="rh-v-cargo" data-rh-sel="vaga-cargo"' + fixo + '>' + rhOpcoes(rhNomeCargo(f.area, f.cargo), f.cargo) + '</select>') +
       rhCampo('Time ou frente', '<input id="rh-v-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') +
-      rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(chefes, f.lider) + '</select>') +
+      rhCampo('Modalidade', '<select id="rh-v-modelo">' + rhOpcoes(CB_MODELOS, f.modelo) + '</select>') +
+      rhCampo('Número de posições', '<input id="rh-v-posicoes" type="number" min="1" max="20" value="' + f.posicoes + '">') +
+      rhCampo('Inscrições até', '<input id="rh-v-prazo" type="date" value="' + f.prazo + '">') +
+      rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(cbChefes(f.area, f.cargo), f.lider) + '</select>', true) +
       rhCampo('Sobre a vaga', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
-      '<h3>Exigências, definidas pela liderança</h3><div class="rh-chips">' + exige.map(function (e) { return '<span>' + comp(e.competencia) + ' · nota ' + (e.nivel || window.Regras.notaAtende) + '</span>'; }).join('') + '</div>' +
-      '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.id ? 'Salvar vaga' : 'Publicar vaga', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
+      '<p class="sub">' + (f.tipo === 'publicada' ? 'Área e cargo definem os critérios: para mudar, encerre esta vaga e abra outra. Competências e notas são do gestor.' : 'Competências, notas e formação quem define é o gestor, na visão dele.') + '</p>' +
+      '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.tipo === 'nova' ? 'Enviar ao gestor' : 'Salvar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
   function cbLerVaga() {
-    var f = cbForm; f.frente = rhVal('rh-v-frente'); f.lider = rhVal('rh-v-lider'); f.resumo = rhVal('rh-v-resumo');
+    var f = cbForm; ['frente', 'lider', 'resumo', 'modelo', 'prazo'].forEach(function (k) { f[k] = rhVal('rh-v-' + k); });
+    f.posicoes = Math.max(1, Number(rhVal('rh-v-posicoes')) || 1);
+  }
+  // grava o que mudou numa vaga publicada, no mesmo lugar que a liderança usa
+  function cbGravar(v, campos) {
+    Object.keys(campos).forEach(function (k) { v[k] = campos[k]; });
+    if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = Object.assign(E.ltEdit[v.id] || {}, campos);
   }
   function cbSalvarVaga() {
     cbLerVaga();
     var f = cbForm;
     if (!f.lider) return rhErro('Escolha o gestor da vaga.');
     if (f.resumo.length < 10) return rhErro('Descreva a vaga em uma frase.');
+    if (!f.prazo || f.prazo < D.HOJE) return rhErro('O prazo não pode ser uma data que já passou.');
     var titulo = f.cargo + (f.frente ? ' · ' + f.frente : '');
-    var campos = { titulo: titulo, resumo: f.resumo, lider: f.lider }, v;
-    if (!f.id) campos.exigencias = copiar(exgDo(f.area, f.cargo));
-    if (f.id) {
-      v = vaga(f.id); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; });
-      if (/^lt/.test(v.id)) E.ltVagas = E.ltVagas.map(function (x) { return x.id === v.id ? v : x; }); else E.ltEdit[v.id] = Object.assign(E.ltEdit[v.id] || {}, campos);
-      rhRegistrar(f.id, 'vaga alterada: ' + titulo);
-    } else {
-      var degrau = M.degrau(f.cargo), base = D.vagasFinalizadas.filter(function (x) { return x.area === f.area && x.degrau === degrau; })[0] || cbAbertas()[0];
-      v = copiar(base); Object.keys(campos).forEach(function (k) { v[k] = campos[k]; });
-      var n = E.ltVagas.length + 1; v.id = 'lt' + n; v.codigo = 'RH' + (1000 + n); v.area = f.area; v.degrau = degrau; v.nivel = degrau; v.funcao = M.funcao(f.cargo); v.familia = D.familiaDe(f.cargo); v.situacao = 'aberta'; v.aberta = D.HOJE; delete v.abertaEm;
-      E.ltVagas.push(v); D.vagas.push(v);
-      rhRegistrar(v.id, 'vaga aberta: ' + titulo);
+    if (f.tipo === 'publicada') {
+      cbGravar(vaga(f.id), { titulo: titulo, resumo: f.resumo, lider: f.lider, modelo: f.modelo, diasPresenciais: f.modelo === 'Híbrida' ? 3 : 0, posicoes: f.posicoes, prazo: f.prazo });
+      rhRegistrar(f.id, 'dados da vaga alterados: ' + titulo); critLog(f.id, 'Dados alterados pelo RH');
+      return rhGravar('Vaga atualizada. Colaboradores e líderes já veem a nova versão.');
     }
-    CB.vaga = v.id; CB.filtro = ''; CB.modo = 'vaga';
+    if (f.tipo === 'rascunho') { Object.assign(critRasc(f.id), cbDados(f)); rhRegistrar(f.id, 'vaga em preparação alterada: ' + titulo); critLog(f.id, 'Dados alterados pelo RH'); }
+    else {
+      var novo = Object.assign({ id: 'r' + (Date.now() % 1e7), status: 'criterios', exig: null, formacao: '', comentario: '', criada: D.HOJE }, cbDados(f));
+      E.rascunhos.push(novo); rhRegistrar(novo.id, 'vaga aberta e enviada ao gestor: ' + titulo); critLog(novo.id, 'Vaga aberta pelo RH', 'Enviada a ' + nomeDe(f.lider));
+    }
     salvar(); fecharJanela();
     if (location.hash === '#c-rh-match') desenhar(); else location.hash = 'c-rh-match';
-    avisar(f.id ? 'Vaga atualizada. Colaboradores e líderes já veem a nova versão.' : 'Vaga publicada. Ela já aparece para os colaboradores.');
+    avisar(f.tipo === 'nova' ? 'Enviada a ' + nomeDe(f.lider) + ' para definir os critérios.' : 'Dados atualizados.');
+  }
+  function cbEmPreparacao() {
+    if (!E.rascunhos.length) return '';
+    return '<section class="painel cb-prep"><h2>Em preparação</h2>' + E.rascunhos.map(function (r) {
+      var rev = r.status === 'revisao';
+      return '<div class="cb-rasc"><div class="cb-rasc-q"><b>' + esc(critTitulo(r)) + '</b><span class="sub">' + D.areas[r.area] + ' · gestor: ' + esc(nomeDe(r.lider)) + '</span></div>' + critPassos(r.status) +
+        '<div class="rh-acoes">' + (rev ? rhBotao('conferir', r.id, 'Conferir e publicar', '') : '<span class="rh-etq ambar">Esperando ' + esc(nomeDe(r.lider)) + '</span>' + rhBotao('editar-vaga', r.id, 'Editar dados', 'sec')) + rhBotao('historico-vaga', r.id, 'Histórico', 'sec') + rhBotao('cancelar-rasc', r.id, 'Cancelar vaga', 'sec') + '</div></div>';
+    }).join('') + '</section>';
+  }
+  function cbHistorico(id) { var r = critRasc(id); adJanela('Histórico · ' + (r ? critTitulo(r) : vaga(id).titulo), critHist(id)); }
+  function cbConferir(id) {
+    var r = critRasc(id);
+    adJanela('Conferir · ' + critTitulo(r), critPassos(r.status) + '<p class="sub">' + D.areas[r.area] + ' · gestor: ' + esc(nomeDe(r.lider)) + ' · ' + esc(r.modelo) + ' · ' + adPl(r.posicoes, 'posição', 'posições') + ' · inscrições até ' + data(r.prazo) + '</p><p>' + esc(r.resumo) + '</p>' +
+      '<h3>Critérios do gestor</h3><div class="rh-chips">' + r.exig.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + e.nivel + '</b></span>'; }).join('') + '</div>' +
+      '<p class="sub">Formação: ' + (r.formacao === '' ? 'não pede' : r.formacao === '*' ? 'qualquer área' : D.base.areasFormacao[r.formacao]) + '</p>' +
+      rhCampo('Comentário para o gestor (se for devolver)', '<textarea id="rh-comentario" rows="2" maxlength="200"></textarea>', true) + '<p class="rh-erro" role="alert"></p>' +
+      '<div class="dlg-botoes">' + rhBotao('publicar-vaga', id, 'Publicar vaga', '') + rhBotao('devolver', id, 'Devolver ao gestor', 'sec') + rhBotao('editar-vaga', id, 'Editar dados', 'sec') + '</div>' + critHist(id));
+  }
+  function cbDevolver(id) {
+    var r = critRasc(id), texto = rhVal('rh-comentario');
+    if (!texto) return rhErro('Escreva o que precisa ser ajustado.');
+    r.status = 'criterios'; r.comentario = texto; critLog(id, 'Devolvida ao gestor pelo RH', texto); rhRegistrar(id, 'vaga devolvida ao gestor: ' + critTitulo(r)); rhGravar('Devolvida a ' + nomeDe(r.lider) + '.');
+  }
+  function cbPublicar(id) {
+    var r = critRasc(id), degrau = M.degrau(r.cargo);
+    var base = D.vagasFinalizadas.filter(function (x) { return x.area === r.area && x.degrau === degrau; })[0] || cbAbertas()[0];
+    var v = copiar(base), n = E.ltVagas.length + 1;
+    Object.assign(v, { id: 'lt' + n, codigo: 'RH' + (1000 + n), titulo: critTitulo(r), resumo: r.resumo, lider: r.lider, exigencias: copiar(r.exig), modelo: r.modelo, diasPresenciais: r.modelo === 'Híbrida' ? 3 : 0, posicoes: r.posicoes, prazo: r.prazo,
+      area: r.area, degrau: degrau, nivel: degrau, funcao: M.funcao(r.cargo), familia: D.familiaDe(r.cargo), situacao: 'aberta', aberta: D.HOJE });
+    if (r.formacao === '') delete v.formacao; else v.formacao = r.formacao === '*' ? null : r.formacao;
+    delete v.abertaEm;
+    E.ltVagas.push(v); D.vagas.push(v);
+    E.vagaHist[v.id] = E.vagaHist[id] || []; delete E.vagaHist[id]; critLog(v.id, 'Vaga publicada', 'Publicada pelo RH');
+    E.rascunhos = E.rascunhos.filter(function (x) { return x.id !== id; });
+    CB.vaga = v.id; CB.filtro = ''; CB.modo = 'vaga';
+    rhRegistrar(v.id, 'vaga publicada: ' + v.titulo); rhGravar('Vaga publicada. Ela já aparece para os colaboradores.');
+  }
+  function cbCancelarRasc(id) {
+    var r = critRasc(id);
+    E.rascunhos = E.rascunhos.filter(function (x) { return x.id !== id; });
+    rhRegistrar(id, 'vaga cancelada antes de publicar: ' + critTitulo(r)); critLog(id, 'Vaga cancelada'); rhGravar('Vaga cancelada.');
+  }
+  function cbSituar(id, situacao) {
+    var v = vaga(id); v.situacao = situacao; E.ltSit[id] = situacao;
+    if (situacao === 'congelada') E.ltMot[id] = { motivo: 'Pausada pelo RH', em: D.HOJE }; else delete E.ltMot[id];
+    rhRegistrar(id, (situacao === 'congelada' ? 'vaga congelada: ' : 'vaga reaberta: ') + v.titulo); critLog(id, situacao === 'congelada' ? 'Vaga congelada' : 'Vaga reaberta', situacao === 'congelada' ? 'Pausada pelo RH' : '');
+    CB.vaga = id; rhGravar(situacao === 'congelada' ? 'Vaga congelada. Os candidatos veem o aviso.' : 'Vaga reaberta.');
   }
   function cbEncerrar(id) {
     var v = vaga(id), n = cbCand(id).length;
-    if (n) return adJanela('Há candidaturas em andamento', '<p>' + adPl(n, 'pessoa está', 'pessoas estão') + ' no processo desta vaga. Quem decide o resultado é o gestor, ' + esc(nomeDe(v.lider)) + '. Encerre depois das respostas.</p>');
+    if (n) return adJanela('Há candidaturas em andamento', '<p>' + adPl(n, 'pessoa está', 'pessoas estão') + ' no processo desta vaga. Quem decide o resultado é o gestor, ' + esc(nomeDe(v.lider)) + '. Encerre depois das respostas, ou congele a vaga.</p>');
     adJanela('Encerrar ' + v.titulo, '<p>A vaga sai das listas e das sugestões.</p>' + rhCampo('Motivo', '<select id="rh-motivo">' + rhOpcoes([['Preenchida por contratação externa', 'Preenchida por contratação externa'], ['Cancelada pela área', 'Cancelada pela área'], ['Aberta em duplicidade', 'Aberta em duplicidade']], '') + '</select>', true) +
       '<div class="dlg-botoes">' + rhBotao('confirma-encerrar', id, 'Encerrar vaga', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
   function cbConfirmaEncerrar(id) {
     var v = vaga(id), motivo = rhVal('rh-motivo');
     v.situacao = 'encerrada'; E.ltSit[id] = 'encerrada';
-    rhRegistrar(id, 'vaga encerrada: ' + v.titulo + ' (' + motivo + ')');
+    rhRegistrar(id, 'vaga encerrada: ' + v.titulo + ' (' + motivo + ')'); critLog(id, 'Vaga encerrada', motivo);
     CB.vaga = '';
     rhGravar('Vaga encerrada.');
   }

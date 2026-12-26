@@ -832,7 +832,7 @@
     if (acao === 'reprovar-cand') return ltConfirmar({ titulo: 'Não aprovar candidatura', intro: '<b>' + esc(p.nome) + '</b> · ' + esc(v.titulo), depois: 'A pessoa vê "Não aprovada" e a vaga segue aberta.', botao: 'Não aprovar', perigo: true }, function () { var z = ltCand(x[0], x[1]); z.situacaoAntes = z.situacao; z.situacao = 'recusada'; z.movimento = D.HOJE; LT.det = null; ltFeito(p, v.titulo, 'Não aprovado'); ltFim('Resultado enviado a ' + nome + '.'); });
     var va = vaga(x[0]), cfg = { congelar: ['Congelar vaga', 'Congelar', 'congelada', 'Vaga congelada', 'O processo pausa e os candidatos veem "Vaga congelada".'], encerrar: ['Encerrar vaga', 'Encerrar', 'encerrada', 'Vaga encerrada', 'A vaga sai da lista e não dá para reabrir.'], reabrir: ['Reabrir vaga', 'Reabrir', 'aberta', 'Vaga reaberta', 'A vaga volta a receber candidaturas.'] }[acao];
     if (cfg) return ltConfirmar({ titulo: cfg[0], icone: 'vaga', intro: '<b>' + esc(va.titulo) + '</b>', depois: cfg[4], botao: cfg[1], perigo: acao === 'encerrar' }, function () {
-      va.situacao = cfg[2]; E.ltSit[va.id] = cfg[2];
+      va.situacao = cfg[2]; E.ltSit[va.id] = cfg[2]; critLog(va.id, cfg[3]);
       if (acao === 'encerrar') E.candidaturas.forEach(function (z) { if (z.vaga === va.id && LT_ATIVA.indexOf(z.situacao) > -1) { z.situacaoAntes = z.situacao; z.situacao = 'encerrada'; z.movimento = D.HOJE; } });
       ltFeito(null, va.titulo, cfg[3]); ltFim(cfg[3] + '.');
     });

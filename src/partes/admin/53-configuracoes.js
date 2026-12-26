@@ -23,6 +23,13 @@
     else if (a === 'salvar-vaga') cbSalvarVaga();
     else if (a === 'encerrar-vaga') cbEncerrar(id);
     else if (a === 'confirma-encerrar') cbConfirmaEncerrar(id);
+    else if (a === 'conferir') cbConferir(id);
+    else if (a === 'historico-vaga') cbHistorico(id);
+    else if (a === 'publicar-vaga') cbPublicar(id);
+    else if (a === 'devolver') cbDevolver(id);
+    else if (a === 'cancelar-rasc') cbCancelarRasc(id);
+    else if (a === 'congelar-vaga') cbSituar(id, 'congelada');
+    else if (a === 'reabrir-vaga') cbSituar(id, 'aberta');
     else if (/^lb-/.test(a)) lbAcao(a, id);
     else if (a === 'sucessao') adSucessao();
   });
@@ -83,6 +90,11 @@
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
     regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras (padrão: uma).'], ['Buscar fora', 'Ninguém está pronto nem quase.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
+  AJUDA.push({ id: 'rh-vagas', m: 'gente', t: 'Como abro e publico uma vaga?', resumo: 'O RH abre, o gestor define os critérios e o RH publica.',
+    oque: ['A vaga só aparece para as pessoas depois de publicada. Até lá ela fica em "Em preparação".'],
+    passos: ['Em "Recrutamento interno", toque em "+ Abrir vaga" e envie ao gestor.', 'O gestor define competências, notas e formação.', 'Toque em "Conferir e publicar". Se precisar, devolva com um comentário.'],
+    regras: [['RH altera', 'Time, modalidade, posições, prazo, gestor e descrição; congela, reabre e encerra.'], ['Gestor define', 'Competências, notas e formação.'], ['Área e cargo', 'Depois de publicada, não mudam: encerre e abra outra.']],
+    demo: [['c-rh-match', 'main .cb-vagas', 'As vagas publicadas e congeladas.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'No topo, "Pessoas elegíveis agora" mostra quantas entram ou saem a cada ajuste.'],
     passos: ['Abra "Regras".', 'Escolha o assunto à esquerda.', 'Ajuste com os botões e veja o efeito à direita.', 'Toque em "Publicar para a empresa toda".', 'Para desfazer, abra "Publicações" e use "Voltar a esta".'],

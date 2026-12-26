@@ -430,7 +430,7 @@
       if (porque === 'Outro motivo' && !det) return ltErro('Conte o motivo no detalhe.');
       var motivo = porque === 'Outro motivo' ? det : porque + (det ? '. ' + det : '');
       return ltConfirmar({ titulo: cong ? 'Congelar vaga' : 'Encerrar vaga', icone: 'vaga', intro: '<b>' + esc(alvo.titulo) + '</b><br>' + esc(motivo), depois: cong ? 'O processo pausa. Os candidatos veem o motivo.' : 'A vaga sai do ar. Os candidatos veem o motivo.', botao: cong ? 'Congelar' : 'Encerrar', perigo: !cong }, function () {
-        alvo.situacao = cong ? 'congelada' : 'encerrada'; E.ltSit[alvo.id] = alvo.situacao; E.ltMot[alvo.id] = { motivo: motivo, em: D.HOJE };
+        alvo.situacao = cong ? 'congelada' : 'encerrada'; E.ltSit[alvo.id] = alvo.situacao; E.ltMot[alvo.id] = { motivo: motivo, em: D.HOJE }; critLog(alvo.id, cong ? 'Vaga congelada' : 'Vaga encerrada', motivo);
         if (!cong) E.candidaturas.forEach(function (z) { if (z.vaga === alvo.id && LT_ATIVA.indexOf(z.situacao) > -1) { z.situacaoAntes = z.situacao; z.situacao = 'encerrada'; z.movimento = D.HOJE; z.porVaga = true; } });
         ltFeito(null, alvo.titulo + ' · ' + motivo, cong ? 'Vaga congelada' : 'Vaga encerrada'); LT.area = 'vagas'; ltFim(cong ? 'Vaga congelada.' : 'Vaga encerrada.');
       });

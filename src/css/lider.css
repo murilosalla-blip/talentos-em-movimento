@@ -3115,3 +3115,19 @@ html body main .mk-ranking li.primeiro button { border-color:#F5A623; background
 html.toque .mk-acoes { scroll-snap-type:none; }
 /* peso das competências: regra da empresa, só leitura para a liderança */
 html body .lt-exig .lt-peso { align-self:center; font-size:12px; color:var(--texto2); border:1px dashed var(--borda); border-radius:8px; padding:6px 10px; white-space:nowrap; }
+/* exigências e critérios de vaga */
+.exg-cargo { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--texto2); margin:8px 0; }
+.exg-cargo select { font:inherit; font-size:14px; min-height:36px; border:1px solid var(--borda); border-radius:8px; background:#fff; max-width:100%; }
+.exg-lista { max-height:34vh; overflow:auto; border:1px solid var(--borda); border-radius:8px; padding:0 12px; }
+.exg-linha { display:flex; align-items:center; gap:12px; padding:6px 0; border-bottom:1px solid var(--borda); }
+.exg-linha label { flex:1; display:flex; gap:8px; align-items:center; font-size:13px; }
+.exg-linha select { font:inherit; font-size:13px; min-height:32px; border:1px solid var(--borda); border-radius:8px; background:#fff; }
+.exg-linha em { font-style:normal; font-size:11px; color:var(--texto2); min-width:110px; }
+.crit-painel { border-left:6px solid var(--coral); margin:0 0 16px; display:flex; flex-direction:column; gap:8px; }
+.crit-painel h2 { margin:0; font-size:16px; }
+.crit-linha { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.crit-linha > div { display:flex; flex-direction:column; }
+.crit-volta { background:var(--ambar-claro); border-radius:8px; padding:8px 12px; }
+.crit-th { margin:16px 0 8px; font-size:13px; }
+html body .exg-linha select { width:auto; min-width:92px; flex:0 0 auto; }
+html body .exg-linha label { min-width:0; margin:0; }
