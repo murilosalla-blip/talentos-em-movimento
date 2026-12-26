@@ -43,6 +43,10 @@
     M.aplicarRegras({ modoPeso: 'blocos', pesoTec: 25, pesoComp: 75 });
     var pesado = M.calcular(duas, [], par);
     t('Peso é regra da empresa, em percentual por parte; o da vaga não conta', pesado.nota === 3.25, String(pesado.nota));
+    M.aplicarRegras({ modoPeso: 'blocos', pesoTec: 100, pesoComp: 0 });
+    var zerado = M.calcular(duas, [], par);
+    t('Grupo com 0% não conta na nota nem é exigido', zerado.nota === 1 && zerado.total === 1 && zerado.fora.length === 1 && zerado.fora[0].competencia === 'com', zerado.nota + ', ' + zerado.total);
+    t('Vaga que só pede o grupo zerado continua exigindo os itens', M.calcular(duas, [], { exigencias: [{ competencia: 'com' }] }).total === 1);
     M.aplicarRegras({});
     t('Sem regra publicada, o cálculo volta ao padrão', M.calcular(duas, [], par).nota === 2.5);
     var nada = M.calcular({}, [], regua);

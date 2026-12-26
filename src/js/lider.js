@@ -902,6 +902,7 @@
       '<section><h3 class="titulo-grupo">Sobre a vaga</h3><p>' + esc(v.resumo) + '</p></section>' +
       (v.desafios.length ? '<section><h3 class="titulo-grupo">Desafios</h3><ul class="desafios">' + v.desafios.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
       formacao + grupo('Competências comportamentais', 'comportamental') + grupo('Competências técnicas', 'tecnica') +
+      (r.fora.length ? '<p class="pequeno">Pela regra da empresa, não contam nesta vaga: ' + r.fora.map(function (i) { return i.formacao ? 'Formação' : comp(i.competencia); }).join(', ') + '.</p>' : '') +
       '</article>';
   }
 

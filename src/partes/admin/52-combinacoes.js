@@ -89,7 +89,7 @@
   function cbComparar(vid) {
     var v = vaga(vid), l = CB.cmp.map(pessoa).filter(Boolean).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
     adJanela('Comparar para ' + v.titulo, '<div class="rh-rola"><table class="cb-tabela"><thead><tr><th>Competência</th>' + l.map(function (x) { return '<th>' + esc(x.p.nome) + '<br>' + cbPct(x.r) + '%</th>'; }).join('') + '</tr></thead><tbody>' +
-      v.exigencias.map(function (e) { return '<tr><td>' + comp(e.competencia) + '</td>' + l.map(function (x) { var n = adNota(x.p, e.competencia), i = x.r.itens.filter(function (y) { return y.competencia === e.competencia; })[0] || {}; return '<td class="' + (i.atende || i.ok ? 'sim' : 'nao') + '">' + (n || 'sem nota') + (i.atende || i.ok ? ' ✓' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+      v.exigencias.map(function (e) { return '<tr><td>' + comp(e.competencia) + '</td>' + l.map(function (x) { var n = adNota(x.p, e.competencia), i = x.r.itens.filter(function (y) { return y.competencia === e.competencia; })[0] || {}; return '<td class="' + (!i.competencia ? '' : i.atende || i.ok ? 'sim' : 'nao') + '">' + (!i.competencia ? 'não conta · ' : '') + (n || 'sem nota') + (i.atende || i.ok ? ' ✓' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
       '<tr><td>Tempo de empresa</td>' + l.map(function (x) { return '<td>' + tempoDeCasa(x.p) + '</td>'; }).join('') + '</tr></tbody></table></div>');
   }
 

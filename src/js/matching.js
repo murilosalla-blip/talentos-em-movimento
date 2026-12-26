@@ -26,6 +26,8 @@
     var nt = exigencias.filter(tecnica).length, nc = exigencias.length - nt;
     var itens = exigencias.map(function (e) { return !blocos ? 1 : tecnica(e) ? r.pesoTec / nt : r.pesoComp / nc; });
     var formacao = temFormacao ? (blocos ? r.pesoForm : 1) : 0;
+    // se a vaga só pede itens que pesam 0%, eles voltam a valer por igual: nenhuma vaga fica sem exigência
+    if (!itens.reduce(function (s, x) { return s + x; }, formacao)) { itens = itens.map(function () { return 1; }); formacao = temFormacao ? 1 : 0; }
     return { itens: itens, formacao: formacao, total: itens.reduce(function (s, x) { return s + x; }, formacao) || 1 };
   }
   // nota que a competência precisa ter: a da vaga, deslocada pela régua que o RH publicou
@@ -66,6 +68,9 @@
       itens.push({ competencia: 'formacao', formacao: true, curso: curso ? curso[0] : null, peso: pesoForma, parte: pesoForma / pesoTotal, nota: valor,
         atende: !!curso, semAvaliacao: !curso, validado: false });
     }
+    // peso 0% quer dizer que não conta para nada: sai da nota e deixa de ser exigido
+    var fora = itens.filter(function (i) { return !i.peso; });
+    itens = itens.filter(function (i) { return i.peso; });
     var nota = pesos ? Math.round(soma / pesos * 100) / 100 : null;
     // peso em número inteiro, somando 100 (maiores restos)
     var cru = itens.map(function (i) { return i.parte * 100; }), falta = 100;
@@ -73,7 +78,7 @@
     cru.map(function (x, n) { return { n: n, r: x - Math.floor(x) }; }).sort(function (a, b) { return b.r - a.r || a.n - b.n; }).slice(0, itens.length ? falta : 0).forEach(function (x) { itens[x.n].pct++; });
     var faixa = nota === null ? FAIXAS.sem : nota >= R.minimoAcima ? FAIXAS.agora : nota >= R.minimoDentro ? FAIXAS.breve : FAIXAS.desenvolvimento;
     return {
-      nota: nota, aderencia: nota === null ? 0 : nota / NOTA_MAXIMA, faixa: faixa, itens: itens,
+      nota: nota, aderencia: nota === null ? 0 : nota / NOTA_MAXIMA, faixa: faixa, itens: itens, fora: fora,
       atendidas: itens.filter(function (i) { return i.atende; }).length, total: itens.length
     };
   }

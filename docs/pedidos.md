@@ -89,6 +89,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 81 | 26/12 | Texto vazando em Para publicar; manter só a visão geral do impacto | feito | Regras |
 | 82 | 26/12 | Por que o peso muda pouco a nota e os elegíveis | respondido e mostrado na tela | Regras |
 | 83 | 26/12 | Uma só visão de impacto por regra (vagas) | feito | Regras |
+| 84 | 26/12 | Pesquisar e aplicar a melhor regra para peso zero | feito: grupo com 0% deixa de ser exigido | Regras, cálculo |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

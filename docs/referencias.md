@@ -61,3 +61,9 @@ As fontes são páginas de fornecedores, sem validação independente. Links: ht
 - **Verificado:** pesos em percentual somando 100% ([UKG](https://payrolllink.zendesk.com/hc/en-us/articles/17165759428371-UKG-Performance-Review-Wizard-Configuration-Guide), [PeopleForce](https://help.peopleforce.io/en/articles/8385275-performance-score-and-competency-weights)); a Gupy deixa a empresa definir pesos e mostra o motivo critério a critério ([Gupy](https://www.gupy.io/blog/triagem-de-candidatos)); agrupar ajustes e mostrar o valor atual ([Android](https://developer.android.com/design/ui/mobile/guides/patterns/settings)).
 - **Não encontrado:** como a Mereo configura pesos.
 - **Escolha própria:** um assunto por vez, sem abas aninhadas, exemplo real ao lado e publicar só depois de ver o efeito.
+
+## 26/12/2026 · Peso zero e requisito
+- **Lido:** o que é essencial elimina quem não atende; o que só melhora o desempenho ordena e não pode, sozinho, eliminar ninguém ([OPM, governo dos EUA](https://www.opm.gov/policy-data-oversight/classification-qualifications/general-schedule-qualification-policies/); trecho definido na página, lido por resumo).
+- **Visto só no resultado da busca, sem abrir a página:** tipos de competência sem peso ficam fora do cálculo ([Senior](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-desempenho-carreira/calculos-da-avaliacao-por-competencias)); a Mereo mede o alcance por uma nota de referência definida no ciclo ([Mereo, Dashboard de Competências](https://help.mereo.com/hc/pt-br/articles/24650792954516-Entendendo-a-plataforma-Dashboard-de-Compet%C3%AAncias); a página recusou a leitura).
+- **Não encontrado:** como a Mereo trata peso zero em competência exigida.
+- **Escolha própria:** grupo com 0% deixa de ser exigido; com todos acima de 0%, "pronto" continua sendo atender cada item.

@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Grupo com peso 0% não conta na nota e deixa de ser exigido; a ficha da vaga e o exemplo das Regras dizem o que não conta.
+
+## 26/12/2026 · Produto
+
 - Matriz de competências e metas mais legível; Para publicar só com a visão geral; uma visão de impacto por regra; efeito dos pesos mostrado em números; ajustes contados por assunto.
 
 ## 26/12/2026 · Produto
