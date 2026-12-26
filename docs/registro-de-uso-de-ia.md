@@ -4,6 +4,8 @@ Autor: Murilo Salla. Atualizado em 26/12/2026.
 
 ## Ferramentas, etapas e tempo
 
+Modelos: Claude Sonnet 5.6 na maior parte do trabalho; Claude Opus 5.6 e Claude Haiku 5.5 em tarefas pontuais, pelo Claude Code.
+
 | Etapa (data) | Ferramentas | Tempo aproximado |
 |---|---|---|
 | Entendimento do case, pesquisa e visão do colaborador (22/12) | Claude Code, busca na web, Claude in Chrome, mockups | 11 h |
@@ -31,6 +33,8 @@ Trechos dos pedidos originais, com ortografia ajustada.
 - Entregou um mockup do líder fora do padrão visual do produto.
 - Quebrou o arquivo de dados em trocas automáticas de texto (aspas curvas); pego por testes e conferência de tela.
 - Deixou o README e a matriz de requisitos atrás do produto; corrigido na conferência contra o enunciado.
+- Afirmou em documento um indicador de gênero e idade no RH que não existe no produto; uma avaliação independente apontou e o texto passou a tratá-lo como proposta.
+- Na visão do RH, a primeira disposição da tela de regras ficou confusa e foi redesenhada.
 
 ## O que foi descartado
 

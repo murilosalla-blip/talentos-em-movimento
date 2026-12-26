@@ -117,8 +117,6 @@ O que é igual ao colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão 
 | Minha área > Perfis | Reduzido | busca, líder em foto e lista; cargo e demais filtros em folha |
 | Minha área > Competências | Reduzido | "N de M atendem" por competência e quem falta; matriz por liderança no computador ou tablet |
 
-## Administrador (ainda não desenhado)
+## Administrador (RH)
 
-Proposta de ponto de partida, a confirmar quando a visão for desenhada: no celular ficam escolher o perfil, ver alertas, aprovar e consultar pessoas, vagas e sugestões (requisito 3.2). Cadastros, regras, importações, permissões e edição em massa saem, com a linha "use o computador ou o tablet".
-
-**Decisão do responsável pelo produto (25/12/2026):** os cortes de conteúdo no celular não serão aplicados por enquanto. Valem os ajustes de navegação (barra de cinco itens e abas em uma linha).
+As telas do RH (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular em 26/12/2026.

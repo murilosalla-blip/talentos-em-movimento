@@ -135,7 +135,7 @@ flowchart LR
   Q --> R[release]
 ```
 
-Eles já reprovaram entregas: veja o [registro das rodadas](docs/qualidade.md#rodadas-independentes-registradas).
+Eles apontaram defeitos antes da entrega: veja o [registro das rodadas](docs/qualidade.md#rodadas-independentes-registradas).
 
 ## Arquitetura
 

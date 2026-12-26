@@ -41,7 +41,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 33 | 25/12 | Nova proposta de divisão da aba Perfis de Minha área | feito: proposta aprovada e aplicada | Minha área > Perfis |
 | 34 | 25/12 | Minha área em uma tela única: pessoas, competências, lideranças e hierarquia com filtros e comparação, em cartões | feito: proposta aprovada, com gráficos, cartões por extenso e o que pede atenção | menu Minha área |
 | 35 | 25/12 | Cartão de time no mesmo padrão do cartão de pessoa; nome da área na tela | feito | menu Minha área |
-| 36 | 25/12 | Ver também as outras áreas da empresa em Minha área | decisão: depende da regra de quem vê | |
+| 36 | 25/12 | Ver também as outras áreas da empresa em Minha área | fora do escopo desta entrega: depende da regra de quem vê | |
 | 37 | 25/12 | "A desenvolver" abre a proposta de PDI já existente; botão para limpar a seleção de comparação | feito | menu Minha área |
 | 38 | 25/12 | Ranking e comparativo de times e lideranças por qualificação nas competências, sem nota | feito | Minha área > Times |
 | 39 | 25/12 | Revisão rápida da navegação no celular simulado: menus laterais arrastados com o mouse, aparelhos fechados, abertos e girados | feito | botão Celular/Tablet |
@@ -49,8 +49,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 41 | 25/12 | Mockup do menu Empresa, sem tocar no produto | feito | aprovado |
 | 42 | 25/12 | Construir a tela Empresa do administrador (mockup aprovado) | feito | menu Empresa, perfil Administrador |
 | 43 | 26/12 | Reduzir as vagas abertas para 25 | feito | todas as visões |
-| 44 | 26/12 | Visão do administrador com cobertura completa do case | feito, aguardando avaliação | Pessoas, Combinações, Configurações, Início |
-| 45 | 26/12 | Regras de cálculo globais sob o RH; a liderança define exigências e consulta a pontuação; Configurações ampliada | feito, aguardando avaliação | Configurações, Minha área, formulário de vaga |
+| 44 | 26/12 | Visão do administrador com cobertura completa do case | feito | Pessoas, Combinações, Configurações, Início |
+| 45 | 26/12 | Regras de cálculo globais sob o RH; a liderança define exigências e consulta a pontuação; Configurações ampliada | feito | Configurações, Minha área, formulário de vaga |
 | 46 | 26/12 | Pesquisar o mercado e redesenhar Configurações; indicador de pessoas elegíveis em tempo real | aprovado e feito | menus do RH |
 | 47 | 26/12 | Meu time do administrador só com o próprio time | feito | Meu time |
 | 48 | 26/12 | Reorganizar os menus do RH, validando cada um contra o case | feito | quatro menus |

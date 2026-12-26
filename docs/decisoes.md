@@ -51,7 +51,7 @@ Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (de
 O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede outro horário de entrevista. A recusa exige motivo; a liderança vê, propõe outra ou arquiva. Visão em mockup.
 
 ## Etapas, encerramento de vaga e calibragem (24/12/2026)
-Congelar e encerrar exigem motivo, visível aos candidatos. Vaga encerrada sem contratação pode ser reaberta; encerrada por contratação só pode ser copiada, com novo ID. O convite avisa a liderança direta da pessoa. Calibragem lista quem já passou pela entrevista. Visão em mockup.
+Congelar e encerrar exigem motivo, visível aos candidatos. Vaga encerrada sem contratação pode ser reaberta; encerrada por contratação só pode ser copiada, com novo ID. O convite, iniciativa do gestor da vaga, avisa a liderança direta da pessoa; é um caso distinto da candidatura, em que a própria pessoa escolhe quando informar. Calibragem lista quem já passou pela entrevista. Visão em mockup.
 
 ## Etapas obrigatórias e aceite da proposta (24/12/2026)
 Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qualquer etapa, com motivo. A vaga só encerra quando a pessoa aceita a proposta. Convite a alguém de outra liderança exige alinhamento confirmado. Idioma da vaga é informativo e não entra na nota. Visão em mockup.
@@ -70,7 +70,7 @@ Decisões do responsável pelo produto:
 
 1. O administrador da demonstração é o **RH (Gente e Gestão)**. Um perfil de RH só; níveis de RH ficam como próximo passo.
 2. Os papéis **se somam na mesma pessoa** (colaborador, líder, RH), sem trocar de perfil: o menu se monta em grupos. A pessoa de RH da demonstração também lidera um time.
-3. O RH vê a ficha individual; nos indicadores, gênero e idade aparecem só somados, em grupos de 5 ou mais. Vê também a candidatura não informada ao líder.
+3. O RH vê a ficha individual; indicadores de gênero e idade, se vierem a existir, serão só somados, em grupos de 5 ou mais (proposta, não construída). Vê também a candidatura não informada ao líder.
 4. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
 5. Menus novos: Empresa, Pessoas e Configurações. Primeira entrega pela tela Empresa, com mockup antes.
 6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Versão validada marcada em `validado-colaborador-lider`. Mudança que apareça para colaborador ou líder é perguntada antes.

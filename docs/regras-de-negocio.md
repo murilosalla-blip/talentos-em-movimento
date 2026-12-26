@@ -20,6 +20,8 @@ O que o produto faz hoje. A fonte é o código ([matching.js](../src/js/matching
 | 2,50 a 3,49 | Dentro do esperado |
 | 0 a 2,49 | Abaixo do esperado |
 
+Os valores acima são o padrão; o RH pode alterá-los para a empresa toda em Regras globais. Nas telas de RH e de Minha área, o percentual é a mesma nota (1 a 4) ou a parcela de requisitos atendidos, expressa em %.
+
 **O cálculo recebe apenas competências, formação e a vaga.** Gênero, idade, estado civil, filhos, tempo de casa, desempenho, metas e a resposta sobre o líder não chegam a ele. Há testes automáticos para isso.
 
 ## 2. Alcance e elegibilidade (fora da nota)
@@ -28,9 +30,11 @@ O que o produto faz hoje. A fonte é o código ([matching.js](../src/js/matching
 - Coordenação e supervisão pedem pelo menos o nível sênior.
 - Menos de 6 meses no cargo atual gera um aviso, sem impedir.
 
+A demonstração tem 25 vagas: 24 abertas e 1 congelada. Por isso os indicadores do RH contam 24.
+
 ## 3. Sugestão de pessoas para uma vaga
 
-Entra quem não se candidatou, aceita aparecer como sugestão, não está em cargo acima do da vaga e tem faixa dentro ou acima do esperado. Ordem: faixa, aderência, nome. A regra está implementada e testada; a tela do gestor faz parte da visão do líder.
+Entra quem não se candidatou, aceita aparecer como sugestão, não está em cargo acima do da vaga e tem faixa dentro ou acima do esperado. Ordem: faixa, aderência, nome. A regra está implementada e testada; aparece na aba Sugeridos da vaga, na visão do líder.
 
 ## 4. Candidatura e liderança direta
 
@@ -89,6 +93,6 @@ stateDiagram-v2
 ## Quem define o quê (26/12/2026)
 
 - **Liderança:** o que cada cargo exige (competências e nota esperada), em Minha área e no formulário da vaga.
-- **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Configurações, com efeito visto antes e versões que dá para retomar.
+- **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
 - **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
 - Sem nada publicado, valem os padrões anteriores.

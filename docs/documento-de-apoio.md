@@ -12,6 +12,8 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
 | **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa · Recrutamento interno · Regras globais |
 
+**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; toda ação mostra retorno; formulários avisam o que corrigir e listas sem resultado dizem o motivo. Telas conferidas em computador, tablet e celular, nos três perfis.
+
 ## 1. Problema
 
 A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o RH vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Que os módulos da Mereo ainda não convertam esses dados em mobilidade é uma hipótese deste trabalho, a validar.
@@ -32,7 +34,7 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
-A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. Nos indicadores do RH, gênero e idade aparecem somados, em grupos de 5 ou mais. O produto mostra essa tabela, informação por informação. Em produção: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
+A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. O produto mostra essa tabela, informação por informação. Proposta para o produto real: indicadores de gênero e idade apenas somados, em grupos de 5 ou mais, ainda não construídos; além disso, base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
 
 ## 3. Jornadas: escolhas e benefícios por perfil
 
@@ -42,15 +44,23 @@ A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a lide
 | **Colaborador** | **Escolha:** perfil no formato de rede profissional, com importação do LinkedIn simulada e indicação do que falta.<br>**Benefício:** menos digitação e melhores sugestões. | **Escolha:** nota explicada antes da candidatura e controle sobre avisar a liderança.<br>**Benefício:** saber onde concorrer, o que desenvolver e candidatar-se com segurança. |
 | **Líder** | **Escolha:** perfis da área com mapa de competências e exigências por cargo.<br>**Benefício:** ver o que há, o que falta e onde se depende de uma só pessoa. | **Escolha:** candidatos e sugeridos separados, cada um com os motivos e as etapas do processo.<br>**Benefício:** decidir com critério e descobrir talentos fora do próprio time. |
 
-### Informação e decisão que ela permite (empresa)
+### Informação e decisão que ela permite
 
 | Informação | Decisão ou ação |
 |---|---|
+| Colaborador: vagas compatíveis e nota explicada | Candidatar-se ou escolher o que desenvolver antes |
+| Colaborador: o que falta e próximos passos | Incluir ação no PDI e acompanhar a distância até o cargo desejado |
+| Líder: quem pode ocupar a vaga, com os motivos | Avaliar, convidar, entrevistar ou recusar com justificativa |
+| Líder: competências que existem ou faltam na área | Desenvolver o time, dividir conhecimento concentrado ou contratar |
 | Vagas preenchidas internamente | Reforçar a mobilidade onde a contratação é quase toda externa |
 | Procura x oferta de competências | Priorizar o plano de desenvolvimento ou contratar |
 | Vagas paradas e sem candidato interno | Rever requisitos ou abrir recrutamento externo |
 | Pessoas prontas que querem mudar | Convidar antes que busquem fora |
 | Cargos críticos sem sucessor | Preparar sucessão |
+
+### Como as entregas foram priorizadas
+
+Primeiro o que o case exige, pelo peso de cada critério; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e RH (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
 
 ## 4. O que ficou de fora
 
@@ -60,7 +70,7 @@ A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a lide
 
 ## 5. Métricas de sucesso
 
-Primeiro ciclo mede a linha de base; as metas são definidas a partir dela, com a empresa.
+O primeiro ciclo mede a linha de base; as metas são definidas a partir dela, com a empresa. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
 
 | Métrica | Como medir | O que indica |
 |---|---|---|
@@ -77,7 +87,7 @@ Primeiro ciclo mede a linha de base; as metas são definidas a partir dela, com 
 1. **Aprender:** teste de usabilidade, entrevistas com líderes e RH, validação dos pesos e faixas com a regra que a Mereo usa.
 2. **Fundamentar:** login, perfis de acesso, registro de alterações e privacidade revisada pelo jurídico.
 3. **Integrar:** ler dos módulos de competências, desempenho, metas, sucessão e engajamento.
-4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável.
+4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável. A qualidade seria medida pelas sugestões aceitas ou corrigidas pela pessoa, com acompanhamento de diferenças entre grupos para detectar viés.
 
 ## Conexão com os módulos e o que foi além do pedido
 

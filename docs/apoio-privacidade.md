@@ -9,6 +9,7 @@ A Lei 9.029/1995 proíbe práticas discriminatórias no acesso e na manutenção
 **No protótipo**
 
 - A nota de cada vaga usa só competências e formação concluída. Gênero, idade, estado civil e filhos não entram na conta, na ordem das pessoas nem na ordem das vagas sugeridas, e testes automáticos conferem isso.
+- Gênero, nascimento, estado civil e filhos são vistos pela própria pessoa e pelo RH; a liderança direta vê nascimento e idade do time direto; colegas não veem.
 - A garantia aparece na dica da nota, na tabela "Quem vê o quê" e na Central de Ajuda.
 - A nota não decide: quem decide é o gestor da vaga.
 

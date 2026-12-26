@@ -86,14 +86,14 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok |
 | 8.15 | Instruções de acesso, navegação e utilização (e-mail do desafio) | ux | documentador | guardiao-do-case | ok |
-| 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | falta |
+| 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | entrega |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok |
 | 10.2 | Diferencial: desempenho | diferencial | inteligencia-e-valor | qa | ok |
 | 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | ok |
 | 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok |
 | 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok |
 
-Os itens 3.7, 3.8 e 8.3 a 8.8 estão no [documento de apoio](../documento-de-apoio.md).
+Os itens 4.6 e 7.2 estão como parciais porque não foi localizado branding book ou style guide público da Mereo; a identidade segue o que é visível nos materiais públicos. A apresentação (8.16) acontece depois do teste de usabilidade. Os itens 3.7, 3.8 e 8.3 a 8.8 estão no [documento de apoio](../documento-de-apoio.md).
 
 ## Pesos da avaliação
 

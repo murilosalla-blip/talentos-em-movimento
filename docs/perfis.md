@@ -1,22 +1,22 @@
 # Perfis: quem vê, quem faz, quem aprova
 
-Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador é o RH (Gente e Gestão), com papéis que se somam (decisões em `decisoes.md`). Pronta a tela Empresa, só de leitura; a coluna fica "a definir" para os fluxos ainda não construídos.
+Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador é o RH (Gente e Gestão), com papéis que se somam (decisões em `decisoes.md`). O RH cuida do cadastro, da publicação de vagas e das regras globais, e não decide no lugar do líder.
 
 Situação: as visões do colaborador, do líder e do administrador (RH) estão no produto (`src/`).
 
 ## Fluxos com dois lados
 
-| Objeto | Colaborador faz | Líder ou gestor faz | Quem dá a palavra final | O outro lado vê | Administrador |
-|---|---|---|---|---|---|
-| Candidatura | candidata-se, informa horários, retira, aceita a proposta | gestor da vaga: chama para entrevista, leva à calibragem, registra o resultado, recusa com motivo em qualquer etapa | a vaga só fecha quando a pessoa aceita a proposta | etapa, de quem é a vez e histórico | a definir |
-| Convite para vaga | decide se vai se candidatar | gestor da vaga convida; líder direto registra se houve alinhamento | a pessoa convidada | o alinhamento é visto só pela liderança | a definir |
-| Meta | propõe, lança o realizado | líder valida, devolve ou recusa; quando cria, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico | a definir |
-| PDI | propõe, atualiza o andamento | líder aprova ou recusa; quando sugere, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico | a definir |
-| Competência | faz a autoavaliação | líder dá a nota | líder | as duas notas | a definir |
-| OKR | acompanha | líder atribui | líder | resultados-chave | a definir |
-| Férias, ausência e ajuste de ponto | pede, cancela enquanto pendente | líder aprova, recusa ou devolve | líder | situação, data do pedido e antecedência | a definir |
-| Abertura de vaga | não se aplica | gestor abre, edita, congela, encerra ou copia | gestor | vaga e situação | a definir |
-| Mérito e promoção | não vê a sugestão | líder analisa; decide-se na calibragem | calibragem | nada antes da decisão | a definir |
+| Objeto | Colaborador faz | Líder ou gestor faz | Quem dá a palavra final | O outro lado vê |
+|---|---|---|---|---|
+| Candidatura | candidata-se, informa horários, retira, aceita a proposta | gestor da vaga: chama para entrevista, leva à calibragem, registra o resultado, recusa com motivo em qualquer etapa | a vaga só fecha quando a pessoa aceita a proposta | etapa, de quem é a vez e histórico |
+| Convite para vaga | decide se vai se candidatar | gestor da vaga convida; líder direto registra se houve alinhamento | a pessoa convidada | o alinhamento é visto só pela liderança |
+| Meta | propõe, lança o realizado | líder valida, devolve ou recusa; quando cria, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico |
+| PDI | propõe, atualiza o andamento | líder aprova ou recusa; quando sugere, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico |
+| Competência | faz a autoavaliação | líder dá a nota | líder | as duas notas |
+| OKR | acompanha | líder atribui | líder | resultados-chave |
+| Férias, ausência e ajuste de ponto | pede, cancela enquanto pendente | líder aprova, recusa ou devolve | líder | situação, data do pedido e antecedência |
+| Abertura de vaga | não se aplica | gestor abre, edita, congela, encerra ou copia | gestor | vaga e situação |
+| Mérito e promoção | não vê a sugestão | líder analisa; decide-se na calibragem | calibragem | nada antes da decisão |
 
 ## Dado pessoal
 
