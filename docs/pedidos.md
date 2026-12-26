@@ -172,3 +172,4 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 132 | 26/12 | Remover o quadro de custo estimado de reposição | feito | src/partes/admin/55-retencao.js |
 | 133 | 26/12 | Nova proposta para o gráfico do churn, ao lado de Entradas e saídas | feito | colunas de saídas, linha de churn e ativos em número |
 | 134 | 26/12 | Vagas exigem tempo no cargo para contar alguém como pronto | feito | RH, sugestões da liderança e textos |
+| 135 | 26/12 | Trocar o gráfico de churn pela curva de permanência | feito | src/partes/admin/55-retencao.js |

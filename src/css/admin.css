@@ -537,16 +537,13 @@ main .rt-hol, .rt-hol { width:100%; border-collapse:collapse; font-size:12px; }
 .rt-custo { font-size:28px; font-weight:700; margin:8px 0; }
 @media (max-width:600px) { .rt-hol { font-size:11px; } .rt-hol th, .rt-hol td { padding:4px 2px; } }
 main .rt-par > .vg-p { display:flex; flex-direction:column; min-width:0; } main .rt-par .rt-meses { flex:1; height:auto; min-height:150px; }
-main .rt-churn { position:relative; display:flex; gap:2px; flex:1; align-items:stretch; }
-main .rt-churn > svg { position:absolute; left:0; top:0; width:100%; height:80px; pointer-events:none; }
-main .rt-churn polyline { fill:none; stroke:#6227EA; stroke-width:2; vector-effect:non-scaling-stroke; }
-main .rt-churn > div { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; font-size:11px; }
-main .rt-linha-churn { position:relative; width:100%; height:80px; flex:none; }
-main .rt-linha-churn span { position:absolute; left:50%; width:0; height:0; }
-main .rt-linha-churn i { position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; background:#6227EA; }
-main .rt-linha-churn b { position:absolute; bottom:7px; left:0; transform:translateX(-50%); font-size:10px; line-height:10px; color:#6227EA; white-space:nowrap; }
-main .rt-linha-churn em { font-style:normal; }
-main .rt-pilha { width:68%; max-width:30px; min-height:96px; display:flex; flex-direction:column; justify-content:flex-end; gap:2px; border-bottom:1px solid #E4E4E9; }
-main .rt-pilha i { display:flex; align-items:center; justify-content:center; min-height:14px; border-radius:4px; color:#fff; font-style:normal; font-size:10px; font-weight:700; }
-main .rt-churn small { color:var(--texto2); font-size:10px; }
-@media (max-width:600px) { main .rt-churn { gap:1px; } main .rt-linha-churn em { display:none; } main .rt-linha-churn b { font-size:9px; } main .rt-churn small, main .rt-churn > div > span { font-size:9px; } }
+main .rt-curva { position:relative; flex:1; min-height:190px; margin-left:30px; }
+main .rt-curva > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+main .rt-curva polyline { fill:none; stroke-width:2.5; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+main .rt-grid { position:absolute; left:0; right:0; border-top:1px dashed #E4E4E9; } main .rt-grid small { position:absolute; right:100%; top:-7px; padding-right:4px; font-size:10px; color:var(--texto2); }
+main .rt-ponto { position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#fff; border:2.5px solid var(--c); box-sizing:border-box; }
+main .rt-ponto b { position:absolute; left:50%; transform:translateX(-50%); font-size:11px; line-height:12px; color:var(--c); white-space:nowrap; }
+main .rt-ponto.cima b { bottom:9px; } main .rt-ponto.baixo b { top:9px; }
+main .rt-eixo { position:relative; height:18px; margin:6px 0 0 30px; font-size:11px; color:var(--texto2); } main .rt-eixo span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+main .rt-frase { margin:4px 0 0; font-weight:600; font-size:13px; }
+@media (max-width:600px) { main .rt-ponto b, main .rt-eixo { font-size:10px; } }

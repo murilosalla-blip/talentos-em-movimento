@@ -107,7 +107,7 @@ stateDiagram-v2
 - **Custo de reposição:** estimativa de metade a duas vezes o salário de um ano, pelo salário médio do nível.
 - **Quem vê:** só o RH. Gênero, idade, estado civil e filhos não entram em nenhum corte.
 - **Quem saiu:** é o mesmo cadastro, inativo; aparece no Cadastro, na Retenção e na Visão geral.
-- **Churn do mês:** desligados e pedidos de demissão divididos por ativos, desligados e pedidos do mês.
+- **Quanto tempo ficam:** de quem entrou em cada ano, a parte que continua após 3, 6, 9, 12 e 18 meses, acumulada trecho a trecho; o marco só aparece quando metade da turma teve tempo de chegar lá.
 - **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
 - **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
 

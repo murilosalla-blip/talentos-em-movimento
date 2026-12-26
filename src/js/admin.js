@@ -10709,28 +10709,42 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     if (c.doi.length) l.push(['#E0A100', 'tipo', 'pediu', adPl(c.doi.length, 'saída de alto desempenho', 'saídas de alto desempenho'), 'São as perdas que mais custam. Entenda o motivo de cada uma.', 'Ver os pedidos']);
     return '<div class="vg-avisos">' + l.map(function (x) { return rtBt(x[1], x[2], '<b>' + x[3] + '</b><span class="sub">' + x[4] + '</span><em>' + x[5] + ' ›</em>', 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
   }
-  // base do mês: quem terminou o mês ativo, mais quem foi desligado e quem pediu demissão no mês
-  function rtChurn() {
-    var nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], da = function (x) { return !RT.area || x.area === RT.area; };
-    var saidas = rtSaidas().filter(da), todos = E.pessoas.filter(da).concat(saidas), ano = Number(D.HOJE.slice(0, 4)), mes = Number(D.HOJE.slice(5, 7)), l = [];
-    for (var i = RT.meses - 1; i >= 0; i--) {
-      var m = mes - i, a = ano; while (m < 1) { m += 12; a--; }
-      var k = a + '-' + (m < 10 ? '0' : '') + m;
-      var no = saidas.filter(function (x) { return x.saida.slice(0, 7) === k; });
-      var at = todos.filter(function (p) { return p.admissao.slice(0, 7) <= k && (!p.saida || p.saida.slice(0, 7) > k); }).length;
-      var pd = no.filter(function (x) { return x.tipo === 'pediu'; }).length, ds = no.length - pd;
-      l.push({ mes: nomes[m - 1], at: at, pd: pd, ds: ds, base: at + pd + ds, churn: at + pd + ds ? Math.round((pd + ds) / (at + pd + ds) * 1000) / 10 : 0 });
+  var RT_MARCOS = [0, 3, 6, 9, 12, 18];
+  // de quem entrou em cada ano, quantos continuam em cada marco. Cada trecho considera só quem já teve tempo de completá-lo
+  // ou saiu dentro dele, e o resultado é acumulado: a curva nunca sobe
+  function rtTurma(todos, ano) {
+    var g = todos.filter(function (x) { return x.admissao.slice(0, 4) === String(ano); }).map(function (x) { return { saiu: !!x.saida, casa: rtCasa(x.admissao, x.saida || D.HOJE) }; });
+    var pontos = [100], vivo = 1;
+    for (var k = 1; k < RT_MARCOS.length; k++) {
+      var de = RT_MARCOS[k - 1], ate = RT_MARCOS[k];
+      var chegaram = g.filter(function (x) { return x.casa >= ate; }).length, sairam = g.filter(function (x) { return x.saiu && x.casa >= de && x.casa < ate; }).length;
+      // o marco só aparece quando pelo menos metade da turma já teve tempo de chegar lá
+      if (!g.length || g.filter(function (x) { return x.saiu || x.casa >= ate; }).length * 2 < g.length || !(chegaram + sairam)) break;
+      vivo *= 1 - sairam / (chegaram + sairam);
+      pontos.push(Math.round(vivo * 100));
     }
-    // as colunas mostram só as saídas, para aparecerem; os ativos vão em número, abaixo do mês
-    var mx = Math.max.apply(null, l.map(function (x) { return x.pd + x.ds; }).concat(1)), mc = Math.max.apply(null, l.map(function (x) { return x.churn; }).concat(1));
-    var alto = function (x) { return 16 + (1 - x.churn / mc) * 52; };
-    var pontos = l.map(function (x, i) { return ((i + 0.5) / l.length * 100).toFixed(2) + ',' + alto(x); }).join(' ');
-    var faixa = function (n, cor) { return n ? '<i style="height:' + (n / mx * 88) + 'px;background:' + cor + '">' + n + '</i>' : ''; };
-    return rtPainel('Saídas e churn mês a mês', 'Colunas: quem saiu no mês. Linha: churn, a parte do quadro que saiu (saídas divididas por ativos mais saídas).',
-      '<div class="rt-churn"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pontos + '"/></svg>' + l.map(function (x) {
-        var texto = x.mes + ': ' + adPl(x.at, 'ativo', 'ativos') + ', ' + adPl(x.ds, 'desligado', 'desligados') + ', ' + adPl(x.pd, 'pedido de demissão', 'pedidos de demissão') + '. Churn de ' + rtPct(x.churn) + '.';
-        return '<div data-dica="' + texto + '" tabindex="0"><div class="rt-linha-churn"><span style="top:' + alto(x) + 'px"><b>' + String(x.churn).replace('.', ',') + '<em>%</em></b><i></i></span></div><div class="rt-pilha">' + faixa(x.pd, '#FF5C39') + faixa(x.ds, '#2C7FD1') + '</div><span>' + x.mes + '</span><small>' + x.at + '</small></div>';
-      }).join('') + '</div><p class="sub rt-legenda"><i style="background:#FF5C39"></i>pediram demissão <i style="background:#2C7FD1"></i>desligados <i style="background:#6227EA"></i>churn (%)<br>Abaixo de cada mês: pessoas ativas no fim do mês.</p>', 'rt-quadro');
+    return { ano: ano, n: g.length, pontos: pontos };
+  }
+  function rtCurva() {
+    var da = function (x) { return !RT.area || x.area === RT.area; }, todos = E.pessoas.filter(da).concat(rtSaidas().filter(da)), ano = Number(D.HOJE.slice(0, 4));
+    var turmas = [rtTurma(todos, ano - 1), rtTurma(todos, ano)], cores = ['#6227EA', '#1B8F4E'];
+    var menor = Math.min.apply(null, turmas[0].pontos.concat(turmas[1].pontos)), piso = Math.max(0, Math.min(50, Math.floor(menor / 10) * 10 - 10));
+    var x = function (k) { return 4 + k * 92 / (RT_MARCOS.length - 1); }, y = function (v) { return 8 + (100 - v) / (100 - piso) * 84; };
+    var grade = [100, Math.round((100 + piso) / 2), piso].map(function (v) { return '<span class="rt-grid" style="top:' + y(v) + '%"><small>' + v + '%</small></span>'; }).join('');
+    var linhas = turmas.map(function (t, n) { return '<polyline style="stroke:' + cores[n] + '" points="' + t.pontos.map(function (v, k) { return x(k) + ',' + y(v); }).join(' ') + '"/>'; }).join('');
+    var pontos = turmas.map(function (t, n) {
+      return t.pontos.map(function (v, k) {
+        var texto = 'Turma de ' + t.ano + ': ' + v + '% continuavam ' + (k ? 'depois de ' + RT_MARCOS[k] + ' meses.' : 'na entrada.');
+        return '<span class="rt-ponto ' + (n ? 'cima' : 'baixo') + '" style="left:' + x(k) + '%;top:' + y(v) + '%;--c:' + cores[n] + '" data-dica="' + texto + '" tabindex="0">' + (k ? '<b>' + v + '%</b>' : '') + '</span>';
+      }).join('');
+    }).join('');
+    var p = turmas[0].pontos, queda = 1;
+    for (var k = 2; k < p.length; k++) if (p[k - 1] - p[k] > p[queda - 1] - p[queda]) queda = k;
+    var frase = p.length > 1 && p[queda - 1] > p[queda] ? 'Na turma de ' + turmas[0].ano + ', a maior queda foi entre ' + (RT_MARCOS[queda - 1] || 'a entrada') + (RT_MARCOS[queda - 1] ? ' e ' : ' e os ') + RT_MARCOS[queda] + ' meses.' : 'Na turma de ' + turmas[0].ano + ', ninguém saiu nesse recorte.';
+    return rtPainel('Quanto tempo ficam', 'De quem entrou em cada ano, quantos por cento continuam depois de cada marco. Mostra em que momento as pessoas saem.',
+      '<div class="rt-curva">' + grade + '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + linhas + '</svg>' + pontos + '</div>' +
+      '<div class="rt-eixo">' + RT_MARCOS.map(function (m, k) { return '<span style="left:' + x(k) + '%">' + (k ? m + ' m' : 'entrada') + '</span>'; }).join('') + '</div>' +
+      '<p class="sub rt-legenda">' + turmas.map(function (t, n) { return '<i style="background:' + cores[n] + '"></i>entraram em ' + t.ano + ' (' + adPl(t.n, 'pessoa', 'pessoas') + ')'; }).join(' ') + '</p><p class="rt-frase">' + frase + '</p>', 'rt-quadro');
   }
   function rtMeses() {
     var nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], da = function (x) { return !RT.area || x.area === RT.area; };
@@ -10778,7 +10792,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     return '<div class="rt-barra"><div class="seg vg-ordem">' + [[12, 'Últimos 12 meses'], [6, 'Últimos 6 meses']].map(function (o) { return rtBt('meses', o[0], o[1], '', ' aria-pressed="' + (RT.meses === o[0]) + '"'); }).join('') + '</div></div>' +
       '<div class="seg pf-abas vg-areas" role="group" aria-label="Área">' + [''].concat(adAreas()).map(function (a) { return rtBt('area', a, a ? D.areas[a] : 'Empresa toda', '', ' aria-pressed="' + (RT.area === a) + '"'); }).join('') + '</div>' +
       rtAntesDeSair() + rtAvisos(c) + rtIndicadores(c) +
-      '<div class="vg-duas rt-meia rt-par">' + rtMeses() + rtChurn() + '</div>' +
+      '<div class="vg-duas rt-meia rt-par">' + rtMeses() + rtCurva() + '</div>' +
       '<div class="vg-duas rt-meia">' + rtPainel('Por que pediram demissão', 'Motivo informado na entrevista de saída. Toque para ver quem.', rtBarras(rtMotivos(c.pediu).map(function (m) { return [m[0], m[1], m[2], '#FF5C39']; }), 'motivo', RT.motivo)) +
       rtPainel('Há quanto tempo estavam', 'Tempo de casa de quem saiu. Toque para ver quem.', rtBarras(tempos, 'tempo', RT.tempo)) + '</div>' +
       rtAreas() + rtLista(c);
@@ -10853,7 +10867,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   /* ---------- ajuda ---------- */
   AJUDA.push({ id: 'rh-retencao', m: 'gente', t: 'Como leio a Retenção?', resumo: 'Quem fica, quem sai, por quê, quanto custa e onde agir.',
     serve: 'Mostra se a empresa está segurando as pessoas e onde está perdendo, para agir antes do próximo pedido de demissão. A conta junta quem está ativo com quem pediu demissão ou foi desligado. Gênero, idade, estado civil e filhos não entram em nenhum corte.',
-    responde: ['Quantas pessoas ficaram?', 'Por que pedem demissão?', 'Que área perde mais?', 'Estamos perdendo quem entrega bem?', 'Quanto custou quem saiu?'],
+    responde: ['Quantas pessoas ficaram?', 'Por que pedem demissão?', 'Que área perde mais?', 'Em que momento as pessoas saem?', 'Estamos perdendo quem entrega bem?', 'Quanto custou quem saiu?'],
     blocos: [
       ['Período e área', 'Os últimos 12 ou 6 meses, da empresa toda ou de uma área.', 'As datas de admissão e de saída.', 'Compare a área com a empresa.'],
       ['Antes que vire saída', 'Quem quer mudar e já está pronto, e quem está há muito no mesmo cargo.', 'Vagas, perfis e tempo no cargo de quem está ativo.', 'Convide para uma vaga ou marque uma conversa.'],
@@ -10863,7 +10877,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       ['Saída no 1º ano', 'De quem entrou no período, quantos já saíram.', 'Admissão e saída de cada pessoa.', 'Se for alta, olhe a seleção e a integração.'],
       ['Perdas com impacto', 'Pedidos de demissão de quem tinha desempenho de 90% ou mais.', 'O último desempenho registrado.', 'Entenda cada caso: são os mais caros de repor.'],
       ['Entradas e saídas','Mês a mês, verde para quem entrou e coral para quem saiu.', 'Datas de admissão e de saída.', 'Veja em que época o quadro encolhe.'],
-      ['Saídas e churn mês a mês', 'Colunas com os desligados e os pedidos de demissão de cada mês, a linha roxa do churn e, abaixo, as pessoas ativas.', 'Saídas do mês divididas por ativos, desligados e pedidos do mês.', 'Procure os picos da linha e toque no mês para ver os números.'],
+      ['Quanto tempo ficam', 'Duas curvas: quem entrou no ano passado e neste ano, e quantos % continuam após 3, 6, 9, 12 e 18 meses.', 'Admissão e saída de cada pessoa. Um marco só aparece quando metade da turma já teve tempo de chegar lá.', 'Veja onde a curva cai mais: é o momento de agir antes.'],
       ['Motivos e tempo de casa', 'Por que pediram demissão e há quanto tempo estavam.', 'O motivo da entrevista de saída. Nesta demonstração, vem pronto.', 'Toque numa barra para ver quem.'],
       ['Retenção por área', 'Um cartão por área, da menor retenção para a maior. A cor mostra a faixa.', 'As mesmas contas, por área.', 'Toque na área para filtrar a tela.'],
       ['Quem saiu', 'Cada saída, com o tipo e a data.', 'Registros de saída e cadastros inativados pelo RH.', 'Toque na pessoa para ver o perfil: saída, vínculo, custo para a empresa, trajetória salarial e holerites.']
@@ -10876,7 +10890,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       ['c-rh-pessoas', 'main .rt > .vg-avisos', 'Depois, o que mais pesa nas saídas.'],
       ['c-rh-pessoas', 'main .rt-kpis', 'Seis números. Passe o mouse no "?" de cada um para ver a conta.'],
       ['c-rh-pessoas', 'main .rt-meses','Entradas e saídas mês a mês.'],
-      ['c-rh-pessoas', 'main .rt-quadro', 'As saídas de cada mês, a linha do churn e as pessoas ativas.'],
+      ['c-rh-pessoas', 'main .rt-quadro', 'Quanto tempo ficam: onde a curva cai é onde agir.'],
       ['c-rh-pessoas', 'main .rt-meia:not(.rt-par)', 'Por que saíram e há quanto tempo estavam.'],
       ['c-rh-pessoas', 'main .rt-areas', 'Um cartão por área, começando pela que mais precisa de atenção.'],
       ['c-rh-pessoas', 'main .rt-quem', 'Quem saiu. Toque para ver o perfil, os holerites e quanto custou.']] });
