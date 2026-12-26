@@ -2,6 +2,13 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Telas estreitas e identidade
+
+- Entre 901 e 1180 px, a lista de vagas fica acima do detalhe, sem cortes.
+- Em Regras globais, o menu não cobre mais o resumo.
+- Campo obrigatório indicado na abertura de vaga; mensagem de cadastro mais clara; perfil sem experiência com aviso.
+- Coral e roxo iguais aos do site da Mereo.
+
 ## 26/12/2026 - Visão do RH e escala das notas
 
 - Vagas de diretoria voltam a ser salvas: o gestor vem da liderança acima.

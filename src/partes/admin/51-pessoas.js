@@ -238,7 +238,7 @@
     p.contato = p.contato || {}; p.contato.email = f.email; p.contato.celular = f.celular;
     ['nascimento', 'genero', 'estadoCivil', 'filhos'].forEach(function (k) { p.pessoais[k] = f[k]; });
     rhRegistrar(p.id, mudou.length ? mudou.join(' · ') : 'dados de contato e pessoais atualizados');
-    rhGravar(f.id ? 'Cadastro atualizado.' : p.nome + ' incluída no cadastro.');
+    rhGravar(f.id ? 'Cadastro atualizado.' : 'Cadastro de ' + p.nome + ' criado como ' + p.cargo + '. Confira e complete os dados na ficha.');
   }
   // parte de um colega para ter a mesma estrutura, sem herdar a vida dele
   function rhNovaPessoa(f) {

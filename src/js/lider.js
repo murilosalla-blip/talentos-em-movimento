@@ -1182,7 +1182,7 @@
       '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
       '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
-      '<section><h3>Experiência</h3><ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
+      '<section><h3>Experiência</h3>' + (p.historico.length ? '' : '<p class="pequeno">Sem experiência anterior registrada.</p>') + '<ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
       '<section><h3>Formação</h3>' + listaFormacao(p) + '</section>' +
       '<section>' + grupo('Competências comportamentais', 'comportamental') + grupo('Competências técnicas', 'tecnica') + '</section>', 'lateral perfil-p');
   }

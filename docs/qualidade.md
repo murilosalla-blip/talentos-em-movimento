@@ -44,6 +44,7 @@ A tabela lista o que cada rodada achou e o que foi feito depois.
 | 24/12 | auditor independente (visão do líder no produto) | 4 requisitos atendidos; 1 defeito alto e 5 médios ou menores | corrigidos e conferidos por quem construiu |
 | 26/12 | conferência de cobertura contra o enunciado e teste em três larguras | nenhuma função obrigatória ausente; vaga congelada sem identificação na lista; documentos desatualizados | corrigidos |
 | 26/12 | conferência independente da visão do RH (uso, visual, privacidade e coerência) | 7 achados: vaga de diretor não salvava; percentual em vez de nota em duas telas; um texto sem acento; dados de quem está logado na ficha da vaga; formação fora da comparação; lista de liderança sem filtro; "há 1 dias" | os 7 corrigidos e conferidos na tela por quem construiu |
+| 26/12 | usuário de primeira viagem (líder e RH, 10 tarefas) | 10 concluídas sem ajuda externa, 3 com dificuldade; 5 problemas: painel da vaga cortado em tela estreita, menu de regras sobre o conteúdo, campo obrigatório sem indicação, mensagem de cadastro pouco clara e Meu time reabrindo na última aba | 4 corrigidos e conferidos na tela; o retorno à última aba é intencional (R10) |
 
 ## Aprendizados
 

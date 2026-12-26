@@ -497,3 +497,6 @@ html body main .rg-mud li { flex-direction:row; align-items:center; justify-cont
 main .rg-mud li > div { display:flex; flex-direction:column; min-width:0; }
 html body main .rg-mud li > button { flex:0 0 auto; min-height:26px; padding:1px 10px; font-size:11.5px; font-weight:700; color:var(--acao); background:#fff; border:1px solid var(--borda); border-radius:99px; }
 main .rg-aqui { outline:3px solid var(--acao); outline-offset:4px; border-radius:10px; }
+/* o menu das regras fica preso na primeira coluna: o resumo ocupa a segunda, sem sobreposição */
+@media (min-width:801px) and (max-width:1250px) { main .rg-tres > .rg-lado { grid-column:2; } }
+main .rg-bloco { overflow-x:auto; }

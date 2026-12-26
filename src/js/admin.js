@@ -1182,7 +1182,7 @@
       '<p class="pequeno">' + (time ? time + (time > 1 ? ' diretas' : ' direta') + ' · ' + (oTotal(p.id) - time) + ' indiretas · ' + oTotal(p.id) + ' no total · ' + oCamadas(p.id) + (oCamadas(p.id) > 1 ? ' camadas abaixo' : ' camada abaixo') : 'Sem equipe direta') + '</p>' +
       '<button type="button" class="sec mini" data-acao="o-foco-perfil" data-id="' + p.id + '">Ver no organograma</button></section>' +
       (p.sobre ? '<section><h3>Sobre</h3><p>' + esc(p.sobre) + '</p></section>' : '') +
-      '<section><h3>Experiência</h3><ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
+      '<section><h3>Experiência</h3>' + (p.historico.length ? '' : '<p class="pequeno">Sem experiência anterior registrada.</p>') + '<ol class="pf-linha">' + p.historico.map(function (h) { return '<li><b>' + esc(h[0]) + '</b><small>' + data(h[1]) + ' a ' + data(h[2]) + '</small></li>'; }).join('') + '</ol></section>' +
       '<section><h3>Formação</h3>' + listaFormacao(p) + '</section>' +
       '<section>' + grupo('Competências comportamentais', 'comportamental') + grupo('Competências técnicas', 'tecnica') + '</section>', 'lateral perfil-p');
   }
@@ -9802,7 +9802,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     p.contato = p.contato || {}; p.contato.email = f.email; p.contato.celular = f.celular;
     ['nascimento', 'genero', 'estadoCivil', 'filhos'].forEach(function (k) { p.pessoais[k] = f[k]; });
     rhRegistrar(p.id, mudou.length ? mudou.join(' · ') : 'dados de contato e pessoais atualizados');
-    rhGravar(f.id ? 'Cadastro atualizado.' : p.nome + ' incluída no cadastro.');
+    rhGravar(f.id ? 'Cadastro atualizado.' : 'Cadastro de ' + p.nome + ' criado como ' + p.cargo + '. Confira e complete os dados na ficha.');
   }
   // parte de um colega para ter a mesma estrutura, sem herdar a vida dele
   function rhNovaPessoa(f) {
@@ -10025,7 +10025,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       rhCampo('Número de posições', '<input id="rh-v-posicoes" type="number" min="1" max="20" value="' + f.posicoes + '">') +
       rhCampo('Inscrições até', '<input id="rh-v-prazo" type="date" value="' + f.prazo + '">') +
       rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(cbChefes(f.area, f.cargo), f.lider) + '</select>', true) +
-      rhCampo('Sobre a vaga', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
+      rhCampo('Sobre a vaga (obrigatório)', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
       '<p class="sub">' + (f.tipo === 'publicada' ? 'Área e cargo definem os critérios: para mudar, encerre esta vaga e abra outra. Competências e notas são do gestor.' : 'Competências, notas e formação quem define é o gestor, na visão dele.') + '</p>' +
       '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.tipo === 'nova' ? 'Enviar ao gestor' : 'Salvar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }

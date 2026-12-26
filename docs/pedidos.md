@@ -117,6 +117,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 109 | 26/12 | Avaliação contra os critérios do case, melhorias e registro das notas | feito (86/100 e 4,5/5) | docs/qualidade.md |
 | 110 | 26/12 | Separar no documento de apoio o que o case exige do que o projeto decidiu, sobre dados pessoais | feito (produto sem mudança) | docs/documento-de-apoio.md |
 | 111 | 26/12 | Executar as pendências para elevar a nota: conferência do RH, escala das notas e metas das métricas | feito (87,5/100 e 4,5/5) | docs/qualidade.md, docs/documento-de-apoio.md |
+| 112 | 26/12 | Medir com nota máxima o que depende do projeto: matriz com evidência por item | feito | docs/case/requisitos.md |
+| 113 | 26/12 | Manter a coautoria nos commits | feito | histórico do repositório |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 

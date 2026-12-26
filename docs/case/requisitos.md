@@ -36,7 +36,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 4.2 | Sem telas quebradas | ux | release | qa | ok | Conferência em três larguras, [qualidade](../qualidade.md) |
 | 4.3 | Sem caminhos sem saída | ux | designer-ux | qa | ok | Voltar em todo detalhe; endereço errado mostra "Ir para o início" |
 | 4.4 | Tarefas principais em poucos passos | ux | designer-ux | teste-usuario-novo | ok | Candidatura feita a partir da própria vaga |
-| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | ok | Explicação ao passar o mouse e Central de Ajuda |
+| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | ok | Explicação ao passar o mouse e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
 | 4.6 | Visual consistente com a identidade da Mereo | ux | designer-ux | revisor-ux | ok | Coral e roxo iguais aos do site oficial e fundo escuro muito próximo, [referências](../referencias.md) |
 | 4.7 | Hierarquia clara | ux | designer-ux | revisor-ux | ok | [Capturas do produto](../imagens/); rodadas de UX em [qualidade](../qualidade.md) |
 | 4.8 | Textos simples | ux | designer-ux | revisor-ux | ok | Telas em [capturas](../imagens/); revisão de redação em [pedidos](../pedidos.md) |
@@ -80,7 +80,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | ok | Documento de apoio, seção 5 |
 | 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | ok | Documento de apoio, seção 6 |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md) |
-| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok | Tela inicial, explicações ao passar o mouse e Central de Ajuda |
+| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok | Tela inicial, explicações ao passar o mouse e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | ok | Link público, testado em aba anônima em 26/12/2026 |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega | Manter o link publicado até o fim da avaliação |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok | [Tela inicial](../imagens/boas-vindas.png) |
@@ -89,7 +89,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | entrega | Etapa posterior ao teste de usabilidade |
 | 9.1 | E-mail do desafio: conhecimento técnico aplicado a produtos com IA | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md), [equipe de agentes](../agentes.md) e proposta de IA com revisão humana nos próximos passos do [documento de apoio](../documento-de-apoio.md) |
 | 9.2 | E-mail do desafio: estruturar problemas, priorizar e decidir | problema | documentador | guardiao-do-case | ok | Documento de apoio e [decisões](../decisoes.md) |
-| 9.3 | E-mail do desafio: soluções intuitivas e autoexplicativas | ux | designer-ux | teste-usuario-novo | ok | Explicações na tela e Central de Ajuda |
+| 9.3 | E-mail do desafio: soluções intuitivas e autoexplicativas | ux | designer-ux | teste-usuario-novo | ok | Explicações na tela e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
 | 9.4 | Priorização das entregas | defesa | documentador | guardiao-do-case | ok | [Documento de apoio](../documento-de-apoio.md): como as entregas foram priorizadas |
 | 9.5 | Entrega em até uma semana a partir do envio do teste | jornadas | release | guardiao-do-case | entrega | Feita pelo responsável pelo produto |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok | Nota da vaga, PDI e mapa da área; [documento de apoio](../documento-de-apoio.md) |

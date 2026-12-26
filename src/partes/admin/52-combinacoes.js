@@ -173,7 +173,7 @@
       rhCampo('Número de posições', '<input id="rh-v-posicoes" type="number" min="1" max="20" value="' + f.posicoes + '">') +
       rhCampo('Inscrições até', '<input id="rh-v-prazo" type="date" value="' + f.prazo + '">') +
       rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(cbChefes(f.area, f.cargo), f.lider) + '</select>', true) +
-      rhCampo('Sobre a vaga', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
+      rhCampo('Sobre a vaga (obrigatório)', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
       '<p class="sub">' + (f.tipo === 'publicada' ? 'Área e cargo definem os critérios: para mudar, encerre esta vaga e abra outra. Competências e notas são do gestor.' : 'Competências, notas e formação quem define é o gestor, na visão dele.') + '</p>' +
       '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.tipo === 'nova' ? 'Enviar ao gestor' : 'Salvar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
