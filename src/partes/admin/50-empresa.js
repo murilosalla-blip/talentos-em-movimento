@@ -114,27 +114,6 @@
     AD.area = ev.target.value; desenhar();
   });
 
-  /* ---------- encaixe no menu: os três papéis da mesma pessoa, em grupos ---------- */
-  var AD_GRUPOS = [['c-vagas', 'Minha jornada'], ['c-time', 'Minha liderança'], ['c-empresa', 'Gente e Gestão'], ['c-ajuda', 'Apoio']];
-  ADM = {
-    menu: function (m) {
-      if (EU !== D.base.personaRH) return m;
-      var por = {}; m.forEach(function (i) { por[i[0]] = i; });
-      por['c-empresa'] = ['c-empresa', 'Empresa', 'empresa'];
-      return ['c-inicio', 'c-vagas', 'c-perfil', 'c-dev', 'c-tempo', 'c-pessoas', 'c-time', 'c-area', 'c-empresa', 'c-ajuda'].map(function (k) { return por[k]; }).filter(Boolean);
-    },
-    rota: function (rota) { return rota === 'c-empresa' && telaEmpresa(); },
-    moldura: function () {
-      var gaveta = app.querySelector('.gaveta'); if (!gaveta) return;
-      AD_GRUPOS.forEach(function (g) {
-        var a = gaveta.querySelector('a[href="#' + g[0] + '"]'); if (a) a.insertAdjacentHTML('beforebegin', '<p class="adm-grupo">' + g[1] + '</p>');
-      });
-    },
-    mais: function (itens) { itens.splice(2, 0, ['c-dev', 'Desenvolvimento', 'lista']); }
-  };
-  // no celular a barra de baixo tem cinco lugares: a Empresa ocupa o do Desenvolvimento, que vai para "Mais"
-  OM_MAIS.push('c-dev');
-
   /* ---------- ajuda ---------- */
   AJUDA_MODULOS.unshift({ id: 'gente', nome: 'Gente e Gestão', icone: 'empresa', texto: 'Para o RH: o retrato da empresa, os riscos que pedem ação e o que desenvolver.' });
   AJUDA.push({ id: 'empresa', m: 'gente', t: 'O que mostra a tela Empresa?', resumo: 'Riscos, vagas preenchidas por quem é da casa e competências que mais faltam.',

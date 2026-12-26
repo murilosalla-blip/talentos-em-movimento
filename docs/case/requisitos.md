@@ -23,8 +23,8 @@ Situação em 25/12/2026: visões do colaborador e do líder fechadas e auditada
 | 2.11 | Candidatura pelo próprio colaborador | jornadas | construtor-colaborador | qa | ok |
 | 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | ok |
 | 2.13 | Explicação do porquê de cada sugestão | matching | especialista-matching | revisor-ux | ok |
-| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | parcial |
-| 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | falta |
+| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | ok |
+| 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | ok |
 | 3.3 | Colaborador: preenche e atualiza o perfil | jornadas | construtor-colaborador | qa | ok |
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok |
 | 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | ok |
