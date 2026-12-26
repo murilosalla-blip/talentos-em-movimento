@@ -110,3 +110,7 @@ stateDiagram-v2
 - **Churn do mês:** desligados e pedidos de demissão divididos por ativos, desligados e pedidos do mês.
 - **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
 - **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
+
+## Pronta para a vaga (26/12/2026)
+
+- Só conta como pronta ou quase pronta, e só é sugerida, quem já cumpriu o tempo mínimo no cargo definido em Regras globais.

@@ -241,7 +241,7 @@
   // a sugestão considera todos os que atendem, para o seu time não sumir atrás dos outros
   function ltSugeridos(v) {
     var jaTem = {}; E.candidaturas.forEach(function (c) { if (c.vaga === v.id || c.situacao === 'aprovada') jaTem[c.pessoa] = true; });
-    var todos = M.rankear(E.pessoas, v).filter(function (l) { return !jaTem[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= v.nivel && l.resultado.faixa.ordem <= 1; });
+    var todos = M.rankear(E.pessoas, v).filter(function (l) { return !jaTem[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= v.nivel && l.resultado.faixa.ordem <= 1 && M.foraDoCriterio(l.pessoa, v, D.HOJE, D.base.elegibilidade.mesesNoCargo).indexOf('tempo') < 0; });
     var meus = todos.filter(function (l) { return l.pessoa.lider === EU; }).slice(0, 6), outros = todos.filter(function (l) { return l.pessoa.lider !== EU; }).slice(0, 6);
     return meus.concat(outros);
   }

@@ -107,6 +107,10 @@
     var jaSeCandidatou = {};
     (candidaturas || []).forEach(function (c) { if (c.vaga === vaga.id) jaSeCandidatou[c.pessoa] = true; });
     return rankear(pessoas, vaga).filter(function (l) {
+      // ainda no tempo mínimo do cargo não é sugerida
+      var h = (l.pessoa.historico || []).filter(function (x) { return !x[2]; }).slice(-1)[0], D = global.Dados, limite = new Date(D.HOJE + 'T00:00:00Z');
+      limite.setUTCMonth(limite.getUTCMonth() - D.base.elegibilidade.mesesNoCargo);
+      if ((h ? h[1] : l.pessoa.admissao) > limite.toISOString().slice(0, 10)) return false;
       return !jaSeCandidatou[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= vaga.nivel && l.resultado.faixa.ordem <= 1;
     });
   }

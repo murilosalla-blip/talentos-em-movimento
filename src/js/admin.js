@@ -5836,7 +5836,7 @@
   // a sugestão considera todos os que atendem, para o seu time não sumir atrás dos outros
   function ltSugeridos(v) {
     var jaTem = {}; E.candidaturas.forEach(function (c) { if (c.vaga === v.id || c.situacao === 'aprovada') jaTem[c.pessoa] = true; });
-    var todos = M.rankear(E.pessoas, v).filter(function (l) { return !jaTem[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= v.nivel && l.resultado.faixa.ordem <= 1; });
+    var todos = M.rankear(E.pessoas, v).filter(function (l) { return !jaTem[l.pessoa.id] && l.pessoa.aceitaSugestao && l.pessoa.nivel <= v.nivel && l.resultado.faixa.ordem <= 1 && M.foraDoCriterio(l.pessoa, v, D.HOJE, D.base.elegibilidade.mesesNoCargo).indexOf('tempo') < 0; });
     var meus = todos.filter(function (l) { return l.pessoa.lider === EU; }).slice(0, 6), outros = todos.filter(function (l) { return l.pessoa.lider !== EU; }).slice(0, 6);
     return meus.concat(outros);
   }
@@ -9416,7 +9416,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   function adDica(texto) { return '<span class="adm-q" data-dica="' + esc(texto) + '" aria-label="' + esc(texto) + '">?</span>'; }
   var VG_DICAS = {
     retencao: 'Das pessoas que estavam na empresa há 12 meses, quantas continuam.',
-    prontas: 'Vagas abertas em que pelo menos uma pessoa da empresa já atende tudo o que a vaga pede.',
+    prontas: 'Vagas abertas em que pelo menos uma pessoa já cumpriu o tempo mínimo no cargo e atende tudo o que a vaga pede.',
     elegiveis: 'Pessoas que cumprem o tempo mínimo no cargo e estão prontas, ou quase, para alguma vaga aberta.',
     origem: 'Das vagas preenchidas em 2026, quantas ficaram com quem já trabalhava aqui.',
     sucessao: 'Cargos críticos são aqueles em que a saída da pessoa para a operação. Coberto é o que já tem sucessor indicado.',
@@ -9615,7 +9615,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     blocos: [
       ['Etiquetas de área', 'A empresa toda ou uma área. A bolinha soma vagas paradas, vagas sem candidato interno e cargos críticos sem sucessor.', 'Área de cada pessoa, vaga e cargo crítico.', 'Escolha uma área antes de conversar com a liderança dela. O filtro vale para a tela toda, menos o Mapa das áreas, que sempre compara todas.'],
       ['Avisos no alto', 'O que pede decisão: vagas sem candidato interno, pessoas prontas que querem mudar e vagas quase resolvidas. Cada aviso só aparece quando existe caso.', 'Perfis comparados com as vagas abertas.', 'Comece o dia por aqui: abra o aviso e siga a lista.'],
-      ['Vagas com gente pronta', 'Vagas abertas em que alguém atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
+      ['Vagas com gente pronta', 'Vagas abertas em que alguém cumpre o tempo mínimo no cargo e atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
       ['Pessoas elegíveis', 'Quem está pronto, ou a uma exigência disso, para alguma vaga aberta.', 'A mesma comparação, mais o tempo mínimo no cargo definido em Regras globais.', 'É a lista de quem vale convidar ou preparar.'],
       ['Retenção em 12 meses', 'De quem estava há um ano, quantos continuam.', 'Ativos, pedidos de demissão e desligamentos.', 'Toque no número e abra a visão de Retenção.'],
       ['Contratações internas', 'De cada vaga preenchida em 2026, quantas ficaram com quem já trabalhava aqui.', 'Histórico de vagas preenchidas. Nesta demonstração, vem pronto.', 'Mostra se a mobilidade interna está acontecendo de fato.'],
@@ -9628,7 +9628,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       ['Competências: procura x oferta', 'Laranja: quantas vagas pedem a competência. Verde: quantas pessoas têm nota 4. Mostra seis.', 'Exigências das vagas abertas e notas de competência do perfil, avaliadas ou autodeclaradas.', 'Toque numa competência para ver quem tem nota 3 e priorizar o desenvolvimento.']
     ],
     passos: ['Abra "Visão geral".', 'Leia os avisos do alto.', 'Escolha uma área, se quiser.', 'Toque num número, numa bolha ou num quadro para ver quem está por trás.', 'Toque em uma pessoa para abrir a ficha.'],
-    regras: [['Pronta', 'Atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
+    regras: [['Pronta', 'Cumpre o tempo mínimo no cargo e atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem ainda não cumpriu o tempo mínimo no cargo, quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
     chaves: ['indicadores', 'radar', 'mapa', 'sucessão', 'engajamento', 'elegível'],
     demo: [['c-empresa', 'main .vg-areas', 'Escolha a empresa toda ou uma área. A bolinha diz quantos pontos pedem atenção.'],
       ['c-empresa', 'main .vg-avisos', 'Comece por aqui: o que pede decisão hoje.'],
@@ -9753,7 +9753,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var parados = rhFiltradas(el, 'tempo').filter(function (p) { return lbMeses(p) >= 48; }).length;
     var aviso = function (cor, acao, id, t, s, apertado) { return '<button type="button" class="vg-aviso" style="--c:' + cor + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + apertado + '"><b>' + t + '</b><span class="sub">' + s + '</span><em>' + (apertado ? 'Filtrando ✓ · tocar para tirar' : 'Filtrar ›') + '</em></button>'; };
     return rhBarraAtivos() + '<div class="vg-avisos">' + aviso('#1B8F4E', 'atalho', 'querem', adPl(querem.length, 'pessoa quer mudar', 'pessoas querem mudar'), qp + (qp === 1 ? ' já está pronta' : ' já estão prontas') + ' para uma vaga.', RH.atalho === 'querem') +
-      aviso('#2C7FD1', 'atalho', 'prontas', adPl(prontas, 'pessoa pronta para se mover', 'pessoas prontas para se mover'), 'Atendem tudo o que alguma vaga aberta pede.', RH.atalho === 'prontas') +
+      aviso('#2C7FD1', 'atalho', 'prontas', adPl(prontas, 'pessoa pronta para se mover', 'pessoas prontas para se mover'), 'Têm o tempo no cargo e atendem tudo o que alguma vaga pede.', RH.atalho === 'prontas') +
       aviso('#E0A100', 'tempo', 4, parados + ' há 4 anos ou mais no cargo', 'Risco de estagnação: vale uma conversa de carreira.', RH.tempo === 4) + '</div>' +
       '<div class="pg-tres"><section class="painel vg-p"><h2>Por área</h2>' + rhRosca(l.length, rhFiltradas(el, 'area')) + '</section><section class="painel vg-p"><h2>Tempo no cargo</h2>' + rhColunas(RH_TEMPOS, rhFaixaTempo, 'tempo', rhFiltradas(el, 'tempo')) + '<h2>Nível</h2>' + rhColunas(RH_NIVEIS, rhFaixaNivel, 'nivel', rhFiltradas(el, 'nivel')) + '</section><section class="painel vg-p"><h2>Competências e metas</h2>' + rhMatriz(el) + '</section></div>' +
       '<h2 class="rh-conta">' + adPl(l.length, 'pessoa', 'pessoas') + '</h2>' +
@@ -9939,9 +9939,9 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
 
   function cbAbertas() { return D.vagas.filter(function (v) { return v.situacao === 'aberta'; }); }
   function cbCand(vid) { return E.candidaturas.filter(function (c) { return c.vaga === vid && ['retirada', 'recusada'].indexOf(c.situacao) < 0; }); }
-  // quem está ao alcance da vaga: aceita ser sugerida e está no nível ou um abaixo
+  // quem está ao alcance da vaga: aceita ser sugerida, está no nível ou um abaixo e já cumpriu o tempo mínimo no cargo
   function cbAoAlcance(v) {
-    return E.pessoas.filter(function (p) { return p.id !== v.lider && p.aceitaSugestao && p.nivel <= v.nivel && cbPerto(p, v); }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
+    return E.pessoas.filter(function (p) { return p.id !== v.lider && p.aceitaSugestao && p.nivel <= v.nivel && cbPerto(p, v) && lbMeses(p) >= window.Regras.mesesNoCargo; }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
   }
   // candidatos e quem está pronto ou quase, do mais aderente ao menos
   function cbNomes(v) {
@@ -9949,7 +9949,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     var l = cbAoAlcance(v).filter(function (x) { return !ja[x.p.id] && cbFalta(x.r) <= window.Regras.faltaQuase; }).concat(E.pessoas.filter(function (p) { return ja[p.id]; }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; }));
     return l.map(function (x) { return { p: x.p, r: x.r, cand: !!ja[x.p.id] }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia || (b.cand - a.cand) || a.p.nome.localeCompare(b.p.nome, 'pt-BR'); });
   }
-  // pronta: atende tudo o que a vaga pede e está, no máximo, um nível abaixo; quase: falta uma competência
+  // pronta: cumpre o tempo no cargo, atende tudo o que a vaga pede e está, no máximo, um nível abaixo; quase: falta uma competência
   function cbFalta(r) { return r.itens.filter(function (i) { return !i.atende; }).length; }
   function cbPerto(p, v) { return M.degrau(p.cargo) >= v.degrau - 1; }
   function cbSituacao(v) {
@@ -10327,7 +10327,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
-    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras globais (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
+    regras: [['Pessoa pronta', 'Cumpre o tempo mínimo no cargo, atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras globais (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
   AJUDA.push({ id: 'rh-vagas', m: 'gente', t: 'Como abro e publico uma vaga?', resumo: 'O RH abre, o gestor define os critérios e o RH publica.',
     oque: ['A vaga só aparece para as pessoas depois de publicada. Até lá ela fica em "Em preparação".'],

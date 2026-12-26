@@ -3,9 +3,9 @@
 
   function cbAbertas() { return D.vagas.filter(function (v) { return v.situacao === 'aberta'; }); }
   function cbCand(vid) { return E.candidaturas.filter(function (c) { return c.vaga === vid && ['retirada', 'recusada'].indexOf(c.situacao) < 0; }); }
-  // quem está ao alcance da vaga: aceita ser sugerida e está no nível ou um abaixo
+  // quem está ao alcance da vaga: aceita ser sugerida, está no nível ou um abaixo e já cumpriu o tempo mínimo no cargo
   function cbAoAlcance(v) {
-    return E.pessoas.filter(function (p) { return p.id !== v.lider && p.aceitaSugestao && p.nivel <= v.nivel && cbPerto(p, v); }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
+    return E.pessoas.filter(function (p) { return p.id !== v.lider && p.aceitaSugestao && p.nivel <= v.nivel && cbPerto(p, v) && lbMeses(p) >= window.Regras.mesesNoCargo; }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
   }
   // candidatos e quem está pronto ou quase, do mais aderente ao menos
   function cbNomes(v) {
@@ -13,7 +13,7 @@
     var l = cbAoAlcance(v).filter(function (x) { return !ja[x.p.id] && cbFalta(x.r) <= window.Regras.faltaQuase; }).concat(E.pessoas.filter(function (p) { return ja[p.id]; }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; }));
     return l.map(function (x) { return { p: x.p, r: x.r, cand: !!ja[x.p.id] }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia || (b.cand - a.cand) || a.p.nome.localeCompare(b.p.nome, 'pt-BR'); });
   }
-  // pronta: atende tudo o que a vaga pede e está, no máximo, um nível abaixo; quase: falta uma competência
+  // pronta: cumpre o tempo no cargo, atende tudo o que a vaga pede e está, no máximo, um nível abaixo; quase: falta uma competência
   function cbFalta(r) { return r.itens.filter(function (i) { return !i.atende; }).length; }
   function cbPerto(p, v) { return M.degrau(p.cargo) >= v.degrau - 1; }
   function cbSituacao(v) {

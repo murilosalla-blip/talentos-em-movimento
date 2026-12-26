@@ -24,7 +24,7 @@
   function adDica(texto) { return '<span class="adm-q" data-dica="' + esc(texto) + '" aria-label="' + esc(texto) + '">?</span>'; }
   var VG_DICAS = {
     retencao: 'Das pessoas que estavam na empresa há 12 meses, quantas continuam.',
-    prontas: 'Vagas abertas em que pelo menos uma pessoa da empresa já atende tudo o que a vaga pede.',
+    prontas: 'Vagas abertas em que pelo menos uma pessoa já cumpriu o tempo mínimo no cargo e atende tudo o que a vaga pede.',
     elegiveis: 'Pessoas que cumprem o tempo mínimo no cargo e estão prontas, ou quase, para alguma vaga aberta.',
     origem: 'Das vagas preenchidas em 2026, quantas ficaram com quem já trabalhava aqui.',
     sucessao: 'Cargos críticos são aqueles em que a saída da pessoa para a operação. Coberto é o que já tem sucessor indicado.',
@@ -223,7 +223,7 @@
     blocos: [
       ['Etiquetas de área', 'A empresa toda ou uma área. A bolinha soma vagas paradas, vagas sem candidato interno e cargos críticos sem sucessor.', 'Área de cada pessoa, vaga e cargo crítico.', 'Escolha uma área antes de conversar com a liderança dela. O filtro vale para a tela toda, menos o Mapa das áreas, que sempre compara todas.'],
       ['Avisos no alto', 'O que pede decisão: vagas sem candidato interno, pessoas prontas que querem mudar e vagas quase resolvidas. Cada aviso só aparece quando existe caso.', 'Perfis comparados com as vagas abertas.', 'Comece o dia por aqui: abra o aviso e siga a lista.'],
-      ['Vagas com gente pronta', 'Vagas abertas em que alguém atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
+      ['Vagas com gente pronta', 'Vagas abertas em que alguém cumpre o tempo mínimo no cargo e atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
       ['Pessoas elegíveis', 'Quem está pronto, ou a uma exigência disso, para alguma vaga aberta.', 'A mesma comparação, mais o tempo mínimo no cargo definido em Regras globais.', 'É a lista de quem vale convidar ou preparar.'],
       ['Retenção em 12 meses', 'De quem estava há um ano, quantos continuam.', 'Ativos, pedidos de demissão e desligamentos.', 'Toque no número e abra a visão de Retenção.'],
       ['Contratações internas', 'De cada vaga preenchida em 2026, quantas ficaram com quem já trabalhava aqui.', 'Histórico de vagas preenchidas. Nesta demonstração, vem pronto.', 'Mostra se a mobilidade interna está acontecendo de fato.'],
@@ -236,7 +236,7 @@
       ['Competências: procura x oferta', 'Laranja: quantas vagas pedem a competência. Verde: quantas pessoas têm nota 4. Mostra seis.', 'Exigências das vagas abertas e notas de competência do perfil, avaliadas ou autodeclaradas.', 'Toque numa competência para ver quem tem nota 3 e priorizar o desenvolvimento.']
     ],
     passos: ['Abra "Visão geral".', 'Leia os avisos do alto.', 'Escolha uma área, se quiser.', 'Toque num número, numa bolha ou num quadro para ver quem está por trás.', 'Toque em uma pessoa para abrir a ficha.'],
-    regras: [['Pronta', 'Atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
+    regras: [['Pronta', 'Cumpre o tempo mínimo no cargo e atende tudo o que a vaga pede.'], ['Quase pronta', 'Falta uma exigência.'], ['Fora do alcance', 'Quem ainda não cumpriu o tempo mínimo no cargo, quem não aceita aparecer como sugestão, quem está dois níveis ou mais abaixo da vaga e quem lidera a própria vaga não entram na conta.'], ['O que não entra', 'Gênero, idade, estado civil e filhos.']],
     chaves: ['indicadores', 'radar', 'mapa', 'sucessão', 'engajamento', 'elegível'],
     demo: [['c-empresa', 'main .vg-areas', 'Escolha a empresa toda ou uma área. A bolinha diz quantos pontos pedem atenção.'],
       ['c-empresa', 'main .vg-avisos', 'Comece por aqui: o que pede decisão hoje.'],
