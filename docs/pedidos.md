@@ -111,7 +111,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 103 | 26/12 | Imagens do GitHub com o produto atual | feito | docs/imagens/ |
 | 104 | 26/12 | Teste em computador, tablet e celular; vaga congelada sem identificação na lista | feito | menu Vagas |
 | 105 | 26/12 | Link público testado em aba anônima; preparar apresentação para qualquer momento | link feito; apresentação na fila | docs/case/requisitos.md |
-| 106 | 26/12 | Proposta de novos títulos para os commits | em andamento | |
+| 106 | 26/12 | Novos títulos para os commits | feito (30 títulos; arquivos, datas e autoria preservados) | histórico do repositório |
+| 107 | 26/12 | Repositório público | feito | https://github.com/murilosalla-blip/talentos-em-movimento |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
