@@ -77,7 +77,7 @@ Busca por brand book, style guide e manual de marca não localizou documento pú
 | Coral principal | #FF5C39 | #FF5C39 |
 | Roxo | #6227EA | #6227EA |
 | Fundo escuro da abertura | #14151B | #141720 na tela inicial |
-| Fonte | Graphik (licenciada), Inter e Open Sans | Open Sans no texto, Poppins na marca do protótipo |
+| Fonte | Graphik (licenciada), Inter e Open Sans | Open Sans; a marca pede Poppins e usa a fonte do sistema quando ela não está instalada |
 
 ## LinkedIn oficial da Mereo (26/12/2026)
 
