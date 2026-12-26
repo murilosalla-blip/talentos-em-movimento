@@ -1177,6 +1177,9 @@ html.no-aparelho { scrollbar-width:none; } html.no-aparelho * { scrollbar-width:
 body:has(#tr-celular) .fundo-janela { z-index:70; }
 #tr-qr { text-align:center; min-height:60px; } #tr-qr svg { width:220px; height:220px; max-width:100%; }
 .tr-link { text-align:center; font-size:12px; color:var(--texto2); word-break:break-all; margin:0; }
+.tr-copia { display:flex; align-items:center; justify-content:center; gap:8px; }
+.tr-copia > .tr-link { text-align:left; min-width:0; }
+.tr-copia > button { flex:none; min-width:96px; }
 
 
 html.no-aparelho, html.no-aparelho * { cursor:pointer !important; }

@@ -2554,9 +2554,20 @@
       if (abrindo) { vao.remove(); folha.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = fim; } else fim();
     };
   }
+  // copiar o endereço; dentro de uma moldura a área de transferência pode ser negada, então há o modo antigo
+  function trCopiar(id, botao) {
+    var pronto = function (ok) { botao = document.querySelector('[data-acao="tr-copiar"]'); if (botao) botao.textContent = ok ? 'Copiado ✓' : 'Selecione e copie'; };
+    var antigo = function () {
+      var c = document.createElement('textarea'), onde = document.getElementById('tr-qr').parentNode, ok = false;
+      c.value = TR_LINK; c.setAttribute('readonly', ''); c.style.position = 'fixed'; c.style.opacity = '0'; onde.appendChild(c); c.select();
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      c.remove(); pronto(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(TR_LINK).then(function () { pronto(true); }, antigo); else antigo();
+  }
   // código para abrir a plataforma no próprio celular
   function trQr() {
-    dialogo({ titulo: 'Abrir no meu aparelho', icone: 'trocar', corpo: '<div id="tr-qr" aria-live="polite">Gerando o código…</div><p class="dlg-intro">Aponte a câmera do seu aparelho para o código.</p><p class="tr-link">' + TR_LINK + '</p><div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Fechar</button></div>' });
+    dialogo({ titulo: 'Abrir no meu aparelho', icone: 'trocar', corpo: '<div id="tr-qr" aria-live="polite">Gerando o código…</div><p class="dlg-intro">Aponte a câmera do seu aparelho para o código.</p><div class="tr-copia"><p class="tr-link">' + TR_LINK + '</p><button type="button" class="sec mini" data-acao="tr-copiar">Copiar</button></div><div class="dlg-botoes"><button type="button" class="sec" data-acao="fechar">Fechar</button></div>' });
     var desenhaQr = function () {
       var caixa = document.getElementById('tr-qr'); if (!caixa) return;
       if (!window.qrcode) { caixa.textContent = 'Não foi possível gerar o código. Use o endereço abaixo.'; return; }
@@ -2689,6 +2700,7 @@
     'tr-dobra': trDobrar,
     'tr-comparar': trComparar,
     'tr-qr': trQr,
+    'tr-copiar': trCopiar,
     'tr-zoom-1': function () { trZoom(0); },
     'tr-zoom-mais': function () { trZoom(-1); },
     'tr-zoom-menos': function () { trZoom(1); },

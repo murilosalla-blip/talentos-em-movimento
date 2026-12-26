@@ -7,6 +7,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 - A busca da Central de Ajuda entende frases: ignora palavras de ligação e ordena pelo que mais combina.
 - Ajuda atualizada: a liderança vê data de nascimento e idade só do time direto.
 - No celular, a demonstração dos avisos do RH aponta para a barra de baixo.
+- Botão "Copiar" para o link na janela do QR code;
 - README com celular, Galaxy Z Fold8 e Fold8 Ultra (fechados e abertos) e tablet, e a visão do colaborador; registro de como o celular foi validado.
 
 ## 26/12/2026 - Telas estreitas e identidade
