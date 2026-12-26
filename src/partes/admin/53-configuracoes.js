@@ -43,7 +43,7 @@
       return desenhar();
     }
     var k = e.getAttribute('data-rh-sel'); if (!k) return;
-    if (k === 'sit') { RH.sit = e.value; rhFiltrar(); }
+    if (k === 'area' || k === 'cargo' || k === 'senior' || k === 'sit') { RH[k] = e.value; if (k === 'area') RH.cargo = ''; rhFiltrar(); }
     else if (k === 'pessoa') { CB.pessoa = e.value; desenhar(); }
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {

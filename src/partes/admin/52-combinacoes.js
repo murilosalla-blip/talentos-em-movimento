@@ -47,7 +47,7 @@
   function cbDetalheVaga(v) {
     var l = cbNomes(v).slice(0, 8);
     return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div><div class="rh-acoes">' + rhBotao('editar-vaga', v.id, 'Editar', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, 'Reabrir', '') : rhBotao('congelar-vaga', v.id, 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, 'Encerrar', 'sec') + '</div></div>' +
-      critPassos('publicada') + '<details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
+      '<div class="cb-regua">' + critPassos('publicada') + '</div><details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       (CB.cmp.length > 1 ? '<div class="cb-barra">' + rhBotao('comparar', v.id, 'Comparar ' + CB.cmp.length + ' pessoas', '') + rhBotao('limpar-cmp', '', 'Limpar', 'sec') + '</div>' : '') +
       (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Ninguém está pronto nem quase para esta vaga. Vale buscar fora.</p>') + '</section>';
   }
@@ -89,6 +89,18 @@
       '<tr><td>Tempo de empresa</td>' + l.map(function (x) { return '<td>' + tempoDeCasa(x.p) + '</td>'; }).join('') + '</tr></tbody></table></div>');
   }
 
+  /* ---------- a vaga inteira, sem sair de onde o RH está ---------- */
+  function cbDetalheJanela(id) {
+    var v = vaga(id); if (!v) return;
+    var nomes = cbNomes(v).slice(0, 6), s = cbSituacao(v);
+    var fato = function (r, val) { return '<div><dt>' + r + '</dt><dd>' + val + '</dd></div>'; };
+    adJanela(v.titulo, '<dl class="rh-dl">' + fato('Área', D.areas[v.area]) + fato('Gestor da vaga', esc(nomeDe(v.lider))) + fato('Aberta há', adPl(adDias(v.aberta), 'dia', 'dias')) + fato('Modalidade', esc(v.modelo || '—')) + fato('Situação', v.situacao === 'congelada' ? 'Congelada' : s.t) + '</dl>' +
+      '<p>' + esc(v.resumo || '') + '</p><h3>O que a vaga pede</h3><div class="rh-chips">' + v.exigencias.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + (e.nivel || window.Regras.notaAtende) + '</b></span>'; }).join('') + '</div>' +
+      '<h3>Quem combina</h3>' + (nomes.length ? '<div class="su-lista curta">' + nomes.map(function (x) { var f = cbFalta(x.r); return '<button type="button" class="su-p" data-rh="ficha" data-id="' + x.p.id + '">' + vgAvatar(x.p) + '<span class="vg-t"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.cargo) + '</small></span>' + vgEtq(f ? 'ambar' : 'verde', f ? 'falta ' + f : cbPct(x.r) + '%') + '</button>'; }).join('') + '</div>' : '<p class="su-vazio">Ninguém pronto nem quase: vale buscar fora.</p>') +
+      '<details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
+      '<div class="dlg-botoes">' + (nomes.length ? rhBotao('cascata', v.id + '|' + nomes[0].p.id, 'Simular movimentação', '') : '') + rhBotao('editar-vaga', v.id, 'Editar dados', 'sec') + '</div>', 'vaga', 'ID ' + v.codigo);
+  }
+
   /* ---------- simulador: quem sobe abre uma vaga, que outra pessoa pode ocupar ---------- */
   function cbExige(area, degrau, cargo) {
     if (!D.areasVagas || D.areasVagas.indexOf(area) < 0) return null;
@@ -108,11 +120,17 @@
     var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, chega a 60% do que o cargo pede.';
     return { passos: passos, sobra: sai, motivo: motivo };
   }
+  var CB_NIVEL = ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', 'Especialista ou coordenação', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'];
+  // de que senioridade a pessoa sai e para qual vai
+  function cbSalto(de, para) {
+    return '<p class="cb-salto"><span>' + CB_NIVEL[de] + '</span><i aria-hidden="true">→</i><span class="para">' + CB_NIVEL[para] + '</span><em class="' + (para > de ? 'sobe' : '') + '">' + (para > de ? 'sobe de senioridade' : para < de ? 'vai para um nível abaixo' : 'mesma senioridade') + '</em></p>';
+  }
   function cbCascata(chave) {
     var x = chave.split('|'), v = vaga(x[0]), c = cbCadeia(v, x[1]);
     adJanela('Se ' + pessoa(x[1]).nome + ' assumir', '<p>Uma vaga preenchida por dentro abre outra. Veja quem pode ocupar cada uma.</p><div class="rh-rola"><ol class="cb-cadeia">' + c.passos.map(function (s, i) {
-      return '<li><span class="cb-n">' + (i + 1) + '</span><div><b>' + esc(s.p.nome) + '</b> passa a <b>' + esc(s.para) + '</b><p class="sub">Hoje: ' + esc(s.p.cargo) + ' · aderência ' + cbPct(s.r) + '%</p></div></li>';
-    }).join('') + '<li class="fim"><span class="cb-n">!</span><div>Sobra a vaga de <b>' + esc(c.sobra.cargo) + '</b> em ' + D.areas[c.sobra.area] + '<p class="sub">' + c.motivo + '</p></div></li></ol></div>' +
+      var destino = i ? M.degrau(c.passos[i - 1].p.cargo) : v.degrau;
+      return '<li><span class="cb-n">' + (i + 1) + '</span><div><b>' + esc(s.p.nome) + '</b> passa a <b>' + esc(s.para) + '</b>' + cbSalto(M.degrau(s.p.cargo), destino) + '<p class="sub">Hoje: ' + esc(s.p.cargo) + ' · aderência ' + cbPct(s.r) + '%</p></div></li>';
+    }).join('') + '<li class="fim"><span class="cb-n">!</span><div>Sobra a vaga de <b>' + esc(c.sobra.cargo) + '</b> (' + CB_NIVEL[M.degrau(c.sobra.cargo)].toLowerCase() + ') em ' + D.areas[c.sobra.area] + '<p class="sub">' + c.motivo + '</p></div></li></ol></div>' +
       '<p class="cb-saldo"><b>' + adPl(c.passos.length, 'pessoa cresce', 'pessoas crescem') + '</b>, e a busca passa a ser por 1 vaga de ' + esc(c.sobra.cargo) + '.</p>' +
       '<p class="sub">É uma simulação: nada muda no cadastro. Quem decide é o gestor de cada vaga.</p><div class="dlg-botoes">' + rhBotao('nova-vaga', c.sobra.area + '|' + c.sobra.cargo, 'Abrir a vaga que sobra', '') + '</div>');
   }

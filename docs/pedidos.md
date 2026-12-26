@@ -59,6 +59,10 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 51 | 26/12 | Regras com disposição ruim, aparência amadora | construído | fora do repositório |
 | 52 | 26/12 | Histórico dos movimentos da vaga, nas etapas já validadas | feito | régua de etapas e linha do tempo |
 | 53 | 26/12 | Vaga aberta pelo líder passa pelos mesmos três passos | feito | Meu time e Recrutamento interno |
+| 54 | 26/12 | Visão geral: ver a vaga (busca fora e gráfico) e explicar vaga parada e engajamento | feito | Visão geral |
+| 55 | 26/12 | Pessoas: filtros de área, cargo, senioridade; situação com exemplos; legenda à esquerda; limpar no alto; cartões alinhados | feito | Pessoas |
+| 56 | 26/12 | Janelas do RH no padrão do produto, sucessão com layout | feito | janelas |
+| 57 | 26/12 | Recrutamento: espaçamento da régua e senioridades na simulação | feito | Recrutamento interno |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

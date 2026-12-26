@@ -96,7 +96,7 @@ main .cb-cab h2, main .cb-cab p { margin:0; }
 main .cb-barra { display:flex; gap:8px; margin-top:12px; }
 main .cb-item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:16px; align-items:start; padding:16px 0; border-bottom:1px solid var(--borda); animation:cbEntra .35s both; }
 main .cb-item:nth-child(2) { animation-delay:.05s; } main .cb-item:nth-child(3) { animation-delay:.1s; } main .cb-item:nth-child(4) { animation-delay:.15s; }
-@keyframes cbEntra { from { opacity:0; transform:translateY(8px); } }
+@keyframes cbEntra { from { transform:translateY(8px); } }
 @media (prefers-reduced-motion:reduce) { main .cb-item { animation:none; } }
 main .cb-anel { width:56px; height:56px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--cor) 0 var(--p), var(--cinza-claro) var(--p) 100%); --cor:#B3261E; }
 main .cb-anel.pronto { --cor:var(--verde); } main .cb-anel.quase { --cor:#E0A100; }
@@ -278,3 +278,50 @@ html body main .rg-lado button:disabled { opacity:.4; }
 main .vg svg text, main .pg svg text { stroke:none; fill:var(--texto); }
 main .vg svg rect { stroke:none; fill:#FDE7E6; }
 main .vg-radar rect + text { fill:#B3261E; }
+/* janelas do RH: o diálogo padrão do produto, com largura para formulário e listas */
+.dialogo.adm-janela .caixa { max-width:640px; }
+.dialogo.adm-janela .caixa > h2 { padding:0 24px; }
+.dialogo.adm-janela p, .dialogo.adm-janela h3 { margin-left:0; margin-right:0; }
+.dialogo.adm-janela h3 { margin:6px 0 0; font-size:13px; }
+.dialogo.adm-janela .rh-centro { text-align:center; }
+.dialogo.adm-janela .dlg-botoes { flex-wrap:wrap; }
+.su-lista { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow-y:auto; }
+.su-lista.curta { max-height:26vh; gap:0; }
+.su-cargo { border:1px solid var(--borda); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; flex:0 0 auto; }
+.su-topo { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+.su-r { margin:4px 0 0; font-size:11px; font-weight:700; text-transform:uppercase; color:var(--texto2); }
+html body .su-p { display:flex; align-items:center; gap:10px; width:100%; height:auto; text-align:left; background:none; border:0; border-bottom:1px solid var(--borda); border-radius:0; padding:8px 0; color:var(--texto); font-weight:400; flex:0 0 auto; white-space:normal; }
+.su-cargo .su-p { border-bottom:0; padding:4px 0; }
+.su-vazio { font-size:13px; color:var(--texto2); margin:0; }
+.cb-salto { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; }
+.cb-salto span { font-size:12px; font-weight:700; border:1px solid var(--borda); border-radius:99px; padding:2px 10px; }
+.cb-salto span.para { background:#E5F1FC; border-color:#B9D8F5; color:#0058A6; }
+.cb-salto i { font-style:normal; color:var(--texto2); }
+.cb-salto em { font-style:normal; font-size:11px; color:var(--texto2); } .cb-salto em.sobe { color:var(--verde); font-weight:700; }
+/* explicações, lista de vagas e Pessoas */
+main .vg-kpi .adm-q, main .vg-mapa .adm-q { width:15px; height:15px; margin-left:4px; font-size:10px; }
+main .vg-acoes { display:flex; gap:8px; flex-wrap:wrap; }
+html body main .vg div.vg-li button.vg-t { display:flex; align-items:flex-start; text-align:left; }
+html body main .vg div.vg-li button.vg-limpar { flex:0 0 auto; }
+main .pg-barra { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin:0 0 16px; }
+main .pg-barra .rh-campo { min-width:0; flex:1 1 170px; }
+main .pg-selects { display:contents; }
+html body main .pg-barra .pg-limpar { flex:0 0 auto; min-height:36px; }
+html body main .pg-barra .pg-limpar:disabled { opacity:.45; }
+main .pg-tres { align-items:stretch; }
+main .pg-rosca { flex-direction:column; align-items:flex-start; } main .pg-rosca svg { align-self:center; }
+main .pg-leg { align-self:stretch; }
+html body main .pg-leg button { display:flex; justify-content:flex-start; align-items:center; gap:6px; width:100%; }
+main .pg-leg b { margin-left:auto; }
+/* recrutamento: a régua respira */
+main .cb-regua { padding:18px 0 14px; margin-top:12px; border-top:1px solid var(--borda); border-bottom:1px solid var(--borda); }
+main .cb-regua .etapas { margin:0; }
+main .cb-prep { gap:16px; padding:20px; }
+main .cb-rasc { grid-template-columns:minmax(200px,1fr) minmax(340px,1.6fr); gap:20px 32px; padding-top:20px; }
+main .cb-rasc .rh-acoes { grid-column:1/-1; justify-content:flex-end; }
+@media (max-width:900px) { main .cb-rasc { grid-template-columns:1fr; } main .cb-rasc .rh-acoes { justify-content:flex-start; } }
+html body .dialogo.adm-janela .su-p { justify-content:flex-start; min-height:0; }
+.su-p .vg-t { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; text-align:left; }
+.su-p .vg-t small { font-size:12px; color:var(--texto2); }
+.dialogo.adm-janela .rh-rola h3 { border-top:1px solid var(--borda); padding-top:10px; }
+.dialogo.adm-janela .rh-rola h3:first-child { border-top:0; padding-top:0; }

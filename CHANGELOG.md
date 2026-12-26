@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Detalhe da vaga dentro da Visão geral, explicações ao passar o mouse, filtros e exemplos em Pessoas, janelas do RH no diálogo padrão, sucessão redesenhada e senioridades na simulação.
+
+## 26/12/2026 · Produto
+
 - Visão geral e Pessoas interativas e nova disposição de Regras; vaga aberta pelo líder também passa pelos três passos.
 
 ## 26/12/2026 · Produto
