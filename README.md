@@ -89,15 +89,19 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 <table>
   <tr>
     <td width="50%" align="center" valign="top"><b>Celular</b><br>390 × 844<br><img src="docs/imagens/celular.png" alt="Início no celular" width="260"></td>
-    <td width="50%" align="center" valign="top"><b>Dobrável fechado</b><br>344 × 882<br><img src="docs/imagens/celular-dobravel-fechado.png" alt="Início no celular dobrável fechado" width="230"></td>
+    <td width="50%" align="center" valign="top"><b>Tablet</b><br>820 × 1180<br><img src="docs/imagens/tablet.png" alt="Início no tablet" width="100%"></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Dobrável aberto</b><br>690 × 829<br><img src="docs/imagens/celular-dobravel-aberto.png" alt="Início no celular dobrável aberto" width="100%"></td>
-    <td align="center" valign="top"><b>Tablet</b><br>820 × 1180<br><img src="docs/imagens/tablet.png" alt="Início no tablet" width="100%"></td>
+    <td align="center" valign="top"><b>Galaxy Z Fold8, fechado</b><br>416 × 657<br><img src="docs/imagens/fold8-fechado.png" alt="Início no Galaxy Z Fold8 fechado" width="260"></td>
+    <td align="center" valign="top"><b>Galaxy Z Fold8, aberto</b><br>840 × 1113<br><img src="docs/imagens/fold8-aberto.png" alt="Início no Galaxy Z Fold8 aberto" width="100%"></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><b>Galaxy Z Fold8 Ultra, fechado</b><br>360 × 840<br><img src="docs/imagens/fold8-ultra-fechado.png" alt="Início no Galaxy Z Fold8 Ultra fechado" width="240"></td>
+    <td align="center" valign="top"><b>Galaxy Z Fold8 Ultra, aberto</b><br>752 × 835<br><img src="docs/imagens/fold8-ultra-aberto.png" alt="Início no Galaxy Z Fold8 Ultra aberto" width="100%"></td>
   </tr>
 </table>
 
-No celular a navegação fica embaixo; no dobrável aberto e no tablet, na lateral. Como cada formato foi conferido está em [O que vai para o celular](docs/celular.md#como-o-celular-foi-validado).
+No celular a navegação fica embaixo; no dobrável aberto e no tablet, na lateral. Os tamanhos dos dobráveis são estimativas simuladas no navegador, não medidas em aparelho. Como cada formato foi conferido está em [O que vai para o celular](docs/celular.md#como-o-celular-foi-validado).
 ## Matching explicável e sem viés
 
 ```mermaid

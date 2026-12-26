@@ -89,3 +89,12 @@ Página [linkedin.com/company/mereobrasil](https://www.linkedin.com/company/mere
 | Ciclo integrado: direcionamento, engajamento, desenvolvimento e recompensa | jornadas e dados dos módulos no produto |
 | Soluções: metas, OKRs, competências, feedback, pesquisas de clima e pulso, sucessão, remuneração variável e capacitação | conexões do diferencial no [documento de apoio](documento-de-apoio.md) |
 
+## Medidas dos dobráveis (26/12/2026)
+
+| Fonte | O que veio dela |
+|---|---|
+| [Samsung, especificações do Galaxy Z Fold8 Ultra](https://www.samsung.com/uk/smartphones/galaxy-z-fold8-ultra/specs/) | tela interna de 2504 × 2256 pixels |
+| [GSMArena, Galaxy Z Fold8 Ultra](https://www.gsmarena.com/samsung_galaxy_z_fold8_ultra_5g-14802.php) | tela externa de 1080 × 2520 pixels |
+| [Medição de um desenvolvedor para o Galaxy Z Fold8](https://github.com/codemew/IndieLudo/pull/23) | cerca de 416 × 657 fechado e 840 × 1113 aberto, no navegador |
+
+Sem fonte: a medida do Fold8 Ultra no navegador. Os valores usados são a resolução dividida por 3 (360 × 840 e 752 × 835); a tela interna também foi conferida dividida por 2,625 (859 × 954).

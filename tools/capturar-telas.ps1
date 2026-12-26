@@ -49,8 +49,10 @@ $telas = @(
   @('rh-recrutamento', 'Administrador', 'c-rh-match', '', 1440, 900),
   @('ajuda', 'Colaborador', 'c-ajuda', '', 1440, 900),
   @('celular', 'Colaborador', 'c-inicio', '', 390, 844),
-  @('celular-dobravel-fechado', 'Colaborador', 'c-inicio', '', 344, 882),
-  @('celular-dobravel-aberto', 'Colaborador', 'c-inicio', '', 690, 829),
+  @('fold8-fechado', 'Colaborador', 'c-inicio', '', 416, 657),
+  @('fold8-aberto', 'Colaborador', 'c-inicio', '', 840, 1113),
+  @('fold8-ultra-fechado', 'Colaborador', 'c-inicio', '', 360, 840),
+  @('fold8-ultra-aberto', 'Colaborador', 'c-inicio', '', 752, 835),
   @('tablet', 'Colaborador', 'c-inicio', '', 820, 1180)
 )
 $i = 0
