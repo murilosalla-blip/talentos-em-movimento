@@ -14,6 +14,7 @@
     else if (a === 'modo') { CB.modo = id; desenhar(); }
     else if (a === 'filtro') { CB.filtro = CB.filtro === id ? '' : id; CB.cmp = []; desenhar(); }
     else if (a === 'vaga') { CB.vaga = id; CB.cmp = []; desenhar(); var d = app.querySelector('.cb-detalhe'); if (d && window.innerWidth < 901) d.scrollIntoView({ block: 'start' }); }
+    else if (a === 'ver') { CB.ver = id; desenhar(); }
     else if (a === 'ver-vaga') { CB.modo = 'vaga'; CB.filtro = ''; CB.vaga = id; CB.cmp = []; desenhar(); }
     else if (a === 'comparar') cbComparar(id);
     else if (a === 'limpar-cmp') { CB.cmp = []; desenhar(); }
@@ -67,11 +68,7 @@
       regras: LB.r ? lbMudancas() : []
     };
   }
-  function rhOlhar() {
-    var abertas = cbAbertas(), parar = abertas.filter(function (v) { return adDias(v.aberta) > 60; }).length, fora = abertas.filter(function (v) { return cbSituacao(v).id === 'fora'; }).length;
-    var sem = D.cargosCriticos.filter(function (c) { return !c.sucessores.length; }).length;
-    return { paradas: parar, fora: fora, sem: sem, total: parar + fora + sem, texto: [parar ? adPl(parar, 'vaga parada', 'vagas paradas') : '', fora ? adPl(fora, 'vaga sem candidato interno', 'vagas sem candidato interno') : '', sem ? adPl(sem, 'cargo crítico sem sucessor', 'cargos críticos sem sucessor') : ''].filter(Boolean).join(' · ') };
-  }
+  function rhOlhar() { return vgAlertas(''); }
   function rhBolas() {
     if (!rhEhRH()) return;
     var p = rhPend(), o = rhOlhar();
@@ -135,5 +132,5 @@
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
     passos: ['Abra "Regras".', 'Ajuste o controle na linha da regra; o efeito abre logo abaixo.', 'Veja nos indicadores o número novo e o anterior.', 'Confira o quadro "Para publicar" e toque em "Publicar para a empresa toda".', 'Para voltar atrás, abra "Publicações" e use "Voltar a esta".'],
-    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Pesos por parte', 'Precisam somar 100%.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Exemplo dos pesos', 'Usa dois perfis inventados, nunca pessoas da empresa.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
+    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Não muda quem está pronto. Por grupo, precisa somar 100%.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
 demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as regras.'], ['c-rh-config', 'main .rg-lista', 'Cada regra com o controle na própria linha.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });

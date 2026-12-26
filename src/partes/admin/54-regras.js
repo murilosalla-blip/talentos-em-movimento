@@ -1,6 +1,6 @@
   /* ================= administrador (RH): Regras, um assunto por vez, com o efeito ao lado ================= */
-  var LB = { r: null, ir: 'nota', ultimo: null };
-  var LB_NOMES = { modoPeso: 'Forma de pesar', pesoTec: 'Peso das técnicas', pesoComp: 'Peso das comportamentais', pesoForm: 'Peso da formação', notaAtende: 'Nota para atender',
+  var LB = { r: null, ir: 'peso', kpi: -1 };
+  var LB_NOMES = { modoPeso: 'Como a nota da vaga é somada', pesoTec: 'Peso das técnicas', pesoComp: 'Peso das comportamentais', pesoForm: 'Peso da formação', notaAtende: 'Nota mínima por competência',
     faltaQuase: 'Competências que podem faltar', mesesNoCargo: 'Meses no cargo', farolVerde: 'Verde a partir de', farolAzul: 'Azul a partir de', farolAmarelo: 'Amarelo a partir de',
     cicloComp: 'Competências para "Dentro"', cicloMetas: 'Metas para "Dentro"', cicloCompAcima: 'Competências para "Acima"', cicloMetasAcima: 'Metas para "Acima"' };
   var LB_SECOES = [
@@ -54,20 +54,25 @@
   function lbTitulo(t, sub) { return '<div><h2>' + t + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + '</div>'; }
 
   /* ---------- cada assunto: os controles e o que muda ---------- */
-  // exemplo ilustrativo: dois perfis inventados numa vaga modelo, sem usar ninguém da empresa
-  var LB_MODELO = { vaga: ['ven', 'neg', 'dad', 'com', 'col'], perfis: [['Perfil A · mais forte no técnico', [4, 4, 3, 2, 3], true], ['Perfil B · mais forte no comportamental', [3, 2, 3, 4, 4], false]] };
-  function lbExemplo() {
-    var v = { formacao: null, exigencias: LB_MODELO.vaga.map(function (k) { return { competencia: k }; }) };
-    var linhas = LB_MODELO.perfis.map(function (p) {
-      var comps = {}; LB_MODELO.vaga.forEach(function (k, i) { comps[k] = { nota: p[1][i], origem: 'avaliada' }; });
-      var formacoes = p[2] ? [['Graduação', 'Exemplo', 2020, 'x']] : [];
-      var a = cbPct(lbCom(lbAtual(), function () { return M.calcular(comps, formacoes, v); })), r = lbCom(lbR(), function () { return M.calcular(comps, formacoes, v); }), b = cbPct(r);
-      return '<div class="lb-pessoa"><div class="lb-topo"><b>' + p[0] + '</b><span>' + (a !== b ? '<s>' + a + '%</s> ' : '') + '<span class="lb-num">' + b + '%</span></span></div>' + r.itens.map(function (i) {
-        return '<div class="lb-item"><span>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</span><span class="lb-barra"><i class="' + (i.formacao ? 'amarelo' : D.tipoDe(i.competencia) === 'tecnica' ? 'azul' : 'roxo') + '" style="width:' + (i.nota / 4 * 100) + '%"></i></span><span>' + (i.formacao ? (i.atende ? 'tem' : 'não tem') : 'nota ' + i.nota) + '</span></div>';
-      }).join('') + '</div>';
-    }).join('');
-    return '<p class="sub">Exemplo ilustrativo: dois perfis inventados numa vaga modelo. Não é nenhuma pessoa da empresa.</p><div class="rg-exemplos">' + linhas + '</div><p class="lb-leg"><span><i class="lb-cor azul"></i>Técnica</span><span><i class="lb-cor roxo"></i>Comportamental</span><span><i class="lb-cor amarelo"></i>Formação</span></p>';
+  // exemplo ilustrativo: uma vaga modelo e uma pessoa inventada, para mostrar onde cada regra aparece
+  var LB_MODELO = { vaga: ['ven', 'neg', 'dad', 'com', 'col'], notas: [4, 4, 2, 3, 2] };
+  function lbModelo(regras) {
+    var v = { formacao: null, exigencias: LB_MODELO.vaga.map(function (k) { return { competencia: k }; }) }, comps = {};
+    LB_MODELO.vaga.forEach(function (k, i) { comps[k] = { nota: LB_MODELO.notas[i], origem: 'avaliada' }; });
+    return lbCom(regras, function () { return M.calcular(comps, [['Graduação', 'Exemplo', 2020, 'x']], v); });
   }
+  function lbVagaExemplo(foco) {
+    var a = lbModelo(lbAtual()), r = lbModelo(lbR()), falta = cbFalta(r), sit = !falta ? ['verde', 'Pronta'] : falta <= lbR().faltaQuase ? ['ambar', 'Quase pronta'] : ['vermelho', 'Ainda não'];
+    var col = function (nome) { return foco === nome ? ' class="rg-foco"' : ''; };
+    var linhas = r.itens.map(function (i) {
+      return '<tr><td>' + (i.formacao ? 'Formação' : comp(i.competencia)) + '</td><td' + col('peso') + '>' + i.pct + '%</td><td' + col('nota') + '>' + (i.formacao ? 'cursada' : 'nota ' + i.nivel) + '</td><td>' + (i.formacao ? 'cursou' : 'nota ' + i.nota) + '</td><td' + col('nota') + '>' + (i.atende ? '<b class="sim">✓ atende</b>' : '<b class="nao">ainda não</b>') + '</td></tr>';
+    }).join('');
+    var antes = cbPct(a), depois = cbPct(r);
+    return '<div class="rg-modelo"><p class="rg-modelo-t"><b>Exemplo: como fica numa vaga</b><span>Vaga modelo e pessoa inventadas, ninguém da empresa. A coluna destacada é a que esta regra muda.</span></p><div class="vg-rola"><table><thead><tr><th>A vaga pede</th><th' + col('peso') + '>Peso na nota</th><th' + col('nota') + '>Precisa ter</th><th>A pessoa tem</th><th' + col('nota') + '>Resultado</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<div class="rg-fim"><span' + col('peso') + '>Nota na vaga: <b>' + nota(r.nota) + ' de 4</b> = <b>' + depois + '%</b>' + (antes !== depois ? ' <s>' + antes + '%</s>' : '') + '</span><span' + col('nota') + '>Atende ' + r.atendidas + ' de ' + r.total + ' → ' + vgEtq(sit[0], sit[1]) + '</span></div></div>';
+  }
+  function lbCartoes(k, opcoes) { return '<div class="rg-opcoes">' + opcoes.map(function (o) { return '<button type="button" data-rh="lb-op" data-id="' + k + '|' + o[0] + '" aria-pressed="' + (String(lbR()[k]) === String(o[0])) + '"><b>' + o[1] + '</b><span>' + o[2] + '</span></button>'; }).join('') + '</div>'; }
+  function lbGrupo(t, ex, k, cor) { return '<div class="rg-grupo-peso"><i class="lb-cor ' + cor + '"></i><span><b>' + t + '</b><small>' + ex + '</small></span>' + lbPasso(k, 5, 0, 100, '%') + '</div>'; }
   /* ---------- a tela: o impacto no alto, as regras em lista, o que falta publicar ao lado ---------- */
   function lbVagasSit(regras) { return lbCom(regras, function () { return cbAbertas().map(function (v) { return { v: v, s: cbSituacao(v).id }; }); }); }
   function lbCiclo(regras) {
@@ -90,8 +95,8 @@
       ['Abaixo do esperado no ciclo', function (g) { return lbCiclo(g).filter(function (x) { return x[2] === 0; }).length; }, 'pessoas', false, ['dentro']]];
     var nomes = {}; LB_GRUPOS.forEach(function (g) { g[1].forEach(function (x) { nomes[x.id] = x.t; }); });
     return '<div class="rg-kpis" aria-live="polite">' + cartoes.map(function (c) {
-      var x = c[1](a), y = c[1](r), ligado = c[4].indexOf(LB.ir) > -1;
-      return '<button type="button" class="rg-kpi' + (ligado ? ' ligado' : '') + (x !== y ? ' mudou' : '') + '" data-rh="lb-kpi" data-id="' + c[4][0] + '" data-dica="Muda com: ' + c[4].map(function (i) { return nomes[i]; }).join(', ') + '"><span>' + c[0] + '</span><b>' + y + ' <small>' + c[2] + '</small></b>' +
+      var x = c[1](a), y = c[1](r), n = cartoes.indexOf(c), ligado = LB.kpi === n;
+      return '<button type="button" class="rg-kpi' + (ligado ? ' ligado' : '') + (x !== y ? ' mudou' : '') + '" data-rh="lb-kpi" data-id="' + n + '|' + c[4][0] + '" aria-pressed="' + ligado + '" data-dica="Muda com: ' + c[4].map(function (i) { return nomes[i]; }).join(', ') + '"><span>' + c[0] + '</span><b>' + y + ' <small>' + c[2] + '</small></b>' +
         (x !== y ? '<em class="' + ((y > x) === c[3] ? 'mais' : 'menos') + '">' + (y > x ? '▲ ' : '▼ ') + Math.abs(y - x) + ' (era ' + x + ')</em>' : '<em class="igual">regra atual</em>') + '</button>';
     }).join('') + '</div>';
   }  function lbQuadros() {
@@ -123,11 +128,13 @@
   }
   var LB_GRUPOS = [
     ['Quem combina com a vaga', [
-      { id: 'peso', ks: ['modoPeso', 'pesoTec', 'pesoComp', 'pesoForm'], t: 'Quanto cada parte pesa', d: 'Na nota que diz o quanto a pessoa combina.', det: lbExemplo, ctl: function (r) {
+      { id: 'peso', ks: ['modoPeso', 'pesoTec', 'pesoComp', 'pesoForm'], alta: true, t: 'Quanto vale cada item na nota da vaga', d: 'Cada pessoa recebe uma nota em cada vaga (de 1 a 4, também mostrada em %). Aqui você decide quanto cada item pedido conta nessa nota.', muda: 'Muda a nota e a ordem das pessoas. Não muda quem está pronto.', det: function () { return lbVagaExemplo('peso'); }, ctl: function (r) {
         var soma = r.pesoTec + r.pesoComp + r.pesoForm;
-        return lbSeg('modoPeso', [['igual', 'Tudo igual'], ['blocos', 'Por parte']]) + (r.modoPeso === 'blocos' ? lbRot('Técnicas', lbPasso('pesoTec', 5, 0, 100, '%')) + lbRot('Comportamentais', lbPasso('pesoComp', 5, 0, 100, '%')) + lbRot('Formação', lbPasso('pesoForm', 5, 0, 100, '%')) +
-          '<div class="lb-pilha"><i class="azul" style="width:' + r.pesoTec + '%"></i><i class="roxo" style="width:' + r.pesoComp + '%"></i><i class="amarelo" style="width:' + r.pesoForm + '%"></i></div>' + (soma === 100 ? '' : '<span class="lb-soma erro">Soma ' + soma + '%. Precisa dar 100%.</span>') : ''); } },
-      { id: 'atende', ks: ['notaAtende'], t: 'Nota para atender', d: 'Mínimo em cada competência, de 1 a 4. Vagas que pedem mais sobem ou descem junto.', det: lbQuadros, ctl: function () { return lbSeg('notaAtende', [[2, '2 · parcial'], [3, '3 · esperado'], [4, '4 · supera']]); } },
+        return lbCartoes('modoPeso', [['igual', 'Todos valem o mesmo', 'A vaga pede 5 competências e uma formação? Cada uma vale a mesma fatia.'], ['blocos', 'Escolher o peso de cada grupo', 'Você diz quanto valem as técnicas, as comportamentais e a formação.']]) +
+          (r.modoPeso === 'blocos' ? '<div class="rg-pesos">' + lbGrupo('Competências técnicas', 'Conhecimentos do trabalho, como Vendas', 'pesoTec', 'azul') + lbGrupo('Competências comportamentais', 'Jeito de trabalhar, como Comunicação', 'pesoComp', 'roxo') + lbGrupo('Formação', 'O curso que a vaga pede', 'pesoForm', 'amarelo') +
+            '<div class="lb-pilha"><i class="azul" style="width:' + r.pesoTec + '%"></i><i class="roxo" style="width:' + r.pesoComp + '%"></i><i class="amarelo" style="width:' + r.pesoForm + '%"></i></div><span class="lb-soma' + (soma === 100 ? '' : ' erro') + '">' + (soma === 100 ? 'Soma 100%.' : 'Soma ' + soma + '%. Precisa dar 100% para publicar.') + '</span></div>' : ''); } },
+      { id: 'atende', ks: ['notaAtende'], alta: true, t: 'Nota mínima em cada competência', d: 'Cada pessoa tem uma nota de 1 a 4 em cada competência. A partir de qual nota a plataforma marca ✓ "atende" na vaga?', muda: 'Muda quem aparece como pronto, quase pronto ou contratar fora.', det: function () { return lbVagaExemplo('nota') + '<h3>Na empresa, as vagas abertas ficam assim</h3>' + lbQuadros(); }, ctl: function () {
+        return lbCartoes('notaAtende', [[2, 'Nota 2 ou mais', ESCALA[1] + ': aceita quem ainda está aprendendo. Mais gente fica pronta.'], [3, 'Nota 3 ou mais', ESCALA[2] + ': o padrão, quem faz o que se espera.'], [4, 'Só nota 4', ESCALA[3] + ': só quem é referência. Menos gente fica pronta.']]); } },
       { id: 'falta', ks: ['faltaQuase'], t: 'Quase pronta', d: 'Quantas competências ainda podem faltar.', det: lbQuadros, ctl: function () { return lbPasso('faltaQuase', 1, 1, 3); } },
       { id: 'meses', ks: ['mesesNoCargo'], t: 'Tempo mínimo no cargo', d: 'Em meses, para poder se candidatar.', det: lbTempoNoCargo, ctl: function () { return lbPasso('mesesNoCargo', 1, 0, 24); } }]],
     ['Como o desempenho é classificado', [
@@ -142,7 +149,7 @@
     return LB_GRUPOS.map(function (g) {
       return '<section class="rg-grupo"><h2>' + g[0] + '</h2>' + g[1].map(function (x) {
         var aberta = LB.ir === x.id;
-        return '<div class="rg-regra' + (x.ks.some(function (k) { return m.indexOf(k) > -1; }) ? ' mudou' : '') + '"><div class="rg-linha"><div><b>' + x.t + '</b><p class="sub">' + x.d + '</p></div><div class="rg-ctl">' + x.ctl(r) + '</div><button type="button" class="rg-ver" data-rh="lb-ir" data-id="' + x.id + '" aria-expanded="' + aberta + '" aria-label="Ver o efeito de ' + x.t + '">⌄</button></div>' + (aberta ? '<div class="rg-detalhe">' + x.det() + '</div>' : '') + '</div>';
+        return '<div class="rg-regra' + (x.ks.some(function (k) { return m.indexOf(k) > -1; }) ? ' mudou' : '') + '" data-regra="' + x.id + '"><div class="rg-linha' + (x.alta ? ' alta' : '') + '"><div><b>' + x.t + '</b><p class="sub">' + x.d + '</p>' + (x.muda ? '<p class="rg-muda">' + x.muda + '</p>' : '') + '</div><div class="rg-ctl">' + x.ctl(r) + '</div><button type="button" class="rg-ver" data-rh="lb-ir" data-id="' + x.id + '" aria-expanded="' + aberta + '" aria-label="Ver o efeito de ' + x.t + '">⌄</button></div>' + (aberta ? '<div class="rg-detalhe">' + x.det() + '</div>' : '') + '</div>';
       }).join('') + '</section>';
     }).join('');
   }
@@ -167,13 +174,14 @@
     if (a === 'lb-ir') LB.ir = LB.ir === id ? '' : id;
     else if (a === 'lb-passo') { var p = id.split('|'), r = lbR(); r[p[0]] = Math.round(Math.min(Number(p[3]), Math.max(Number(p[2]), r[p[0]] + Number(p[1]))) * 10) / 10; LB.ir = lbRegraDe(p[0]); }
     else if (a === 'lb-op') { var o = id.split('|'); lbR()[o[0]] = o[0] === 'modoPeso' ? o[1] : Number(o[1]); LB.ir = lbRegraDe(o[0]); }
-    else if (a === 'lb-kpi') LB.ir = id;
+    else if (a === 'lb-kpi') { var q = id.split('|'); LB.kpi = Number(q[0]); LB.ir = q[1]; }
     else if (a === 'lb-desfazer') lbR()[id] = lbAtual()[id];
     else if (a === 'lb-descartar') LB.r = null;
     else if (a === 'lb-publicar') return lbPublicar();
     else if (a === 'lb-confirma') return lbAplicar(lbR(), lbResumo().join(' · '));
     else if (a === 'lb-voltar') { var v = E.regrasHist[Number(id)]; return lbAplicar(v.regras, 'Voltou à versão de ' + data(v.data) + ': ' + v.oque); }
     var c = app.querySelector('.rg'); if (c) c.innerHTML = lbMiolo(); rhBolas();
+    if (a === 'lb-kpi' && c) { var alvo = c.querySelector('[data-regra="' + LB.ir + '"]'); if (alvo) alvo.scrollIntoView({ block: 'center' }); }
   }
   function lbResumo() { var a = lbAtual(), r = lbR(); return lbMudancas().map(function (k) { return LB_NOMES[k] + ': ' + lbValor(k, a[k]) + ' → ' + lbValor(k, r[k]); }); }
   function lbPublicar() {

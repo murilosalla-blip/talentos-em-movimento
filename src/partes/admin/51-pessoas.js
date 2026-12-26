@@ -46,34 +46,36 @@
   function rhNotas(p) { var n = Object.keys(p.competencias).map(function (k) { return p.competencias[k].nota; }); return { comp: n.length ? n.reduce(function (s, x) { return s + x; }, 0) / n.length : null, metas: D.mediaMetas(p.metas || []) }; }
   function rhQuadro(p) { var x = rhNotas(p); return x.comp === null || x.metas === null ? null : (x.metas < 95 ? 0 : x.metas < 100 ? 1 : 2) * 3 + (x.comp < 2.8 ? 0 : x.comp < 3.2 ? 1 : 2); }
   function rhBase() { return RH.sit === 'inativos' ? E.rh.inativos.map(function (x) { return x.pessoa; }) : E.pessoas; }
-  function rhFiltradas(el, semQuadro) {
+  // 'ignora' deixa de fora o filtro do próprio gráfico: o número mostrado é o que aparece ao tocar nele
+  function rhFiltradas(el, ignora) {
     var q = RH.q.toLowerCase();
     return rhBase().filter(function (p) {
-      return (!RH.area || p.area === RH.area) && (!RH.cargo || p.cargo === RH.cargo) && (!RH.senior || M.degrau(p.cargo) === Number(RH.senior)) && (RH.sit !== 'incompletos' || rhFaltas(p).length) && (RH.tempo === null || rhFaixaTempo(p) === RH.tempo) && (RH.nivel === null || rhFaixaNivel(p) === RH.nivel) &&
-        (semQuadro || RH.cel === null || rhQuadro(p) === RH.cel) && (RH.atalho !== 'querem' || p.interesseMudar) && (RH.atalho !== 'prontas' || (el.ids.indexOf(p.id) > -1 && !el.falta[p.id])) &&
+      return (ignora === 'area' || !RH.area || p.area === RH.area) && (ignora === 'area' || !RH.cargo || p.cargo === RH.cargo) && (!RH.senior || M.degrau(p.cargo) === Number(RH.senior)) && (RH.sit !== 'incompletos' || rhFaltas(p).length) && (ignora === 'tempo' || RH.tempo === null || rhFaixaTempo(p) === RH.tempo) && (ignora === 'nivel' || RH.nivel === null || rhFaixaNivel(p) === RH.nivel) &&
+        (ignora === 'cel' || RH.cel === null || rhQuadro(p) === RH.cel) && (ignora === 'atalho' || ((RH.atalho !== 'querem' || p.interesseMudar) && (RH.atalho !== 'prontas' || (el.ids.indexOf(p.id) > -1 && !el.falta[p.id])))) &&
         (!q || (p.nome + ' ' + p.cargo + ' ' + D.areas[p.area]).toLowerCase().indexOf(q) > -1);
     }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
   }
   function rhF(acao, id, corpo, classe, apertado) { return '<button type="button" class="' + (classe || '') + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + !!apertado + '">' + corpo + '</button>'; }
-  function rhRosca(total) {
-    var tot = rhBase().length || 1, soma = 0, areas = adAreas().concat('dir');
+  function rhRosca(total, base) {
+    var tot = base.length || 1, soma = 0, areas = adAreas().concat('dir');
     var aros = areas.map(function (a) {
-      var n = rhBase().filter(function (p) { return p.area === a; }).length, f = n / tot * 100, s = '<circle cx="75" cy="75" r="56" pathLength="100" stroke="' + VG_COR[a] + '" stroke-dasharray="' + f + ' ' + (100 - f) + '" stroke-dashoffset="' + (-soma) + '" transform="rotate(-90 75 75)" data-rh="p-area" data-id="' + a + '" opacity="' + (!RH.area || RH.area === a ? 1 : 0.25) + '" data-dica="' + D.areas[a] + ': ' + n + '"/>';
+      var n = base.filter(function (p) { return p.area === a; }).length, f = n / tot * 100, s = '<circle cx="75" cy="75" r="56" pathLength="100" stroke="' + VG_COR[a] + '" stroke-dasharray="' + f + ' ' + (100 - f) + '" stroke-dashoffset="' + (-soma) + '" transform="rotate(-90 75 75)" data-rh="p-area" data-id="' + a + '" opacity="' + (!RH.area || RH.area === a ? 1 : 0.25) + '" data-dica="' + D.areas[a] + ': ' + n + '"/>';
       soma += f; return s;
     }).join('');
-    return '<div class="pg-rosca"><svg viewBox="0 0 150 150">' + aros + '<text x="75" y="78" text-anchor="middle" class="n">' + total + '</text><text x="75" y="95" text-anchor="middle" font-size="10">' + (total === 1 ? 'pessoa' : 'pessoas') + '</text></svg><div class="pg-leg">' + adAreas().map(function (a) { return rhF('area', a, '<i style="background:' + VG_COR[a] + '"></i>' + D.areas[a] + ' <b>' + rhBase().filter(function (p) { return p.area === a; }).length + '</b>', '', RH.area === a); }).join('') + '</div></div>';
+    return '<div class="pg-rosca"><svg viewBox="0 0 150 150">' + aros + '<text x="75" y="78" text-anchor="middle" class="n">' + total + '</text><text x="75" y="95" text-anchor="middle" font-size="10">' + (total === 1 ? 'pessoa' : 'pessoas') + '</text></svg><div class="pg-leg">' + adAreas().map(function (a) { return rhF('area', a, '<i style="background:' + VG_COR[a] + '"></i>' + D.areas[a] + ' <b>' + base.filter(function (p) { return p.area === a; }).length + '</b>', '', RH.area === a); }).join('') + '</div></div>';
   }
   function rhColunas(rotulos, faixa, chave, lista) {
     var n = rotulos.map(function (_, i) { return lista.filter(function (p) { return faixa(p) === i; }).length; });
-    var max = Math.max.apply(null, rotulos.map(function (_, i) { return rhBase().filter(function (p) { return faixa(p) === i && (!RH.area || p.area === RH.area); }).length; }).concat(1));
+    var max = Math.max.apply(null, n.concat(1));
     return '<div class="pg-colunas">' + rotulos.map(function (r, i) { return rhF(chave, i, '<b>' + n[i] + '</b><i style="height:' + (n[i] / max * 70) + '%"></i><span>' + r + '</span>', '', RH[chave] === i); }).join('') + '</div>';
   }
+  var RH_EIXO_COMP = ['até 2,7', '2,8 a 3,1', '3,2 ou mais'], RH_EIXO_METAS = ['abaixo de 95%', '95% a 99%', '100% ou mais'];
   function rhMatriz(el) {
-    var base = rhFiltradas(el, true);
-    return '<div class="pg-matriz">' + [6, 7, 8, 3, 4, 5, 0, 1, 2].map(function (c) {
-      var bom = Math.floor(c / 3) + c % 3;
-      return rhF('cel', c, '<b>' + base.filter(function (p) { return rhQuadro(p) === c; }).length + '</b>' + ['Metas abaixo', 'Metas perto', 'Metas batidas'][Math.floor(c / 3)] + '<br>competências ' + ['em formação', 'no esperado', 'acima'][c % 3], 'q' + bom, RH.cel === c);
-    }).join('') + '</div>';
+    var base = rhFiltradas(el, 'cel');
+    var quadro = function (c) { var n = base.filter(function (p) { return rhQuadro(p) === c; }).length; return rhF('cel', c, '<b>' + n + '</b><span>' + (n === 1 ? 'pessoa' : 'pessoas') + '</span>', 'q' + (Math.floor(c / 3) + c % 3), RH.cel === c); };
+    return '<p class="sub">Cada quadro cruza duas médias da pessoa: a das <b>notas nas competências</b> (1 a 4) e a do <b>atingimento das metas</b> do ciclo. Toque num quadro para filtrar; a ficha mostra cada competência e cada meta.</p>' +
+      '<div class="pg-matriz"><span class="pg-eixo">Metas ↓ · Competências →</span>' + RH_EIXO_COMP.map(function (x) { return '<span class="pg-eixo">' + x + '</span>'; }).join('') +
+      [6, 3, 0].map(function (linha) { return '<span class="pg-eixo">' + RH_EIXO_METAS[linha / 3] + '</span>' + [0, 1, 2].map(function (i) { return quadro(linha + i); }).join(''); }).join('') + '</div>';
   }
   function rhCartao(p, el) {
     var x = rhNotas(p), faltas = rhFaltas(p), pronto = el.ids.indexOf(p.id) > -1, ina = RH.sit === 'inativos';
@@ -82,15 +84,32 @@
       barra('Competências', (x.comp || 0) * 25, x.comp === null ? '—' : x.comp.toFixed(1).replace('.', ','), '#2C7FD1') + barra('Metas', x.metas || 0, x.metas === null ? '—' : x.metas + '%', '#1B8F4E') +
       '<span class="pg-etqs">' + (ina ? vgEtq('cinza', 'Inativa') : (pronto ? vgEtq(el.falta[p.id] ? 'ambar' : 'verde', el.falta[p.id] ? 'Quase pronta' : 'Pronta para vaga') : '') + (p.interesseMudar ? vgEtq('azul', 'Quer mudar') : '') + (faltas.length ? vgEtq('ambar', 'Falta ' + faltas.join(', ')) : '')) + '</span></button>';
   }
+  function rhAtivos() {
+    var l = [];
+    if (RH.q) l.push(['q', 'Busca: ' + RH.q]);
+    if (RH.area) l.push(['area', 'Área: ' + D.areas[RH.area]]);
+    if (RH.cargo) l.push(['cargo', 'Cargo: ' + RH.cargo]);
+    if (RH.senior) l.push(['senior', 'Senioridade: ' + CB_NIVEL[Number(RH.senior)]]);
+    if (RH.sit) l.push(['sit', RH.sit === 'inativos' ? 'Inativas' : 'Cadastro incompleto']);
+    if (RH.atalho) l.push(['atalho', RH.atalho === 'querem' ? 'Quer mudar' : 'Pronta para se mover']);
+    if (RH.tempo !== null) l.push(['tempo', 'Tempo no cargo: ' + RH_TEMPOS[RH.tempo]]);
+    if (RH.nivel !== null) l.push(['nivel', 'Nível: ' + RH_NIVEIS[RH.nivel]]);
+    if (RH.cel !== null) l.push(['cel', 'Metas ' + RH_EIXO_METAS[Math.floor(RH.cel / 3)] + ' e competências ' + RH_EIXO_COMP[RH.cel % 3]]);
+    return l;
+  }
+  function rhBarraAtivos() {
+    var l = rhAtivos();
+    return '<div class="pg-ativos' + (l.length ? ' tem' : '') + '" aria-live="polite">' + (l.length ? '<b>' + adPl(l.length, 'filtro ativo', 'filtros ativos') + ':</b>' + l.map(function (x) { return '<button type="button" data-rh="p-tira" data-id="' + x[0] + '" aria-label="Tirar o filtro ' + esc(x[1]) + '">' + esc(x[1]) + ' <i aria-hidden="true">×</i></button>'; }).join('') : '<span>Nenhum filtro ativo. Cartões e gráficos filtram a lista, e os filtros se somam.</span>') + '</div>';
+  }
   function rhCorpo() {
-    var el = lbElegiveis(window.Regras), l = rhFiltradas(el), prontas = el.ids.filter(function (i) { return !el.falta[i]; }).length;
-    var querem = E.pessoas.filter(function (p) { return p.interesseMudar; }), qp = querem.filter(function (p) { return el.ids.indexOf(p.id) > -1 && !el.falta[p.id]; }).length;
-    var parados = E.pessoas.filter(function (p) { return lbMeses(p) >= 48; }).length;
-    var aviso = function (cor, acao, id, t, s, apertado) { return '<button type="button" class="vg-aviso" style="--c:' + cor + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + apertado + '"><b>' + t + '</b><span class="sub">' + s + '</span><em>Filtrar ›</em></button>'; };
-    return '<div class="vg-avisos">' + aviso('#1B8F4E', 'atalho', 'querem', adPl(querem.length, 'pessoa quer mudar', 'pessoas querem mudar'), qp + (qp === 1 ? ' já está pronta' : ' já estão prontas') + ' para uma vaga.', RH.atalho === 'querem') +
+    var el = lbElegiveis(window.Regras), l = rhFiltradas(el), ba = rhFiltradas(el, 'atalho'), pronta = function (p) { return el.ids.indexOf(p.id) > -1 && !el.falta[p.id]; };
+    var prontas = ba.filter(pronta).length, querem = ba.filter(function (p) { return p.interesseMudar; }), qp = querem.filter(pronta).length;
+    var parados = rhFiltradas(el, 'tempo').filter(function (p) { return lbMeses(p) >= 48; }).length;
+    var aviso = function (cor, acao, id, t, s, apertado) { return '<button type="button" class="vg-aviso" style="--c:' + cor + '" data-rh="p-' + acao + '" data-id="' + id + '" aria-pressed="' + apertado + '"><b>' + t + '</b><span class="sub">' + s + '</span><em>' + (apertado ? 'Filtrando ✓ · tocar para tirar' : 'Filtrar ›') + '</em></button>'; };
+    return rhBarraAtivos() + '<div class="vg-avisos">' + aviso('#1B8F4E', 'atalho', 'querem', adPl(querem.length, 'pessoa quer mudar', 'pessoas querem mudar'), qp + (qp === 1 ? ' já está pronta' : ' já estão prontas') + ' para uma vaga.', RH.atalho === 'querem') +
       aviso('#2C7FD1', 'atalho', 'prontas', adPl(prontas, 'pessoa pronta para se mover', 'pessoas prontas para se mover'), 'Atendem tudo o que alguma vaga aberta pede.', RH.atalho === 'prontas') +
       aviso('#E0A100', 'tempo', 4, parados + ' há 4 anos ou mais no cargo', 'Risco de estagnação: vale uma conversa de carreira.', RH.tempo === 4) + '</div>' +
-      '<div class="pg-tres"><section class="painel vg-p"><h2>Por área</h2>' + rhRosca(l.length) + '</section><section class="painel vg-p"><h2>Tempo no cargo</h2>' + rhColunas(RH_TEMPOS, rhFaixaTempo, 'tempo', l) + '<h2>Nível</h2>' + rhColunas(RH_NIVEIS, rhFaixaNivel, 'nivel', l) + '</section><section class="painel vg-p"><h2>Competências x metas</h2>' + rhMatriz(el) + '</section></div>' +
+      '<div class="pg-tres"><section class="painel vg-p"><h2>Por área</h2>' + rhRosca(l.length, rhFiltradas(el, 'area')) + '</section><section class="painel vg-p"><h2>Tempo no cargo</h2>' + rhColunas(RH_TEMPOS, rhFaixaTempo, 'tempo', rhFiltradas(el, 'tempo')) + '<h2>Nível</h2>' + rhColunas(RH_NIVEIS, rhFaixaNivel, 'nivel', rhFiltradas(el, 'nivel')) + '</section><section class="painel vg-p"><h2>Competências e metas</h2>' + rhMatriz(el) + '</section></div>' +
       '<h2 class="rh-conta">' + adPl(l.length, 'pessoa', 'pessoas') + '</h2>' +
       '<div class="pg-cartoes">' + (l.map(function (p) { return rhCartao(p, el); }).join('') || '<p class="sub">Ninguém com esses filtros.</p>') + '</div>';
   }
@@ -118,6 +137,10 @@
     var chave = a.slice(2);
     if (chave === 'zera') { RH.area = RH.cargo = RH.senior = RH.sit = ''; RH.tempo = RH.nivel = RH.cel = null; RH.atalho = ''; RH.q = ''; var b = app.querySelector('[data-rh-busca]'); if (b) b.value = ''; }
     else if (chave === 'atalho-incompletos') RH.sit = 'incompletos';
+    else if (chave === 'tira') {
+      if (id === 'area') RH.area = RH.cargo = ''; else if (id === 'tempo' || id === 'nivel' || id === 'cel') RH[id] = null; else RH[id] = '';
+      if (id === 'q') { var cx = app.querySelector('[data-rh-busca]'); if (cx) cx.value = ''; }
+    }
     else if (chave === 'area') { RH.area = RH.area === id ? '' : id; RH.cargo = ''; }
     else if (chave === 'atalho') RH.atalho = RH.atalho === id ? '' : id;
     else RH[chave] = RH[chave] === Number(id) ? null : Number(id);
@@ -135,8 +158,13 @@
       '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || '—')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
       '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
       '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Ainda sem avaliação.</p>') +
-      rhCombina(p, ina) + '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
+      rhMetas(p) + rhCombina(p, ina) + '<h3>Alterações feitas pelo RH</h3>' + (log.length ? '<ul class="rh-log">' + log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nenhuma.</p>') + '</div>' +
       '<div class="dlg-botoes">' + (ina ? rhBotao('reativar', id, 'Reativar', '') : rhBotao('editar', id, 'Alterar cadastro', '') + rhBotao('simular-pessoa', id, 'Ver vagas que combinam', 'sec') + rhBotao('inativar', id, 'Inativar', 'sec')) + '</div>', 'pessoa');
+  }
+  function rhMetas(p) {
+    var l = (p.metas || []).filter(function (m) { return m.status !== 'recusada'; }), x = rhNotas(p), cor = { verde: 'verde', azul: 'azul', amarelo: 'ambar', vermelho: 'vermelho' };
+    var resumo = '<p class="sub">Média das competências: <b>' + (x.comp === null ? '—' : x.comp.toFixed(1).replace('.', ',')) + '</b> de 4 · média das metas: <b>' + (x.metas === null ? '—' : x.metas + '%') + '</b></p>';
+    return '<h3>Metas do ciclo</h3>' + resumo + (l.length ? '<ul class="rh-log">' + l.map(function (m) { var a = D.atingimento(m); return '<li><b>' + esc(m.objetivo) + '</b><span>' + (a === null ? vgEtq('cinza', 'sem lançamento') : vgEtq(cor[D.farol(a)], a + '% atingido')) + '</span></li>'; }).join('') + '</ul>' : '<p class="sub">Sem metas neste ciclo.</p>');
   }
   function rhCombina(p, ina) {
     if (ina) return '';

@@ -44,12 +44,16 @@
       '<p class="sub">' + esc(x.p.cargo) + ' · ' + D.areas[x.p.area] + (mov && mov.length ? ' · ' + mov.join(', ').toLowerCase() : '') + '</p>' + cbPontos(x.r) + '<p class="cb-porque">' + cbPorque(x.r) + '</p></div>' +
       '<div class="cb-botoes">' + rhBotao('cascata', v.id + '|' + x.p.id, 'Simular movimentação', '') + '<label class="cb-marca"><input type="checkbox" data-rh-cmp="' + x.p.id + '"' + (CB.cmp.indexOf(x.p.id) > -1 ? ' checked' : '') + '> Comparar</label></div></article>';
   }
+  // a mesma ficha de vaga que colaborador e líder veem; o histórico já aparece junto dos passos
+  function cbFicha(v) { return '<div class="cb-ficha">' + ltFichaVaga(v).replace(critHist(v.id), '') + '</div>'; }
   function cbDetalheVaga(v) {
     var l = cbNomes(v).slice(0, 8);
     return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div></div><div class="cb-acoes" role="toolbar" aria-label="Ações da vaga">' + rhBotao('editar-vaga', v.id, icone('editar') + 'Editar dados', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, icone('retomar') + 'Reabrir vaga', '') : rhBotao('congelar-vaga', v.id, icone('relogio') + 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, icone('sair') + 'Encerrar vaga', 'sec encerra') + '</div>' +
       '<div class="cb-regua">' + critPassos('publicada') + '</div><details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
+      '<div class="seg pf-abas cb-ver">' + [['pessoas', 'Quem combina'], ['vaga', 'Detalhes da vaga']].map(function (o) { return '<button type="button" data-rh="ver" data-id="' + o[0] + '" aria-pressed="' + ((CB.ver || 'pessoas') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (CB.ver === 'vaga' ? cbFicha(v) + '</section>' : '' +
       (CB.cmp.length > 1 ? '<div class="cb-barra">' + rhBotao('comparar', v.id, 'Comparar ' + CB.cmp.length + ' pessoas', '') + rhBotao('limpar-cmp', '', 'Limpar', 'sec') + '</div>' : '') +
-      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Nenhum colaborador atende aos requisitos desta vaga hoje. Considere contratação externa.</p>') + '</section>';
+      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Nenhum colaborador atende aos requisitos desta vaga hoje. Considere contratação externa.</p>') + '</section>');
   }
   function cbPorVaga() {
     var l = D.vagas.filter(function (v) { return v.situacao === 'aberta' || v.situacao === 'congelada'; }).map(function (v) { return { v: v, s: v.situacao === 'congelada' ? { id: 'congelada', t: 'Congelada' } : cbSituacao(v) }; });
@@ -93,9 +97,7 @@
   function cbDetalheJanela(id) {
     var v = vaga(id); if (!v) return;
     var nomes = cbNomes(v).slice(0, 6), s = cbSituacao(v);
-    var fato = function (r, val) { return '<div><dt>' + r + '</dt><dd>' + val + '</dd></div>'; };
-    adJanela(v.titulo, '<dl class="rh-dl">' + fato('Área', D.areas[v.area]) + fato('Gestor da vaga', esc(nomeDe(v.lider))) + fato('Aberta há', adPl(adDias(v.aberta), 'dia', 'dias')) + fato('Modalidade', esc(v.modelo || '—')) + fato('Situação', v.situacao === 'congelada' ? 'Congelada' : s.t) + '</dl>' +
-      '<p>' + esc(v.resumo || '') + '</p><h3>O que a vaga pede</h3><div class="rh-chips">' + v.exigencias.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + (e.nivel || window.Regras.notaAtende) + '</b></span>'; }).join('') + '</div>' +
+    adJanela(v.titulo, '<p class="sub rh-centro">Aberta há ' + adPl(adDias(v.aberta), 'dia', 'dias') + ' · ' + (v.situacao === 'congelada' ? 'Congelada' : s.t) + '</p>' + cbFicha(v) +
       '<h3>Quem combina</h3>' + (nomes.length ? '<div class="su-lista curta">' + nomes.map(function (x) { var f = cbFalta(x.r); return '<button type="button" class="su-p" data-rh="ficha" data-id="' + x.p.id + '">' + vgAvatar(x.p) + '<span class="vg-t"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.cargo) + '</small></span>' + vgEtq(f ? 'ambar' : 'verde', f ? 'falta ' + f : cbPct(x.r) + '%') + '</button>'; }).join('') + '</div>' : '<p class="su-vazio">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>') +
       '<details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       '<div class="dlg-botoes">' + (nomes.length ? rhBotao('cascata', v.id + '|' + nomes[0].p.id, 'Simular movimentação', '') : '') + rhBotao('editar-vaga', v.id, 'Editar dados', 'sec') + '</div>', 'vaga', 'ID ' + v.codigo);

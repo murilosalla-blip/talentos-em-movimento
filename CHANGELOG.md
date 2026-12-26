@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Bolinhas coerentes e por área; funil e mapa com a lista ao lado; filtros ativos em Pessoas, matriz com eixos e metas na ficha; ficha completa da vaga no Recrutamento; Regras com pesos e nota mínima explicados sobre uma vaga de exemplo.
+
+## 26/12/2026 · Produto
+
 - Menu em grupos nos três perfis, sem o período de gestão; bolinhas de alerta do RH; textos revisados; ações da vaga em barra própria; Regras com aviso de alcance global, seis indicadores ao vivo e exemplo com perfis inventados; troca de perfil não cai mais em página inexistente.
 
 ## 26/12/2026 · Produto

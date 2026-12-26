@@ -69,6 +69,14 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 61 | 26/12 | Tirar o período de gestão do menu; RH com o mínimo de rolagem | feito | menu |
 | 62 | 26/12 | Melhor distribuição dos botões de ação da vaga | feito | Recrutamento interno |
 | 63 | 26/12 | Regras globais explícitas, exemplo sem colaboradores, controles, quadro de publicação e indicadores | feito | Regras |
+| 64 | 26/12 | Visão geral: bolinhas também nas etiquetas de área | feito | Visão geral |
+| 65 | 26/12 | Números das bolinhas coerentes entre menu, áreas, cartões e listas | feito | Visão geral |
+| 66 | 26/12 | Funil e mapa filtravam outros quadros: lista ao lado, sem pulo | feito | Visão geral |
+| 67 | 26/12 | Pessoas: filtros ativos à vista e contagens coerentes | feito | Pessoas |
+| 68 | 26/12 | Rótulo de gráfico deslocando a coluna | feito | Pessoas |
+| 69 | 26/12 | Competências x metas: textos, eixos e metas na ficha | feito | Pessoas |
+| 70 | 26/12 | Detalhe completo da vaga no Recrutamento interno | feito | Recrutamento interno |
+| 71 | 26/12 | Regras: um indicador marcado por vez; pesos e nota mínima explicados | feito | Regras |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
