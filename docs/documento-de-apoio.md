@@ -1,5 +1,3 @@
-<!-- Mesma versão do PDF: documento-de-apoio.pdf -->
-
 # Talentos em Movimento
 
 Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo

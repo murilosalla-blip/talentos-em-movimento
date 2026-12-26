@@ -22,7 +22,7 @@ Uma central de pessoas no estilo de rede profissional que liga cada colaborador 
 | O que o case pede x o que está feito | [matriz de requisitos](docs/case/requisitos.md) |
 | Como os agentes trabalham | [equipe de agentes](docs/agentes.md) |
 | Uso de IA | [registro](docs/registro-de-uso-de-ia.md) |
-| Documento de apoio | [ler](docs/documento-de-apoio.md) · [PDF](docs/documento-de-apoio.pdf) |
+| Documento de apoio | [ler](docs/documento-de-apoio.md) |
 
 ## Como acessar e usar
 
@@ -114,7 +114,7 @@ A pessoa escolhe ao enviar. Se não informar, a liderança direta só é avisada
 | Problema e solução | 10 | este README, [documento de apoio](docs/documento-de-apoio.md), [decisões](docs/decisoes.md) |
 | Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) |
 | Privacidade e viés | 5 | [privacidade](docs/apoio-privacidade.md), "Como protegemos esses dados" no Perfil |
-| Priorização, métricas e defesa | 5 | [documento de apoio](docs/documento-de-apoio.md) ([PDF](docs/documento-de-apoio.pdf)) |
+| Priorização, métricas e defesa | 5 | [documento de apoio](docs/documento-de-apoio.md) |
 | Diferencial: outros módulos | +5 | competências, desempenho, metas e OKR, sucessão e engajamento |
 
 O quadro item a item, com quem constrói e quem confere, está na [matriz de requisitos](docs/case/requisitos.md).
