@@ -241,6 +241,7 @@
 
   /* ---------- exemplos da demonstração ---------- */
   if (!E.ltExemplo5) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo5 = true;
     var alvo_ = ltMinhasVagas().filter(function (v) { return v.id !== 'intel'; });
     var fora_ = function (v) { return M.sugeridos(E.pessoas, v, E.candidaturas).filter(function (s) { return s.pessoa.lider !== 'paula'; })[0]; };
@@ -251,6 +252,7 @@
     var th = E.pessoas.filter(function (p) { return p.nome === 'Thiago Barros'; })[0]; if (th && th.pontos['2026-12-18']) th.pontos['2026-12-18'] = ['08:00', '12:00', '13:00', null];
     var ma = pessoa('marina'); Object.keys(ma.motivosExtra || {}).filter(function (d) { return d.slice(0, 7) === D.HOJE.slice(0, 7); }).sort().slice(-2).forEach(function (d) { delete ma.motivosExtra[d]; ma.semMotivo = ma.semMotivo || {}; ma.semMotivo[d] = true; });
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
@@ -438,10 +440,12 @@
 
   /* ---------- exemplos ---------- */
   if (!E.ltExemplo6) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo6 = true;
     var m6 = E.pessoas.filter(function (p) { return p.nome === 'Marina Costa'; })[0];
     if (m6 && !(m6.idiomas || []).length) m6.idiomas = [['Inglês', 'Básico']];
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ---------- na tela de outra pessoa, o texto fala dela; "líder" ali é quem está olhando ---------- */

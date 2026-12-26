@@ -125,7 +125,8 @@
     return '<b>' + esc(c.ref) + '</b>';
   }
   function ltCriados_base(tipos) {
-    return E.ltCriados.map(function (c, n) { var s = ltSituacao(c); return s && s[2] && (!tipos || tipos.indexOf(c.tipo) > -1) ? { c: c, s: s, n: n } : null; }).filter(Boolean).sort(function (a, b) { return (b.s[1] === 'alerta') - (a.s[1] === 'alerta'); });
+    return E.ltCriados.map(function (c, n) { var s = ltSituacao(c); var q = pessoa(c.p), meu = q && (q.lider === EU || (c.tipo === 'convite' && vaga(c.ref) && vaga(c.ref).lider === EU)); // só o meu time e os convites das minhas vagas
+      return meu && s && s[2] && (!tipos || tipos.indexOf(c.tipo) > -1) ? { c: c, s: s, n: n } : null; }).filter(Boolean).sort(function (a, b) { return (b.s[1] === 'alerta') - (a.s[1] === 'alerta'); });
   }
   function ltRegistrar(tipo, p, ref) { E.ltCriados.unshift({ tipo: tipo, p: p, ref: ref, q: D.HOJE }); }
 
@@ -485,6 +486,7 @@
 
   /* ---------- exemplos da demonstração ---------- */
   if (!E.ltExemplo4) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo4 = true;
     var achar_ = function (n) { return E.pessoas.filter(function (p) { return p.nome === n; })[0]; };
     var renata = achar_('Renata Lima'), thiago = achar_('Thiago Barros'), alice = achar_('Alice Peixoto'), felipe = achar_('Felipe Araújo');
@@ -501,5 +503,6 @@
     var conv = null; D.vagas.filter(function (v) { return v.lider === 'paula' && v.situacao === 'aberta' && v.id !== 'intel'; }).some(function (v) { var s = M.sugeridos(E.pessoas, v, E.candidaturas).filter(function (x) { return x.pessoa.lider !== 'paula'; })[0]; if (s) conv = { p: s.pessoa.id, v: v.id }; return !!s; });
     if (conv) { E.convites.push({ pessoa: conv.p, vaga: conv.v }); ltRegistrar('convite', conv.p, conv.v); E.ltCriados[0].q = '2026-12-19'; }
     salvar();
+    EU = quemAbriu_;
   }
 

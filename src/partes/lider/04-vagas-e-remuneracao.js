@@ -330,7 +330,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     return ltGentes(LT.planoQuem, 'plano-quem', 'Plano do time') + '<section class="painel lt-bloco-g">' + ltTitulo(p ? 'Plano individual de ' + esc(ltPrimeiro(p)) : 'Plano de ação', ltAjuda()) + corpo + '</section>';
   }
   // salários de exemplo variam dentro do grade
-  if (!E.ltSalarios) { E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar(); }
+  if (!E.ltSalarios) { var eu_ = EU; EU = 'paula'; E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar();  EU = eu_; }
   /* ================= líder: bônus ligado às metas e FGTS
    * Referência: docs/referencias.md, "Remuneração e custos". Parâmetros do bônus são de exemplo.
    */

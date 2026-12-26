@@ -93,11 +93,13 @@
 
   /* ---------- exemplos ---------- */
   if (!E.ltExemplo8) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo8 = true;
     var fe = E.pessoas.filter(function (p) { return p.nome === 'Felipe Araújo'; })[0];
     if (fe && !ltCand(fe.id, 'intel')) E.candidaturas.push({ pessoa: fe.id, vaga: 'intel', alinhamento: 'sim', situacao: 'enviada', data: '2026-12-09', movimento: '2026-12-09', anteriores: [], foraDoCriterio: [] });
     E.ltCriados.forEach(function (c, i) { c.q = D.diaMais(D.HOJE, -[2, 5, 9, 3, 12, 6][i % 6]); });
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ================= líder: convite e sugeridos ================= */

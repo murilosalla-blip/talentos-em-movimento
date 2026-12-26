@@ -3815,7 +3815,8 @@
     return '<b>' + esc(c.ref) + '</b>';
   }
   function ltCriados_base(tipos) {
-    return E.ltCriados.map(function (c, n) { var s = ltSituacao(c); return s && s[2] && (!tipos || tipos.indexOf(c.tipo) > -1) ? { c: c, s: s, n: n } : null; }).filter(Boolean).sort(function (a, b) { return (b.s[1] === 'alerta') - (a.s[1] === 'alerta'); });
+    return E.ltCriados.map(function (c, n) { var s = ltSituacao(c); var q = pessoa(c.p), meu = q && (q.lider === EU || (c.tipo === 'convite' && vaga(c.ref) && vaga(c.ref).lider === EU)); // só o meu time e os convites das minhas vagas
+      return meu && s && s[2] && (!tipos || tipos.indexOf(c.tipo) > -1) ? { c: c, s: s, n: n } : null; }).filter(Boolean).sort(function (a, b) { return (b.s[1] === 'alerta') - (a.s[1] === 'alerta'); });
   }
   function ltRegistrar(tipo, p, ref) { E.ltCriados.unshift({ tipo: tipo, p: p, ref: ref, q: D.HOJE }); }
 
@@ -4175,6 +4176,7 @@
 
   /* ---------- exemplos da demonstração ---------- */
   if (!E.ltExemplo4) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo4 = true;
     var achar_ = function (n) { return E.pessoas.filter(function (p) { return p.nome === n; })[0]; };
     var renata = achar_('Renata Lima'), thiago = achar_('Thiago Barros'), alice = achar_('Alice Peixoto'), felipe = achar_('Felipe Araújo');
@@ -4191,6 +4193,7 @@
     var conv = null; D.vagas.filter(function (v) { return v.lider === 'paula' && v.situacao === 'aberta' && v.id !== 'intel'; }).some(function (v) { var s = M.sugeridos(E.pessoas, v, E.candidaturas).filter(function (x) { return x.pessoa.lider !== 'paula'; })[0]; if (s) conv = { p: s.pessoa.id, v: v.id }; return !!s; });
     if (conv) { E.convites.push({ pessoa: conv.p, vaga: conv.v }); ltRegistrar('convite', conv.p, conv.v); E.ltCriados[0].q = '2026-12-19'; }
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ================= líder: aprovações, ausências e textos ================= */
@@ -4436,6 +4439,7 @@
 
   /* ---------- exemplos da demonstração ---------- */
   if (!E.ltExemplo5) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo5 = true;
     var alvo_ = ltMinhasVagas().filter(function (v) { return v.id !== 'intel'; });
     var fora_ = function (v) { return M.sugeridos(E.pessoas, v, E.candidaturas).filter(function (s) { return s.pessoa.lider !== 'paula'; })[0]; };
@@ -4446,6 +4450,7 @@
     var th = E.pessoas.filter(function (p) { return p.nome === 'Thiago Barros'; })[0]; if (th && th.pontos['2026-12-18']) th.pontos['2026-12-18'] = ['08:00', '12:00', '13:00', null];
     var ma = pessoa('marina'); Object.keys(ma.motivosExtra || {}).filter(function (d) { return d.slice(0, 7) === D.HOJE.slice(0, 7); }).sort().slice(-2).forEach(function (d) { delete ma.motivosExtra[d]; ma.semMotivo = ma.semMotivo || {}; ma.semMotivo[d] = true; });
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ================= líder: etapas obrigatórias e telas do colaborador no time ================= */
@@ -4633,10 +4638,12 @@
 
   /* ---------- exemplos ---------- */
   if (!E.ltExemplo6) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo6 = true;
     var m6 = E.pessoas.filter(function (p) { return p.nome === 'Marina Costa'; })[0];
     if (m6 && !(m6.idiomas || []).length) m6.idiomas = [['Inglês', 'Básico']];
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ---------- na tela de outra pessoa, o texto fala dela; "líder" ali é quem está olhando ---------- */
@@ -4838,11 +4845,13 @@
 
   /* ---------- exemplos ---------- */
   if (!E.ltExemplo8) {
+    var quemAbriu_ = EU; EU = 'paula'; // os exemplos são da Paula, seja quem for que abra primeiro
     E.ltExemplo8 = true;
     var fe = E.pessoas.filter(function (p) { return p.nome === 'Felipe Araújo'; })[0];
     if (fe && !ltCand(fe.id, 'intel')) E.candidaturas.push({ pessoa: fe.id, vaga: 'intel', alinhamento: 'sim', situacao: 'enviada', data: '2026-12-09', movimento: '2026-12-09', anteriores: [], foraDoCriterio: [] });
     E.ltCriados.forEach(function (c, i) { c.q = D.diaMais(D.HOJE, -[2, 5, 9, 3, 12, 6][i % 6]); });
     salvar();
+    EU = quemAbriu_;
   }
 
   /* ================= líder: convite e sugeridos ================= */
@@ -5312,7 +5321,7 @@ function ltAcoes(x, c) { return x.tipo === 'alinha' ? ltBotao('alinhou', x.p.id 
 
   // o que envolve uma pessoa só é individual, mesmo no plano do time
   // salários de exemplo variam dentro do grade
-  if (!E.ltSalarios) { E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar(); }
+  if (!E.ltSalarios) { var eu_ = EU; EU = 'paula'; E.ltSalarios = true; ltDiretos().forEach(function (p) { p.salario = Math.round(p.salario * (0.9 + (ltSemente(p.id) % 25) / 100) / 50) * 50; }); salvar();  EU = eu_; }
   /* ================= líder: bônus ligado às metas e FGTS
    * Referência: docs/referencias.md, "Remuneração e custos". Parâmetros do bônus são de exemplo.
    */
