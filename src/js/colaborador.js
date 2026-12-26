@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'colaborador') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v31';
+  var CHAVE = 'talentos-v32';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');

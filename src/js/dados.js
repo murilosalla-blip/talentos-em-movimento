@@ -889,7 +889,7 @@
   // Desenvolvimento: autoavaliações, PDI, metas, OKRs e ciclos fictícios
   var PRAZO_AVALIACAO = '2027-01-31';
   // regras de cálculo da empresa: valem para todos; só o RH altera (estes são os valores padrão)
-  var REGRAS_PADRAO = { pesoTecnica: 1, pesoComportamental: 1, pesoFormacao: 1, notaAtende: 3, minimoDentro: 2.5, minimoAcima: 3.5, mesesNoCargo: 6,
+  var REGRAS_PADRAO = { modoPeso: 'igual', pesoTec: 45, pesoComp: 45, pesoForm: 10, notaAtende: 3, minimoDentro: 2.5, minimoAcima: 3.5, mesesNoCargo: 6,
     faltaQuase: 1, farolVerde: 100, farolAzul: 80, farolAmarelo: 50, cicloComp: 2.5, cicloCompAcima: 3.5, cicloMetas: 80, cicloMetasAcima: 100, pesoMetas: 'informado' };
   function regras() { return global.Regras || REGRAS_PADRAO; }
   // faixas de farol do atingimento

@@ -45,7 +45,7 @@
   function telaRhPessoas() {
     if (!rhEhRH()) return false;
     var incompletos = E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length;
-    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo da empresa. Toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos'), rhBotao('incluir', '', '+ Incluir pessoa', '')) +
+    moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo da empresa. Toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos'), rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
       '<section class="painel rh-painel"><div class="rh-filtros">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome, cargo ou área" value="' + esc(RH.q) + '">') +
       rhCampo('Área', '<select data-rh-sel="area">' + rhOpcoes([['', 'Todas']].concat(rhAreas()), RH.area) + '</select>') +
       rhCampo('Situação', '<select data-rh-sel="sit">' + rhOpcoes([['', 'Ativas'], ['incompletos', 'Com cadastro incompleto'], ['inativos', 'Inativas']], RH.sit) + '</select>') + '</div>' +
@@ -154,7 +154,7 @@
     var time = E.pessoas.filter(function (p) { return p.lider === id; }).length;
     if (time) return 'Antes, passe o time (' + adPl(time, 'pessoa', 'pessoas') + ') para outra liderança, em "Alterar cadastro" de cada uma.';
     var vagas = D.vagas.filter(function (v) { return v.lider === id && v.situacao === 'aberta'; }).length;
-    if (vagas) return 'A pessoa é gestora de ' + adPl(vagas, 'vaga aberta', 'vagas abertas') + '. Troque o gestor em Combinações.';
+    if (vagas) return 'A pessoa é gestora de ' + adPl(vagas, 'vaga aberta', 'vagas abertas') + '. Troque o gestor em Recrutamento interno.';
     if (PERSONAS.indexOf(id) > -1) return 'Esta pessoa faz parte da demonstração e não pode ser inativada.';
     if (D.cargosCriticos.some(function (c) { return c.titular === id || c.sucessores.some(function (s) { return s[0] === id; }); })) return 'A pessoa está no plano de sucessão. Ajuste o plano antes.';
     return '';

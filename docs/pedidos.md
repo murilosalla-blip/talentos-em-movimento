@@ -51,9 +51,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 43 | 26/12 | Reduzir as vagas abertas para 25 | feito | todas as visões |
 | 44 | 26/12 | Visão do administrador cobrindo o case, muito melhor | feito, aguardando avaliação | Pessoas, Combinações, Configurações, Início |
 | 45 | 26/12 | Regras de cálculo globais só do RH; líder define exigências e só vê pontuação; Configurações mais rica | feito, aguardando avaliação | Configurações, Minha área, formulário de vaga |
-| 46 | 26/12 | Pesquisar o mercado e redesenhar Configurações; indicador de pessoas elegíveis em tempo real | mockup feito, aguardando aprovação | fora do repositório |
+| 46 | 26/12 | Pesquisar o mercado e redesenhar Configurações; indicador de pessoas elegíveis em tempo real | aprovado e construído | fora do repositório |
 | 47 | 26/12 | Meu time do administrador só com o próprio time | feito | Meu time |
-| 48 | 26/12 | Reorganizar os menus do RH, validando cada um contra o case | proposta apresentada | aguarda aprovação |
+| 48 | 26/12 | Reorganizar os menus do RH, validando cada um contra o case | feito | quatro menus |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

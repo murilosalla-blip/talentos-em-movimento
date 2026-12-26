@@ -3,17 +3,21 @@
 
   function cbAbertas() { return D.vagas.filter(function (v) { return v.situacao === 'aberta'; }); }
   function cbCand(vid) { return E.candidaturas.filter(function (c) { return c.vaga === vid && ['retirada', 'recusada'].indexOf(c.situacao) < 0; }); }
-  // candidatos e sugeridos da vaga, do mais aderente ao menos
+  // quem está ao alcance da vaga: aceita ser sugerida e está no nível ou um abaixo
+  function cbAoAlcance(v) {
+    return E.pessoas.filter(function (p) { return p.id !== v.lider && p.aceitaSugestao && p.nivel <= v.nivel && cbPerto(p, v); }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
+  }
+  // candidatos e quem está pronto ou quase, do mais aderente ao menos
   function cbNomes(v) {
     var ja = {}; cbCand(v.id).forEach(function (c) { ja[c.pessoa] = true; });
-    var l = M.sugeridos(E.pessoas, v, E.candidaturas).concat(E.pessoas.filter(function (p) { return ja[p.id]; }).map(function (p) { return { pessoa: p, resultado: M.avaliar(p, v) }; }));
-    return l.map(function (x) { return { p: x.pessoa, r: x.resultado, cand: !!ja[x.pessoa.id] }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia || (b.cand - a.cand); });
+    var l = cbAoAlcance(v).filter(function (x) { return !ja[x.p.id] && cbFalta(x.r) <= window.Regras.faltaQuase; }).concat(E.pessoas.filter(function (p) { return ja[p.id]; }).map(function (p) { return { p: p, r: M.avaliar(p, v) }; }));
+    return l.map(function (x) { return { p: x.p, r: x.r, cand: !!ja[x.p.id] }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia || (b.cand - a.cand) || a.p.nome.localeCompare(b.p.nome, 'pt-BR'); });
   }
   // pronta: atende tudo o que a vaga pede e está, no máximo, um nível abaixo; quase: falta uma competência
   function cbFalta(r) { return r.itens.filter(function (i) { return !i.atende; }).length; }
   function cbPerto(p, v) { return M.degrau(p.cargo) >= v.degrau - 1; }
   function cbSituacao(v) {
-    var l = cbNomes(v).filter(function (x) { return cbPerto(x.p, v); }), prontos = l.filter(function (x) { return !cbFalta(x.r); }).length;
+    var l = cbAoAlcance(v), prontos = l.filter(function (x) { return !cbFalta(x.r); }).length;
     if (prontos) return { id: 'pronto', n: prontos, t: adPl(prontos, 'pessoa pronta', 'pessoas prontas') };
     var quase = l.filter(function (x) { return cbFalta(x.r) <= window.Regras.faltaQuase; }).length;
     if (quase) return { id: 'quase', n: quase, t: adPl(quase, 'pessoa quase pronta', 'pessoas quase prontas') };
@@ -44,7 +48,7 @@
     var l = cbNomes(v).slice(0, 8);
     return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div><div class="rh-acoes">' + rhBotao('editar-vaga', v.id, 'Editar', 'sec') + rhBotao('encerrar-vaga', v.id, 'Encerrar', 'sec') + '</div></div>' +
       (CB.cmp.length > 1 ? '<div class="cb-barra">' + rhBotao('comparar', v.id, 'Comparar ' + CB.cmp.length + ' pessoas', '') + rhBotao('limpar-cmp', '', 'Limpar', 'sec') + '</div>' : '') +
-      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Ninguém da empresa se aproxima desta vaga. Vale buscar fora.</p>') + '</section>';
+      (l.length ? '<div class="cb-lista">' + l.map(function (x) { return cbCartaoPessoa(v, x); }).join('') + '</div>' : '<p class="sub">Ninguém está pronto nem quase para esta vaga. Vale buscar fora.</p>') + '</section>';
   }
   function cbPorVaga() {
     var l = cbAbertas().map(function (v) { return { v: v, s: cbSituacao(v) }; });
@@ -71,7 +75,7 @@
   }
   function telaRhMatch() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-match', rhTitulo('Combinações', 'Cruza cada vaga aberta com os perfis da empresa, pelas competências. Gênero, idade, estado civil e filhos não entram.', adPl(cbAbertas().length, 'vaga aberta', 'vagas abertas') + ' cruzadas com ' + adPl(E.pessoas.length, 'perfil', 'perfis'), rhBotao('nova-vaga', '', '+ Abrir vaga', '')) +
+    moldura('c-rh-match', rhTitulo('Recrutamento interno', 'Cruza cada vaga aberta com os perfis da empresa, pelas competências. Gênero, idade, estado civil e filhos não entram.', adPl(cbAbertas().length, 'vaga aberta', 'vagas abertas') + ' cruzadas com ' + adPl(E.pessoas.length, 'perfil', 'perfis'), rhBotao('nova-vaga', '', '+ Abrir vaga', '')) +
       '<div class="seg pf-abas cb-abas" role="tablist">' + [['vaga', 'Da vaga para as pessoas'], ['pessoa', 'Da pessoa para as vagas']].map(function (a) { return '<button type="button" data-rh="modo" data-id="' + a[0] + '" aria-pressed="' + (CB.modo === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
       (CB.modo === 'vaga' ? cbPorVaga() : cbPorPessoa()));
     return true;
@@ -132,7 +136,7 @@
       rhCampo('Time ou frente', '<input id="rh-v-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') +
       rhCampo('Gestor da vaga', '<select id="rh-v-lider">' + rhOpcoes(chefes, f.lider) + '</select>') +
       rhCampo('Sobre a vaga', '<textarea id="rh-v-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + '</div>' +
-      '<h3>Exigências, definidas pela liderança</h3><div class="rh-chips">' + exige.map(function (e) { return '<span>' + comp(e.competencia) + ' · nota ' + (e.nivel || window.Regras.notaAtende) + ' · peso ' + M.pesoDe(e.competencia) + '</span>'; }).join('') + '</div>' +
+      '<h3>Exigências, definidas pela liderança</h3><div class="rh-chips">' + exige.map(function (e) { return '<span>' + comp(e.competencia) + ' · nota ' + (e.nivel || window.Regras.notaAtende) + '</span>'; }).join('') + '</div>' +
       '<p class="rh-erro" role="alert"></p><div class="dlg-botoes">' + rhBotao('salvar-vaga', f.id, f.id ? 'Salvar vaga' : 'Publicar vaga', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
   function cbLerVaga() {

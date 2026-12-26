@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v31';
+  var CHAVE = 'talentos-v32';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -4365,16 +4365,16 @@
   // o formulário tem os mesmos campos que o colaborador lê na vaga
   function ltFormVaga_base() {
     var f = LT.form, m = f.base;
-    var total = f.exig.reduce(function (s, e) { return s + M.pesoDe(e.competencia); }, f.formacao === '' ? 0 : window.Regras.pesoFormacao), pct = function (p) { return Math.round(p / total * 100) + '%'; };
+    var w = M.pesos(f.exig, f.formacao !== ''), total = w.total, pct = function (p) { return Math.round(p / total * 100) + '%'; };
     var comps = f.exig.map(function (e, i) {
-      return '<div class="lt-exig">' + ltSel('lt-ex-c' + i, f.opcoes.map(function (k) { return [k, comp(k)]; }), e.competencia) + '<span class="lt-peso"' + dica('Peso definido pelo RH para toda a empresa: você vê, mas não altera', true) + '>Peso ' + M.pesoDe(e.competencia) + ' · RH</span><label>Nota esperada ' + ltSel('lt-ex-n' + i, [1, 2, 3, 4].map(function (n) { return [n, n]; }), e.nivel) + '</label>' + '<b class="lt-pct"' + dica('Parte desta competência na nota', true) + '>' + pct(M.pesoDe(e.competencia)) + '</b>' + ltBotao('tirar-exig', i, '×', 'sec mini', 'Remover ' + comp(e.competencia)) + '</div>';
+      return '<div class="lt-exig">' + ltSel('lt-ex-c' + i, f.opcoes.map(function (k) { return [k, comp(k)]; }), e.competencia) + '<span class="lt-peso"' + dica('Peso definido pelo RH para toda a empresa: você vê, mas não altera', true) + '>Peso ' + pct(w.itens[i]) + ' · RH</span><label>Nota esperada ' + ltSel('lt-ex-n' + i, [1, 2, 3, 4].map(function (n) { return [n, n]; }), e.nivel) + '</label>' + '<b class="lt-pct"' + dica('Parte desta competência na nota', true) + '>' + pct(w.itens[i]) + '</b>' + ltBotao('tirar-exig', i, '×', 'sec mini', 'Remover ' + comp(e.competencia)) + '</div>';
     }).join('');
     var areas = [['', 'Não pede formação'], ['*', 'Qualquer área']].concat(Object.keys(D.base.areasFormacao).map(function (k) { return [k, D.base.areasFormacao[k]]; }));
     ltForm(f.id ? 'Editar vaga' : 'Abrir vaga',
       (f.id ? '' : ltCampo('Cargo', ltSel('lt-cargo', ltModelos().map(function (v) { return [v.id, v.titulo.split(' · ')[0]]; }), m.id), true)) +
       '<div class="lt-campo largo"><span>Área e senioridade (do cargo)</span><div class="lt-chips">' + ltChip(D.areas[m.area], 'azul') + (D.nivelVisivel(m.senioridade) ? ltChip(D.nivelVisivel(m.senioridade), 'azul') : '') + ltChip('Gestor: ' + esc(eu().nome), 'azul') + '</div></div>' +
       ltCampo('Nome do time ou frente', '<input id="lt-frente" maxlength="30" value="' + esc(f.frente) + '" placeholder="Ex.: Time Sul">') + ltCampo('Tipo de vaga', ltSel('lt-tipo', [['Presencial', 'Presencial'], ['Híbrida', 'Híbrida (3 dias)'], ['Remota', 'Remota']], f.modelo)) +
-      ltCampo('Sobre a vaga', '<textarea id="lt-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + ltCampo('Desafios (um por linha)', '<textarea id="lt-desafios" rows="3">' + esc(f.desafios) + '</textarea>', true) + ltCampo('Formação pedida' + (f.formacao === '' ? '' : ' · ' + pct(1) + ' da nota'), ltSel('lt-form', areas, f.formacao), true) +
+      ltCampo('Sobre a vaga', '<textarea id="lt-resumo" rows="2" maxlength="240">' + esc(f.resumo) + '</textarea>', true) + ltCampo('Desafios (um por linha)', '<textarea id="lt-desafios" rows="3">' + esc(f.desafios) + '</textarea>', true) + ltCampo('Formação pedida' + (f.formacao === '' ? '' : ' · ' + pct(w.formacao) + ' da nota'), ltSel('lt-form', areas, f.formacao), true) +
       '<div class="lt-campo largo"><span>Competências da vaga</span>' + comps + '<div>' + ltBotao('mais-exig', '', '+ Competência', 'sec mini') + '</div></div>', 'salvar-vaga', f.id ? 'Salvar vaga' : 'Publicar vaga', true);
   }
   function ltAbrirForm_base(id, modeloId) {
@@ -4608,8 +4608,8 @@
     demo: [['c-time', '.pf-abas', 'As abas do Meu time.', '[data-id="time:resumo"]'], ['c-time', '.lt-coluna', 'O que espera a sua resposta.'], ['c-time', '[data-lt="criar"]', 'Aqui você propõe uma ação, meta, OKR ou vaga.']] });
   AJUDA.push({ id: 'time-vagas', m: 'time', t: 'Como abro e cuido das minhas vagas?', resumo: 'Abrir, editar, congelar, encerrar e copiar as vagas em que você é quem decide.',
     oque: ['Aqui você é o gestor da vaga: a pessoa que abriu a vaga e decide o processo. O que você preenche é o que o colaborador lê.'],
-    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com peso e nota esperada. Publique.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
-    regras: [['Peso', 'Quanto maior, mais o item influencia a nota. A janela mostra a porcentagem de cada um.'], ['Obrigatório', 'Uma descrição curta e ao menos uma competência, sem repetir.'], ['Congelar', 'Pausa o processo. Pede o motivo, que os candidatos veem. Pode ser retomada com o mesmo ID.'], ['Encerrar', 'Tira a vaga do ar e pede o motivo. Sem contratação, ainda pode ser reaberta.'], ['Comparar', 'Mostra, lado a lado, o que cada candidato atende (✓) e o que falta (!).'], ['Idioma', 'É informativo e não entra na nota.']],
+    passos: ['Abra "Meu time", "Vagas", "Suas vagas".', 'Toque em "+ Abrir vaga". Escolha o cargo, o tipo de vaga, o texto, a formação e as competências, cada uma com a nota esperada. O peso é definido pelo RH. Publique.', 'Toque em uma vaga e use "A vaga", "Candidatos" ou "Sugeridos".', 'Use "Editar vaga", "Congelar", "Encerrar", "Copiar" ou "Comparar".'],
+    regras: [['Peso', 'É regra do RH para toda a empresa. A janela mostra a porcentagem de cada item, só para leitura.'], ['Obrigatório', 'Uma descrição curta e ao menos uma competência, sem repetir.'], ['Congelar', 'Pausa o processo. Pede o motivo, que os candidatos veem. Pode ser retomada com o mesmo ID.'], ['Encerrar', 'Tira a vaga do ar e pede o motivo. Sem contratação, ainda pode ser reaberta.'], ['Comparar', 'Mostra, lado a lado, o que cada candidato atende (✓) e o que falta (!).'], ['Idioma', 'É informativo e não entra na nota.']],
     demo: [['c-time', '.v-barra', 'Aqui ficam os filtros e o botão de abrir vaga.', '[data-id="time:vagas"]'], ['c-time', '.lt-detalhe, .v-lista', 'As suas vagas; ao escolher uma, aparecem as ações.']] });
   AJUDA.push({ id: 'time-candidatos', m: 'time', t: 'Como conduzo candidatos, convites e calibragem?', resumo: 'Cada candidatura avança uma etapa de cada vez, da avaliação ao resultado.',
     oque: ['As etapas são: Enviada, Avaliação, Entrevista, Calibragem e Resultado. Calibragem é a conversa entre o gestor da vaga e a liderança direta de quem se candidatou.', 'Se a pessoa é do seu próprio time, não há Calibragem.'],
@@ -9183,7 +9183,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       '<p class="sub">Você escolhe as competências e a nota esperada. O peso de cada uma é definido pelo RH para toda a empresa.</p>' +
       '<label class="exg-cargo"><span>Cargo</span><select data-exg-cargo>' + cargos.map(function (c) { return '<option' + (c === EXG.cargo ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
       '<div class="exg-lista">' + lista.map(function (k) {
-        return '<div class="exg-linha"><label><input type="checkbox" data-exg="' + k + '"' + (k in atual ? ' checked' : '') + '> ' + comp(k) + '</label><select data-exg-n="' + k + '" aria-label="Nota esperada em ' + comp(k) + '">' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === (atual[k] || window.Regras.notaAtende) ? ' selected' : '') + '>nota ' + n + '</option>'; }).join('') + '</select><em>peso ' + M.pesoDe(k) + '</em></div>';
+        return '<div class="exg-linha"><label><input type="checkbox" data-exg="' + k + '"' + (k in atual ? ' checked' : '') + '> ' + comp(k) + '</label><select data-exg-n="' + k + '" aria-label="Nota esperada em ' + comp(k) + '">' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === (atual[k] || window.Regras.notaAtende) ? ' selected' : '') + '>nota ' + n + '</option>'; }).join('') + '</select><em>' + (D.tipoDe(k) === 'tecnica' ? 'técnica' : 'comportamental') + '</em></div>';
       }).join('') + '</div><p class="sub">' + ltPl(exgVagas(exgArea(), EXG.cargo).length, 'vaga aberta deste cargo recebe', 'vagas abertas deste cargo recebem') + ' a mudança.</p>' +
       '<div class="dlg-botoes"><button type="button" class="mini" data-exg-salvar>Salvar exigências</button><button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>', 'exg-janela');
   }

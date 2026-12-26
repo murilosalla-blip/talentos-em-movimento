@@ -1,79 +1,4 @@
   /* ================= administrador (RH): configurações, início e encaixes ================= */
-  var CF = { aba: 'regras', area: 'com', cargo: '' };
-  var CF_ACESSOS = [
-    ['Cargo, área e liderança', 'Ver', 'Ver', 'Ver', 'Ver, incluir, alterar, inativar'],
-    ['Contato, emergência e nascimento', 'Ver e alterar', 'Ver', '—', 'Ver, incluir, alterar'],
-    ['Gênero, estado civil e filhos', 'Ver e alterar', '—', '—', 'Ver e alterar'],
-    ['Salário e holerite', 'Ver', 'Ver', '—', 'Ver, incluir, alterar'],
-    ['Competências da pessoa', 'Ver, autoavaliar', 'Ver, dar a nota', 'Ver se atende', 'Ver'],
-    ['Metas e PDI', 'Ver, incluir, alterar', 'Aprovar, incluir', '—', 'Ver'],
-    ['Férias, ausências e ponto', 'Pedir, cancelar pendente', 'Aprovar', '—', 'Ver'],
-    ['Vagas', 'Ver', 'Ver', 'Ver', 'Abrir, alterar, encerrar'],
-    ['Candidaturas', 'Candidatar, retirar', 'Ver, se informado', '—', 'Ver'],
-    ['Perfis de acesso', '—', '—', '—', 'Ver, incluir, alterar']
-  ];
-  var CF_REGRAS = [
-    ['Ninguém aprova o que criou', 'Vale para todos os papéis, inclusive o RH.'],
-    ['O RH não decide no lugar do líder', 'Aprovações de férias, metas, PDI e candidaturas seguem com quem lidera.'],
-    ['Nada se apaga', 'Excluir é inativar. O histórico fica guardado.'],
-    ['Toda mudança do RH é registrada', 'Quem mudou, quando e o quê.'],
-    ['Ninguém altera o próprio cargo ou salário', 'Outra pessoa do RH precisa fazer.'],
-    ['Dado sensível não entra em sugestão', 'Gênero, idade, estado civil e filhos ficam de fora do cruzamento (Lei 9.029 e LGPD).']
-  ];
-  function cfCargos() {
-    var lista = D.cargos[CF.area].map(function (c) { return c[0]; });
-    if (lista.indexOf(CF.cargo) < 0) CF.cargo = lista.filter(function (c) { return cfVagasDo(c).length; })[0] || lista[0];
-    return lista;
-  }
-  function cfVagasDo(cargo) { return cbAbertas().filter(function (v) { return v.area === CF.area && v.titulo.split(' · ')[0] === cargo; }); }
-  function cfExigencias() {
-    var cargos = cfCargos(), vagas = cfVagasDo(CF.cargo), lista = exgDo(CF.area, CF.cargo);
-    var naFuncao = E.pessoas.filter(function (p) { return p.area === CF.area && p.cargo === CF.cargo; }).length;
-    return '<section class="painel rh-painel"><p class="sub">Quem escolhe o que cada cargo exige é a liderança da área, que conhece o trabalho. O RH define quanto cada coisa pesa, em "Regras de cálculo".</p><div class="rh-filtros">' + rhCampo('Área', '<select data-rh-sel="cf-area">' + rhOpcoes(rhAreas().filter(function (a) { return D.areasVagas.indexOf(a[0]) > -1; }), CF.area) + '</select>') +
-      rhCampo('Cargo', '<select data-rh-sel="cf-cargo">' + rhOpcoes(cargos.map(function (c) { return [c, c]; }), CF.cargo) + '</select>') + '</div>' +
-      '<p class="sub">' + adPl(naFuncao, 'pessoa ocupa', 'pessoas ocupam') + ' este cargo · ' + adPl(vagas.length, 'vaga aberta', 'vagas abertas') + '</p>' +
-      '<table class="cb-tabela"><thead><tr><th>Competência exigida</th><th>Nota esperada</th><th>Peso (regra do RH)</th></tr></thead><tbody>' + lista.map(function (e) { return '<tr><td>' + comp(e.competencia) + '</td><td>' + e.nivel + '</td><td>' + M.pesoDe(e.competencia) + '</td></tr>'; }).join('') + '</tbody></table></section>';
-  }
-  function cfCatalogo() {
-    var l = Object.keys(D.competencias).map(function (k) {
-      return { k: k, t: D.tipoDe(k) === 'tecnica' ? 'Técnica' : 'Comportamental', v: cbAbertas().filter(function (v) { return v.exigencias.some(function (e) { return e.competencia === k; }); }).length, p: E.pessoas.filter(function (p) { return adNota(p, k) >= 4; }).length };
-    }).sort(function (a, b) { return b.v - a.v; });
-    return '<section class="painel rh-painel"><p class="sub">' + adPl(l.length, 'competência', 'competências') + ' no catálogo, na escala de 1 a 4.</p><div class="rh-rola alto"><table class="cb-tabela"><thead><tr><th>Competência</th><th>Tipo</th><th>Vagas que pedem</th><th>Pessoas com nota 4</th></tr></thead><tbody>' +
-      l.map(function (x) { return '<tr><td>' + comp(x.k) + '</td><td>' + x.t + '</td><td>' + x.v + '</td><td>' + x.p + '</td></tr>'; }).join('') + '</tbody></table></div></section>';
-  }
-  function cfAcessos() {
-    return '<section class="painel rh-painel"><h2>Quem pode o quê</h2><p class="sub">Os papéis se somam: quem é RH e lidera um time tem os dois.</p><div class="rh-rola larga"><table class="cb-tabela acessos"><thead><tr><th>Informação</th><th>Colaborador (o próprio)</th><th>Líder (time direto)</th><th>Líder (área abaixo)</th><th>RH</th></tr></thead><tbody>' +
-      CF_ACESSOS.map(function (l) { return '<tr>' + l.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div></section>' +
-      '<section class="painel rh-painel"><h2>Regras que valem acima da tabela</h2><div class="cf-regras">' + CF_REGRAS.map(function (r) { return '<div><b>' + r[0] + '</b><span class="sub">' + r[1] + '</span></div>'; }).join('') + '</div></section>';
-  }
-  function cfHistorico() {
-    return '<section class="painel rh-painel"><h2>O que o RH mudou</h2>' + (E.rh.log.length ? '<ul class="rh-log">' + E.rh.log.map(rhItemLog).join('') + '</ul>' : '<p class="sub">Nada ainda. Cadastros e vagas alterados aparecem aqui.</p>') + '</section>';
-  }
-  function telaRhConfig() {
-    if (!rhEhRH()) return false;
-    var abas = [['regras', 'Regras de cálculo'], ['cargos', 'Exigências por cargo'], ['comps', 'Competências'], ['acessos', 'Acessos e privacidade'], ['log', 'Histórico']];
-    moldura('c-rh-config', rhTitulo('Configurações', 'As regras de cálculo valem para a empresa toda. Ajuste, veja o efeito e só então publique.', 'Regras globais: só o RH altera, todos sentem o efeito') +
-      '<div class="seg pf-abas cb-abas">' + abas.map(function (a) { return '<button type="button" data-rh="cf-aba" data-id="' + a[0] + '" aria-pressed="' + (CF.aba === a[0]) + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-      (CF.aba === 'regras' ? lbTela() + lbVersoes() : CF.aba === 'cargos' ? cfExigencias() : CF.aba === 'comps' ? cfCatalogo() : CF.aba === 'acessos' ? cfAcessos() : cfHistorico()));
-    return true;
-  }
-
-  /* ---------- no Início: o que espera o RH ---------- */
-  function rhInicio() {
-    var main = app.querySelector('main'); if (!rhEhRH() || !main || main.querySelector('.rh-hoje') || location.hash !== '#c-inicio') return;
-    var fora = cbAbertas().filter(function (v) { return cbSituacao(v).id === 'fora'; }).length;
-    var itens = [
-      [adParadas().length, 'vagas abertas há mais de 60 dias', 'c-rh-match'],
-      [fora, fora === 1 ? 'vaga sem ninguém pronto nem quase: buscar fora' : 'vagas sem ninguém pronto nem quase: buscar fora', 'c-rh-match'],
-      [D.cargosCriticos.filter(function (c) { return !c.sucessores.length; }).length, 'cargo crítico sem sucessor', 'c-empresa'],
-      [E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length, 'cadastros incompletos', 'c-rh-pessoas']
-    ];
-    var ref = main.querySelector('h1'); ref = ref && (ref.closest('.vv-ola, .cab-ola') || ref);
-    var html = '<section class="painel rh-hoje"><h2>Gente e Gestão hoje</h2><div>' + itens.map(function (i) { return '<a href="#' + i[2] + '"><b>' + i[0] + '</b><span>' + i[1] + '</span></a>'; }).join('') + '</div></section>';
-    var jornada = main.querySelector('.vv-jornada');
-    if (jornada) jornada.insertAdjacentHTML('beforebegin', html); else main.insertAdjacentHTML('beforeend', html);
-  }
-
   /* ---------- ações ---------- */
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rh]'); if (!b) return;
@@ -98,12 +23,8 @@
     else if (a === 'salvar-vaga') cbSalvarVaga();
     else if (a === 'encerrar-vaga') cbEncerrar(id);
     else if (a === 'confirma-encerrar') cbConfirmaEncerrar(id);
-    else if (a === 'cf-aba') { CF.aba = id; desenhar(); }
-    else if (a === 'lb-preset') lbPreset(id);
-    else if (a === 'lb-publicar') lbPublicar();
-    else if (a === 'lb-confirma') lbAplicar(lbRascunho(), lbResumo(lbRascunho()).join(' · '));
-    else if (a === 'lb-descartar') { LB.r = null; desenhar(); }
-    else if (a === 'lb-voltar') { var v = E.regrasHist[Number(id)]; lbAplicar(v.regras, 'Voltou à versão de ' + data(v.data) + ': ' + v.oque); }
+    else if (/^lb-/.test(a)) lbAcao(a, id);
+    else if (a === 'sucessao') adSucessao();
   });
   document.addEventListener('change', function (ev) {
     var e = ev.target; if (!e.getAttribute) return;
@@ -116,8 +37,6 @@
     var k = e.getAttribute('data-rh-sel'); if (!k) return;
     if (k === 'area' || k === 'sit') { RH[k] = e.value; desenhar(); }
     else if (k === 'pessoa') { CB.pessoa = e.value; desenhar(); }
-    else if (k === 'cf-area') { CF.area = e.value; CF.cargo = ''; desenhar(); }
-    else if (k === 'cf-cargo') { CF.cargo = e.value; desenhar(); }
     else if (k === 'form-area') { var novo = e.value; rhLerForm(); rhForm.area = novo; rhForm.cargo = rhCargos(novo)[0]; rhDesenharForm(); }
     else if (k === 'vaga-area' || k === 'vaga-cargo') {
       cbLerVaga(); if (k === 'vaga-area') { cbForm.area = e.value; cbForm.cargo = D.cargos[e.value][3][0]; } else cbForm.cargo = e.value;
@@ -130,9 +49,9 @@
   ICONES.cadastro = 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M22 11h-6';
   ICONES.combina = 'M8 7h12l-3-3M16 17H4l3 3M7 12h10';
   ICONES.ajuste = 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4';
-  TRILHAS['c-rh-pessoas'] = 'Pessoas'; TRILHAS['c-rh-match'] = 'Combinações'; TRILHAS['c-rh-config'] = 'Configurações';
+  TRILHAS['c-empresa'] = 'Visão geral'; TRILHAS['c-rh-pessoas'] = 'Pessoas'; TRILHAS['c-rh-match'] = 'Recrutamento interno'; TRILHAS['c-rh-config'] = 'Regras';
   var AD_GRUPOS = [['c-vagas', 'Minha jornada'], ['c-time', 'Minha liderança'], ['c-empresa', 'Gente e Gestão'], ['c-ajuda', 'Apoio']];
-  var AD_ITENS = [['c-empresa', 'Empresa', 'empresa'], ['c-rh-pessoas', 'Pessoas', 'cadastro'], ['c-rh-match', 'Combinações', 'combina'], ['c-rh-config', 'Configurações', 'ajuste']];
+  var AD_ITENS = [['c-empresa', 'Visão geral', 'empresa'], ['c-rh-pessoas', 'Pessoas', 'cadastro'], ['c-rh-match', 'Recrutamento interno', 'combina'], ['c-rh-config', 'Regras', 'ajuste']];
   ADM = {
     menu: function (m) {
       if (!rhEhRH()) return m;
@@ -147,7 +66,6 @@
       AD_GRUPOS.forEach(function (g) {
         var a = gaveta.querySelector('a[href="#' + g[0] + '"]'); if (a) a.insertAdjacentHTML('beforebegin', '<p class="adm-grupo">' + g[1] + '</p>');
       });
-      setTimeout(rhInicio, 0); setTimeout(rhInicio, 250);
     },
     mais: function (itens) { itens.splice.apply(itens, [0, 0].concat(AD_ITENS.slice(1), [['c-dev', 'Desenvolvimento', 'lista']])); }
   };
@@ -160,12 +78,13 @@
     passos: ['Abra "Pessoas".', 'Para incluir, toque em "+ Incluir pessoa".', 'Para alterar ou inativar, toque na pessoa e use os botões da ficha.'],
     regras: [['Inativar', 'Não apaga. Pede motivo e pode ser desfeito em "Situação: Inativas".'], ['Quando não dá', 'Quem tem time, vaga aberta ou está no plano de sucessão precisa ser ajustado antes.'], ['O próprio cadastro', 'Área, cargo e salário são alterados por outra pessoa do RH.']],
     demo: [['c-rh-pessoas', 'main .rh-filtros', 'Busque e filtre aqui.'], ['c-rh-pessoas', 'main .rh-lista', 'Toque numa pessoa para abrir a ficha.']] });
-  AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funcionam as Combinações?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
+  AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
-    passos: ['Abra "Combinações".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
-    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta uma competência.'], ['Buscar fora', 'Ninguém está pronto nem quase.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
+    passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
+    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras (padrão: uma).'], ['Buscar fora', 'Ninguém está pronto nem quase.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
-  AJUDA.push({ id: 'rh-config', m: 'gente', t: 'O que dá para configurar?', resumo: 'Exigências por cargo, competências, acessos e histórico.',
-    oque: ['O RH define as regras de cálculo, que valem para toda a empresa. A liderança define o que cada cargo exige e só enxerga os pesos.'],
-    passos: ['Abra "Configurações".', 'Em "Regras de cálculo", mova um controle ou escolha um modelo e veja o efeito ao lado.', 'Toque em "Publicar para a empresa toda".', 'Para desfazer, use "Voltar a esta versão".'],
-    regras: [['Quem vê', 'Só o RH.']], demo: [['c-rh-config', 'main .cb-abas', 'As quatro partes das configurações.']] });
+  AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
+    oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'No topo, "Pessoas elegíveis agora" mostra quantas entram ou saem a cada ajuste.'],
+    passos: ['Abra "Regras".', 'Escolha o assunto à esquerda.', 'Ajuste com os botões e veja o efeito à direita.', 'Toque em "Publicar para a empresa toda".', 'Para desfazer, abra "Publicações" e use "Voltar a esta".'],
+    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Pesos por parte', 'Precisam somar 100%.'], ['Antes de publicar', 'Ninguém é afetado.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
+demo: [['c-rh-config', 'main .lb-eleg', 'Quantas pessoas são elegíveis, ao vivo.'], ['c-rh-config', 'main .lb-indice', 'Os assuntos, com o valor atual de cada um.'], ['c-rh-config', 'main .lb-efeito', 'O efeito do ajuste.']] });

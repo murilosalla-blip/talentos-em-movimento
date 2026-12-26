@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- RH em quatro menus (Visão geral, Pessoas, Recrutamento interno, Regras); tela Regras redesenhada, com pessoas elegíveis ao vivo e pesos em percentual.
+
+## 26/12/2026 · Produto
+
 - Meu time do RH mostra só o próprio time; exemplos da demonstração são criados sempre em nome da Paula.
 
 ## 26/12/2026 · Produto

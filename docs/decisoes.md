@@ -84,3 +84,7 @@ Pedido do responsável pelo produto para cobrir o case. Escolhas de construção
 ## Regras de cálculo são do RH (26/12/2026)
 
 Decisão do responsável pelo produto: exigência por cargo é da liderança; cálculo, match, pontuação e indicadores são do RH, globais; o líder só consulta.
+
+## Quatro menus do RH (26/12/2026)
+
+Aprovado pelo responsável pelo produto, com mockup: Visão geral, Pessoas, Recrutamento interno e Regras. Saem a consulta de exigências, o catálogo de competências e o quadro repetido no Início. Pesos passam a percentual por parte (técnicas, comportamentais, formação). Elegível = cumpre o tempo no cargo e está pronto ou quase para alguma vaga aberta.

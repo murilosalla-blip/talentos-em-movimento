@@ -65,7 +65,7 @@
     if (EU !== D.base.personaRH) return false;
     var gente = E.pessoas.filter(function (p) { return adDaArea(p.area); }).length;
     var opcoes = '<option value="">Empresa toda</option>' + Object.keys(D.areas).sort(function (a, b) { return D.areas[a].localeCompare(D.areas[b], 'pt-BR'); }).map(function (a) { return '<option value="' + a + '"' + (AD.area === a ? ' selected' : '') + '>' + D.areas[a] + '</option>'; }).join('');
-    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Empresa' + adAjuda('O retrato da empresa: quem preenche as vagas, o que está em risco e o que precisa ser desenvolvido. Só o RH vê.') + '</h1><p class="sub">' + adPl(gente, 'pessoa', 'pessoas') + ' · situação em ' + data(D.HOJE) + '</p></div>' +
+    moldura('c-empresa', '<div class="adm-topo"><div><h1 tabindex="-1">Visão geral' + adAjuda('O retrato da empresa: quem preenche as vagas, o que está em risco e o que precisa ser desenvolvido. Só o RH vê.') + '</h1><p class="sub">' + adPl(gente, 'pessoa', 'pessoas') + ' · situação em ' + data(D.HOJE) + '</p></div>' +
       '<label class="adm-filtro"><span>Área</span><select data-adm-area>' + opcoes + '</select></label></div>' +
       adRiscos() + '<div class="adm-grade">' + adPreenchimento() + adCompetencias() + '</div>');
     return true;
@@ -116,8 +116,8 @@
 
   /* ---------- ajuda ---------- */
   AJUDA_MODULOS.unshift({ id: 'gente', nome: 'Gente e Gestão', icone: 'empresa', texto: 'Para o RH: o retrato da empresa, os riscos que pedem ação e o que desenvolver.' });
-  AJUDA.push({ id: 'empresa', m: 'gente', t: 'O que mostra a tela Empresa?', resumo: 'Riscos, vagas preenchidas por quem é da casa e competências que mais faltam.',
+  AJUDA.push({ id: 'empresa', m: 'gente', t: 'O que mostra a Visão geral?', resumo: 'Riscos, vagas preenchidas por quem é da casa e competências que mais faltam.',
     oque: ['A tela é do RH e olha a empresa toda. O filtro "Área" mostra uma área de cada vez.', 'Cada risco tem um botão que abre quem, por quê e onde agir.'],
-    passos: ['Abra "Empresa" no menu.', 'Comece por "Riscos que pedem ação" e toque no botão do risco.', 'Se quiser olhar uma área só, escolha em "Área".', 'Em "Competências que mais faltam", toque em "Ver quem desenvolver".'],
+    passos: ['Abra "Visão geral" no menu.', 'Comece por "Riscos que pedem ação" e toque no botão do risco.', 'Se quiser olhar uma área só, escolha em "Área".', 'Em "Competências que mais faltam", toque em "Ver quem desenvolver".'],
     regras: [['Cargo crítico', 'Cargo em que a saída da pessoa para a operação. Tem risco de saída e, quando há, sucessor com o tempo de preparo.'], ['Vaga parada', 'Vaga aberta há mais de 60 dias.'], ['Preenchimento interno', 'Vagas preenchidas em 2026 por quem já trabalhava aqui, sobre todas as preenchidas no ano.'], ['Competência que falta', 'Vagas abertas que pedem a competência comparadas com quantas pessoas têm nota 4 ou mais, de 1 a 5. Aparecem as quatro mais descobertas.'], ['Quem desenvolver', 'Pessoas com nota 3.'], ['Quem vê', 'Só o RH.']],
     demo: [['c-empresa', 'main .adm-riscos', 'Aqui ficam os riscos, cada um com o seu botão.'], ['c-empresa', 'main .adm-filtro', 'Aqui você escolhe a área.'], ['c-empresa', 'main .adm-preench', 'Quanto das vagas ficou com quem é da casa.'], ['c-empresa', 'main .adm-comps', 'As competências que mais faltam.']] });

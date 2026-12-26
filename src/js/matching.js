@@ -18,8 +18,18 @@
   var NOTA_REFERENCIA = 3, MINIMO_DENTRO = 2.5, MINIMO_ACIMA = 3.5, NOTA_MAXIMA = 4;
 
   // regras publicadas pelo RH; sem nada publicado, valem os padrões
-  function regras() { return global.Regras || { pesoTecnica: 1, pesoComportamental: 1, pesoFormacao: 1, notaAtende: NOTA_REFERENCIA, minimoDentro: MINIMO_DENTRO, minimoAcima: MINIMO_ACIMA }; }
-  function pesoDe(k) { var r = regras(), D = global.Dados; return D && D.tipoDe && D.tipoDe(k) === 'tecnica' ? r.pesoTecnica : r.pesoComportamental; }
+  function regras() { return global.Regras || { modoPeso: 'igual', notaAtende: NOTA_REFERENCIA, minimoDentro: MINIMO_DENTRO, minimoAcima: MINIMO_ACIMA }; }
+  // peso de cada item: "igual" conta tudo igual; "blocos" reparte o percentual de cada parte entre os itens dela
+  function repartir(exigencias, temFormacao) {
+    var r = regras(), D = global.Dados, blocos = r.modoPeso === 'blocos';
+    var tecnica = function (e) { return !!(D && D.tipoDe && D.tipoDe(e.competencia) === 'tecnica'); };
+    var nt = exigencias.filter(tecnica).length, nc = exigencias.length - nt;
+    var itens = exigencias.map(function (e) { return !blocos ? 1 : tecnica(e) ? r.pesoTec / nt : r.pesoComp / nc; });
+    var formacao = temFormacao ? (blocos ? r.pesoForm : 1) : 0;
+    return { itens: itens, formacao: formacao, total: itens.reduce(function (s, x) { return s + x; }, formacao) || 1 };
+  }
+  // nota que a competência precisa ter: a da vaga, deslocada pela régua que o RH publicou
+  function exigida(ex) { var n = regras().notaAtende; return ex.nivel ? Math.max(1, Math.min(4, ex.nivel + n - NOTA_REFERENCIA)) : n; }
   function aplicarRegras(publicadas) {
     var D = global.Dados, r = {}, k;
     for (k in D.regrasPadrao) r[k] = D.regrasPadrao[k];
@@ -35,20 +45,18 @@
   }
   function calcular(competencias, formacoes, vaga) {
     var temFormacao = vaga.formacao !== undefined;
-    var R = regras(), pesoForma = temFormacao ? R.pesoFormacao : 0;
-    var pesoTotal = pesoForma;
-    vaga.exigencias.forEach(function (ex) { pesoTotal += pesoDe(ex.competencia); });
+    var R = regras(), w = repartir(vaga.exigencias, temFormacao), pesoForma = w.formacao, pesoTotal = w.total;
     var soma = 0, pesos = 0;
-    var itens = vaga.exigencias.map(function (ex) {
+    var itens = vaga.exigencias.map(function (ex, n) {
       var registro = competencias[ex.competencia];
       var declarado = !!registro && registro.origem === 'autodeclarada';
       var nota = registro ? registro.nota : 0; // nota do líder; sem ela, a autoavaliação
-      var peso = pesoDe(ex.competencia); // o peso é regra da empresa, não de cada vaga
+      var peso = w.itens[n]; // o peso é regra da empresa, não de cada vaga
       // competência não informada conta zero e reduz a nota
       soma += nota * peso; pesos += peso;
       return {
         competencia: ex.competencia, peso: peso, parte: peso / pesoTotal, nota: nota,
-        atende: nota >= (ex.nivel || R.notaAtende), nivel: ex.nivel || R.notaAtende, semAvaliacao: !registro, validado: !!registro && !declarado
+        atende: nota >= exigida(ex), nivel: exigida(ex), semAvaliacao: !registro, validado: !!registro && !declarado
       };
     });
     // a formação entra na conta como mais um item: aderente vale 3, sem formação aderente vale 0
@@ -173,5 +181,5 @@
     return t;
   }
 
-  global.Matching = { aplicarRegras: aplicarRegras, pesoDe: pesoDe, alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { aplicarRegras: aplicarRegras, pesos: repartir, alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);
