@@ -131,6 +131,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 123 | 26/12 | Botão para copiar o link na janela do QR code | feito | colaborador, líder e RH |
 | 124 | 26/12 | Central de Ajuda mais detalhada e demonstração cobrindo a tela toda, nos três perfis | feito | src/js/ajuda.js; modelo aprovado em 26/12 |
 | 125 | 26/12 | Conferir os "?" das telas, com artigo na ajuda, nos três perfis | feito | Gestão do tempo, Desempenho, abas do Meu time e telas do RH |
+| 126 | 26/12 | Equilibrar o funil do tempo no cargo | feito | admissões e promoções recentes nos dados |
+| 127 | 26/12 | Visão de retenção em Pessoas e na Visão geral, com ajuda completa | feito | src/partes/admin/55-retencao.js |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 

@@ -23,6 +23,7 @@
   }
   function adDica(texto) { return '<span class="adm-q" data-dica="' + esc(texto) + '" aria-label="' + esc(texto) + '">?</span>'; }
   var VG_DICAS = {
+    retencao: 'Das pessoas que estavam na empresa há 12 meses, quantas continuam.',
     prontas: 'Vagas abertas em que pelo menos uma pessoa da empresa já atende tudo o que a vaga pede.',
     elegiveis: 'Pessoas que cumprem o tempo mínimo no cargo e estão prontas, ou quase, para alguma vaga aberta.',
     origem: 'Das vagas preenchidas em 2026, quantas ficaram com quem já trabalhava aqui.',
@@ -65,6 +66,7 @@
       ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem se candidatar hoje'],
       ['origem', 'Contratações internas', f.length ? int / f.length * 100 : 0, '#6227EA', f.length ? Math.round(int / f.length * 100) + '%' : '—', int + ' internas, ' + (f.length - int) + ' externas'],
       ['sucessao', 'Sucessão coberta', cr.length ? cob / cr.length * 100 : 0, cob < cr.length ? '#E0A100' : '#1B8F4E', cr.length ? cob + '/' + cr.length : '—', 'cargos críticos com sucessor'],
+      ['retencao', 'Retenção em 12 meses', rtConta(VG.area, 12).retencao, '#1B8F4E', rtConta(VG.area, 12).retencao + '%', adPl(rtConta(VG.area, 12).s.length, 'saída', 'saídas') + ' no período'],
       ['paradas', 'Vagas paradas', v.length ? pa / v.length * 100 : 0, '#C9382F', String(pa), 'abertas há mais de 60 dias']];
     return '<div class="vg-kpis">' + q.map(function (k) { var olhar = k[0] === 'paradas' ? pa : k[0] === 'sucessao' ? cr.length - cob : 0;
       return vgBt('kpi', k[0], '<b>' + k[1] + adDica(VG_DICAS[k[0]]) + '</b>' + vgMedidor(k[2], k[3], k[4]) + '<small>' + k[5] + '</small>' + vgBola(olhar, k[0] === 'paradas' ? adPl(olhar, 'vaga parada', 'vagas paradas') : adPl(olhar, 'cargo crítico sem sucessor', 'cargos críticos sem sucessor')), 'vg-kpi', ' aria-pressed="' + (VG.kpi === k[0]) + '"'); }).join('') + '</div>';
@@ -94,6 +96,9 @@
     } else if (VG.kpi === 'querem' || VG.kpi === 'elegiveis') {
       var l = el.ids.filter(function (i) { var p = pessoa(i); return vgDaArea(p.area) && (VG.kpi !== 'querem' || (!el.falta[i] && p.interesseMudar)); }).sort(function (a, b) { return el.falta[a] - el.falta[b]; });
       t = VG.kpi === 'querem' ? 'Prontas e querendo mudar' : 'Pessoas elegíveis'; c = l.map(function (i) { return vgPessoa(pessoa(i), vgEtq(el.falta[i] ? 'ambar' : 'verde', el.falta[i] ? 'quase' : 'pronta')); }).join('');
+    } else if (VG.kpi === 'retencao') {
+      var rt = rtConta(VG.area, 12); t = 'Quem pediu demissão ou foi desligado';
+      c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]) + '</div>'; }).join('');
     } else if (VG.kpi === 'origem') {
       t = 'Contratações de 2026'; c = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + x.titulo + '</b><small>' + D.areas[x.area] + ' · ' + x.mes.split('-').reverse().join('/') + '</small></span>' + vgEtq(x.origem === 'interna' ? 'verde' : 'azul', x.origem) + '</div>'; }).join('');
     } else if (VG.kpi === 'sucessao') {
@@ -171,6 +176,7 @@
   function vgAcao(a, id) {
     if (a === 'ficha') return rhFicha(id);
     if (a === 'assumir') return adAssumir();
+    if (a === 'retencao') return rtIr();
     if (a === 'detalhar') return cbDetalheJanela(id);
     var alvo = '';
     if (a === 'area') { VG.area = VG.area === id ? '' : id; VG.vaga = ''; }
@@ -219,6 +225,7 @@
       ['Avisos no alto', 'O que pede decisão: vagas sem candidato interno, pessoas prontas que querem mudar e vagas quase resolvidas. Cada aviso só aparece quando existe caso.', 'Perfis comparados com as vagas abertas.', 'Comece o dia por aqui: abra o aviso e siga a lista.'],
       ['Vagas com gente pronta', 'Vagas abertas em que alguém atende tudo o que a vaga pede, entre todas as abertas.', 'Exigências da vaga comparadas com competências e formação de cada pessoa. Entra quem aceita aparecer como sugestão e está, no máximo, um nível abaixo. Não considera o tempo no cargo.', 'Antes de divulgar fora, veja quem já está aqui.'],
       ['Pessoas elegíveis', 'Quem está pronto, ou a uma exigência disso, para alguma vaga aberta.', 'A mesma comparação, mais o tempo mínimo no cargo definido em Regras globais.', 'É a lista de quem vale convidar ou preparar.'],
+      ['Retenção em 12 meses', 'De quem estava há um ano, quantos continuam.', 'Ativos, pedidos de demissão e desligamentos.', 'Toque no número e abra a visão de Retenção.'],
       ['Contratações internas', 'De cada vaga preenchida em 2026, quantas ficaram com quem já trabalhava aqui.', 'Histórico de vagas preenchidas. Nesta demonstração, vem pronto.', 'Mostra se a mobilidade interna está acontecendo de fato.'],
       ['Sucessão coberta', 'Cargos críticos, os que param a operação se a pessoa sair, com alguém indicado para assumir.', 'Lista de cargos críticos com ocupante, risco de saída e sucessores. Nesta demonstração, vem pronta.', 'Trate primeiro o cargo descoberto e de risco alto.'],
       ['Vagas paradas', 'Vagas abertas há mais de 60 dias.', 'Data de abertura de cada vaga.', 'Revise a exigência da vaga ou decida contratar fora.'],

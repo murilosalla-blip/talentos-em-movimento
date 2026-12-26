@@ -154,6 +154,7 @@
       ['Busca e filtros', 'Nome, área, cargo e situação.', 'O cadastro.', 'Combine filtros para montar um grupo.'],
       ['Destaques', 'Quem quer mudar, quem está pronto e quem está há 4 anos ou mais no cargo.', 'Comparação com as vagas, data no cargo e interesse em mudar, que nesta demonstração vem pronto.', 'Toque em "Filtrar" para ver os nomes.'],
       ['Gráficos', 'Área, tempo no cargo, nível e o quadro de competências por metas.', 'Cadastro, notas e metas.', 'Toque num quadro para filtrar a lista.'],
+      ['Aba Retenção', 'Quem fica, quem sai, por quê e quanto custa.', 'Ativos, pedidos de demissão e desligamentos.', 'Veja o artigo "Como leio a Retenção?".'],
       ['Lista', 'Cada pessoa com as médias e um aviso quando há pendência.', 'O cadastro.', 'Abra a ficha para alterar ou inativar.']
     ], [['c-rh-pessoas', 'main .pg-barra', 'Busque e filtre as pessoas.'], ['c-rh-pessoas', 'main .vg-avisos', 'Três grupos que pedem conversa.'], ['c-rh-pessoas', 'main .pg-tres', 'Os gráficos também filtram a lista.'], ['c-rh-pessoas', 'main .pg-cartoes', 'Toque numa pessoa para abrir a ficha.']]),
     'rh-combinacoes': tela('Responde, vaga por vaga, se há alguém da casa antes de buscar fora.', ['Que vagas têm gente pronta?', 'Quem é a melhor combinação?', 'Se alguém subir, quem ocupa o lugar?'], [

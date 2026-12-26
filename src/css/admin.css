@@ -166,7 +166,7 @@ html body main .vg button.vg-aviso, html body main .pg button.vg-aviso { display
 html body main .vg button.vg-aviso:hover, html body main .pg button.vg-aviso:hover { transform:translateX(4px); }
 html body main .pg button.vg-aviso[aria-pressed=true] { box-shadow:0 0 0 2px var(--c); }
 main .vg-aviso em { font-style:normal; font-size:12px; font-weight:700; color:var(--acao); }
-main .vg-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+main .vg-kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; }
 html body main .vg button.vg-kpi { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; background:#fff; border:2px solid transparent; border-radius:14px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); transition:transform .2s, box-shadow .2s; }
 html body main .vg button.vg-kpi:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,.1); }
 html body main .vg button.vg-kpi[aria-pressed=true] { border-color:var(--coral); }
@@ -500,3 +500,24 @@ main .rg-aqui { outline:3px solid var(--acao); outline-offset:4px; border-radius
 /* o menu das regras fica preso na primeira coluna: o resumo ocupa a segunda, sem sobreposição */
 @media (min-width:801px) and (max-width:1250px) { main .rg-tres > .rg-lado { grid-column:2; } }
 main .rg-bloco { overflow-x:auto; }
+
+/* ---------- Pessoas > Retenção ---------- */
+main .rt-abas { margin-bottom:var(--esp, 16px); }
+main .rt-barra { display:flex; justify-content:flex-start; }
+main .vg-kpis.rt-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); }
+html body main .rt-kpis > .vg-kpi { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; background:#fff; border-radius:14px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); min-width:0; }
+main .vg-duas.rt-meia { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; }
+main .rt-meses { display:flex; gap:6px; height:150px; }
+main .rt-meses > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; text-align:center; font-size:11px; }
+main .rt-meses > div > div { flex:1; display:flex; align-items:flex-end; justify-content:center; gap:2px; }
+main .rt-meses i { width:42%; max-width:16px; border-radius:4px 4px 0 0; background:#1B8F4E; transition:height .7s; }
+main .rt-meses i.s { background:#FF5C39; }
+main .rt-legenda i { display:inline-block; width:10px; height:10px; border-radius:3px; margin:0 5px 0 10px; }
+html body main .vg button.rt-linha { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 28px; gap:10px; align-items:center; width:100%; text-align:left; padding:7px 4px; font-size:13px; }
+main .rt-linha > i { display:block; height:12px; border-radius:6px; background:#ECECEF; overflow:hidden; } main .rt-linha > i > i { display:block; height:100%; border-radius:6px; }
+html body main .vg button.rt-linha[aria-pressed=true] { background:#FFF1EC; border-radius:8px; }
+main .rt-linha > b { text-align:right; }
+main .rt-custo { font-size:28px; font-weight:700; margin:8px 0; }
+main table.rt-areas .vg-cel { display:block; }
+@media (max-width:1150px) { main .vg-duas.rt-meia { grid-template-columns:1fr; } }
+@media (max-width:600px) { main .vg-kpis.rt-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } main .rt-meses { gap:2px; } main .rt-meses span { font-size:9px; } }

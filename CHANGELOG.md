@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Retenção
+
+- Nova aba Retenção em Pessoas: retenção, rotatividade, motivos, tempo de casa, áreas, custo de reposição e quem saiu, com artigo na Central de Ajuda.
+- Retenção em 12 meses na Visão geral.
+- Dados com admissões e promoções recentes, para o tempo no cargo representar um quadro real.
+
 ## 26/12/2026 - Central de Ajuda detalhada
 
 - Os 50 artigos explicam para que servem e de onde vem a informação; os de tela descrevem cada parte dela.

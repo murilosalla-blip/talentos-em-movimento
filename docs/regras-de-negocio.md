@@ -96,3 +96,13 @@ stateDiagram-v2
 - **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
 - **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
 - Sem nada publicado, valem os padrões anteriores.
+
+## Retenção (26/12/2026)
+
+- **Base:** pessoas ativas, mais quem pediu demissão ou foi desligado no período. Afastamento longo e cadastro duplicado não são saída.
+- **Retenção:** de quem estava no começo do período, quantos continuam.
+- **Rotatividade:** saídas divididas pelo quadro médio do começo e do fim; voluntárias e desligamentos separados.
+- **Saída no primeiro ano:** de quem entrou no período, quantos já saíram.
+- **Perda que dói:** pedido de demissão com último desempenho de 90% ou mais.
+- **Custo de reposição:** estimativa de metade a duas vezes o salário de um ano, pelo salário médio do nível.
+- **Quem vê:** só o RH. Gênero, idade, estado civil e filhos não entram em nenhum corte.

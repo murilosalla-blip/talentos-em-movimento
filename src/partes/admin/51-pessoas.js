@@ -25,7 +25,7 @@
   function rhErro(texto) { var e = janela.querySelector('.rh-erro'); if (e) e.textContent = texto; }
   function rhAreas() { return Object.keys(D.areas).map(function (a) { return [a, D.areas[a]]; }).sort(function (a, b) { return a[1].localeCompare(b[1], 'pt-BR'); }); }
   function rhTitulo(titulo, ajuda, sub, acoes) {
-    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda, titulo === 'Pessoas' ? 'rh-pessoas' : /Recrutamento/.test(titulo) ? 'rh-combinacoes' : '') + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
+    return '<div class="adm-topo"><div><h1 tabindex="-1">' + titulo + adAjuda(ajuda, titulo === 'Pessoas' ? (RH.aba ? 'rh-retencao' : 'rh-pessoas') : /Recrutamento/.test(titulo) ? 'rh-combinacoes' : '') + '</h1><p class="sub">' + sub + '</p></div>' + (acoes ? '<div class="rh-acoes">' + acoes + '</div>' : '') + '</div>';
   }
   function rhBotao(acao, id, rotulo, classe) { return '<button type="button" class="' + (classe || '') + ' mini" data-rh="' + acao + '" data-id="' + esc(id || '') + '">' + rotulo + '</button>'; }
 
@@ -128,8 +128,9 @@
     if (!rhEhRH()) return false;
     rhExemplos();
     var incompletos = E.pessoas.filter(function (p) { return rhFaltas(p).length; }).length;
+    if (RH.aba === 'ret') { moldura('c-rh-pessoas', rhTitulo('Pessoas', 'Quem fica, quem sai e por quê. Só o RH vê.', 'Ativos, pedidos de demissão e desligamentos · situação em ' + data(D.HOJE)) + rtAbas() + '<div class="vg rt anima">' + rtCorpo() + '</div>'); return true; }
     moldura('c-rh-pessoas', rhTitulo('Pessoas', 'O cadastro de todo mundo. Os filtros e os gráficos mudam a lista; toque numa pessoa para ver a ficha, alterar ou inativar.', adPl(E.pessoas.length, 'pessoa ativa', 'pessoas ativas') + ' · ' + adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos') + ' · ' + adPl(E.rh.inativos.length, 'inativa', 'inativas'), (incompletos ? '<span class="rh-com-bola">' + rhF('atalho-incompletos', '', 'Completar cadastros', 'sec mini') + ltBola(incompletos, adPl(incompletos, 'cadastro incompleto', 'cadastros incompletos')) + '</span>' : '') + rhBotao('sucessao', '', 'Plano de sucessão', 'sec') + rhBotao('incluir', '', '+ Incluir pessoa', '')) +
-      '<section class="painel pg-barra">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome ou cargo" value="' + esc(RH.q) + '">') + '<div class="pg-selects">' + rhBarra() + '</div></section><div class="pg anima">' + rhCorpo() + '</div>');
+      rtAbas() + '<section class="painel pg-barra">' + rhCampo('Buscar', '<input type="search" data-rh-busca placeholder="Nome ou cargo" value="' + esc(RH.q) + '">') + '<div class="pg-selects">' + rhBarra() + '</div></section><div class="pg anima">' + rhCorpo() + '</div>');
     return true;
   }  // a busca e os gráficos refazem só o miolo, sem perder o cursor nem a posição
   function rhFiltrar() { var c = app.querySelector('.pg'); if (c) { c.classList.remove('anima'); c.innerHTML = rhCorpo(); } var s = app.querySelector('.pg-selects'); if (s) s.innerHTML = rhBarra(); }
@@ -267,7 +268,7 @@
     var p = pessoa(id), motivo = rhImpede(id);
     if (motivo) return adJanela('Não dá para inativar agora', '<p>' + motivo + '</p>');
     adJanela('Inativar ' + p.nome, '<p>A pessoa sai das listas e das sugestões. O cadastro e o histórico ficam guardados, e dá para reativar.</p>' +
-      rhCampo('Motivo', '<select id="rh-motivo">' + rhOpcoes([['Desligamento', 'Desligamento'], ['Afastamento longo', 'Afastamento longo'], ['Cadastro duplicado', 'Cadastro duplicado']], '') + '</select>', true) +
+      rhCampo('Motivo', '<select id="rh-motivo">' + rhOpcoes([['Desligamento', 'Desligamento pela empresa'], ['Pedido de demissão', 'Pedido de demissão'], ['Afastamento longo', 'Afastamento longo'], ['Cadastro duplicado', 'Cadastro duplicado']], '') + '</select>', true) +
       '<div class="dlg-botoes">' + rhBotao('confirma-inativar', id, 'Inativar', '') + '<button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>');
   }
   function rhConfirmaInativar(id) {

@@ -98,3 +98,17 @@ Página [linkedin.com/company/mereobrasil](https://www.linkedin.com/company/mere
 | [Medição de um desenvolvedor para o Galaxy Z Fold8](https://github.com/codemew/IndieLudo/pull/23) | cerca de 416 × 657 fechado e 840 × 1113 aberto, no navegador |
 
 Sem fonte: a medida do Fold8 Ultra no navegador. O README usa os valores da prévia "Celular/Tablet" do produto (360 × 840 e 645 × 715, resolução dividida por 3 e por 3,5); a tela aberta também foi conferida em 752 × 835 e 859 × 954, e a do Fold8 em 840 × 1113.
+
+## Retenção e rotatividade (26/12/2026)
+
+| Fonte | O que veio dela |
+|---|---|
+| [Senior, indicadores de turnover](https://www.senior.com.br/blog/indicadores-de-turnover) | rotatividade sobre o quadro; voluntária e involuntária separadas |
+| [Gupy, turnover](https://gupy.io/blog/turnover) | retenção dos recém-contratados e motivos de saída |
+| [Umbrex, Regretted Attrition Rate](https://umbrex.com/resources/company-analysis/human-resources/regretted-attrition-rate/) | medir à parte a saída que a empresa lamenta, com critério escrito |
+| [Vantage Circle, métricas de retenção](https://www.vantagecircle.com/en/blog/employee-retention-metrics-hr/) | saída no primeiro ano e sinais antecipados |
+| [HRStacks, métricas de retenção](https://www.hrstacks.com/employee-retention-metrics/) | cortes por área e tempo de casa; reposição de metade a duas vezes o salário anual (citando a Gallup) |
+
+Escolhas próprias, sem fonte: "perda que dói" como pedido de demissão com desempenho de 90% ou mais; o quadro "Antes que vire saída", que liga a retenção à mobilidade interna; retenção por área lado a lado.
+
+Sobre a Mereo: a busca não encontrou página que descreva estes indicadores na plataforma.

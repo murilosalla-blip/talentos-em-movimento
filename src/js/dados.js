@@ -345,8 +345,18 @@
     var admissao = ano + '-' + dois(inteiro(1, 11)) + '-' + dois(inteiro(1, 28));
     var idadeBase = 18 + degrau * 3;
     var id = 'p' + (++numero);
+    // quadro realista: parte chegou há pouco ou mudou de cargo há pouco (sem usar o sorteio, para não mudar as demais pessoas)
+    var faixa = (numero * 37) % 100, mes = dois(1 + numero % 11), dia = dois(1 + numero % 27), promovido = null;
+    if (degrau <= 6 && area !== 'dir') {
+      if (faixa < 15) admissao = '2026-' + dois(7 + numero % 5) + '-' + dia;
+      else if (faixa < 30) admissao = '2026-' + dois(1 + numero % 5) + '-' + dia;
+      else if (faixa < 46) admissao = '2025-' + mes + '-' + dia;
+      else if (faixa < 56) promovido = '2026-' + dois(7 + numero % 5) + '-' + dia;
+    }
     var historico = [[cargo, admissao, null]];
-    if (anterior && admissao < '2025-01-01') {
+    var antes = promovido && (cargos[area] || []).map(function (x) { return x[0]; }).filter(function (n) { return degrauDe(n) === degrau - 1; })[0];
+    if (antes) historico = [[antes, admissao, '2026-06-30'], [cargo, promovido, null]];
+    else if (anterior && admissao < '2025-01-01') {
       historico = [[anterior, admissao, (ano + 1) + '-06-30'], [cargo, (ano + 1) + '-07-01', null]];
     }
     var p = pessoa(id, nome, cargo, area, lider, admissao,
@@ -1157,6 +1167,29 @@
       demo: [['c-pessoas', '.o-procura', 'Este é o campo de busca. Digite um nome, uma área, um cargo ou uma competência.'], ['c-pessoas', '[data-acao="o-pop"], .om-area', 'Aqui você escolhe ver a empresa toda ou apenas uma área.'], ['c-pessoas', '.o-corpo, .o-pessoa', 'Cada cartão é uma pessoa. Toque no nome para abrir a ficha dela.'], ['c-pessoas', '.perfil-p .pf-blocos', 'A ficha abre ao lado. No alto estão o nome, o tempo de empresa, o cargo, a área e a senioridade.', 'lider'], ['c-pessoas', '.perfil-p .pf-contato', 'Aqui estão os contatos de trabalho: e-mail, celular corporativo e LinkedIn.', 'lider'], ['c-pessoas', '.perfil-p .pf-lider, .perfil-p .pf-blocos', 'Em "Na organização" você vê quem é o líder da pessoa e o tamanho da equipe dela.', 'lider'], ['c-pessoas', '.perfil-p .pf-linha', 'Abaixo vêm a experiência, a formação e as competências, sem as notas.', 'lider'], ['c-pessoas', '[data-acao="o-eu"]', 'Este botão mostra a parte do organograma em que você está.']] }
   ];
 
+  // saídas dos últimos 24 meses (fictícias), para a visão de retenção; não usa o sorteio, para não mudar as demais pessoas
+  var saidas = (function () {
+    var motivosPediu = ['Falta de crescimento', 'Remuneração', 'Falta de crescimento', 'Proposta de outra empresa', 'Relação com a liderança', 'Falta de crescimento', 'Equilíbrio entre trabalho e vida', 'Remuneração', 'Mudança pessoal'];
+    var motivosEmpresa = ['Desempenho', 'Reestruturação', 'Desempenho', 'Conduta'];
+    var areasSaida = ['com', 'ops', 'cs', 'com', 'tec', 'ops', 'cs', 'mkt', 'com', 'tec', 'fin', 'ops', 'rh'];
+    var casas = [3, 5, 8, 10, 11, 14, 17, 20, 23, 28, 34, 40, 55, 70, 90];
+    var lista = [], doisDig = function (n) { return (n < 10 ? '0' : '') + n; };
+    for (var i = 0; i < 52; i++) {
+      var k = (i * 7) % 24, ano = 2025 + Math.floor(k / 12), mes = 1 + k % 12, dia = 1 + (i * 11) % 20;
+      var casa = casas[(i * 4) % casas.length], ini = new Date(ano, mes - 1 - casa, 1 + i % 27);
+      var area = areasSaida[(i * 5) % areasSaida.length], pediu = (i * 3) % 20 < 13;
+      var opcoes = cargos[area].map(function (x) { return x[0]; }).filter(function (n) { return degrauDe(n) <= 6 && !/^(Coordena|Supervis)/.test(n); });
+      var fem = i % 2 === 0, lista1 = fem ? femininos : masculinos, k1 = (i * 7) % lista1.length, k2 = (i * 13 + 5) % sobrenomes.length, nome = lista1[k1] + ' ' + sobrenomes[k2];
+      // nome próprio, sem repetir o de outra pessoa
+      while (Object.keys(usados).some(function (u) { return u.indexOf(nome) === 0; })) { k2 = (k2 + 1) % sobrenomes.length; if (k2 === 0) k1 = (k1 + 1) % lista1.length; nome = lista1[k1] + ' ' + sobrenomes[k2]; }
+      usados[nome] = true;
+      lista.push({ id: 'saiu' + (i + 1), nome: nome, area: area, cargo: opcoes[(i * 3) % opcoes.length], admissao: ini.getFullYear() + '-' + doisDig(ini.getMonth() + 1) + '-' + doisDig(ini.getDate()),
+        saida: ano + '-' + doisDig(mes) + '-' + doisDig(dia), tipo: pediu ? 'pediu' : 'desligado',
+        motivo: pediu ? motivosPediu[i % motivosPediu.length] : casa <= 3 ? 'Fim do período de experiência' : motivosEmpresa[i % motivosEmpresa.length],
+        desempenho: pediu ? [72, 95, 88, 104, 81, 93, 78, 86][(i * 3) % 8] : [55, 68, 74, 61][i % 4] });
+    }
+    return lista;
+  })();
   global.Dados = {
     ajudaModulos: AJUDA_MODULOS, ajuda: AJUDA,
     feriados: FERIADOS, diaMais: diaMais, diaSemana: diaSemana, diaUtil: diaUtil,
@@ -1165,6 +1198,6 @@
     regrasPadrao: REGRAS_PADRAO, base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,
-    cargosCriticos: cargosCriticos, engajamento: engajamento
+    cargosCriticos: cargosCriticos, engajamento: engajamento, saidas: saidas
   };
 })(typeof window !== 'undefined' ? window : this);
