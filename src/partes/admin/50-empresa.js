@@ -40,7 +40,7 @@
   function vgAvatar(p) { return '<span class="vg-av" style="background:' + VG_COR[p.area] + '">' + iniciais(p.nome) + '</span>'; }
   function vgEtq(cor, t) { return '<span class="rh-etq ' + cor + '">' + t + '</span>'; }
   function vgPessoa(p, extra) { return vgBt('ficha', p.id, vgAvatar(p) + '<span class="vg-t"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo) + ' · ' + D.areas[p.area] + '</small></span>' + (extra || ''), 'vg-li'); }
-  function vgVagaLi(v, alerta) { var s = VG_SIT[cbSituacao(v).id]; return '<div class="vg-li">' + vgBt('vaga', v.id, '<b>' + esc(v.titulo) + '</b><small>' + D.areas[v.area] + ' · há ' + adDias(v.aberta) + ' dias</small>', 'vg-t') + vgEtq(s[2], s[0]) + vgBt('detalhar', v.id, 'Detalhar', 'vg-limpar') + (typeof alerta === 'string' ? vgBola(1, alerta) : '') + '</div>'; }
+  function vgVagaLi(v, alerta) { var s = VG_SIT[cbSituacao(v).id]; return '<div class="vg-li">' + vgBt('vaga', v.id, '<b>' + esc(v.titulo) + '</b><small>' + D.areas[v.area] + ' · há ' + adPl(adDias(v.aberta), 'dia', 'dias') + '</small>', 'vg-t') + vgEtq(s[2], s[0]) + vgBt('detalhar', v.id, 'Detalhar', 'vg-limpar') + (typeof alerta === 'string' ? vgBola(1, alerta) : '') + '</div>'; }
 
   function vgMedidor(pct, cor, texto) {
     return '<svg class="vg-medidor" viewBox="0 0 120 68" aria-hidden="true"><path d="M10 60 A50 50 0 0 1 110 60" stroke="#ECECEF"/><path class="v" d="M10 60 A50 50 0 0 1 110 60" stroke="' + cor + '" pathLength="100" stroke-dasharray="' + pct + ' 100"/><text x="60" y="56" text-anchor="middle">' + texto + '</text></svg>';
@@ -90,7 +90,7 @@
     var t = '', c = '', v = vgVagas();
     if (VG.vaga && vaga(VG.vaga)) {
       var q = vaga(VG.vaga); t = q.titulo;
-      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adDias(q.aberta) + ' dias</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : cbPct(x.r) + '%')); }).join('') || '<p class="sub">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>');
+      c = '<p class="sub">' + D.areas[q.area] + ' · aberta há ' + adPl(adDias(q.aberta), 'dia', 'dias') + '</p>' + (cbNomes(q).slice(0, 8).map(function (x) { var f = x.r.itens.filter(function (i) { return !i.atende; }); return vgPessoa(x.p, vgEtq(f.length ? 'ambar' : 'verde', f.length ? 'falta ' + (f[0].formacao ? 'formação' : comp(f[0].competencia)) : nota(x.r.nota) + ' de 4')); }).join('') || '<p class="sub">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>');
     } else if (VG.kpi === 'querem' || VG.kpi === 'elegiveis') {
       var l = el.ids.filter(function (i) { var p = pessoa(i); return vgDaArea(p.area) && (VG.kpi !== 'querem' || (!el.falta[i] && p.interesseMudar)); }).sort(function (a, b) { return el.falta[a] - el.falta[b]; });
       t = VG.kpi === 'querem' ? 'Prontas e querendo mudar' : 'Pessoas elegíveis'; c = l.map(function (i) { return vgPessoa(pessoa(i), vgEtq(el.falta[i] ? 'ambar' : 'verde', el.falta[i] ? 'quase' : 'pronta')); }).join('');

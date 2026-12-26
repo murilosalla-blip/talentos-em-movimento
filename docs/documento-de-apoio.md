@@ -78,17 +78,17 @@ Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pod
 
 ## 5. Métricas de sucesso
 
-O primeiro ciclo mede a linha de base; as metas são definidas a partir dela, com a empresa. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
+Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indicam direção e mínimo aceitável; os números são fixados com a empresa a partir dessa medida. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
 
-| Métrica | Como medir | O que indica |
-|---|---|---|
-| **Principal:** vagas preenchidas internamente | contratações internas ÷ total de contratações | a mobilidade acontece |
-| Tempo para preencher a vaga | dias entre publicação e aceite, internas x externas | agilidade |
-| Adoção | perfis completos e candidaturas internas por vaga | uso e confiança |
-| Desenvolvimento | lacunas com ação no PDI; cargos críticos com sucessor | preparo para o futuro |
-| Guarda contra viés | sugeridos, entrevistados e aprovados por grupo, só agregado | desigualdade a investigar |
-| Guarda de retenção | saída de quem não foi aprovado, até 6 meses depois | o processo não pode afastar pessoas |
-| Usabilidade | tarefas principais concluídas sem ajuda no teste | o produto se explica |
+| Métrica | Como medir | Meta inicial | O que indica |
+|---|---|---|---|
+| **Principal:** vagas preenchidas internamente | contratações internas ÷ total de contratações | subir a cada ciclo | a mobilidade acontece |
+| Tempo para preencher a vaga | dias entre publicação e aceite, internas x externas | interna mais rápida que a externa | agilidade |
+| Adoção | perfis completos e candidaturas internas por vaga | subir a cada ciclo | uso e confiança |
+| Desenvolvimento | lacunas com ação no PDI; cargos críticos com sucessor | mais lacunas com ação; menos cargos sem sucessor | preparo para o futuro |
+| Guarda contra viés | sugeridos, entrevistados e aprovados por grupo, só agregado | nenhuma diferença entre grupos sem explicação | desigualdade a investigar |
+| Guarda de retenção | saída de quem não foi aprovado, até 6 meses depois | saída não maior que a de quem não se candidatou | o processo não pode afastar pessoas |
+| Usabilidade | tarefas principais concluídas sem ajuda no teste | todas as tarefas principais sem ajuda | o produto se explica |
 
 ## 6. Próximos passos
 

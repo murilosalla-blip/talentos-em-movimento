@@ -24,7 +24,7 @@
     return { id: 'fora', n: 0, t: 'Contratar fora' };
   }
   function cbPct(r) { return Math.round(r.aderencia * 100); }
-  function cbAnel(r) { var n = cbPct(r); return '<span class="cb-anel ' + (!cbFalta(r) ? 'pronto' : cbFalta(r) <= window.Regras.faltaQuase ? 'quase' : 'fora') + '" style="--p:' + n + '%" data-dica="Aderência: ' + n + '% das competências pedidas, pelas notas"><b>' + n + '%</b></span>'; }
+  function cbAnel(r) { var n = cbPct(r); return '<span class="cb-anel ' + (!cbFalta(r) ? 'pronto' : cbFalta(r) <= window.Regras.faltaQuase ? 'quase' : 'fora') + '" style="--p:' + n + '%" data-dica="' + (r.nota === null ? 'Sem nota' : 'Nota ' + nota(r.nota) + ' de 4') + ', pelas competências e formação pedidas"><b>' + nota(r.nota) + '</b></span>'; }
   function cbPontos(r) {
     return '<span class="cb-pontos">' + r.itens.map(function (i) {
       var t = (i.nome || comp(i.competencia)) + ': ' + (i.atende || i.ok ? 'atende' : 'ainda não atende');
@@ -33,7 +33,7 @@
   }
   function cbPorque(r) {
     var sim = r.itens.filter(function (i) { return i.atende || i.ok; }), nao = r.itens.filter(function (i) { return !(i.atende || i.ok); });
-    var nomes = function (l) { return l.slice(0, 3).map(function (i) { return i.nome || comp(i.competencia); }).join(', ') + (l.length > 3 ? ' e mais ' + (l.length - 3) : ''); };
+    var nomes = function (l) { return l.slice(0, 3).map(function (i) { return i.nome || (i.formacao ? 'formação' : comp(i.competencia)); }).join(', ') + (l.length > 3 ? ' e mais ' + (l.length - 3) : ''); };
     return 'Atende ' + sim.length + ' de ' + r.itens.length + (sim.length ? ' (' + nomes(sim) + ')' : '') + (nao.length ? '. Falta ' + nomes(nao) + '.' : '.');
   }
 
@@ -45,10 +45,10 @@
       '<div class="cb-botoes">' + rhBotao('cascata', v.id + '|' + x.p.id, 'Simular movimentação', '') + '<label class="cb-marca"><input type="checkbox" data-rh-cmp="' + x.p.id + '"' + (CB.cmp.indexOf(x.p.id) > -1 ? ' checked' : '') + '> Comparar</label></div></article>';
   }
   // a mesma ficha de vaga que colaborador e líder veem; o histórico já aparece junto dos passos
-  function cbFicha(v) { return '<div class="cb-ficha">' + ltFichaVaga(v).replace(critHist(v.id), '') + '</div>'; }
+  function cbFicha(v) { return '<div class="cb-ficha">' + ltFichaVaga(v).replace(critHist(v.id), '').replace(/<span class="lt-chip[^"]*">[^<]*(Você|não informou no perfil)[^<]*<\/span>/g, '') + '</div>'; }
   function cbDetalheVaga(v) {
     var l = cbNomes(v).slice(0, 8);
-    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adDias(v.aberta) + ' dias</p></div></div><div class="cb-acoes" role="toolbar" aria-label="Ações da vaga">' + rhBotao('editar-vaga', v.id, icone('editar') + 'Editar dados', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, icone('retomar') + 'Reabrir vaga', '') : rhBotao('congelar-vaga', v.id, icone('relogio') + 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, icone('sair') + 'Encerrar vaga', 'sec encerra') + '</div>' +
+    return '<section class="painel cb-detalhe"><div class="cb-cab"><div><h2>' + esc(v.titulo) + '</h2><p class="sub">' + D.areas[v.area] + ' · gestor da vaga: ' + esc(nomeDe(v.lider)) + ' · aberta há ' + adPl(adDias(v.aberta), 'dia', 'dias') + '</p></div></div><div class="cb-acoes" role="toolbar" aria-label="Ações da vaga">' + rhBotao('editar-vaga', v.id, icone('editar') + 'Editar dados', 'sec') + (v.situacao === 'congelada' ? rhBotao('reabrir-vaga', v.id, icone('retomar') + 'Reabrir vaga', '') : rhBotao('congelar-vaga', v.id, icone('relogio') + 'Congelar', 'sec')) + rhBotao('encerrar-vaga', v.id, icone('sair') + 'Encerrar vaga', 'sec encerra') + '</div>' +
       '<div class="cb-regua">' + critPassos('publicada') + '</div><details class="cb-hist"><summary>Histórico da vaga</summary>' + critHist(v.id) + '</details>' +
       '<div class="seg pf-abas cb-ver">' + [['pessoas', 'Quem combina'], ['vaga', 'Detalhes da vaga']].map(function (o) { return '<button type="button" data-rh="ver" data-id="' + o[0] + '" aria-pressed="' + ((CB.ver || 'pessoas') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (CB.ver === 'vaga' ? cbFicha(v) + '</section>' : '' +
@@ -64,7 +64,7 @@
     var vis = l.filter(function (x) { return !CB.filtro || x.s.id === CB.filtro; }).sort(function (a, b) { return a.v.aberta < b.v.aberta ? -1 : 1; });
     if (!vis.some(function (x) { return x.v.id === CB.vaga; })) CB.vaga = vis.length ? vis[0].v.id : '';
     return cbEmPreparacao() + placar + '<div class="cb-duas"><div class="painel cb-vagas">' + (vis.map(function (x) {
-      return '<button type="button" class="cb-vaga" data-rh="vaga" data-id="' + x.v.id + '" aria-pressed="' + (CB.vaga === x.v.id) + '"><b>' + esc(x.v.titulo) + '</b><small>' + D.areas[x.v.area] + ' · há ' + adDias(x.v.aberta) + ' dias</small><span class="rh-etq ' + (x.s.id === 'pronto' ? 'verde' : x.s.id === 'quase' ? 'ambar' : x.s.id === 'congelada' ? 'cinza' : 'vermelho') + '">' + x.s.t + '</span></button>';
+      return '<button type="button" class="cb-vaga" data-rh="vaga" data-id="' + x.v.id + '" aria-pressed="' + (CB.vaga === x.v.id) + '"><b>' + esc(x.v.titulo) + '</b><small>' + D.areas[x.v.area] + ' · há ' + adPl(adDias(x.v.aberta), 'dia', 'dias') + '</small><span class="rh-etq ' + (x.s.id === 'pronto' ? 'verde' : x.s.id === 'quase' ? 'ambar' : x.s.id === 'congelada' ? 'cinza' : 'vermelho') + '">' + x.s.t + '</span></button>';
     }).join('') || '<p class="sub">Nenhuma vaga nesta situação.</p>') + '</div>' + (CB.vaga ? cbDetalheVaga(vaga(CB.vaga)) : '') + '</div>';
   }
   function cbPorPessoa() {
@@ -88,8 +88,9 @@
 
   function cbComparar(vid) {
     var v = vaga(vid), l = CB.cmp.map(pessoa).filter(Boolean).map(function (p) { return { p: p, r: M.avaliar(p, v) }; });
-    adJanela('Comparar para ' + v.titulo, '<div class="rh-rola"><table class="cb-tabela"><thead><tr><th>Competência</th>' + l.map(function (x) { return '<th>' + esc(x.p.nome) + '<br>' + cbPct(x.r) + '%</th>'; }).join('') + '</tr></thead><tbody>' +
+    adJanela('Comparar para ' + v.titulo, '<div class="rh-rola"><table class="cb-tabela"><thead><tr><th>Competência</th>' + l.map(function (x) { return '<th>' + esc(x.p.nome) + '<br>' + nota(x.r.nota) + ' de 4</th>'; }).join('') + '</tr></thead><tbody>' +
       v.exigencias.map(function (e) { return '<tr><td>' + comp(e.competencia) + '</td>' + l.map(function (x) { var n = adNota(x.p, e.competencia), i = x.r.itens.filter(function (y) { return y.competencia === e.competencia; })[0] || {}; return '<td class="' + (!i.competencia ? '' : i.atende || i.ok ? 'sim' : 'nao') + '">' + (!i.competencia ? 'não conta · ' : '') + (n || 'sem nota') + (i.atende || i.ok ? ' ✓' : '') + '</td>'; }).join('') + '</tr>'; }).join('') +
+      (v.formacao ? '<tr><td>Formação</td>' + l.map(function (x) { var i = x.r.itens.filter(function (y) { return y.formacao; })[0] || {}; return '<td class="' + (i.atende || i.ok ? 'sim">atende ✓' : 'nao">ainda não atende') + '</td>'; }).join('') + '</tr>' : '') +
       '<tr><td>Tempo de empresa</td>' + l.map(function (x) { return '<td>' + tempoDeCasa(x.p) + '</td>'; }).join('') + '</tr></tbody></table></div>');
   }
 
@@ -120,7 +121,7 @@
       if (!melhor || melhor.r.aderencia < 0.6) break;
       passos.push({ p: melhor.p, para: sai.cargo, r: melhor.r }); usados[melhor.p.id] = true; sai = melhor.p;
     }
-    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, chega a 60% do que o cargo pede.';
+    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, chega à nota 2,4 de 4 no que o cargo pede.';
     return { passos: passos, sobra: sai, motivo: motivo };
   }
   var CB_NIVEL = ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', 'Especialista ou coordenação', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'];
@@ -132,7 +133,7 @@
     var x = chave.split('|'), v = vaga(x[0]), c = cbCadeia(v, x[1]);
     adJanela('Se ' + pessoa(x[1]).nome + ' assumir', '<p>Ao preencher uma vaga internamente, outra se abre. Veja quem pode ocupar cada uma.</p><div class="rh-rola"><ol class="cb-cadeia">' + c.passos.map(function (s, i) {
       var destino = i ? M.degrau(c.passos[i - 1].p.cargo) : v.degrau;
-      return '<li><span class="cb-n">' + (i + 1) + '</span><div><b>' + esc(s.p.nome) + '</b> passa a <b>' + esc(s.para) + '</b>' + cbSalto(M.degrau(s.p.cargo), destino) + '<p class="sub">Hoje: ' + esc(s.p.cargo) + ' · aderência ' + cbPct(s.r) + '%</p></div></li>';
+      return '<li><span class="cb-n">' + (i + 1) + '</span><div><b>' + esc(s.p.nome) + '</b> passa a <b>' + esc(s.para) + '</b>' + cbSalto(M.degrau(s.p.cargo), destino) + '<p class="sub">Hoje: ' + esc(s.p.cargo) + ' · nota ' + nota(s.r.nota) + ' de 4 para o cargo</p></div></li>';
     }).join('') + '<li class="fim"><span class="cb-n">!</span><div>Fica aberta a vaga de <b>' + esc(c.sobra.cargo) + '</b> (' + CB_NIVEL[M.degrau(c.sobra.cargo)].toLowerCase() + ') em ' + D.areas[c.sobra.area] + '<p class="sub">' + c.motivo + '</p></div></li></ol></div>' +
       '<p class="cb-saldo"><b>' + adPl(c.passos.length, 'pessoa cresce', 'pessoas crescem') + '</b>. Resta 1 vaga a preencher: ' + esc(c.sobra.cargo) + '.</p>' +
       '<p class="sub">É uma simulação: nada muda no cadastro. Quem decide é o gestor de cada vaga.</p><div class="dlg-botoes">' + rhBotao('nova-vaga', c.sobra.area + '|' + c.sobra.cargo, 'Abrir essa vaga', '') + '</div>');
@@ -143,7 +144,10 @@
   var CB_MODELOS = [['Presencial', 'Presencial'], ['Híbrida', 'Híbrida (3 dias)'], ['Remota', 'Remota']];
   function cbChefes(area, cargo) {
     var degrau = M.degrau(cargo);
-    return E.pessoas.filter(function (p) { return p.area === area && M.degrau(p.cargo) > degrau && M.degrau(p.cargo) >= 6; })
+    var lista = E.pessoas.filter(function (p) { return p.area === area && M.degrau(p.cargo) > degrau && M.degrau(p.cargo) >= 6; });
+    // cargo no topo da área: o gestor vem da liderança acima, em qualquer área
+    if (!lista.length) lista = E.pessoas.filter(function (p) { return M.degrau(p.cargo) >= Math.max(degrau, 9) && p.area !== area || (cbForm && p.id === cbForm.lider); });
+    return lista
       .sort(function (a, b) { return (PERSONAS.indexOf(b.id) > -1) - (PERSONAS.indexOf(a.id) > -1) || a.nome.localeCompare(b.nome, 'pt-BR'); })
       .map(function (p) { return [p.id, p.nome + ' · ' + p.cargo + (PERSONAS.indexOf(p.id) > -1 ? ' (perfil da demonstração)' : '')]; });
   }

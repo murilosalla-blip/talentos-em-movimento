@@ -20,7 +20,7 @@ O que o produto faz hoje. A fonte é o código ([matching.js](../src/js/matching
 | 2,50 a 3,49 | Dentro do esperado |
 | 0 a 2,49 | Abaixo do esperado |
 
-Os valores acima são o padrão; o RH pode alterá-los para a empresa toda em Regras globais. Nas telas de RH e de Minha área, o percentual é a mesma nota (1 a 4) ou a parcela de requisitos atendidos, expressa em %.
+Os valores acima são o padrão; o RH pode alterá-los para a empresa toda em Regras globais. A nota de uma pessoa para uma vaga aparece sempre de 1 a 4; em Minha área, o anel mostra quantas competências avaliadas a pessoa atende.
 
 **O cálculo recebe apenas competências, formação e a vaga.** Gênero, idade, estado civil, filhos, tempo de casa, desempenho, metas e a resposta sobre o líder não chegam a ele. Há testes automáticos para isso.
 

@@ -2,6 +2,12 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 - Visão do RH e escala das notas
+
+- Vagas de diretoria voltam a ser salvas: o gestor vem da liderança acima.
+- Notas aparecem de 1 a 4 em todas as sugestões; em Minha área, o anel mostra as competências atendidas.
+- Comparação inclui formação; ficha da vaga no RH sem dados de quem está logado; liderança direta filtrada pela área.
+
 ## 26/12/2026 · Produto
 
 - Lista de vagas do colaborador e do líder: a vaga congelada passa a ser identificada também para quem não se candidatou.

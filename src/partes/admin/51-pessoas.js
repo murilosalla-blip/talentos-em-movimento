@@ -181,8 +181,9 @@
     var l = rhCargos(area); if (atual && l.indexOf(atual) < 0) l = [atual].concat(l);
     return l.map(function (c) { return [c, c]; });
   }
-  function rhLideres(semId) {
-    return E.pessoas.filter(function (p) { return p.id !== semId && M.degrau(p.cargo) >= 6; }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); }).map(function (p) { return [p.id, p.nome + ' · ' + p.cargo]; });
+  // lideranças da área, a diretoria e quem já é o líder da pessoa
+  function rhLideres(semId, area, atual) {
+    return E.pessoas.filter(function (p) { return p.id !== semId && M.degrau(p.cargo) >= 6 && (p.area === area || M.degrau(p.cargo) >= 9 || p.id === atual); }).sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); }).map(function (p) { return [p.id, p.nome + ' · ' + p.cargo]; });
   }
   function rhAbrirForm(id) {
     var p = id ? pessoa(id) : null;
@@ -196,7 +197,7 @@
       rhCampo('Nome completo', '<input id="rh-nome" maxlength="60" value="' + esc(f.nome) + '">', true) +
       rhCampo('Área', '<select id="rh-area" data-rh-sel="form-area"' + trava + '>' + rhOpcoes(rhAreas(), f.area) + '</select>') +
       rhCampo('Cargo', '<select id="rh-cargo"' + trava + '>' + rhOpcoes(rhNomeCargo(f.area, f.cargo), f.cargo) + '</select>') +
-      rhCampo('Líder direto', '<select id="rh-lider">' + rhOpcoes(rhLideres(f.id), f.lider) + '</select>', true) +
+      rhCampo('Líder direto', '<select id="rh-lider">' + rhOpcoes(rhLideres(f.id, f.area, f.lider), f.lider) + '</select>', true) +
       rhCampo('Admissão', '<input id="rh-admissao" type="date" value="' + f.admissao + '">') +
       rhCampo('Salário (R$)', '<input id="rh-salario" type="number" min="0" step="100" value="' + f.salario + '"' + trava + '>') +
       rhCampo('E-mail da empresa', '<input id="rh-email" type="email" maxlength="80" value="' + esc(f.email) + '" placeholder="nome@empresa.example">') +

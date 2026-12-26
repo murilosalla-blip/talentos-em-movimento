@@ -58,6 +58,7 @@ A tabela lista o que cada rodada achou e o que foi feito depois.
 | 24/12 | auditor independente (perfis da área e mapa) | nota de quem não é do time aparecia, explicações de indicador erradas, nomes sem clique | corrigidos e conferidos por quem construiu |
 | 24/12 | auditor independente (visão do líder no produto) | 4 requisitos atendidos; 1 defeito alto e 5 médios ou menores | corrigidos e conferidos por quem construiu |
 | 26/12 | conferência de cobertura contra o enunciado e teste em três larguras | nenhuma função obrigatória ausente; vaga congelada sem identificação na lista; documentos desatualizados | corrigidos |
+| 26/12 | conferência independente da visão do RH (uso, visual, privacidade e coerência) | 7 achados: vaga de diretor não salvava; percentual em vez de nota em duas telas; um texto sem acento; dados de quem está logado na ficha da vaga; formação fora da comparação; lista de liderança sem filtro; "há 1 dias" | os 7 corrigidos e conferidos na tela por quem construiu |
 
 ## Aprendizados
 
