@@ -36,6 +36,14 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. O produto mostra essa tabela, informação por informação. Proposta para o produto real: indicadores de gênero e idade apenas somados, em grupos de 5 ou mais, ainda não construídos; além disso, base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
 
+| Ponto | Exigência do case | Decisão do projeto |
+|---|---|---|
+| Gênero, idade, estado civil e filhos | não pesam no matching; mostrar como se garante e quem vê | fora do cálculo, com teste automático |
+| O que a liderança vê desses dados | não define | nascimento e idade, só do time direto |
+| Candidatura a outra vaga | responder se o líder deve saber | a pessoa escolhe quando informar, até a entrevista |
+
+O case não define quais desses dados o líder vê. A data de nascimento e a idade aparecem só para o time direto, com quem a liderança já convive, para reconhecer aniversários; não entram no cálculo nem são mostradas fora dele. O risco de viés é conhecido, e restringir a dia e mês é uma opção de configuração a validar com a empresa.
+
 ## 3. Jornadas: escolhas e benefícios por perfil
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
