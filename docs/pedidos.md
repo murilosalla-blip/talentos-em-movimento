@@ -173,3 +173,5 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 133 | 26/12 | Nova proposta para o gráfico do churn, ao lado de Entradas e saídas | feito | colunas de saídas, linha de churn e ativos em número |
 | 134 | 26/12 | Vagas exigem tempo no cargo para contar alguém como pronto | feito | RH, sugestões da liderança e textos |
 | 135 | 26/12 | Trocar o gráfico de churn pela curva de permanência | feito | src/partes/admin/55-retencao.js |
+| 136 | 26/12 | Aumentar a amostra de desligados e pedidos de demissão | feito | src/js/dados.js |
+| 137 | 26/12 | Quadro mensal no lugar de Entradas e saídas | feito | src/partes/admin/55-retencao.js |

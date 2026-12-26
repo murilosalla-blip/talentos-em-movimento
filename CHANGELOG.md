@@ -2,9 +2,10 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
-## 26/12/2026 - Pronta para a vaga passa a exigir o tempo mínimo no cargo, no RH e nas sugestões.
-- Retenção
+## 26/12/2026 - Retenção
 
+- Movimento do quadro mês a mês no lugar do gráfico de entradas e saídas; mais saídas na base de demonstração.
+- Pronta para a vaga passa a exigir o tempo mínimo no cargo, no RH e nas sugestões.
 - Nova aba Retenção em Pessoas: retenção, rotatividade, quanto tempo as pessoas ficam por ano de entrada, motivos, tempo de casa, áreas e quem saiu, com perfil, holerites e custo de cada um, com artigo na Central de Ajuda.
 - Retenção em 12 meses na Visão geral.
 - Dados com admissões e promoções recentes, para o tempo no cargo representar um quadro real.
@@ -209,7 +210,8 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 - Jornada mostra o intervalo de almoço na linha do tempo, com o tempo de cada dia, no colaborador e no líder; a demonstração passa a ter almoços de durações diferentes.
 
-- Auditoria de funcionamento e de interface: corrigidas as páginas de erro na troca de perfil e na ajuda, o "undefined" na ajuda de férias, a correção de ajuste de ponto sem horários, devoluções sem alerta, totais que não batiam, salários sobrepostos na matriz, cortes em tabela, filtros, abas e bolinhas e o recuo diferente entre as visões.
+- Auditoria de funcionamento e de interface: corrigidas as páginas de er- Movimento do quadro mês a mês no lugar do gráfico de entradas e saídas; mais saídas na base de demonstração.
+ro na troca de perfil e na ajuda, o "undefined" na ajuda de férias, a correção de ajuste de ponto sem horários, devoluções sem alerta, totais que não batiam, salários sobrepostos na matriz, cortes em tabela, filtros, abas e bolinhas e o recuo diferente entre as visões.
 
 - Alerta de bloco mostra o detalhe ao passar o mouse ou tocar; saiu a frase solta em "Meu mês". Corrigido o redesenho sem fim em telas com dois ícones de ajuda iguais, que travava as dicas.
 

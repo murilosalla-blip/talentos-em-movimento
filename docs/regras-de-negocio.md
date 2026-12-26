@@ -114,3 +114,8 @@ stateDiagram-v2
 ## Pronta para a vaga (26/12/2026)
 
 - Só conta como pronta ou quase pronta, e só é sugerida, quem já cumpriu o tempo mínimo no cargo definido em Regras globais.
+
+## Movimento do quadro (26/12/2026)
+
+- A cada mês: ativos no início, mais entradas, menos desligados e pedidos de demissão, igual aos ativos no fim.
+- **Churn:** saídas divididas pelo quadro médio, a mesma conta da Rotatividade.
