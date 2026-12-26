@@ -145,7 +145,7 @@
     [].slice.call(g.children).forEach(function (c) { if (!c.matches('.hoje-menu, .mural-menu, .menu-meio, .autoria')) meio.appendChild(c); });
   }
   // assinatura do projeto, no pé do menu e no "Mais" do celular
-  function htmlAutoria() { return '<p class="autoria"><b>' + D.base.autoria[0] + '</b><span>' + D.base.autoria[1] + '</span><span>' + D.base.autoria[2] + '</span></p>'; }
+  function htmlAutoria() { return '<p class="autoria">' + D.base.autoria.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</p>'; }
   function moldura_base(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : snTotal();
