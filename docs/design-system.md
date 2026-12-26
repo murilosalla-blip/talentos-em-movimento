@@ -100,3 +100,6 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Resumo de atenção:** anel de situação com legenda clicável e até quatro cartões com número, frase e botão que leva ao recorte.
 - **Número sempre por extenso:** todo indicador diz do que se trata ("7 de 22 pessoas atendem todas as competências").
 - **Cartões irmãos:** quando o seletor troca o que se vê (pessoa, time), o cartão mantém a mesma estrutura: faixa, anel, resumo em frase, etiquetas e rodapé.
+
+## Menu lateral (computador)
+Três partes, iguais nos três perfis: data e temperatura fixas no topo; menus no meio, com a sobra de altura dividida por igual e o título junto do primeiro item do grupo; recados embaixo, sempre com 132 px, e o botão de pausa no canto do cartão.

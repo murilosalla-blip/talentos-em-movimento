@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Menu lateral em três partes nos três perfis: data no topo, menus distribuídos no meio e recados com altura única embaixo.
+
+## 26/12/2026 · Produto
+
 - Para publicar com um só botão para desistir; recados de volta ao menu do administrador, em formato compacto nas telas baixas.
 
 ## 26/12/2026 · Produto

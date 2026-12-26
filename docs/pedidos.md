@@ -101,6 +101,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 93 | 26/12 | Botão "ir" em cada alteração do Para publicar | feito | Regras globais |
 | 94 | 26/12 | Um só botão para desistir no Para publicar (sai o desfazer) | feito | Regras globais |
 | 95 | 26/12 | Recados do menu sumiam no administrador em tela baixa | feito: mural compacto | menu |
+| 96 | 26/12 | Menu lateral: data no topo, recados com altura única embaixo, menus distribuídos, pausa no lugar, nos três perfis | feito | menu |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

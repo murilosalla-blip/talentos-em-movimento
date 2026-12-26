@@ -139,6 +139,10 @@
       var t = document.createElement('p'); t.className = 'menu-grupo' + (grupo[0] ? '' : ' sem-nome'); t.textContent = grupo[0]; g.insertBefore(t, sair);
       links.forEach(function (a) { g.insertBefore(a, sair); });
     });
+    // o meio do menu fica numa caixa própria: a data e os recados não saem do lugar
+    var meio = g.querySelector('.menu-meio');
+    if (!meio) { meio = document.createElement('div'); meio.className = 'menu-meio'; g.insertBefore(meio, g.querySelector('.mural-menu')); }
+    [].slice.call(g.children).forEach(function (c) { if (!c.matches('.hoje-menu, .mural-menu, .menu-meio')) meio.appendChild(c); });
   }
   function moldura_base(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
@@ -2942,7 +2946,7 @@
   // a marcação do menu desliza de um item para o outro
   function vvMenu() {
     var nav = app.querySelector('.gaveta'); if (!nav || nav.querySelector('.vv-pilula')) return;
-    var a = nav.querySelector('a[aria-current=page]'), pi = document.createElement('i'); pi.className = 'vv-pilula'; nav.appendChild(pi);
+    var a = nav.querySelector('a[aria-current=page]'), pi = document.createElement('i'); pi.className = 'vv-pilula'; (nav.querySelector('.menu-meio') || nav).appendChild(pi);
     [].forEach.call(nav.querySelectorAll('a'), function (x, i) { x.style.setProperty('--i', i); });
     if (!a) { pi.style.opacity = 0; return; }
     var de = vvAntes === null ? a.offsetTop : vvAntes; pi.style.height = a.offsetHeight + 'px'; pi.style.transform = 'translateY(' + de + 'px)';
@@ -2950,6 +2954,11 @@
     if (de !== a.offsetTop) a.classList.add('vv-chegou');
     vvAntes = a.offsetTop;
   }
+  // ao mudar o tamanho da janela, o destaque acompanha o novo tamanho do item
+  window.addEventListener('resize', function () {
+    var a = app.querySelector('.gaveta a[aria-current=page]'), pi = app.querySelector('.gaveta .vv-pilula'); if (!a || !pi) return;
+    pi.style.transition = 'none'; pi.style.height = a.offsetHeight + 'px'; pi.style.transform = 'translateY(' + a.offsetTop + 'px)';
+  });
   // a entrada animada só acontece ao mudar de tela: escolher outra vaga não repete tudo
   var vvTela = '';
   function vvBase() { return location.hash.replace('#', '').replace(/^c-vaga-.*/, 'c-vagas').replace(/^c-pessoa-.*/, 'c-pessoas').replace(/^c-ajuda-.*/, 'c-ajuda'); }
