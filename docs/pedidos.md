@@ -120,6 +120,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 112 | 26/12 | Medir com nota máxima o que depende do projeto: matriz com evidência por item | feito (autoconferência: 100/100 e 5/5 nos itens já devidos) | docs/case/requisitos.md |
 | 113 | 26/12 | Manter a coautoria nos commits | feito | histórico do repositório |
 | 114 | 26/12 | Retirar a única tag do repositório | feito | histórico do repositório |
+| 115 | 26/12 | Capa do README com a animação do logo do produto | feito | docs/imagens/capa.svg |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 
