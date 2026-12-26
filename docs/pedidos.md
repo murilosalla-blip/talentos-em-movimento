@@ -110,6 +110,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 102 | 26/12 | Textos da entrega: documento de apoio, registro de IA, README e matriz | feito | docs/ |
 | 103 | 26/12 | Imagens do GitHub com o produto atual | feito | docs/imagens/ |
 | 104 | 26/12 | Teste em computador, tablet e celular; vaga congelada sem identificação na lista | feito | menu Vagas |
+| 105 | 26/12 | Link público testado em aba anônima; preparar apresentação para qualquer momento | link feito; apresentação na fila | docs/case/requisitos.md |
+| 106 | 26/12 | Proposta de novos títulos para os commits | em andamento | |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

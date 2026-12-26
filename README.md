@@ -18,7 +18,7 @@ Uma central de pessoas no estilo de rede profissional que liga cada colaborador 
 
 | Para começar por aqui | |
 |---|---|
-| Protótipo navegável | [abrir](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ) — o acesso público é liberado na entrega |
+| Protótipo navegável | [abrir](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ) — link público, sem exigir conta |
 | O que o case pede x o que está feito | [matriz de requisitos](docs/case/requisitos.md) |
 | Como os agentes trabalham | [equipe de agentes](docs/agentes.md) |
 | Uso de IA | [registro](docs/registro-de-uso-de-ia.md) |

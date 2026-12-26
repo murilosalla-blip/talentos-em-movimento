@@ -71,7 +71,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 7.8 | Considerar a LGPD | privacidade | documentador | privacidade-vies | ok |
 | 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | ok |
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok |
-| 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | parcial |
+| 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | ok |
 | 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | ok |
 | 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | ok |
 | 8.4 | Documento: problema | problema | documentador | guardiao-do-case | ok |
@@ -81,7 +81,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | ok |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok |
 | 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok |
-| 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
+| 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | ok |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok |
