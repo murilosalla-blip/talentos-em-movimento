@@ -107,7 +107,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 99 | 26/12 | Assinatura de autoria no menu lateral e no menu "Mais" do celular | feito | menu |
 | 100 | 26/12 | Assinatura em linhas sem negrito e sem a linha do protótipo | feito | menu |
 | 101 | 26/12 | Matriz de cobertura do case antes de corrigir | feito | docs/case/requisitos.md |
-| 102 | 26/12 | Textos da entrega: documento de apoio, registro de IA, README e matriz | em andamento (documento de apoio em revisão) | docs/ |
+| 102 | 26/12 | Textos da entrega: documento de apoio, registro de IA, README e matriz | feito | docs/ |
+| 103 | 26/12 | Imagens do GitHub com o produto atual | feito | docs/imagens/ |
+| 104 | 26/12 | Teste em computador, tablet e celular; vaga congelada sem identificação na lista | feito | menu Vagas |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

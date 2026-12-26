@@ -2,9 +2,14 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 · Produto
+
+- Lista de vagas do colaborador e do líder: a vaga congelada passa a ser identificada também para quem não se candidatou.
+
 ## 26/12/2026 · Documentação
 
 - README, matriz de requisitos e registro de uso de IA atualizados para as duas jornadas nos três perfis.
+- Documento de apoio incluído e imagens refeitas com o produto atual, nos três perfis e no celular.
 
 ## 26/12/2026 · Produto
 

@@ -821,7 +821,7 @@
       var c = minhaCandidatura(x.v.id);
       return '<div class="v-item' + (x.v.id === atual ? ' on' : '') + '">' + anel(x.r, x.v) +
         '<a href="#c-vaga-' + x.v.id + '"' + (x.v.id === atual ? ' aria-current="true"' : '') + '><h3>' + esc(x.v.titulo) + '</h3><p class="pequeno">' + idVaga(x.v) + ' · ' + D.areas[x.v.area] + ' · ' + modelo(x.v) + '</p><div class="linha">' + selo(x.v, x.r) +
-        (x.cand ? (SITUACOES[x.cand.situacao] ? chip(x.cand.situacao) : '<span class="selo">' + ETAPAS[ETAPA_DE[x.cand.situacao]][0] + '</span>') : c && SITUACOES[c.situacao] ? chip(c.situacao) : '') + (c ? candidatou() : '') + '</div></a>' + vMarca(x.v.id) + '</div>';
+        (x.cand ? (SITUACOES[x.cand.situacao] ? chip(x.cand.situacao) : '<span class="selo">' + ETAPAS[ETAPA_DE[x.cand.situacao]][0] + '</span>') : c && SITUACOES[c.situacao] ? chip(c.situacao) : x.v.situacao !== 'aberta' && SITUACOES[x.v.situacao] ? chip(x.v.situacao) : '') + (c ? candidatou() : '') + '</div></a>' + vMarca(x.v.id) + '</div>';
     }).join('') : '<p class="sem-itens">' + (VT.aba === 'salvas' && !E.salvas.length ? 'Você ainda não salvou nenhuma vaga.' : VT.aba === 'cand' && !candidaturasMinhas().length ? 'Você ainda não se candidatou a nenhuma vaga.' : 'Nenhuma vaga com esses filtros.') + '</p>';
     var listaAntes = app.querySelector('.v-itens'), posicao = listaAntes ? listaAntes.scrollTop : 0;
     var buscando = document.activeElement && document.activeElement.id === 'v-busca';

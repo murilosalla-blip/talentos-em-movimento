@@ -22,6 +22,7 @@ Uma central de pessoas no estilo de rede profissional que liga cada colaborador 
 | O que o case pede x o que está feito | [matriz de requisitos](docs/case/requisitos.md) |
 | Como os agentes trabalham | [equipe de agentes](docs/agentes.md) |
 | Uso de IA | [registro](docs/registro-de-uso-de-ia.md) |
+| Documento de apoio | [ler](docs/documento-de-apoio.md) · [PDF](docs/documento-de-apoio.pdf) |
 
 ## Como acessar e usar
 
@@ -62,7 +63,25 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
 
 ### Visão do líder
 
-<p align="center"><img src="docs/imagens/mockup-lider.png" alt="Visão do líder: resumo das decisões do time" width="100%"></p>
+<table>
+  <tr>
+    <td width="50%"><b>Candidatos e sugeridos da vaga</b><br>Cada pessoa com a nota, os requisitos atendidos e a etapa do processo.<br><img src="docs/imagens/lider-vaga.png" alt="Vaga do líder com candidatos"></td>
+    <td width="50%"><b>Minha área</b><br>Perfis das pessoas e competências que existem, faltam ou dependem de uma pessoa só.<br><img src="docs/imagens/lider-area.png" alt="Minha área com o mapa de competências"></td>
+  </tr>
+</table>
+
+### Visão do administrador (RH)
+
+<table>
+  <tr>
+    <td width="50%"><b>Visão geral</b><br>Vagas preenchidas internamente, lacunas e riscos que pedem ação.<br><img src="docs/imagens/rh-visao-geral.png" alt="Visão geral do RH"></td>
+    <td width="50%"><b>Recrutamento interno</b><br>Sugestões entre vagas e perfis, com simulação de movimentação.<br><img src="docs/imagens/rh-recrutamento.png" alt="Recrutamento interno"></td>
+  </tr>
+</table>
+
+### No celular
+
+<p align="center"><img src="docs/imagens/celular.png" alt="Início do colaborador no celular" width="320"></p>
 
 ## Matching explicável e sem viés
 
@@ -92,10 +111,10 @@ A pessoa escolhe ao enviar. Se não informar, a liderança direta só é avisada
 | Inteligência e valor | 25 | vagas compatíveis, o que falta, próximos passos; Minha área; Visão geral |
 | Fluência no uso de IA | 15 | [registro](docs/registro-de-uso-de-ia.md), [agentes](docs/agentes.md), [qualidade](docs/qualidade.md) |
 | Jornadas funcionando | 10 | central de pessoas e matching, nos três perfis |
-| Problema e solução | 10 | este README, [decisões](docs/decisoes.md) |
+| Problema e solução | 10 | este README, [documento de apoio](docs/documento-de-apoio.md), [decisões](docs/decisoes.md) |
 | Matching | 5 | [regras](docs/regras-de-negocio.md), [código](src/js/matching.js), [testes](tests/testes.html) |
 | Privacidade e viés | 5 | [privacidade](docs/apoio-privacidade.md), "Como protegemos esses dados" no Perfil |
-| Priorização, métricas e defesa | 5 | documento de apoio (enviado com a entrega) |
+| Priorização, métricas e defesa | 5 | [documento de apoio](docs/documento-de-apoio.md) ([PDF](docs/documento-de-apoio.pdf)) |
 | Diferencial: outros módulos | +5 | competências, desempenho, metas e OKR, sucessão e engajamento |
 
 O quadro item a item, com quem constrói e quem confere, está na [matriz de requisitos](docs/case/requisitos.md).

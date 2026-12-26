@@ -29,8 +29,8 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok |
 | 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | ok |
 | 3.6 | Líder: vê quem se candidatou ou foi sugerido | jornadas | construtor-lider | qa | ok |
-| 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | parcial |
-| 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | parcial |
+| 3.7 | Argumentos das escolhas de cada jornada | problema | documentador | guardiao-do-case | ok |
+| 3.8 | Benefícios para cada perfil | problema | documentador | guardiao-do-case | ok |
 | 3.9 | O líder deve saber da candidatura? Responder | privacidade | documentador | privacidade-vies | ok |
 | 4.1 | Navegação fluida | ux | designer-ux | teste-usuario-novo | ok |
 | 4.2 | Sem telas quebradas | ux | release | qa | ok |
@@ -73,12 +73,12 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok |
 | 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | parcial |
 | 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | ok |
-| 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | parcial |
-| 8.4 | Documento: problema | problema | documentador | guardiao-do-case | parcial |
-| 8.5 | Documento: decisões | problema | documentador | guardiao-do-case | parcial |
-| 8.6 | Documento: o que ficou de fora | defesa | documentador | guardiao-do-case | parcial |
-| 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | parcial |
-| 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | parcial |
+| 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | ok |
+| 8.4 | Documento: problema | problema | documentador | guardiao-do-case | ok |
+| 8.5 | Documento: decisões | problema | documentador | guardiao-do-case | ok |
+| 8.6 | Documento: o que ficou de fora | defesa | documentador | guardiao-do-case | ok |
+| 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | ok |
+| 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | ok |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok |
 | 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | parcial |
@@ -93,7 +93,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok |
 | 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok |
 
-Os itens 3.7, 3.8 e 8.3 a 8.8 estão no documento de apoio, em revisão antes do envio.
+Os itens 3.7, 3.8 e 8.3 a 8.8 estão no [documento de apoio](../documento-de-apoio.md).
 
 ## Pesos da avaliação
 

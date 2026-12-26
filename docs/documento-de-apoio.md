@@ -1,0 +1,97 @@
+<!-- Mesma versão do PDF: documento-de-apoio.pdf -->
+
+# Talentos em Movimento
+
+Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
+
+## Como acessar e usar
+
+**Protótipo:** [claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ). Na tela inicial, escolha o perfil e toque em **Acessar**. Para trocar de perfil, use **Sair**. Funciona no computador, no tablet e no celular. O que for alterado fica só no seu navegador. Dúvidas de uso: menu **Central de Ajuda**.
+
+| Perfil | Roteiro sugerido |
+|---|---|
+| **Colaborador** | Vagas → abrir uma vaga e ver o porquê da nota → Candidatar-se · Desenvolvimento → Próximos passos · Perfil → Meus dados → "Como protegemos esses dados" |
+| **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
+| **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa · Recrutamento interno · Regras globais |
+
+## 1. Problema
+
+A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o RH vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Que os módulos da Mereo ainda não convertam esses dados em mobilidade é uma hipótese deste trabalho, a validar.
+
+## 2. Decisões
+
+| Decisão | Por quê |
+|---|---|
+| **Matching explicável, por regra** | Cada competência vale de 1 a 4; a nota da vaga é a média ponderada, com formação concluída quando a vaga pede. A tela mostra nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas são decisão deste projeto. Regra em vez de IA ao vivo: precisa ser explicável, testável e abrir sem conta. |
+| **A nota apoia, quem decide é o gestor** | Sem ranking entre colegas visível ao colaborador. Desempenho e metas aparecem como contexto e ficam fora da nota: mostram como a pessoa foi onde estava, não o quanto está pronta para onde quer ir [1]. |
+| **Regras de cálculo globais** | O RH define pesos e critérios, vê o efeito antes de publicar e mantém histórico. A liderança define o que cada cargo exige. Ninguém ajusta o cálculo para uma vaga específica. |
+| **Dados protegidos fora do cálculo** | Gênero, idade, estado civil e filhos não entram na nota, na ordem das pessoas nem nas sugestões; testes automáticos alteram esses dados e conferem que o resultado não muda. |
+| **Um produto, três papéis** | Líder e RH também são colaboradores: os menus se somam, sem segunda plataforma. |
+
+### O líder deve saber que alguém da sua área se candidatou a outra vaga?
+
+**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e cada empresa configuraria o momento do aviso.
+
+### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
+
+A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. Nos indicadores do RH, gênero e idade aparecem somados, em grupos de 5 ou mais. O produto mostra essa tabela, informação por informação. Em produção: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
+
+## 3. Jornadas: escolhas e benefícios por perfil
+
+| Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
+|---|---|---|
+| **Administrador (RH)** | **Escolha:** cadastro único, com cadastros incompletos à vista e inativação em vez de exclusão.<br>**Benefício:** base confiável, sem perder histórico. | **Escolha:** ver da vaga para as pessoas e da pessoa para as vagas, com simulação de movimentação.<br>**Benefício:** saber onde movimentar e onde contratar fora. |
+| **Colaborador** | **Escolha:** perfil no formato de rede profissional, com importação do LinkedIn simulada e indicação do que falta.<br>**Benefício:** menos digitação e melhores sugestões. | **Escolha:** nota explicada antes da candidatura e controle sobre avisar a liderança.<br>**Benefício:** saber onde concorrer, o que desenvolver e candidatar-se com segurança. |
+| **Líder** | **Escolha:** perfis da área com mapa de competências e exigências por cargo.<br>**Benefício:** ver o que há, o que falta e onde se depende de uma só pessoa. | **Escolha:** candidatos e sugeridos separados, cada um com os motivos e as etapas do processo.<br>**Benefício:** decidir com critério e descobrir talentos fora do próprio time. |
+
+### Informação e decisão que ela permite (empresa)
+
+| Informação | Decisão ou ação |
+|---|---|
+| Vagas preenchidas internamente | Reforçar a mobilidade onde a contratação é quase toda externa |
+| Procura x oferta de competências | Priorizar o plano de desenvolvimento ou contratar |
+| Vagas paradas e sem candidato interno | Rever requisitos ou abrir recrutamento externo |
+| Pessoas prontas que querem mudar | Convidar antes que busquem fora |
+| Cargos críticos sem sucessor | Preparar sucessão |
+
+## 4. O que ficou de fora
+
+- **Por escolha:** IA ao vivo no matching; nota de desempenho no cálculo; recrutamento externo; simulador de prazo e de cenários para o colaborador; aviso à liderança sem perguntar no envio.
+- **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do RH.
+- **Limitações conhecidas:** a busca da ajuda não entende frases; alguns alvos de toque são pequenos em celulares estreitos; o código é duplicado entre as visões e precisa ser unificado antes de virar produto; o teste com usuários ainda não foi feito.
+
+## 5. Métricas de sucesso
+
+Primeiro ciclo mede a linha de base; as metas são definidas a partir dela, com a empresa.
+
+| Métrica | Como medir | O que indica |
+|---|---|---|
+| **Principal:** vagas preenchidas internamente | contratações internas ÷ total de contratações | a mobilidade acontece |
+| Tempo para preencher a vaga | dias entre publicação e aceite, internas x externas | agilidade |
+| Adoção | perfis completos e candidaturas internas por vaga | uso e confiança |
+| Desenvolvimento | lacunas com ação no PDI; cargos críticos com sucessor | preparo para o futuro |
+| Guarda contra viés | sugeridos, entrevistados e aprovados por grupo, só agregado | desigualdade a investigar |
+| Guarda de retenção | saída de quem não foi aprovado, até 6 meses depois | o processo não pode afastar pessoas |
+| Usabilidade | tarefas principais concluídas sem ajuda no teste | o produto se explica |
+
+## 6. Próximos passos
+
+1. **Aprender:** teste de usabilidade, entrevistas com líderes e RH, validação dos pesos e faixas com a regra que a Mereo usa.
+2. **Fundamentar:** login, perfis de acesso, registro de alterações e privacidade revisada pelo jurídico.
+3. **Integrar:** ler dos módulos de competências, desempenho, metas, sucessão e engajamento.
+4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável.
+
+## Conexão com os módulos e o que foi além do pedido
+
+| Módulo | No protótipo |
+|---|---|
+| Competências | base da nota, do PDI e do mapa da área |
+| Desempenho, metas e OKR | contexto do perfil, do ciclo e da decisão |
+| Sucessão | cargos críticos com e sem sucessor |
+| Engajamento | indicador por área na visão da empresa, nunca individual |
+
+**Obrigatório:** perfil, vagas com candidatura, sugestões explicadas, duas jornadas para três perfis, indicadores para decidir, privacidade. **Acrescentado:** Central de Ajuda, gestão do tempo, remuneração, organograma, ciclo de PDI e metas, regras globais configuráveis e a conexão com os módulos (diferencial opcional).
+
+## Fontes
+
+[1] [Benson, Li e Shue, NBER: Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly) · [2] [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) · [3] [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [4] [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm) · Sobre a Mereo: [mereo.com](https://mereo.com/) e [help.mereo.com](https://help.mereo.com/). Não foi localizado branding book ou style guide público; a identidade segue o que é visível nos materiais públicos.
