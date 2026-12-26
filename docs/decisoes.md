@@ -72,3 +72,7 @@ Decisões do responsável pelo produto:
 4. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
 5. Menus novos: Empresa, Pessoas e Configurações. Primeira entrega pela tela Empresa, com mockup antes.
 6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Versão validada marcada em `validado-colaborador-lider`. Mudança que apareça para colaborador ou líder é perguntada antes.
+
+## 25 vagas abertas (26/12/2026)
+
+Decisão do responsável pelo produto. Substitui o pedido de 22/12 de ter pelo menos duas vagas por cargo: com 166 pessoas, 166 vagas abertas não faziam sentido na visão da empresa. Ficam 25, com todas as áreas e níveis; há cargos sem vaga aberta.

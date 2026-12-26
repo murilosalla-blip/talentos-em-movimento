@@ -48,6 +48,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 40 | 25/12 | Discutir a visão do administrador: case, mercado, matriz de permissões, papéis somados, preservar o que foi validado | feito | RH Gente e Gestão |
 | 41 | 25/12 | Mockup do menu Empresa, sem tocar no produto | feito | aprovado |
 | 42 | 25/12 | Construir a tela Empresa do administrador (mockup aprovado) | feito | menu Empresa, perfil Administrador |
+| 43 | 26/12 | Reduzir as vagas abertas para 25 | feito | todas as visões |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

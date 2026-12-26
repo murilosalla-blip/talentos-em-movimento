@@ -557,6 +557,12 @@
       if (!p.competencias[x[0]]) p.competencias[x[0]] = { nota: x[1], origem: 'avaliada' };
     });
   });
+  // Empresa de 166 pessoas com 25 vagas abertas (decisão de 26/12/2026). A geração acima continua igual, para
+  // pessoas, notas e códigos não mudarem; só ficam no ar as vagas desta lista, com todas as áreas e níveis.
+  var NO_AR = ('cs-coord dados-sr ops-sup contas po cs-sr intel v9 v10 v11 v12 v13 v14 v17 v22 v26 v36 v38 v45 v48 ' +
+    'v78 v114 v143 v149 v164').split(' ');
+  vagas = vagas.filter(function (v) { return NO_AR.indexOf(v.id) > -1; });
+
   /* ---------- Dados de apoio da demonstração: a tela só lê ---------- */
   var mktSenior = vagas.filter(function (v) { return v.area === 'mkt' && v.degrau === 5; })[0].id;
   var base = {
@@ -597,7 +603,7 @@
       { pessoa: 'marina', vaga: 'cs-sr', alinhamento: 'sim', situacao: 'alinhamento', dataAlinhamento: '2026-11-23', data: '2026-11-23', movimento: '2026-12-17' }
     ],
     // uma persona por nível e áreas variadas: id fixo ou [área, degrau, cargo que começa com]
-    perfisDemo: [['com', 1], ['fin', 2], ['mkt', 3], 'marina', 'ana', 'pedro', 'lucas', ['tec', 5], ['rh', 6, 'Especialista'], ['ops', 6, 'Supervisor'], 'paula', ['mkt', 8], ['tec', 9]],
+    perfisDemo: ['p9', 'p114', 'p53', 'marina', 'ana', 'pedro', 'lucas', 'p100', 'p137', 'p67', 'paula', 'p46', 'p84'],
     // escala das telas do módulo Competências
     escala: ['Distante do esperado', 'Atende parcialmente', 'Atende o esperado', 'Supera o esperado'],
     etapas: [['Enviada', 'Sua candidatura foi recebida.'], ['Avaliação', 'Quem lidera a vaga está avaliando seu perfil.'],

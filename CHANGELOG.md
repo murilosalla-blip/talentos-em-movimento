@@ -2,6 +2,10 @@
 
 Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
+## 26/12/2026 · Produto
+
+- 25 vagas abertas no lugar de 166; dados guardados no navegador recomeçam.
+
 ## 24/12/2026 · Meu time: metas detalhadas, reconhecimento e design system (mockup)
 
 - Espaçamento medido em todas as telas e corrigido (botões apertados, filtros, listas clicáveis, marcos no celular); almoço na mesma régua do trabalho, em azul claro; "Minha área" filtra pelo nome de cada líder.
