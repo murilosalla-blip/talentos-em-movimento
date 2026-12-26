@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v36';
+  var CHAVE = 'talentos-v37';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -4907,7 +4907,7 @@
     if (mesmo) { janela.firstElementChild.classList.add('lt-quieto-j'); var n = janela.querySelector('.lt-corpo'); if (n) n.scrollTop = topo; }
     var caixa = janela.querySelector('.caixa');
     var de = LT.pilha[LT.pilha.length - 1];
-    if (de && caixa) caixa.insertAdjacentHTML('afterbegin', '<button type="button" class="texto lt-volta-j" data-acao="fechar">← Voltar ' + (de[0] === 'ver-pessoa' ? 'para ' + esc(ltPrimeiro(pessoa(de[1]))) : 'ao resumo') + '</button>');
+    if (de && caixa && !/perfil-p/.test(classe || '')) caixa.insertAdjacentHTML('afterbegin', '<button type="button" class="texto lt-volta-j" data-acao="fechar">← Voltar ' + (de[0] === 'ver-pessoa' ? 'para ' + esc(ltPrimeiro(pessoa(de[1]))) : 'ao resumo') + '</button>');
   }
 
   /* ---------- 13. fechar uma janela volta para o cartão de origem ---------- */
@@ -8052,6 +8052,7 @@ function ltIr(a, s) { if (a === 'dev' && (s === 'passos' || !s)) s = 'comp'; if 
     if (chave === 'extras') LT.periodo = v;
     if (chave === 'cal') { LT.cal = v.slice(0, 7); if (v.length === 10) { desenhar(); ltDiaJanela(v); return; } }
     if (chave === 'dia') LT.dia = v;
+    if (chave === 'ret' && typeof rtPeriodo === 'function') rtPeriodo(v);
     desenhar();
   }
   document.addEventListener('click', function (ev) {

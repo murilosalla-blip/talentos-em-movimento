@@ -171,7 +171,7 @@
     if (!p && ina) p = ina.pessoa; if (!p) return;
     AD_ABERTA = ['ficha', id];
     var ps = p.pessoais || {}, c = p.contato || {}, comps = Object.keys(p.competencias), log = E.rh.log.filter(function (x) { return x.sobre === id; });
-    adJanela(p.nome, '<p class="sub rh-centro">' + esc(p.cargo) + ' · ' + D.areas[p.area] + (ina ? ' · inativa desde ' + data(ina.data) + ': ' + esc(ina.motivo) : '') + '</p><div class="rh-rola">' +
+    adJanela(p.nome, '<p class="sub rh-centro">' + esc(p.cargo) + ' · ' + D.areas[p.area] + (ina ? ' · inativa desde ' + data(ina.data) + ': ' + esc(ina.motivo) : '') + '</p><div class="rh-rola rh-ficha">' +
       '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(p.admissao)], ['Salário', rhReais(p.salario)], ['E-mail', esc(c.email || '—')], ['Celular', esc(c.celular || '—')]]) +
       '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || '—')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
       '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
@@ -213,7 +213,7 @@
   }
   function rhDesenharForm() {
     var f = rhForm, volta = f.volta, proprio = f.id === EU, trava = proprio ? ' disabled' : '';
-    adJanela(volta ? 'Recadastrar ' + volta.pessoa.nome : f.id ? 'Alterar cadastro' : 'Incluir pessoa', (volta ? rhApoio() : '') + '<div class="rh-form">' +
+    adJanela(volta ? 'Recadastrar ' + volta.pessoa.nome : f.id ? 'Alterar cadastro' : 'Incluir pessoa', (volta ? '<p class="sub rh-dica">' + (f.tipo ? RH_TIPOS[f.tipo][1] : 'Escolha o tipo de retorno e confira os dados.') + '</p>' : '') + '<div class="rh-form">' +
       (volta ? rhCampo('Tipo de retorno', '<select id="rh-tipo" data-rh-sel="form-tipo">' + rhOpcoes([['', 'Escolha']].concat(rhTipos(volta)), f.tipo) + '</select>', true) : '') +
       rhCampo('Nome completo', '<input id="rh-nome" maxlength="60" value="' + esc(f.nome) + '">', true) +
       rhCampo('Área', '<select id="rh-area" data-rh-sel="form-area"' + trava + '>' + rhOpcoes(rhAreas(), f.area) + '</select>') +
@@ -306,12 +306,6 @@
   var RH_TIPOS = { recontratacao: ['Recontratação', 'Contrato novo: admissão e salário novos. A saída anterior continua na Retenção.'], reintegracao: ['Reintegração', 'O contrato anterior volta a valer: mantém a admissão e a saída deixa de contar.'], retorno: ['Retorno ao quadro', 'Mantém a admissão original.'] };
   function rhDemitido(x) { return /Desligamento|Pedido de demiss/.test(x.motivo); }
   function rhTipos(x) { return (rhDemitido(x) ? ['recontratacao', 'reintegracao'] : ['retorno']).map(function (k) { return [k, RH_TIPOS[k][0]]; }); }
-  function rhApoio() {
-    var x = rhForm.volta, p = x.pessoa, marcos = rtFolha(p, x.data).marcos;
-    return '<div class="rh-apoio"><h3>Histórico para apoiar o preenchimento</h3><p class="sub">Saiu em ' + data(x.data) + ' · ' + esc(x.motivo) + (x.detalhe ? ': ' + esc(x.detalhe) : '') + ' · admissão em ' + data(p.admissao) + '</p><ul class="rh-log">' +
-      marcos.map(function (m) { return '<li><b>' + m.motivo + ' · ' + rtDinheiro(m.valor) + '</b><span class="sub">' + data(m.data) + ' · ' + esc(m.cargo) + '</span></li>'; }).join('') + '</ul></div>' +
-      '<p class="sub rh-dica">' + (rhForm.tipo ? RH_TIPOS[rhForm.tipo][1] : 'Escolha o tipo de retorno e confira os dados.') + '</p>';
-  }
   function rhReativar(id) {
     var x = E.rh.inativos.filter(function (i) { return i.pessoa.id === id; })[0]; if (!x) return;
     var p = x.pessoa, c = p.contato || {}, ps = p.pessoais || {}, unico = rhDemitido(x) ? '' : 'retorno';

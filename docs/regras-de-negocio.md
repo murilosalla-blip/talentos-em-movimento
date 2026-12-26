@@ -107,7 +107,6 @@ stateDiagram-v2
 - **Custo de reposição:** estimativa de metade a duas vezes o salário de um ano, pelo salário médio do nível.
 - **Quem vê:** só o RH. Gênero, idade, estado civil e filhos não entram em nenhum corte.
 - **Quem saiu:** é o mesmo cadastro, inativo; aparece no Cadastro, na Retenção e na Visão geral.
-- **Quanto tempo ficam:** de quem entrou em cada ano, a parte que continua após 3, 6, 9, 12 e 18 meses, acumulada trecho a trecho; o marco só aparece quando metade da turma teve tempo de chegar lá.
 - **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
 - **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
 
@@ -126,3 +125,8 @@ stateDiagram-v2
 - **Reintegração:** o contrato anterior volta a valer, com a admissão original; a saída deixa de contar.
 - Afastamento e cadastro inativado por engano: retorno ao quadro, com a admissão original.
 - O perfil de quem saiu continua consultável pelo RH, com contatos profissionais e pessoais.
+
+## Período da Retenção (26/12/2026)
+
+- O período é escolhido no calendário: ano, trimestre, mês ou dia; o padrão é o ano corrente. Indicadores, quadro, áreas e lista seguem o mesmo recorte.
+- O quadro mostra uma coluna por mês do período e não vai além do dia de hoje.

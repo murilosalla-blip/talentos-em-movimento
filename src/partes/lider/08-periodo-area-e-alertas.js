@@ -37,6 +37,7 @@
     if (chave === 'extras') LT.periodo = v;
     if (chave === 'cal') { LT.cal = v.slice(0, 7); if (v.length === 10) { desenhar(); ltDiaJanela(v); return; } }
     if (chave === 'dia') LT.dia = v;
+    if (chave === 'ret' && typeof rtPeriodo === 'function') rtPeriodo(v);
     desenhar();
   }
   document.addEventListener('click', function (ev) {

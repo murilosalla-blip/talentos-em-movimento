@@ -530,17 +530,6 @@ main .rt-hol, .rt-hol { width:100%; border-collapse:collapse; font-size:12px; }
 .rt-ano summary { cursor:pointer; font-weight:700; padding:8px 0; }
 .rt-custo { font-size:28px; font-weight:700; margin:8px 0; }
 @media (max-width:600px) { .rt-hol { font-size:11px; } .rt-hol th, .rt-hol td { padding:4px 2px; } }
-main .rt-curva { position:relative; flex:1; min-height:190px; margin-left:30px; }
-main .rt-curva > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-main .rt-curva polyline { fill:none; stroke-width:2.5; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
-main .rt-grid { position:absolute; left:0; right:0; border-top:1px dashed #E4E4E9; } main .rt-grid small { position:absolute; right:100%; top:-7px; padding-right:4px; font-size:10px; color:var(--texto2); }
-main .rt-ponto { position:absolute; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:#fff; border:2.5px solid var(--c); box-sizing:border-box; }
-main .rt-ponto b { position:absolute; left:50%; transform:translateX(-50%); font-size:11px; line-height:12px; color:var(--c); white-space:nowrap; }
-main .rt-ponto.cima b { bottom:9px; } main .rt-ponto.baixo b { top:9px; }
-main .rt-eixo { position:relative; height:18px; margin:6px 0 0 30px; font-size:11px; color:var(--texto2); } main .rt-eixo span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
-main .rt-frase { margin:4px 0 0; font-weight:600; font-size:13px; }
-@media (max-width:600px) { main .rt-ponto b, main .rt-eixo { font-size:10px; } }
-main .rt-curva { height:220px; flex:none; }
 main .rt-mov-t { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; text-align:center; }
 main .rt-mov-t th, main .rt-mov-t td { padding:8px 2px; border-bottom:1px solid #EFEFF2; }
 main .rt-mov-t th { font-weight:700; } main .rt-mov-t th i { display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; }
@@ -553,10 +542,20 @@ main .rt-churn-v { display:inline-block; padding:2px 3px; border-radius:5px; fon
 main .rt-churn-v.alto { background:#F7C9C7; } main .rt-churn-v.acima { background:#FBE7B0; }
 @media (max-width:700px) { main .rt-mov-t.largo { display:none; } main .rt-mov-t.estreito { display:table; font-size:11px; } main .rt-mov-t th i { display:none; } }
 
-#janela .rh-contatos { grid-template-columns:1fr; }
-#janela .rh-apoio { background:#F5F5F7; border-radius:10px; padding:10px 12px; max-height:170px; overflow:auto; text-align:left; }
-#janela .rh-apoio h3 { margin-top:0; }
 #janela .rh-dica { font-weight:600; }
-#janela .rh-dl .largo { grid-column:1 / -1; }
-#janela .rh-apoio { flex:none; }
 @media (min-width:900px) { #janela .fundo-janela.com-perfil { padding-right:340px; } }
+/* ficha de quem é da empresa ou já foi: duas colunas, um tamanho de título, um de rótulo e um de valor */
+#janela .rh-ficha { text-align:left; padding-right:10px; }
+#janela .rh-ficha h3 { font-size:15px; margin:18px 0 10px; padding:16px 0 0; border-top:1px solid #EFEFF2; }
+#janela .rh-ficha h3:first-child { margin-top:0; padding-top:0; border-top:0; }
+#janela .rh-ficha .rh-dl { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; }
+#janela .rh-ficha .rh-dl dt { font-size:12px; margin-bottom:2px; } #janela .rh-ficha .rh-dl dd { font-size:14px; }
+#janela .rh-ficha p.sub { font-size:12px; margin:8px 0 0; }
+#janela .rh-ficha .item { padding:0; border:0; margin:0 0 8px; } #janela .rh-ficha .item h3 { font-size:14px; margin:0; padding:0; border:0; }
+#janela .rh-ficha .item p { font-size:12px; margin:2px 0 0; }
+#janela .rh-ficha .rt-custo { font-size:24px; margin:0 0 8px; }
+#janela .rh-ficha .rt-hol { font-size:13px; } #janela .rh-ficha .rt-hol th, #janela .rh-ficha .rt-hol td { padding:6px 0 6px 8px; }
+#janela .rh-ficha .rt-hol th:first-child, #janela .rh-ficha .rt-hol td:first-child { padding-left:0; }
+#janela .rh-ficha .rh-log li { padding:8px 0; gap:2px; font-size:14px; } #janela .rh-ficha .rh-log li .sub { font-size:12px; }
+@media (max-width:420px) { #janela .rh-ficha .rh-dl { grid-template-columns:minmax(0,1fr); } #janela .rh-ficha .rt-hol { font-size:11px; } }
+main .rt-barra .lt-per { max-width:260px; } main .rt-mov-t.largo tr > :first-child { width:132px; }

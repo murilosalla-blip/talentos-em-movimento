@@ -1180,7 +1180,7 @@
     var areasSaida = ['com', 'ops', 'cs', 'com', 'tec', 'ops', 'cs', 'mkt', 'com', 'tec', 'fin', 'ops', 'rh'];
     var casas = [3, 5, 8, 10, 11, 14, 17, 20, 23, 28, 34, 40, 55, 70, 90];
     var lista = [], doisDig = function (n) { return (n < 10 ? '0' : '') + n; };
-    for (var i = 0; i < 82; i++) {
+    for (var i = 0; i < 100; i++) {
       var k = (i * 7) % 24, ano = 2025 + Math.floor(k / 12), mes = 1 + k % 12, dia = 1 + (i * 11) % 20;
       var casa = casas[(i * 4) % casas.length], ini = new Date(ano, mes - 1 - casa, 1 + i % 27);
       var area = areasSaida[(i * 5) % areasSaida.length], pediu = (i * 3) % 20 < 13;

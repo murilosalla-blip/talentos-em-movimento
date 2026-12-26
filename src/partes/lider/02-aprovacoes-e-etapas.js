@@ -151,7 +151,7 @@
     if (mesmo) { janela.firstElementChild.classList.add('lt-quieto-j'); var n = janela.querySelector('.lt-corpo'); if (n) n.scrollTop = topo; }
     var caixa = janela.querySelector('.caixa');
     var de = LT.pilha[LT.pilha.length - 1];
-    if (de && caixa) caixa.insertAdjacentHTML('afterbegin', '<button type="button" class="texto lt-volta-j" data-acao="fechar">← Voltar ' + (de[0] === 'ver-pessoa' ? 'para ' + esc(ltPrimeiro(pessoa(de[1]))) : 'ao resumo') + '</button>');
+    if (de && caixa && !/perfil-p/.test(classe || '')) caixa.insertAdjacentHTML('afterbegin', '<button type="button" class="texto lt-volta-j" data-acao="fechar">← Voltar ' + (de[0] === 'ver-pessoa' ? 'para ' + esc(ltPrimeiro(pessoa(de[1]))) : 'ao resumo') + '</button>');
   }
 
   /* ---------- 13. fechar uma janela volta para o cartão de origem ---------- */

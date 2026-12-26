@@ -177,3 +177,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 137 | 26/12 | Quadro mensal no lugar de Entradas e saídas | feito | src/partes/admin/55-retencao.js |
 | 138 | 26/12 | Reativar abre o recadastro completo, com histórico de remuneração | feito | src/partes/admin/51-pessoas.js |
 | 139 | 26/12 | Perfil completo e lateral de quem saiu | feito | src/partes/lider/00-base.js |
+| 140 | 26/12 | Organizar textos e espaçamento da ficha | feito | src/css/admin.css |
+| 141 | 26/12 | Tirar o Voltar do perfil lateral | feito | src/partes/lider/02-aprovacoes-e-etapas.js |
+| 142 | 26/12 | Tirar o histórico repetido do recadastro | feito | src/partes/admin/51-pessoas.js |
+| 143 | 26/12 | Remover o gráfico Quanto tempo ficam | feito | src/partes/admin/55-retencao.js |
+| 144 | 26/12 | Mais desligados e pedidos de demissão | feito | src/js/dados.js |
+| 145 | 26/12 | Filtro de período em calendário na Retenção, o mesmo das outras telas | feito | src/partes/admin/55-retencao.js |
