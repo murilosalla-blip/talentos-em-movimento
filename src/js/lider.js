@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'lider') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v33';
+  var CHAVE = 'talentos-v34';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -27,7 +27,7 @@
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
   M.aplicarRegras(E.regras); // regras de cálculo publicadas pelo RH
-  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
+  function salvar_base() { D.coerencia(E); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
 
   /* ---------- utilidades ---------- */
   function esc(v) {

@@ -347,7 +347,7 @@
     var id = 'p' + (++numero);
     // quadro realista: parte chegou há pouco ou mudou de cargo há pouco (sem usar o sorteio, para não mudar as demais pessoas)
     var faixa = (numero * 37) % 100, mes = dois(1 + numero % 11), dia = dois(1 + numero % 27), promovido = null;
-    if (degrau <= 6 && area !== 'dir') {
+    if (degrau <= 6 && area !== 'dir' && numero !== 100) {
       if (faixa < 15) admissao = '2026-' + dois(7 + numero % 5) + '-' + dia;
       else if (faixa < 30) admissao = '2026-' + dois(1 + numero % 5) + '-' + dia;
       else if (faixa < 46) admissao = '2025-' + mes + '-' + dia;
@@ -861,6 +861,12 @@
     }
     return marcos.reverse();
   }
+  // os valores de um mês de salário, para o histórico de quem saiu
+  function folhaMes(salario, dependentes) {
+    var inss = calcInss(salario), irrf = calcIrrf(salario, inss, dependentes || 0);
+    return { inss: inss, irrf: irrf, liquido: centavos(salario - inss - irrf - FOLHA.descSaude - FOLHA.descRefeicao), fgts: centavos(salario * FOLHA.fgts),
+      beneficios: FOLHA.auxilio + FOLHA.refeicao + FOLHA.alimentacao };
+  }
   function holerite(p) {
     var marcos = historicoSalarial(p), deps = Number(p.pessoais.filhos) || 0, meses = [];
     var salarioEm = function (data) { var m = marcos.filter(function (x) { return x.data <= data; })[0]; return m ? m.valor : 0; };
@@ -1190,11 +1196,30 @@
     }
     return lista;
   })();
+  // nenhum registro de uma pessoa é anterior à admissão dela: ponto, lançamentos de metas e OKRs, plano e resultado do ciclo
+  function coerencia(estado) {
+    estado.pessoas.forEach(function (p) {
+      var dia = p.admissao, mes = String(dia).slice(0, 7);
+      if (!dia || dia < '2026-01-01') return;
+      ['pontos', 'motivosExtra'].forEach(function (c) { Object.keys(p[c] || {}).forEach(function (k) { if (k < dia) delete p[c][k]; }); });
+      var desde = function (m) { if (m.lanc) m.lanc = m.lanc.filter(function (l) { return !l.mes || l.mes >= mes; }); };
+      (p.metas || []).forEach(desde);
+      (p.okrs || []).forEach(function (o) { (o.krs || []).forEach(desde); });
+      Object.keys(p.pdiInfo || {}).forEach(function (k) {
+        var a = p.pdiInfo[k]; if (a.inicio && a.inicio < dia) a.inicio = dia; if (a.fim && a.fim < dia) a.fim = dia;
+        if (a.hist) a.hist = a.hist.filter(function (h) { return h.data >= dia; });
+      });
+      if (dia > '2026-06-30') p.resultados = { ciclo: '2026.1', desempenho: 'Sem avaliação neste ciclo', metas: [], okrs: [] };
+    });
+    return estado;
+  }
+  coerencia({ pessoas: pessoas });
   global.Dados = {
+    coerencia: coerencia,
     ajudaModulos: AJUDA_MODULOS, ajuda: AJUDA,
     feriados: FERIADOS, diaMais: diaMais, diaSemana: diaSemana, diaUtil: diaUtil,
     PRAZO: PRAZO_AVALIACAO, farol: faixaFarol, realizado: realizadoDe, atingimento: atingimentoDe, mediaMetas: mediaPonderada, resultado: resultadoDe, okrEmpresa: OKR_EMPRESA,
-    holerite: holerite,
+    holerite: holerite, folhaMes: folhaMes,
     regrasPadrao: REGRAS_PADRAO, base: base, personas: personas, prepararEstado: prepararEstado, historico: historico, matriz: matriz, senioridades: senioridades, familiaDe: familiaDe, nivelVisivel: nivelVisivel, tipoDe: tipoDe,
     HOJE: HOJE, competencias: competencias, acoes: acoes, areas: areas, areasVagas: ['com', 'cs', 'mkt', 'ops', 'tec', 'fin', 'rh'], cargos: cargos, exigenciasDe: exigenciasDe, certificacoes: certificacoes,
     pessoas: pessoas, vagas: vagas, vagasFinalizadas: vagasFinalizadas, vagasPreenchidas: vagasPreenchidas,

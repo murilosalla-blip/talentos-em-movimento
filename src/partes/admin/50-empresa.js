@@ -98,7 +98,7 @@
       t = VG.kpi === 'querem' ? 'Prontas e querendo mudar' : 'Pessoas elegíveis'; c = l.map(function (i) { return vgPessoa(pessoa(i), vgEtq(el.falta[i] ? 'ambar' : 'verde', el.falta[i] ? 'quase' : 'pronta')); }).join('');
     } else if (VG.kpi === 'retencao') {
       var rt = rtConta(VG.area, 12); t = 'Quem pediu demissão ou foi desligado';
-      c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]) + '</div>'; }).join('');
+      c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return rtBt('pessoa', x.id, '<span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]), 'vg-li'); }).join('');
     } else if (VG.kpi === 'origem') {
       t = 'Contratações de 2026'; c = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + x.titulo + '</b><small>' + D.areas[x.area] + ' · ' + x.mes.split('-').reverse().join('/') + '</small></span>' + vgEtq(x.origem === 'interna' ? 'verde' : 'azul', x.origem) + '</div>'; }).join('');
     } else if (VG.kpi === 'sucessao') {

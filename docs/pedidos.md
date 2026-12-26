@@ -165,3 +165,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 - Alguns alvos de toque menores que 44 px e "?" sozinho na linha no celular estreito.
 - Código repetido entre os dois perfis (cada visão tem o seu, por decisão).
 - Na janela de um convite, o pedido em que a pessoa já se candidatou sem informar segue aparecendo só como convite.
+| 128 | 26/12 | Retenção: perdas com impacto, áreas em cartões e Antes que vire saída no topo | feito | src/partes/admin/55-retencao.js |
+| 129 | 26/12 | Gráfico empilhado do quadro com a linha do churn mensal | feito | src/partes/admin/55-retencao.js |
+| 130 | 26/12 | Dados coerentes entre perfis e abas | feito | quem saiu é cadastro inativo; nada anterior à admissão |
+| 131 | 26/12 | Perfil de quem saiu, com holerites e custo para a empresa | feito | src/partes/admin/55-retencao.js |
+| 132 | 26/12 | Remover o quadro de custo estimado de reposição | feito | src/partes/admin/55-retencao.js |
+| 133 | 26/12 | Nova proposta para o gráfico do churn, ao lado de Entradas e saídas | feito | colunas de saídas, linha de churn e ativos em número |

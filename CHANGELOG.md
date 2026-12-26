@@ -4,7 +4,7 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 - Retenção
 
-- Nova aba Retenção em Pessoas: retenção, rotatividade, motivos, tempo de casa, áreas, custo de reposição e quem saiu, com artigo na Central de Ajuda.
+- Nova aba Retenção em Pessoas: retenção, rotatividade, churn mês a mês, motivos, tempo de casa, áreas e quem saiu, com perfil, holerites e custo de cada um, com artigo na Central de Ajuda.
 - Retenção em 12 meses na Visão geral.
 - Dados com admissões e promoções recentes, para o tempo no cargo representar um quadro real.
 

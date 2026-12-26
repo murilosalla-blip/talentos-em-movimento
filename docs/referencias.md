@@ -109,6 +109,6 @@ Sem fonte: a medida do Fold8 Ultra no navegador. O README usa os valores da pré
 | [Vantage Circle, métricas de retenção](https://www.vantagecircle.com/en/blog/employee-retention-metrics-hr/) | saída no primeiro ano e sinais antecipados |
 | [HRStacks, métricas de retenção](https://www.hrstacks.com/employee-retention-metrics/) | cortes por área e tempo de casa; reposição de metade a duas vezes o salário anual (citando a Gallup) |
 
-Escolhas próprias, sem fonte: "perda que dói" como pedido de demissão com desempenho de 90% ou mais; o quadro "Antes que vire saída", que liga a retenção à mobilidade interna; retenção por área lado a lado.
+Escolhas próprias, sem fonte: "perda com impacto" como pedido de demissão com desempenho de 90% ou mais; o quadro "Antes que vire saída", que liga a retenção à mobilidade interna; retenção por área lado a lado.
 
 Sobre a Mereo: a busca não encontrou página que descreva estes indicadores na plataforma.

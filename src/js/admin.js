@@ -5,7 +5,7 @@
   if (window.Perfil.ativo !== 'admin') return; // este arquivo só roda no seu perfil
 
   var D = window.Dados, M = window.Matching;
-  var CHAVE = 'talentos-v33';
+  var CHAVE = 'talentos-v34';
   var EU = D.base.personaInicial; // colaborador em uso, trocado no Perfil
   var app = document.getElementById('app');
   var janela = document.getElementById('janela');
@@ -27,7 +27,7 @@
   } catch (e) { /* sem armazenamento: segue só nesta visita */ }
   if (E.eu) EU = E.eu;
   M.aplicarRegras(E.regras); // regras de cálculo publicadas pelo RH
-  function salvar_base() { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
+  function salvar_base() { D.coerencia(E); try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) { /* ignorado */ } window.Perfil.conferir(E); }
 
   /* ---------- utilidades ---------- */
   function esc(v) {
@@ -9490,7 +9490,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       t = VG.kpi === 'querem' ? 'Prontas e querendo mudar' : 'Pessoas elegíveis'; c = l.map(function (i) { return vgPessoa(pessoa(i), vgEtq(el.falta[i] ? 'ambar' : 'verde', el.falta[i] ? 'quase' : 'pronta')); }).join('');
     } else if (VG.kpi === 'retencao') {
       var rt = rtConta(VG.area, 12); t = 'Quem pediu demissão ou foi desligado';
-      c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]) + '</div>'; }).join('');
+      c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return rtBt('pessoa', x.id, '<span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]), 'vg-li'); }).join('');
     } else if (VG.kpi === 'origem') {
       t = 'Contratações de 2026'; c = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + x.titulo + '</b><small>' + D.areas[x.area] + ' · ' + x.mes.split('-').reverse().join('/') + '</small></span>' + vgEtq(x.origem === 'interna' ? 'verde' : 'azul', x.origem) + '</div>'; }).join('');
     } else if (VG.kpi === 'sucessao') {
@@ -9649,7 +9649,14 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       var p = rhNovaPessoa({ cargo: x[2], area: x[1], admissao: '2023-03-06' });
       p.id = 'ina' + (i + 1); p.nome = x[0]; p.area = x[1]; p.cargo = x[2]; p.lider = chefe ? chefe.id : null; p.admissao = '2023-03-06'; p.salario = 6000;
       p.contato = { email: x[0].toLowerCase().replace(/[^a-z ]/g, '').replace(' ', '.') + '@empresa.example', celular: '' };
-      E.rh.inativos.push({ pessoa: p, data: x[4], motivo: x[3], candidaturas: [] });
+      E.rh.inativos.push({ pessoa: p, data: x[4], motivo: x[3], candidaturas: [], detalhe: x[3] === 'Desligamento' ? 'Reestruturação' : '', desempenho: x[3] === 'Desligamento' ? 68 : null });
+    });
+    D.saidas.forEach(function (x) {
+      var p = rhNovaPessoa({ cargo: x.cargo, area: x.area, admissao: x.admissao });
+      var chefe = E.pessoas.filter(function (c) { return c.area === x.area && /^Coordena|^Supervis/.test(c.cargo); })[0];
+      p.id = x.id; p.nome = x.nome; p.area = x.area; p.cargo = x.cargo; p.lider = chefe ? chefe.id : null; p.admissao = x.admissao; p.historico = [[x.cargo, x.admissao, x.saida]];
+      p.contato = { email: x.nome.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '.') + '@empresa.example', celular: '' };
+      E.rh.inativos.push({ pessoa: p, data: x.saida, motivo: x.tipo === 'desligado' ? 'Desligamento' : 'Pedido de demissão', candidaturas: [], detalhe: x.motivo, desempenho: x.desempenho });
     });
     salvar();
   }
@@ -9791,6 +9798,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   function rhReais(n) { return n ? 'R$ ' + Number(n).toLocaleString('pt-BR') : '—'; }
   function rhFicha(id) {
     var p = pessoa(id), ina = E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
+    if (!p && ina && /Desligamento|Pedido de demiss/.test(ina.motivo)) return rtFicha(id);
     if (!p && ina) p = ina.pessoa; if (!p) return;
     AD_ABERTA = ['ficha', id];
     var ps = p.pessoais || {}, c = p.contato || {}, comps = Object.keys(p.competencias), log = E.rh.log.filter(function (x) { return x.sobre === id; });
@@ -10651,13 +10659,12 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
 
   function rtCasa(admissao, fim) { var a = new Date(admissao), b = new Date(fim); return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); }
   function rtAntes(meses) { var d = new Date(D.HOJE + 'T12:00:00'); d.setMonth(d.getMonth() - meses); return d.toISOString().slice(0, 10); }
-  // as saídas da demonstração e as que o RH registrar ao inativar um cadastro
+  // quem saiu são os cadastros inativos por demissão ou desligamento: os da demonstração e os que o RH inativar
   function rtSaidas() {
     rhExemplos();
-    var feitas = E.rh.inativos.filter(function (x) { return x.motivo === 'Desligamento' || x.motivo === 'Pedido de demissão'; }).map(function (x) {
-      var p = x.pessoa; return { id: p.id, nome: p.nome, area: p.area, cargo: p.cargo, admissao: p.admissao, saida: x.data, tipo: x.motivo === 'Desligamento' ? 'desligado' : 'pediu', motivo: 'Não informado', desempenho: null };
+    return E.rh.inativos.filter(function (x) { return x.motivo === 'Desligamento' || x.motivo === 'Pedido de demissão'; }).map(function (x) {
+      var p = x.pessoa; return { id: p.id, nome: p.nome, area: p.area, cargo: p.cargo, admissao: p.admissao, saida: x.data, tipo: x.motivo === 'Desligamento' ? 'desligado' : 'pediu', motivo: x.detalhe || 'Não informado', desempenho: x.desempenho === undefined ? null : x.desempenho, salario: p.salario };
     });
-    return D.saidas.concat(feitas);
   }
   function rtConta(area, meses) {
     var ini = rtAntes(meses), da = function (x) { return !area || x.area === area; };
@@ -10673,9 +10680,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   }
   // reposição estimada: de metade a duas vezes o salário do ano, pela média de quem está no mesmo nível
   function rtCusto(saidas) {
-    var soma = {}, n = {};
-    E.pessoas.forEach(function (p) { if (!p.salario) return; var g = M.degrau(p.cargo); soma[g] = (soma[g] || 0) + p.salario; n[g] = (n[g] || 0) + 1; });
-    var total = saidas.reduce(function (t, x) { var g = M.degrau(x.cargo); return t + (n[g] ? soma[g] / n[g] : 6000) * 12; }, 0);
+    var total = saidas.reduce(function (t, x) { return t + (x.salario || 6000) * 12; }, 0);
     var mil = function (v) { return v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi' : 'R$ ' + Math.round(v / 1000) + ' mil'; };
     return total ? mil(total * 0.5) + ' a ' + mil(total * 2) : '—';
   }
@@ -10692,7 +10697,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       ['Saídas voluntárias', Math.min(c.voluntario, 100), '#FF5C39', rtPct(c.voluntario), adPl(c.pediu.length, 'pediu demissão', 'pediram demissão'), 'Quem pediu demissão, sobre o quadro médio.'],
       ['Desligamentos', Math.min(c.involuntario, 100), '#2C7FD1', rtPct(c.involuntario), adPl(c.s.length - c.pediu.length, 'pela empresa', 'pela empresa'), 'Saídas por decisão da empresa, sobre o quadro médio.'],
       ['Saída no 1º ano', c.cedo, '#6227EA', c.cedo + '%', c.novosSairam + ' de ' + c.contratados + ' contratações', 'De quem entrou no período, quantos já saíram.'],
-      ['Perdas que doem', c.pediu.length ? c.doi.length / c.pediu.length * 100 : 0, '#C9382F', String(c.doi.length), 'pediram demissão com alto desempenho', 'Quem pediu demissão tendo desempenho de 90% ou mais.']];
+      ['Perdas com impacto', c.pediu.length ? c.doi.length / c.pediu.length * 100 : 0, '#C9382F', String(c.doi.length), 'pediram demissão com alto desempenho', 'Quem pediu demissão tendo desempenho de 90% ou mais.']];
     return '<div class="vg-kpis rt-kpis">' + q.map(function (k) { return '<div class="vg-kpi"><b>' + k[0] + adDica(k[5]) + '</b>' + vgMedidor(k[1], k[2], k[3]) + '<small>' + k[4] + '</small></div>'; }).join('') + '</div>';
   }
   function rtMotivos(l) { var m = {}; l.forEach(function (x) { m[x.motivo] = (m[x.motivo] || 0) + 1; }); return Object.keys(m).map(function (k) { return [k, k, m[k]]; }).sort(function (a, b) { return b[2] - a[2] || a[0].localeCompare(b[0], 'pt-BR'); }); }
@@ -10703,6 +10708,29 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       l.push(['#C9382F', 'area', pior[0], D.areas[pior[0]] + ' tem a menor retenção: ' + pior[1] + '%', 'Vale conversar com a liderança da área.', 'Ver a área']); }
     if (c.doi.length) l.push(['#E0A100', 'tipo', 'pediu', adPl(c.doi.length, 'saída de alto desempenho', 'saídas de alto desempenho'), 'São as perdas que mais custam. Entenda o motivo de cada uma.', 'Ver os pedidos']);
     return '<div class="vg-avisos">' + l.map(function (x) { return rtBt(x[1], x[2], '<b>' + x[3] + '</b><span class="sub">' + x[4] + '</span><em>' + x[5] + ' ›</em>', 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
+  }
+  // base do mês: quem terminou o mês ativo, mais quem foi desligado e quem pediu demissão no mês
+  function rtChurn() {
+    var nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], da = function (x) { return !RT.area || x.area === RT.area; };
+    var saidas = rtSaidas().filter(da), todos = E.pessoas.filter(da).concat(saidas), ano = Number(D.HOJE.slice(0, 4)), mes = Number(D.HOJE.slice(5, 7)), l = [];
+    for (var i = RT.meses - 1; i >= 0; i--) {
+      var m = mes - i, a = ano; while (m < 1) { m += 12; a--; }
+      var k = a + '-' + (m < 10 ? '0' : '') + m;
+      var no = saidas.filter(function (x) { return x.saida.slice(0, 7) === k; });
+      var at = todos.filter(function (p) { return p.admissao.slice(0, 7) <= k && (!p.saida || p.saida.slice(0, 7) > k); }).length;
+      var pd = no.filter(function (x) { return x.tipo === 'pediu'; }).length, ds = no.length - pd;
+      l.push({ mes: nomes[m - 1], at: at, pd: pd, ds: ds, base: at + pd + ds, churn: at + pd + ds ? Math.round((pd + ds) / (at + pd + ds) * 1000) / 10 : 0 });
+    }
+    // as colunas mostram só as saídas, para aparecerem; os ativos vão em número, abaixo do mês
+    var mx = Math.max.apply(null, l.map(function (x) { return x.pd + x.ds; }).concat(1)), mc = Math.max.apply(null, l.map(function (x) { return x.churn; }).concat(1));
+    var alto = function (x) { return 16 + (1 - x.churn / mc) * 52; };
+    var pontos = l.map(function (x, i) { return ((i + 0.5) / l.length * 100).toFixed(2) + ',' + alto(x); }).join(' ');
+    var faixa = function (n, cor) { return n ? '<i style="height:' + (n / mx * 88) + 'px;background:' + cor + '">' + n + '</i>' : ''; };
+    return rtPainel('Saídas e churn mês a mês', 'Colunas: quem saiu no mês. Linha: churn, a parte do quadro que saiu (saídas divididas por ativos mais saídas).',
+      '<div class="rt-churn"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pontos + '"/></svg>' + l.map(function (x) {
+        var texto = x.mes + ': ' + adPl(x.at, 'ativo', 'ativos') + ', ' + adPl(x.ds, 'desligado', 'desligados') + ', ' + adPl(x.pd, 'pedido de demissão', 'pedidos de demissão') + '. Churn de ' + rtPct(x.churn) + '.';
+        return '<div data-dica="' + texto + '" tabindex="0"><div class="rt-linha-churn"><span style="top:' + alto(x) + 'px"><b>' + String(x.churn).replace('.', ',') + '<em>%</em></b><i></i></span></div><div class="rt-pilha">' + faixa(x.pd, '#FF5C39') + faixa(x.ds, '#2C7FD1') + '</div><span>' + x.mes + '</span><small>' + x.at + '</small></div>';
+      }).join('') + '</div><p class="sub rt-legenda"><i style="background:#FF5C39"></i>pediram demissão <i style="background:#2C7FD1"></i>desligados <i style="background:#6227EA"></i>churn (%)<br>Abaixo de cada mês: pessoas ativas no fim do mês.</p>', 'rt-quadro');
   }
   function rtMeses() {
     var nomes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], da = function (x) { return !RT.area || x.area === RT.area; };
@@ -10717,12 +10745,16 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
       return '<div data-dica="' + x[0] + ': ' + adPl(x[1], 'entrada', 'entradas') + ', ' + adPl(x[2], 'saída', 'saídas') + '" tabindex="0"><div><i style="height:' + (x[1] / mx * 100) + '%"></i><i class="s" style="height:' + (x[2] / mx * 100) + '%"></i></div><span>' + x[0] + '</span></div>';
     }).join('') + '</div><p class="sub rt-legenda"><i style="background:#1B8F4E"></i>entradas <i style="background:#FF5C39"></i>saídas</p>');
   }
+  var RT_NIVEL = [['#C9382F', 'abaixo de 80%'], ['#E0A100', 'de 80% a 89%'], ['#1B8F4E', '90% ou mais']];
+  // um cartão por área, da menor retenção para a maior
   function rtAreas() {
-    var cel = function (v, bom) { return '<td><span class="vg-cel" style="background:hsl(' + Math.round(Math.max(0, Math.min(1, bom)) * 125) + ' 65% 86%)">' + v + '</span></td>'; };
-    return rtPainel('Retenção por área', 'Toque numa área para filtrar a tela.', '<div class="vg-rola"><table class="vg-mapa rt-areas"><tr><th></th><th>Retenção</th><th>Voluntárias</th><th>Desligamentos</th><th>Saída no 1º ano</th></tr>' + adAreas().map(function (a) {
-      var c = rtConta(a, RT.meses);
-      return '<tr><td>' + rtBt('area', a, D.areas[a], 'texto', ' aria-pressed="' + (RT.area === a) + '"') + '</td>' + cel(c.retencao + '%', (c.retencao - 70) / 30) + cel(rtPct(c.voluntario), 1 - c.voluntario / 20) + cel(rtPct(c.involuntario), 1 - c.involuntario / 15) + cel(c.cedo + '%', 1 - c.cedo / 30) + '</tr>';
-    }).join('') + '</table></div>');
+    var l = adAreas().map(function (a) { return { a: a, c: rtConta(a, RT.meses) }; }).sort(function (x, y) { return x.c.retencao - y.c.retencao; });
+    var dado = function (rotulo, valor) { return '<span class="rt-dado"><span>' + rotulo + '</span><b>' + valor + '</b></span>'; };
+    var legenda = '<p class="sub rt-legenda">' + RT_NIVEL.map(function (n) { return '<i style="background:' + n[0] + '"></i>' + n[1]; }).join(' ') + '</p>';
+    return rtPainel('Retenção por área', 'Da menor retenção para a maior. A cor mostra a faixa. Toque numa área para filtrar a tela.', '<div class="rt-grade">' + l.map(function (x) {
+      var c = x.c, cor = RT_NIVEL[c.retencao < 80 ? 0 : c.retencao < 90 ? 1 : 2][0];
+      return rtBt('area', x.a, '<b class="rt-nome">' + D.areas[x.a] + '</b>' + vgMedidor(c.retencao, cor, c.retencao + '%') + dado('Voluntárias', rtPct(c.voluntario)) + dado('Desligamentos', rtPct(c.involuntario)) + dado('Saída no 1º ano', c.cedo + '%'), 'rt-area', ' style="--c:' + cor + '" aria-pressed="' + (RT.area === x.a) + '"');
+    }).join('') + '</div>' + legenda, 'rt-areas');
   }
   function rtLista(c) {
     var l = c.s.filter(function (x) { return (!RT.tipo || x.tipo === RT.tipo) && (!RT.motivo || x.motivo === RT.motivo) && (RT.tempo === null || (rtCasa(x.admissao, x.saida) >= RT_FAIXAS[RT.tempo][1] && rtCasa(x.admissao, x.saida) < RT_FAIXAS[RT.tempo][2])); })
@@ -10738,18 +10770,18 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var cartao = function (cor, id, t, s) { return rtBt('cadastro', id, '<b>' + t + '</b><span class="sub">' + s + '</span><em>Ver no cadastro ›</em>', 'vg-aviso', ' style="--c:' + cor + '"'); };
     return rtPainel('Antes que vire saída', 'Sinais de quem ainda está na empresa. Não é previsão: é quem vale uma conversa.', '<div class="vg-avisos">' +
       cartao('#1B8F4E', 'querem', adPl(querem, 'pessoa quer mudar e já está pronta', 'pessoas querem mudar e já estão prontas'), 'Uma vaga interna pode evitar a saída.') +
-      cartao('#E0A100', 'parados', adPl(parados, 'pessoa há 4 anos ou mais no cargo', 'pessoas há 4 anos ou mais no cargo'), 'Converse sobre o próximo passo.') + '</div>');
+      cartao('#E0A100', 'parados', adPl(parados, 'pessoa há 4 anos ou mais no cargo', 'pessoas há 4 anos ou mais no cargo'), 'Converse sobre o próximo passo.') + '</div>', 'rt-antes');
   }
   function rtCorpo() {
     var c = rtConta(RT.area, RT.meses);
     var tempos = RT_FAIXAS.map(function (f, i) { return [i, f[0], c.s.filter(function (x) { var t = rtCasa(x.admissao, x.saida); return t >= f[1] && t < f[2]; }).length, '#6227EA']; });
     return '<div class="rt-barra"><div class="seg vg-ordem">' + [[12, 'Últimos 12 meses'], [6, 'Últimos 6 meses']].map(function (o) { return rtBt('meses', o[0], o[1], '', ' aria-pressed="' + (RT.meses === o[0]) + '"'); }).join('') + '</div></div>' +
       '<div class="seg pf-abas vg-areas" role="group" aria-label="Área">' + [''].concat(adAreas()).map(function (a) { return rtBt('area', a, a ? D.areas[a] : 'Empresa toda', '', ' aria-pressed="' + (RT.area === a) + '"'); }).join('') + '</div>' +
-      rtAvisos(c) + rtIndicadores(c) +
-      '<div class="vg-duas">' + rtMeses() + rtPainel('Custo estimado de reposição', 'De metade a duas vezes o salário de um ano por saída (referência Gallup). É uma estimativa.', '<p class="rt-custo">' + rtCusto(c.s) + '</p><p class="sub">' + adPl(c.s.length, 'saída', 'saídas') + ' no período. Só os pedidos de demissão: <b>' + rtCusto(c.pediu) + '</b>.</p>') + '</div>' +
+      rtAntesDeSair() + rtAvisos(c) + rtIndicadores(c) +
+      '<div class="vg-duas rt-meia rt-par">' + rtMeses() + rtChurn() + '</div>' +
       '<div class="vg-duas rt-meia">' + rtPainel('Por que pediram demissão', 'Motivo informado na entrevista de saída. Toque para ver quem.', rtBarras(rtMotivos(c.pediu).map(function (m) { return [m[0], m[1], m[2], '#FF5C39']; }), 'motivo', RT.motivo)) +
       rtPainel('Há quanto tempo estavam', 'Tempo de casa de quem saiu. Toque para ver quem.', rtBarras(tempos, 'tempo', RT.tempo)) + '</div>' +
-      rtAreas() + rtLista(c) + rtAntesDeSair();
+      rtAreas() + rtLista(c);
   }
   function rtAtualizar(alvo) {
     var c = app.querySelector('.rt'); if (!c) return;
@@ -10757,12 +10789,51 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var d = alvo && c.querySelector(alvo);
     if (d) { var r = d.getBoundingClientRect(); if (r.top > window.innerHeight - 160 || r.bottom < 160) d.scrollIntoView({ block: 'nearest' }); }
   }
-  function rtFicha(id) {
-    var x = rtSaidas().filter(function (y) { return y.id === id; })[0]; if (!x) return;
-    var t = rtCasa(x.admissao, x.saida);
-    adJanela(x.nome, '<p class="sub rh-centro">' + esc(x.cargo) + ' · ' + D.areas[x.area] + '</p>' + rhDl([['Como saiu', RT_TIPO[x.tipo][0]], ['Motivo', esc(x.motivo)], ['Admissão', data(x.admissao)], ['Saída', data(x.saida)], ['Tempo de casa', t < 12 ? adPl(t, 'mês', 'meses') : adPl(Math.floor(t / 12), 'ano', 'anos') + (t % 12 ? ' e ' + adPl(t % 12, 'mês', 'meses') : '')], ['Último desempenho', x.desempenho === null ? 'Não informado' : x.desempenho + '%']]), 'pessoa');
+  var RT_MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function rtDinheiro(n) { return 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  // mês a mês, da admissão à saída, com o salário que valia em cada um
+  function rtFolha(p, saida) {
+    var marcos = D.holerite(p).historico.filter(function (m) { return m.data <= saida; }), meses = [], deps = Number((p.pessoais || {}).filhos) || 0;
+    var ano = Number(p.admissao.slice(0, 4)), mes = Number(p.admissao.slice(5, 7));
+    while (ano + '-' + ('0' + mes).slice(-2) <= saida.slice(0, 7)) {
+      var ref = ano + '-' + ('0' + mes).slice(-2);
+      var marco = marcos.filter(function (m) { return m.data.slice(0, 7) <= ref; })[0] || marcos[marcos.length - 1];
+      var dias = 30;
+      if (ref === p.admissao.slice(0, 7)) dias -= Math.min(30, Number(p.admissao.slice(8, 10))) - 1;
+      if (ref === saida.slice(0, 7)) dias -= 30 - Math.min(30, Number(saida.slice(8, 10)));
+      var bruto = Math.round(marco.valor * Math.max(1, dias) / 30 * 100) / 100, v = D.folhaMes(bruto, deps);
+      meses.push({ ano: ano, mes: mes, dias: dias, bruto: bruto, v: v });
+      mes++; if (mes > 12) { mes = 1; ano++; }
+    }
+    return { marcos: marcos, meses: meses };
   }
-  function rtIr() { RH.aba = 'ret'; if (location.hash === '#c-rh-pessoas') desenhar(); else location.hash = 'c-rh-pessoas'; }
+  // quanto a pessoa custou no tempo de casa: estimativa, com os percentuais à vista
+  function rtCustoPessoa(folha, tipo) {
+    var sal = 0, ben = 0;
+    folha.meses.forEach(function (m) { sal += m.bruto; ben += m.v.beneficios * Math.max(1, m.dias) / 30; });
+    var extra = sal / 12 + sal / 36, base = sal + extra, fgts = base * 0.08, patronal = base * 0.2, multa = tipo === 'desligado' ? fgts * 0.4 : 0;
+    return { total: base + fgts + patronal + multa + ben, linhas: [['Salários pagos', sal], ['13º e adicional de férias', extra], ['FGTS (8%)', fgts], ['INSS patronal (20%)', patronal], ['Benefícios', ben]].concat(multa ? [['Multa do FGTS (40%)', multa]] : []) };
+  }
+  function rtFicha(id) {
+    var x = rtSaidas().filter(function (y) { return y.id === id; })[0];
+    var ina = E.rh.inativos.filter(function (y) { return y.pessoa.id === id; })[0];
+    if (!x || !ina) return;
+    var p = ina.pessoa, t = rtCasa(x.admissao, x.saida), folha = rtFolha(p, x.saida), custo = rtCustoPessoa(folha, x.tipo), c = p.contato || {};
+    var casa = t < 12 ? adPl(t, 'mês', 'meses') : adPl(Math.floor(t / 12), 'ano', 'anos') + (t % 12 ? ' e ' + adPl(t % 12, 'mês', 'meses') : '');
+    var anos = folha.meses.map(function (m) { return m.ano; }).filter(function (a, i, l) { return l.indexOf(a) === i; }).reverse();
+    var holerites = anos.map(function (a, i) {
+      var l = folha.meses.filter(function (m) { return m.ano === a; }).reverse();
+      return '<details class="rt-ano"' + (i ? '' : ' open') + '><summary>' + a + ' <span class="sub">' + adPl(l.length, 'holerite', 'holerites') + '</span></summary><table class="rt-hol"><tr><th>Mês</th><th>Bruto</th><th>INSS e IR</th><th>Líquido</th></tr>' +
+        l.map(function (m) { return '<tr><td>' + RT_MES[m.mes - 1] + '</td><td>' + rtDinheiro(m.bruto) + '</td><td>' + rtDinheiro(m.v.inss + m.v.irrf) + '</td><td><b>' + rtDinheiro(Math.max(0, m.v.liquido)) + '</b></td></tr>'; }).join('') + '</table></details>';
+    }).join('');
+    AD_ABERTA = ['ficha', id];
+    adJanela(x.nome, '<p class="sub rh-centro">' + esc(x.cargo) + ' · ' + D.areas[x.area] + '</p><div class="rh-rola">' +
+      '<h3>Saída</h3>' + rhDl([['Como saiu', RT_TIPO[x.tipo][0]], ['Motivo', esc(x.motivo)], ['Último desempenho', x.desempenho === null ? 'Não informado' : x.desempenho + '%'], ['Saída', data(x.saida)]]) +
+      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(x.admissao)], ['Tempo de casa', casa], ['E-mail', esc(c.email || '—')]]) +
+      '<h3>Quanto custou para a empresa</h3><p class="rt-custo">' + rtDinheiro(custo.total) + '</p><table class="rt-hol">' + custo.linhas.map(function (l) { return '<tr><td>' + l[0] + '</td><td>' + rtDinheiro(l[1]) + '</td></tr>'; }).join('') + '</table><p class="sub">Estimativa com dados fictícios. Repor esta pessoa custa de ' + rtCusto([x]) + '.</p>' +
+      '<h3>Trajetória salarial</h3><ul class="rh-log">' + folha.marcos.map(function (m) { return '<li><b>' + m.motivo + ' · ' + rtDinheiro(m.valor) + '</b><span class="sub">' + data(m.data) + ' · ' + esc(m.cargo) + '</span></li>'; }).join('') + '</ul>' +
+      '<h3>Histórico de holerites</h3>' + holerites + '</div><div class="dlg-botoes">' + rhBotao('reativar', id, 'Reativar', 'sec') + '</div>', 'pessoa');
+  }  function rtIr() { RH.aba = 'ret'; if (location.hash === '#c-rh-pessoas') desenhar(); else location.hash = 'c-rh-pessoas'; }
   function rtAcao(a, id) {
     if (a === 'aba') { RH.aba = id; return desenhar(); }
     if (a === 'pessoa') return rtFicha(id);
@@ -10782,30 +10853,32 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   /* ---------- ajuda ---------- */
   AJUDA.push({ id: 'rh-retencao', m: 'gente', t: 'Como leio a Retenção?', resumo: 'Quem fica, quem sai, por quê, quanto custa e onde agir.',
     serve: 'Mostra se a empresa está segurando as pessoas e onde está perdendo, para agir antes do próximo pedido de demissão. A conta junta quem está ativo com quem pediu demissão ou foi desligado. Gênero, idade, estado civil e filhos não entram em nenhum corte.',
-    responde: ['Quantas pessoas ficaram?', 'Por que pedem demissão?', 'Que área perde mais?', 'Estamos perdendo quem entrega bem?', 'Quanto custa repor?'],
+    responde: ['Quantas pessoas ficaram?', 'Por que pedem demissão?', 'Que área perde mais?', 'Estamos perdendo quem entrega bem?', 'Quanto custou quem saiu?'],
     blocos: [
       ['Período e área', 'Os últimos 12 ou 6 meses, da empresa toda ou de uma área.', 'As datas de admissão e de saída.', 'Compare a área com a empresa.'],
+      ['Antes que vire saída', 'Quem quer mudar e já está pronto, e quem está há muito no mesmo cargo.', 'Vagas, perfis e tempo no cargo de quem está ativo.', 'Convide para uma vaga ou marque uma conversa.'],
       ['Avisos no alto', 'O motivo que mais pesa, a área com menor retenção e as saídas de alto desempenho.', 'Os registros de saída do período.', 'Toque para filtrar e ver os nomes.'],
       ['Retenção', 'De quem estava no começo do período, quantos continuam.', 'Ativos hoje e saídas do período.', 'É o resultado geral: acompanhe a tendência.'],
       ['Rotatividade, voluntárias e desligamentos', 'Saídas sobre o quadro médio, separadas por quem decidiu sair.', 'Saídas e quadro do começo e do fim.', 'Voluntária alta pede escuta; desligamento alto, rever a contratação e o acompanhamento.'],
       ['Saída no 1º ano', 'De quem entrou no período, quantos já saíram.', 'Admissão e saída de cada pessoa.', 'Se for alta, olhe a seleção e a integração.'],
-      ['Perdas que doem', 'Pedidos de demissão de quem tinha desempenho de 90% ou mais.', 'O último desempenho registrado.', 'Entenda cada caso: são os mais caros de repor.'],
-      ['Entradas e saídas', 'Mês a mês, verde para quem entrou e coral para quem saiu.', 'Datas de admissão e de saída.', 'Veja em que época o quadro encolhe.'],
-      ['Custo de reposição', 'Uma faixa em reais.', 'De metade a duas vezes o salário de um ano por saída, referência da Gallup, pelo salário médio do nível. É estimativa.', 'Use para priorizar o investimento em retenção.'],
+      ['Perdas com impacto', 'Pedidos de demissão de quem tinha desempenho de 90% ou mais.', 'O último desempenho registrado.', 'Entenda cada caso: são os mais caros de repor.'],
+      ['Entradas e saídas','Mês a mês, verde para quem entrou e coral para quem saiu.', 'Datas de admissão e de saída.', 'Veja em que época o quadro encolhe.'],
+      ['Saídas e churn mês a mês', 'Colunas com os desligados e os pedidos de demissão de cada mês, a linha roxa do churn e, abaixo, as pessoas ativas.', 'Saídas do mês divididas por ativos, desligados e pedidos do mês.', 'Procure os picos da linha e toque no mês para ver os números.'],
       ['Motivos e tempo de casa', 'Por que pediram demissão e há quanto tempo estavam.', 'O motivo da entrevista de saída. Nesta demonstração, vem pronto.', 'Toque numa barra para ver quem.'],
-      ['Retenção por área', 'As áreas lado a lado. Verde vai bem; vermelho pede atenção.', 'As mesmas contas, por área.', 'Toque na área para filtrar a tela.'],
-      ['Quem saiu', 'Cada saída, com o tipo e a data.', 'Registros de saída e cadastros inativados pelo RH.', 'Toque na pessoa para ver o registro.'],
-      ['Antes que vire saída', 'Quem quer mudar e já está pronto, e quem está há muito no mesmo cargo.', 'Vagas, perfis e tempo no cargo de quem está ativo.', 'Convide para uma vaga ou marque uma conversa.']
+      ['Retenção por área', 'Um cartão por área, da menor retenção para a maior. A cor mostra a faixa.', 'As mesmas contas, por área.', 'Toque na área para filtrar a tela.'],
+      ['Quem saiu', 'Cada saída, com o tipo e a data.', 'Registros de saída e cadastros inativados pelo RH.', 'Toque na pessoa para ver o perfil: saída, vínculo, custo para a empresa, trajetória salarial e holerites.']
     ],
     passos: ['Abra "Pessoas" e toque em "Retenção".', 'Escolha o período e a área.', 'Leia os avisos do alto.', 'Toque num motivo, num tempo de casa ou numa área.', 'Abra a pessoa na lista.'],
     regras: [['Voluntária', 'A pessoa pediu demissão.'], ['Desligamento', 'A empresa decidiu a saída.'], ['O que não é saída', 'Afastamento longo e cadastro duplicado não entram.'], ['Quem vê', 'Só o RH.']],
     chaves: ['turnover', 'rotatividade', 'demissão', 'desligado', 'retenção', 'perda'],
     demo: [['c-rh-pessoas', 'main .vg-areas', 'Escolha a empresa toda ou uma área, e o período acima.', '[data-rt="aba"][data-id="ret"]'],
-      ['c-rh-pessoas', 'main .rt .vg-avisos', 'Comece pelo que mais pesa.'],
+      ['c-rh-pessoas', 'main .rt-antes', 'Primeiro, quem ainda dá tempo de segurar.'],
+      ['c-rh-pessoas', 'main .rt > .vg-avisos', 'Depois, o que mais pesa nas saídas.'],
       ['c-rh-pessoas', 'main .rt-kpis', 'Seis números. Passe o mouse no "?" de cada um para ver a conta.'],
-      ['c-rh-pessoas', 'main .rt-meses', 'Entradas e saídas mês a mês.'],
-      ['c-rh-pessoas', 'main .rt-meia', 'Por que saíram e há quanto tempo estavam.'],
-      ['c-rh-pessoas', 'main .rt-areas', 'As áreas lado a lado.'],
-      ['c-rh-pessoas', 'main .rt-quem', 'Quem saiu. Toque para ver o registro.']] });
+      ['c-rh-pessoas', 'main .rt-meses','Entradas e saídas mês a mês.'],
+      ['c-rh-pessoas', 'main .rt-quadro', 'As saídas de cada mês, a linha do churn e as pessoas ativas.'],
+      ['c-rh-pessoas', 'main .rt-meia:not(.rt-par)', 'Por que saíram e há quanto tempo estavam.'],
+      ['c-rh-pessoas', 'main .rt-areas', 'Um cartão por área, começando pela que mais precisa de atenção.'],
+      ['c-rh-pessoas', 'main .rt-quem', 'Quem saiu. Toque para ver o perfil, os holerites e quanto custou.']] });
   desenhar();
 })();

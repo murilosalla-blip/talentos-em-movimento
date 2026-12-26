@@ -10,7 +10,14 @@
       var p = rhNovaPessoa({ cargo: x[2], area: x[1], admissao: '2023-03-06' });
       p.id = 'ina' + (i + 1); p.nome = x[0]; p.area = x[1]; p.cargo = x[2]; p.lider = chefe ? chefe.id : null; p.admissao = '2023-03-06'; p.salario = 6000;
       p.contato = { email: x[0].toLowerCase().replace(/[^a-z ]/g, '').replace(' ', '.') + '@empresa.example', celular: '' };
-      E.rh.inativos.push({ pessoa: p, data: x[4], motivo: x[3], candidaturas: [] });
+      E.rh.inativos.push({ pessoa: p, data: x[4], motivo: x[3], candidaturas: [], detalhe: x[3] === 'Desligamento' ? 'Reestruturação' : '', desempenho: x[3] === 'Desligamento' ? 68 : null });
+    });
+    D.saidas.forEach(function (x) {
+      var p = rhNovaPessoa({ cargo: x.cargo, area: x.area, admissao: x.admissao });
+      var chefe = E.pessoas.filter(function (c) { return c.area === x.area && /^Coordena|^Supervis/.test(c.cargo); })[0];
+      p.id = x.id; p.nome = x.nome; p.area = x.area; p.cargo = x.cargo; p.lider = chefe ? chefe.id : null; p.admissao = x.admissao; p.historico = [[x.cargo, x.admissao, x.saida]];
+      p.contato = { email: x.nome.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ /g, '.') + '@empresa.example', celular: '' };
+      E.rh.inativos.push({ pessoa: p, data: x.saida, motivo: x.tipo === 'desligado' ? 'Desligamento' : 'Pedido de demissão', candidaturas: [], detalhe: x.motivo, desempenho: x.desempenho });
     });
     salvar();
   }
@@ -152,6 +159,7 @@
   function rhReais(n) { return n ? 'R$ ' + Number(n).toLocaleString('pt-BR') : '—'; }
   function rhFicha(id) {
     var p = pessoa(id), ina = E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
+    if (!p && ina && /Desligamento|Pedido de demiss/.test(ina.motivo)) return rtFicha(id);
     if (!p && ina) p = ina.pessoa; if (!p) return;
     AD_ABERTA = ['ficha', id];
     var ps = p.pessoais || {}, c = p.contato || {}, comps = Object.keys(p.competencias), log = E.rh.log.filter(function (x) { return x.sobre === id; });

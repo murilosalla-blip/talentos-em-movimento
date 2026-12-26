@@ -103,6 +103,10 @@ stateDiagram-v2
 - **Retenção:** de quem estava no começo do período, quantos continuam.
 - **Rotatividade:** saídas divididas pelo quadro médio do começo e do fim; voluntárias e desligamentos separados.
 - **Saída no primeiro ano:** de quem entrou no período, quantos já saíram.
-- **Perda que dói:** pedido de demissão com último desempenho de 90% ou mais.
+- **Perda com impacto:** pedido de demissão com último desempenho de 90% ou mais.
 - **Custo de reposição:** estimativa de metade a duas vezes o salário de um ano, pelo salário médio do nível.
 - **Quem vê:** só o RH. Gênero, idade, estado civil e filhos não entram em nenhum corte.
+- **Quem saiu:** é o mesmo cadastro, inativo; aparece no Cadastro, na Retenção e na Visão geral.
+- **Churn do mês:** desligados e pedidos de demissão divididos por ativos, desligados e pedidos do mês.
+- **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
+- **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
