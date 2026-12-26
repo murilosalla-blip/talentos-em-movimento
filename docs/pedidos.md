@@ -54,6 +54,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 46 | 26/12 | Pesquisar o mercado e redesenhar Configurações; indicador de pessoas elegíveis em tempo real | aprovado e construído | fora do repositório |
 | 47 | 26/12 | Meu time do administrador só com o próprio time | feito | Meu time |
 | 48 | 26/12 | Reorganizar os menus do RH, validando cada um contra o case | feito | quatro menus |
+| 49 | 26/12 | Visão geral dinâmica e interativa, sem a frase redundante; outra visão sem indicadores (entendida como Pessoas) | mockup feito, aguardando aprovação | fora do repositório |
+| 50 | 26/12 | Recrutamento interno: ao editar, o RH... (mensagem chegou cortada) | aguardando complemento | |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
