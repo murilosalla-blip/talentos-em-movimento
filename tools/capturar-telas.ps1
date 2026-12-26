@@ -50,9 +50,9 @@ $telas = @(
   @('ajuda', 'Colaborador', 'c-ajuda', '', 1440, 900),
   @('celular', 'Colaborador', 'c-inicio', '', 390, 844),
   @('fold8-fechado', 'Colaborador', 'c-inicio', '', 416, 657),
-  @('fold8-aberto', 'Colaborador', 'c-inicio', '', 840, 1113),
+  @('fold8-aberto', 'Colaborador', 'c-inicio', '', 816, 616),
   @('fold8-ultra-fechado', 'Colaborador', 'c-inicio', '', 360, 840),
-  @('fold8-ultra-aberto', 'Colaborador', 'c-inicio', '', 752, 835),
+  @('fold8-ultra-aberto', 'Colaborador', 'c-inicio', '', 645, 715),
   @('tablet', 'Colaborador', 'c-inicio', '', 820, 1180)
 )
 $i = 0

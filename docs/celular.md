@@ -132,13 +132,13 @@ Conferência de 26/12/2026. Os tamanhos foram simulados no navegador; além diss
 | Galaxy Z Fold8, fechado | 416 × 657 | colaborador, líder e RH |
 | Galaxy Z Fold8 Ultra, fechado | 360 × 840 | colaborador, líder e RH |
 | Dobrável (geração anterior), aberto | 690 × 829 | colaborador, líder e RH |
-| Galaxy Z Fold8, aberto | 840 × 1113 | colaborador, líder e RH |
-| Galaxy Z Fold8 Ultra, aberto | 752 × 835 e 859 × 954 | colaborador, líder e RH |
+| Galaxy Z Fold8, aberto | 816 × 616 (também 840 × 1113) | colaborador, líder e RH |
+| Galaxy Z Fold8 Ultra, aberto | 645 × 715 (também 752 × 835 e 859 × 954) | colaborador, líder e RH |
 | Tablet em pé | 768 × 1024 | colaborador, líder e RH |
 | Tablet em pé, maior | 820 × 1180 | líder e RH (colaborador: tela Início) |
 | Tablet deitado | 1024 × 768 | colaborador e RH |
 
-**Sobre as medidas dos dobráveis:** a Samsung publica o tamanho em polegadas e a resolução, não a medida usada pelo navegador. No Fold8, os valores vêm de medição de um desenvolvedor; no Fold8 Ultra, são cálculo a partir da resolução. Fontes em [referências](referencias.md#medidas-dos-dobráveis-26122026).
+**Sobre as medidas dos dobráveis:** a Samsung publica o tamanho em polegadas e a resolução, não a medida usada pelo navegador. Os valores são os mesmos da prévia "Celular/Tablet" do produto, todos estimativas; outras contas possíveis para a tela aberta também foram conferidas. Fontes em [referências](referencias.md#medidas-dos-dobráveis-26122026).
 
 O que foi conferido:
 

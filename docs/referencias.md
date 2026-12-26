@@ -97,4 +97,4 @@ Página [linkedin.com/company/mereobrasil](https://www.linkedin.com/company/mere
 | [GSMArena, Galaxy Z Fold8 Ultra](https://www.gsmarena.com/samsung_galaxy_z_fold8_ultra_5g-14802.php) | tela externa de 1080 × 2520 pixels |
 | [Medição de um desenvolvedor para o Galaxy Z Fold8](https://github.com/codemew/IndieLudo/pull/23) | cerca de 416 × 657 fechado e 840 × 1113 aberto, no navegador |
 
-Sem fonte: a medida do Fold8 Ultra no navegador. Os valores usados são a resolução dividida por 3 (360 × 840 e 752 × 835); a tela interna também foi conferida dividida por 2,625 (859 × 954).
+Sem fonte: a medida do Fold8 Ultra no navegador. O README usa os valores da prévia "Celular/Tablet" do produto (360 × 840 e 645 × 715, resolução dividida por 3 e por 3,5); a tela aberta também foi conferida em 752 × 835 e 859 × 954, e a do Fold8 em 840 × 1113.

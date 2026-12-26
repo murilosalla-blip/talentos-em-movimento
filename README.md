@@ -92,12 +92,12 @@ Empresas registram competências, desempenho, metas e sucessão das pessoas, mas
     <td width="50%" align="center" valign="top"><b>Tablet</b><br>820 × 1180<br><img src="docs/imagens/tablet.png" alt="Início no tablet" width="100%"></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Galaxy Z Fold8, fechado</b><br>416 × 657<br><img src="docs/imagens/fold8-fechado.png" alt="Início no Galaxy Z Fold8 fechado" width="260"></td>
-    <td align="center" valign="top"><b>Galaxy Z Fold8, aberto</b><br>840 × 1113<br><img src="docs/imagens/fold8-aberto.png" alt="Início no Galaxy Z Fold8 aberto" width="100%"></td>
+    <td align="center" valign="top"><b>Fold, fechado</b><br>416 × 657<br><img src="docs/imagens/fold8-fechado.png" alt="Início no Fold fechado" width="260"></td>
+    <td align="center" valign="top"><b>Fold, aberto</b><br>816 × 616<br><img src="docs/imagens/fold8-aberto.png" alt="Início no Fold aberto" width="100%"></td>
   </tr>
   <tr>
-    <td align="center" valign="top"><b>Galaxy Z Fold8 Ultra, fechado</b><br>360 × 840<br><img src="docs/imagens/fold8-ultra-fechado.png" alt="Início no Galaxy Z Fold8 Ultra fechado" width="240"></td>
-    <td align="center" valign="top"><b>Galaxy Z Fold8 Ultra, aberto</b><br>752 × 835<br><img src="docs/imagens/fold8-ultra-aberto.png" alt="Início no Galaxy Z Fold8 Ultra aberto" width="100%"></td>
+    <td align="center" valign="top"><b>Fold Ultra, fechado</b><br>360 × 840<br><img src="docs/imagens/fold8-ultra-fechado.png" alt="Início no Fold Ultra fechado" width="240"></td>
+    <td align="center" valign="top"><b>Fold Ultra, aberto</b><br>645 × 715<br><img src="docs/imagens/fold8-ultra-aberto.png" alt="Início no Fold Ultra aberto" width="100%"></td>
   </tr>
 </table>
 
