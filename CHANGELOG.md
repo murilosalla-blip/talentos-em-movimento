@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Visão geral do impacto só com as vagas, com Hoje e Com o ajuste; "Regras" passa a "Regras globais" e a explicação vai para a Central de Ajuda.
+
+## 26/12/2026 · Produto
+
 - Grupo com peso 0% não conta na nota e deixa de ser exigido; a ficha da vaga e o exemplo das Regras dizem o que não conta.
 
 ## 26/12/2026 · Produto

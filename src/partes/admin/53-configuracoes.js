@@ -60,8 +60,8 @@
   ICONES.cadastro = 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M22 11h-6';
   ICONES.combina = 'M8 7h12l-3-3M16 17H4l3 3M7 12h10';
   ICONES.ajuste = 'M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0M16 4v4M8 10v4M18 16v4';
-  TRILHAS['c-empresa'] = 'Visão geral'; TRILHAS['c-rh-pessoas'] = 'Pessoas'; TRILHAS['c-rh-match'] = 'Recrutamento interno'; TRILHAS['c-rh-config'] = 'Regras';
-  var AD_ITENS = [['c-empresa', 'Visão geral', 'empresa'], ['c-rh-pessoas', 'Pessoas', 'cadastro'], ['c-rh-match', 'Recrutamento interno', 'combina'], ['c-rh-config', 'Regras', 'ajuste']];
+  TRILHAS['c-empresa'] = 'Visão geral'; TRILHAS['c-rh-pessoas'] = 'Pessoas'; TRILHAS['c-rh-match'] = 'Recrutamento interno'; TRILHAS['c-rh-config'] = 'Regras globais';
+  var AD_ITENS = [['c-empresa', 'Visão geral', 'empresa'], ['c-rh-pessoas', 'Pessoas', 'cadastro'], ['c-rh-match', 'Recrutamento interno', 'combina'], ['c-rh-config', 'Regras globais', 'ajuste']];
   /* ---------- bolinhas: cheia onde o RH precisa agir, clara onde vale olhar ---------- */
   function rhPend() {
     return {
@@ -103,7 +103,7 @@
       if (!rhEhRH()) return;
       var p = rhPend();
       if (p.incompletos.length) l.push({ id: 'rh-cadastro', n: p.incompletos.length, ic: 'pessoa', t: 'Cadastros incompletos', d: adPl(p.incompletos.length, 'pessoa com dado faltando', 'pessoas com dado faltando'), acao: 'Ver em Pessoas', tipo: 'inicio', urgente: false });
-      if (p.regras.length) l.push({ id: 'rh-regras', n: p.regras.length, ic: 'lista', t: 'Regras sem publicar', d: adPl(p.regras.length, 'ajuste esperando publicação', 'ajustes esperando publicação'), acao: 'Ver em Regras', tipo: 'inicio', urgente: false });
+      if (p.regras.length) l.push({ id: 'rh-regras', n: p.regras.length, ic: 'lista', t: 'Regras sem publicar', d: adPl(p.regras.length, 'ajuste esperando publicação', 'ajustes esperando publicação'), acao: 'Ver em Regras globais', tipo: 'inicio', urgente: false });
     },
     moldura: function () { setTimeout(rhBolas, 0); setTimeout(rhBolas, 200); },
     mais: function (itens) { itens.splice.apply(itens, [0, 0].concat(AD_ITENS.slice(1), [['c-dev', 'Desenvolvimento', 'lista']])); }
@@ -120,7 +120,7 @@
   AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
-    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
+    regras: [['Pessoa pronta', 'Atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras globais (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
   AJUDA.push({ id: 'rh-vagas', m: 'gente', t: 'Como abro e publico uma vaga?', resumo: 'O RH abre, o gestor define os critérios e o RH publica.',
     oque: ['A vaga só aparece para as pessoas depois de publicada. Até lá ela fica em "Em preparação".'],
@@ -132,8 +132,8 @@
     passos: ['Passe o mouse na bolinha para ver o que é.', 'Abra o menu marcado.', 'Resolva no botão que tem a mesma bolinha. Ela some sozinha.'],
     regras: [['Laranja cheia', 'Vaga pronta para publicar, cadastro incompleto ou regra ajustada sem publicar.'], ['Laranja clara', 'Vaga parada, vaga sem candidato interno ou cargo crítico sem sucessor.']],
     demo: [['c-rh-match', '.gaveta', 'Os avisos ficam no menu e no ponto que resolve.']] });
-  AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras de cálculo?', resumo: 'No menu Regras: um assunto por vez, com o efeito ao lado.',
+  AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras globais?', resumo: 'No menu Regras globais: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
-    passos: ['Abra "Regras".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],
+    passos: ['Abra "Regras globais".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],
     regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Por grupo, precisa somar 100%. Um grupo com 0% não conta na nota e deixa de ser exigido; com todos acima de 0%, o peso não muda quem está pronto.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
 demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as regras.'], ['c-rh-config', 'main .rg-nav', 'Um assunto por vez: toque no que quer mudar.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });

@@ -91,6 +91,8 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 83 | 26/12 | Uma só visão de impacto por regra (vagas) | feito | Regras |
 | 84 | 26/12 | Pesquisar e aplicar a melhor regra para peso zero | feito: grupo com 0% deixa de ser exigido | Regras, cálculo |
 | 85 | 26/12 | Visão geral do impacto sempre com Hoje e Com o ajuste, sem outros gráficos | feito | Regras |
+| 86 | 26/12 | Menu e aba passam a dizer "Regras globais" | feito | menu, Regras |
+| 87 | 26/12 | Tirar o aviso de regras globais da tela e explicar na Central de Ajuda | feito | Regras, Ajuda |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

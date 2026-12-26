@@ -218,13 +218,13 @@
     return versoes + '<section class="painel rg-log"><h2>Tudo o que foi feito</h2><p class="sub">Cada ajuste, desfazer, descarte e publicação, com quem fez e quando. Nada é apagado.</p><div class="vg-rola"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Regra</th><th>De</th><th>Para</th></tr></thead><tbody>' + linhas + '</tbody></table></div></section>';
   }
   function lbMiolo() {
-    var abas = '<div class="seg pf-abas rg-abas" role="tablist">' + [['ajustar', 'Ajustar regras'], ['historico', 'Histórico de alterações']].map(function (o) { return '<button type="button" data-rh="lb-aba" data-id="' + o[0] + '" aria-pressed="' + (LB.aba === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    var abas = '<div class="seg pf-abas rg-abas" role="tablist">' + [['ajustar', 'Ajustar regras globais'], ['historico', 'Histórico de alterações']].map(function (o) { return '<button type="button" data-rh="lb-aba" data-id="' + o[0] + '" aria-pressed="' + (LB.aba === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     if (LB.aba === 'historico') return abas + lbHistorico();
     return abas + lbIndicadores() + '<div class="rg-tres">' + lbNav() + lbAssunto() + '<aside class="painel rg-lado">' + lbLado() + '</aside></div>';
   }
   function telaRhConfig() {
     if (!rhEhRH()) return false;
-    moldura('c-rh-config', rhTitulo('Regras', 'O que a plataforma usa para calcular. Só o RH altera.', 'Ajuste, compare o antes e o depois e publique') + '<p class="rg-global">' + icone('ajuste') + '<span><b>Regras globais.</b> Valem para todas as vagas, todas as pessoas e todos os ciclos da empresa, assim que publicadas. Não há ajuste vaga a vaga. <a class="aj-q" href="#c-ajuda-rh-acesso" data-dica="Quem vê e quem altera cada informação" aria-label="Quem vê e quem altera cada informação">?</a></span></p><div class="rg">' + lbMiolo() + '</div>');
+    moldura('c-rh-config', '<div class="adm-topo"><div><h1 tabindex="-1">Regras globais<a class="adm-q" href="#c-ajuda-rh-acesso" data-dica="O que são regras globais e quem pode alterar" aria-label="O que são regras globais e quem pode alterar">?</a></h1><p class="sub">Ajuste, compare o antes e o depois e publique</p></div></div><div class="rg">' + lbMiolo() + '</div>');
     return true;
   }
 
@@ -267,8 +267,8 @@
   }
 
   /* ---------- quem vê e quem altera: mora na Central de Ajuda ---------- */
-  AJUDA.push({ id: 'rh-acesso', m: 'gente', t: 'Quem vê e quem altera cada informação?', resumo: 'Os papéis se somam: a mesma pessoa pode ser colaboradora, líder e RH.',
-    oque: ['Gênero, idade, estado civil e filhos não entram em nenhum cálculo (Lei 9.029/1995 e LGPD).'],
-    passos: ['Ache a informação na lista abaixo.', 'Veja o que cada papel faz com ela: colaborador, líder e RH.'],
+  AJUDA.push({ id: 'rh-acesso', m: 'gente', t: 'O que são regras globais e quem pode alterar?', resumo: 'O que a plataforma usa para calcular, igual para a empresa toda.',
+    oque: ['Regras globais são os critérios que a plataforma usa em todos os cálculos: quanto cada item vale na nota da vaga, a nota mínima, o que é "quase pronta", o tempo mínimo no cargo, as cores das metas e o resultado do ciclo.', 'Valem para todas as vagas, todas as pessoas e todos os ciclos da empresa, assim que publicadas. Não há ajuste vaga a vaga. Cada vaga diz quais competências pede; como elas são calculadas é igual para todas.', 'Só o RH altera. Antes de publicar, ninguém é afetado, e cada alteração fica registrada no "Histórico de alterações".', 'Gênero, idade, estado civil e filhos não entram em nenhum cálculo (Lei 9.029/1995 e LGPD).'],
+    passos: ['Para mudar uma regra, abra "Regras globais".', 'Para saber quem vê cada informação, ache-a na lista abaixo.', 'Veja o que cada papel faz com ela: colaborador, líder e RH.'],
     regras: LB_ACESSOS.map(function (l) { return [l[0], 'Colaborador: ' + l[1] + ' · Líder: ' + l[2] + ' · RH: ' + l[3]]; }),
-    demo: [['c-rh-config', 'main .rg-global', 'A interrogação traz até aqui.']] });
+    demo: [['c-rh-config', 'main .adm-topo', 'A interrogação ao lado do título traz até aqui.']] });

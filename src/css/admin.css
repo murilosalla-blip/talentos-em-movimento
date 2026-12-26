@@ -335,8 +335,6 @@ main .rh-com-bola { position:relative; display:inline-flex; }
 html body main .vg button.vg-kpi { position:relative; }
 main .vg-kpi > .lt-bola { position:absolute; }
 /* Regras: aviso de alcance, indicadores ligados às regras, controles em grade e o quadro de publicação */
-main .rg-global { display:flex; gap:10px; align-items:center; background:#EEF5FD; border:1px solid #C9DFF5; border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:13px; }
-main .rg-global svg { flex:0 0 20px; width:20px; height:20px; fill:none; stroke:var(--acao); stroke-width:1.8; stroke-linecap:round; }
 main .rg-kpis { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:16px; position:sticky; top:var(--rg-topo,50px); z-index:5; background:var(--fundo); padding:6px 0; }
 html body main .rg button.rg-kpi { display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:4px; height:auto; text-align:left; white-space:normal; background:#fff; color:var(--texto); font-weight:400; border:1px solid var(--borda); border-radius:12px; padding:10px 12px; transition:border-color .25s, box-shadow .25s; }
 html body main .rg button.rg-kpi.ligado { border-color:var(--acao); background:#EEF5FD; }
@@ -479,3 +477,4 @@ html body main .rg-imp.curto td .lb-cor { margin-right:4px; }
 main .rg-imp.curto .rg-seta { align-self:center; }
 html body main .rg-imp.curto .rg-100 { min-height:0; }
 html body main .rg-todo { padding-left:12px; padding-right:12px; }
+html body main .adm-topo h1 > a.adm-q { text-decoration:none; }
