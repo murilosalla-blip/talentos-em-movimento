@@ -369,7 +369,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     if (janela.querySelector('.perfil-p') && LT.perfilAtual && LT.perfilAtual !== id && !LT.reabrindo) LT.pilha.push(['perfil', LT.perfilAtual]);
     LT.perfilAtual = id; verPerfil_base(id);
   }
-  function ltReabrir(a) { if (a[0] !== 'perfil') return ltReabrir_base(a); LT.reabrindo = true; LT.perfilAtual = a[1]; verPerfil(a[1]); LT.reabrindo = false; }
+  function ltReabrir(a) { if (a[0] === 'adm') { if (ADM) ADM.reabrir(a[1]); return; } if (a[0] !== 'perfil') return ltReabrir_base(a); LT.reabrindo = true; LT.perfilAtual = a[1]; verPerfil(a[1]); LT.reabrindo = false; }
 
   window.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#janela .pf-x, #janela .fechar-x')) { LT.pilha = []; LT.perfilAtual = ''; } }, true);
 

@@ -255,7 +255,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     var f = ltFoto(), e = { lt: f, k: ltChaveFoto(f), win: nivel };
     if (!st || !st.win || st.win < nivel) history.pushState(e, ''); else history.replaceState(e, ''); }).apply(this, arguments);
     janela.querySelectorAll('.lt-corpo > p.pequeno').forEach(function (e) { if (/Distante/.test(e.textContent)) e.remove(); });
-    (function (t, c, k) { if (/lt-janela|dialogo/.test(k || '')) janela.querySelectorAll('.caixa [data-acao="ver-perfil"]').forEach(function (b) { var s = document.createElement('b'); s.textContent = b.textContent; b.replaceWith(s); });
+    (function (t, c, k) { if (/lt-janela|dialogo/.test(k || '') && !/adm-janela/.test(k || '')) janela.querySelectorAll('.caixa [data-acao="ver-perfil"]').forEach(function (b) { var s = document.createElement('b'); s.textContent = b.textContent; b.replaceWith(s); });
     janela.querySelectorAll('.lt-avaliar .vv-notas button').forEach(function (b) { b.setAttribute('data-dica', b.textContent.trim() + ': ' + ESCALA[Number(b.textContent.trim()) - 1]); }); }).apply(this, arguments);
     janela.querySelectorAll('.lt-volta-j').forEach(function (b) { b.textContent = '← Voltar'; b.setAttribute('data-dica', 'Voltar à janela anterior'); b.setAttribute('aria-label', 'Voltar à janela anterior'); });
     if (janela.querySelector('.lt-nota-vaga')) janela.querySelectorAll('.lt-passo').forEach(function (e) { e.remove(); });

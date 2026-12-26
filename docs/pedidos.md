@@ -77,6 +77,14 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 69 | 26/12 | Competências x metas: textos, eixos e metas na ficha | feito | Pessoas |
 | 70 | 26/12 | Detalhe completo da vaga no Recrutamento interno | feito | Recrutamento interno |
 | 71 | 26/12 | Regras: um indicador marcado por vez; pesos e nota mínima explicados | feito | Regras |
+| 72 | 26/12 | Detalhe da vaga: dados melhor distribuídos, link do perfil e X em todas as janelas | feito | janelas |
+| 73 | 26/12 | Padronizar a faixa colorida no topo dos cartões | feito | cartões do RH |
+| 74 | 26/12 | Botão Limpar filtros alinhado | feito | Pessoas |
+| 75 | 26/12 | Abrir a vaga sem sair da tela "Da pessoa para as vagas" | feito | Recrutamento interno |
+| 76 | 26/12 | Alterações de regras mais claras no quadro de publicação | feito | Regras |
+| 77 | 26/12 | Impacto em pontos que escalam, em todas as regras e no quadro de publicação | feito | Regras |
+| 78 | 26/12 | Regras menos apertadas, um assunto por vez | feito | Regras |
+| 79 | 26/12 | Consulta na Central de Ajuda e histórico de alterações em aba própria | feito | Regras, Ajuda |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

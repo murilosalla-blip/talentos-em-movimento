@@ -152,9 +152,10 @@
   function rhFicha(id) {
     var p = pessoa(id), ina = E.rh.inativos.filter(function (x) { return x.pessoa.id === id; })[0];
     if (!p && ina) p = ina.pessoa; if (!p) return;
+    AD_ABERTA = ['ficha', id];
     var ps = p.pessoais || {}, c = p.contato || {}, comps = Object.keys(p.competencias), log = E.rh.log.filter(function (x) { return x.sobre === id; });
     adJanela(p.nome, '<p class="sub rh-centro">' + esc(p.cargo) + ' · ' + D.areas[p.area] + (ina ? ' · inativa desde ' + data(ina.data) + ': ' + esc(ina.motivo) : '') + '</p><div class="rh-rola">' +
-      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? esc(nomeDe(p.lider)) : '—'], ['Admissão', data(p.admissao)], ['Salário', rhReais(p.salario)], ['E-mail', esc(c.email || '—')], ['Celular', esc(c.celular || '—')]]) +
+      '<h3>Vínculo</h3>' + rhDl([['Líder direto', p.lider ? nomeLink(p.lider) : '—'], ['Admissão', data(p.admissao)], ['Salário', rhReais(p.salario)], ['E-mail', esc(c.email || '—')], ['Celular', esc(c.celular || '—')]]) +
       '<h3>Dados pessoais</h3>' + rhDl([['Nascimento', ps.nascimento ? data(ps.nascimento) : '—'], ['Gênero', esc(ps.genero || '—')], ['Estado civil', esc(ps.estadoCivil || '—')], ['Filhos', ps.filhos == null ? '—' : ps.filhos]]) +
       '<p class="sub">Estes dados não entram em nenhuma sugestão.</p>' +
       '<h3>Competências (nota de 1 a 4)</h3>' + (comps.length ? '<div class="rh-chips">' + comps.map(function (k) { return '<span>' + comp(k) + ' <b>' + p.competencias[k].nota + '</b></span>'; }).join('') + '</div>' : '<p class="sub">Ainda sem avaliação.</p>') +

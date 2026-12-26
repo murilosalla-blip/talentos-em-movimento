@@ -96,6 +96,7 @@
   /* ---------- a vaga inteira, sem sair de onde o RH está ---------- */
   function cbDetalheJanela(id) {
     var v = vaga(id); if (!v) return;
+    AD_ABERTA = ['vaga', id];
     var nomes = cbNomes(v).slice(0, 6), s = cbSituacao(v);
     adJanela(v.titulo, '<p class="sub rh-centro">Aberta há ' + adPl(adDias(v.aberta), 'dia', 'dias') + ' · ' + (v.situacao === 'congelada' ? 'Congelada' : s.t) + '</p>' + cbFicha(v) +
       '<h3>Quem combina</h3>' + (nomes.length ? '<div class="su-lista curta">' + nomes.map(function (x) { var f = cbFalta(x.r); return '<button type="button" class="su-p" data-rh="ficha" data-id="' + x.p.id + '">' + vgAvatar(x.p) + '<span class="vg-t"><b>' + esc(x.p.nome) + '</b><small>' + esc(x.p.cargo) + '</small></span>' + vgEtq(f ? 'ambar' : 'verde', f ? 'falta ' + f : cbPct(x.r) + '%') + '</button>'; }).join('') + '</div>' : '<p class="su-vazio">Nenhum colaborador atende aos requisitos hoje. Considere contratação externa.</p>') +

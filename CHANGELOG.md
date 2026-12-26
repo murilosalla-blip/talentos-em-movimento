@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Regras com um assunto por vez, antes e depois em pontos proporcionais, quadro de publicação comparando Hoje e Vai ficar e histórico de alterações; X no topo das janelas, nomes com link para o perfil e vaga aberta sem trocar de tela.
+
+## 26/12/2026 · Produto
+
 - Bolinhas coerentes e por área; funil e mapa com a lista ao lado; filtros ativos em Pessoas, matriz com eixos e metas na ficha; ficha completa da vaga no Recrutamento; Regras com pesos e nota mínima explicados sobre uma vaga de exemplo.
 
 ## 26/12/2026 · Produto

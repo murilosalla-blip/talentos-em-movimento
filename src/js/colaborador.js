@@ -3293,6 +3293,13 @@
       (o.pontos ? '<ul class="limpa dlg-pontos">' + o.pontos.map(function (p) {
         return '<li><span aria-hidden="true">' + icone(p[0]) + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>';
       }).join('') + '</ul>' : '') + o.corpo, 'dialogo ' + (o.tom || ''));
+    // toda janela fecha pelo X do canto, além do botão
+    var cx = janela.querySelector('.caixa');
+    if (cx) {
+      var x = cx.querySelector('.fechar-x, .pf-x');
+      if (!x) cx.insertAdjacentHTML('afterbegin', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>');
+      else cx.insertBefore(x, cx.firstChild);
+    }
   }
   function janelaRumo() {
     abrirJanela('Interesse e disponibilidade de mudança', contadorInteresses() + chipsRumo() +

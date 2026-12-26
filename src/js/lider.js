@@ -3319,6 +3319,13 @@
       (o.pontos ? '<ul class="limpa dlg-pontos">' + o.pontos.map(function (p) {
         return '<li><span aria-hidden="true">' + icone(p[0]) + '</span><div><b>' + p[1] + '</b>' + p[2] + '</div></li>';
       }).join('') + '</ul>' : '') + o.corpo, 'dialogo ' + (o.tom || ''));
+    // toda janela fecha pelo X do canto, além do botão
+    var cx = janela.querySelector('.caixa');
+    if (cx) {
+      var x = cx.querySelector('.fechar-x, .pf-x');
+      if (!x) cx.insertAdjacentHTML('afterbegin', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>');
+      else cx.insertBefore(x, cx.firstChild);
+    }
   }
   function janelaRumo() {
     abrirJanela('Interesse e disponibilidade de mudança', contadorInteresses() + chipsRumo() +
@@ -6553,7 +6560,7 @@ function ltFichaVaga_vagas(v) { return ltFichaVaga_aprovacoes(v).replace('</dl>'
     if (janela.querySelector('.perfil-p') && LT.perfilAtual && LT.perfilAtual !== id && !LT.reabrindo) LT.pilha.push(['perfil', LT.perfilAtual]);
     LT.perfilAtual = id; verPerfil_base(id);
   }
-  function ltReabrir(a) { if (a[0] !== 'perfil') return ltReabrir_base(a); LT.reabrindo = true; LT.perfilAtual = a[1]; verPerfil(a[1]); LT.reabrindo = false; }
+  function ltReabrir(a) { if (a[0] === 'adm') { if (ADM) ADM.reabrir(a[1]); return; } if (a[0] !== 'perfil') return ltReabrir_base(a); LT.reabrindo = true; LT.perfilAtual = a[1]; verPerfil(a[1]); LT.reabrindo = false; }
 
   window.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#janela .pf-x, #janela .fechar-x')) { LT.pilha = []; LT.perfilAtual = ''; } }, true);
 
@@ -8202,7 +8209,7 @@ function desenhar_periodo() { ltFecharPer(); var r = desenhar_componentes.apply(
     var f = ltFoto(), e = { lt: f, k: ltChaveFoto(f), win: nivel };
     if (!st || !st.win || st.win < nivel) history.pushState(e, ''); else history.replaceState(e, ''); }).apply(this, arguments);
     janela.querySelectorAll('.lt-corpo > p.pequeno').forEach(function (e) { if (/Distante/.test(e.textContent)) e.remove(); });
-    (function (t, c, k) { if (/lt-janela|dialogo/.test(k || '')) janela.querySelectorAll('.caixa [data-acao="ver-perfil"]').forEach(function (b) { var s = document.createElement('b'); s.textContent = b.textContent; b.replaceWith(s); });
+    (function (t, c, k) { if (/lt-janela|dialogo/.test(k || '') && !/adm-janela/.test(k || '')) janela.querySelectorAll('.caixa [data-acao="ver-perfil"]').forEach(function (b) { var s = document.createElement('b'); s.textContent = b.textContent; b.replaceWith(s); });
     janela.querySelectorAll('.lt-avaliar .vv-notas button').forEach(function (b) { b.setAttribute('data-dica', b.textContent.trim() + ': ' + ESCALA[Number(b.textContent.trim()) - 1]); }); }).apply(this, arguments);
     janela.querySelectorAll('.lt-volta-j').forEach(function (b) { b.textContent = '← Voltar'; b.setAttribute('data-dica', 'Voltar à janela anterior'); b.setAttribute('aria-label', 'Voltar à janela anterior'); });
     if (janela.querySelector('.lt-nota-vaga')) janela.querySelectorAll('.lt-passo').forEach(function (e) { e.remove(); });
