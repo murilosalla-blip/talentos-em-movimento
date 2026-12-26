@@ -10241,8 +10241,8 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     demo: [['c-rh-match', '.gaveta', 'Os avisos ficam no menu e no ponto que resolve.']] });
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras globais?', resumo: 'No menu Regras globais: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
-    passos: ['Abra "Regras globais".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],
-    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Por grupo, precisa somar 100%. Um grupo com 0% não conta na nota e deixa de ser exigido; com todos acima de 0%, o peso não muda quem está pronto.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Soma diferente de 100%', 'Um alerta diz quanto tirar ou somar, e a publicação fica travada até a soma fechar.'], ['Visão geral do impacto', 'Mostra as vagas hoje e com o ajuste e lista, na hora, tudo o que muda.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
+    passos: ['Abra "Regras globais".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira as alterações e a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],
+    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Por grupo, precisa somar 100%. Um grupo com 0% não conta na nota e deixa de ser exigido; com todos acima de 0%, o peso não muda quem está pronto.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Soma diferente de 100%', 'Um alerta diz quanto tirar ou somar, e a publicação fica travada até a soma fechar.'], ['Para publicar', 'Lista cada alteração: o assunto, o item e de quanto para quanto, com a opção de desfazer.'], ['Visão geral do impacto', 'Quantas pessoas estão elegíveis hoje e quantas ficam com os ajustes.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
 demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as regras.'], ['c-rh-config', 'main .rg-nav', 'Um assunto por vez: toque no que quer mudar.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });
   /* ================= administrador (RH): Regras, um assunto por vez, com o efeito ao lado ================= */
   var LB = { r: null, ir: 'peso', kpi: -1, aba: 'ajustar' };
@@ -10343,6 +10343,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   function lbDados(tipo, g) {
     return lbConta(g, function () {
       var c, i;
+      if (tipo === 'eleg') { var n = lbElegiveis(g).total; return [n, E.pessoas.length - n]; }
       if (tipo === 'vagas') { var s = lbVagasSit(g); return ['pronto', 'quase', 'fora'].map(function (k) { return s.filter(function (x) { return x.s === k; }).length; }); }
       if (tipo === 'tempo') { c = E.pessoas.filter(function (p) { return lbMeses(p) >= g.mesesNoCargo; }).length; return [c, E.pessoas.length - c]; }
       if (tipo === 'farol') { c = [0, 0, 0, 0]; E.pessoas.forEach(function (p) { (p.metas || []).forEach(function (m) { var x = D.atingimento(m); if (x !== null) c[['verde', 'azul', 'amarelo', 'vermelho'].indexOf(D.farol(x))]++; }); }); return c; }
@@ -10352,6 +10353,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   }
   // [título, o que se conta, partes: nome, cor, e se subir é bom (1), ruim (-1) ou indiferente (0)]
   var LB_IMPACTOS = {
+    eleg: ['Pessoas elegíveis', 'pessoas', [['Elegíveis', 'verde', 1], ['Não elegíveis', 'cinza', -1]]],
     vagas: ['Situação das vagas abertas', 'vagas', [['Com candidato pronto', 'verde', 1, 'Pronto'], ['Quase pronto', 'amarelo', 0, 'Quase'], ['Contratar fora', 'vermelho', -1, 'Fora']]],
     tempo: ['Tempo no cargo para se candidatar', 'pessoas', [['Já podem', 'verde', 1], ['Ainda não', 'cinza', -1]]],
     farol: ['Cores das metas', 'metas', [['Verde', 'verde', 1], ['Azul', 'azul', 0], ['Amarelo', 'amarelo', 0], ['Vermelho', 'vermelho', -1]]],
@@ -10380,9 +10382,9 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
         return lbCartoes('modoPeso', [['igual', 'Todos valem o mesmo', 'A vaga pede 5 competências e uma formação? Cada uma vale a mesma fatia.'], ['blocos', 'Escolher o peso de cada grupo', 'Você diz quanto valem as técnicas, as comportamentais e a formação.']]) +
           (r.modoPeso === 'blocos' ? '<div class="rg-pesos">' + lbGrupo('Competências técnicas', 'Conhecimentos do trabalho, como Vendas', 'pesoTec', 'azul') + lbGrupo('Competências comportamentais', 'Jeito de trabalhar, como Comunicação', 'pesoComp', 'roxo') + lbGrupo('Formação', 'O curso que a vaga pede', 'pesoForm', 'amarelo') +
             '<div class="lb-pilha"><i class="azul" style="width:' + r.pesoTec + '%"></i><i class="roxo" style="width:' + r.pesoComp + '%"></i><i class="amarelo" style="width:' + r.pesoForm + '%"></i></div>' + (soma === 100 ? '<span class="lb-soma">Soma 100%.' + (r.pesoTec && r.pesoComp && r.pesoForm ? '' : ' Grupo com 0% não conta na nota e deixa de ser exigido.') + '</span>' : lbAlertaSoma()) + '</div>' : ''); } },
-      { id: 'atende', ks: ['notaAtende'], t: 'Nota mínima em cada competência', curto: 'Nota mínima', d: 'Cada pessoa tem uma nota de 1 a 4 em cada competência. A partir de qual nota a plataforma marca ✓ "atende" na vaga?', muda: 'Muda quem aparece como pronto, quase pronto ou contratar fora.', ver: ['vagas'], exemplo: 'nota', resumo: function (r) { return 'Nota ' + r.notaAtende + (r.notaAtende < 4 ? ' ou mais' : ''); }, ctl: function () {
+      { id: 'atende', ks: ['notaAtende'], t: 'Nota mínima em cada competência', curto: 'Nota mínima', d: 'Cada pessoa tem uma nota de 1 a 4 em cada competência. A partir de qual nota a plataforma marca ✓ "atende" na vaga?', muda: 'Muda quem aparece como pronto, quase pronto ou contratar fora.', ver: ['eleg'], exemplo: 'nota', resumo: function (r) { return 'Nota ' + r.notaAtende + (r.notaAtende < 4 ? ' ou mais' : ''); }, ctl: function () {
         return lbCartoes('notaAtende', [[2, 'Nota 2 ou mais', ESCALA[1] + ': aceita quem ainda está aprendendo. Mais gente fica pronta.'], [3, 'Nota 3 ou mais', ESCALA[2] + ': o padrão, quem faz o que se espera.'], [4, 'Só nota 4', ESCALA[3] + ': só quem é referência. Menos gente fica pronta.']]); } },
-      { id: 'falta', ks: ['faltaQuase'], t: 'O que é "quase pronta"', curto: 'Quase pronta', d: 'Quantas competências uma pessoa ainda pode não atender e mesmo assim aparecer como "quase pronta".', muda: 'Muda quem é quase pronto e quem fica fora do alcance.', ver: ['vagas'], resumo: function (r) { return 'Pode faltar ' + r.faltaQuase; }, ctl: function () { return lbRot('Competências que podem faltar', lbPasso('faltaQuase', 1, 1, 3)); } },
+      { id: 'falta', ks: ['faltaQuase'], t: 'O que é "quase pronta"', curto: 'Quase pronta', d: 'Quantas competências uma pessoa ainda pode não atender e mesmo assim aparecer como "quase pronta".', muda: 'Muda quem é quase pronto e quem fica fora do alcance.', ver: ['eleg'], resumo: function (r) { return 'Pode faltar ' + r.faltaQuase; }, ctl: function () { return lbRot('Competências que podem faltar', lbPasso('faltaQuase', 1, 1, 3)); } },
       { id: 'meses', ks: ['mesesNoCargo'], t: 'Tempo mínimo no cargo', curto: 'Tempo no cargo', d: 'Há quantos meses a pessoa precisa estar no cargo atual para se candidatar.', muda: 'Muda quem pode se candidatar.', ver: ['tempo'], resumo: function (r) { return r.mesesNoCargo + ' meses'; }, ctl: function () { return lbRot('Meses no cargo atual', lbPasso('mesesNoCargo', 1, 0, 24)); } }]],
     ['Como o desempenho é classificado', [
       { id: 'farol', ks: ['farolVerde', 'farolAzul', 'farolAmarelo'], t: 'Cores das metas (farol)', curto: 'Farol das metas', d: 'A cor que cada meta recebe conforme o quanto dela foi atingido. Abaixo do amarelo, fica vermelha.', muda: 'Muda a cor das metas para todo mundo.', ver: ['farol'], resumo: function (r) { return 'Verde a partir de ' + r.farolVerde + '%'; }, ctl: function (r) { return lbRot('Amarelo a partir de', lbPasso('farolAmarelo', 5, 5, r.farolAzul - 5, '%')) + lbRot('Azul a partir de', lbPasso('farolAzul', 5, r.farolAmarelo + 5, r.farolVerde - 5, '%')) + lbRot('Verde a partir de', lbPasso('farolVerde', 5, r.farolAzul + 5, 130, '%')); } },
@@ -10425,21 +10427,18 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     });
     return { sobe: sobe, desce: desce, igual: igual, primeiro: primeiro, vagas: a.length };
   }
-  // tudo o que os ajustes mudam, em frases: a visão geral responde a qualquer controle
-  function lbMudaNaEmpresa() {
-    var a = lbAtual(), r = lbR(), l = [], n = lbContaNotas();
-    if (String(lbDados('vagas', a)) === String(lbDados('vagas', r))) l.push('<li class="igual">Nenhuma vaga muda de situação.</li>');
-    var linha = function (t, x, y, bom) { if (x !== y) l.push('<li><span>' + t + '</span><span>' + x + ' → <b>' + y + '</b> ' + lbDif(x, y, bom) + '</span></li>'); };
-    linha('Pessoas elegíveis', lbElegiveis(a).total, lbElegiveis(r).total, 1);
-    if (n.sobe || n.desce) l.push('<li><span>Notas nas vagas</span><span><b>' + n.sobe + '</b> sobem · <b>' + n.desce + '</b> descem</span></li>');
-    if (n.primeiro) l.push('<li><span>Trocam o 1º lugar</span><span><b>' + n.primeiro + '</b> de ' + n.vagas + ' vagas</span></li>');
-    ['tempo', 'farol', 'ciclo'].forEach(function (t) {
-      var x = lbDados(t, a), y = lbDados(t, r), nome = { tempo: ['Podem, pelo tempo', 'Ainda não, pelo tempo'], farol: ['Metas em verde', 'Metas em azul', 'Metas em amarelo', 'Metas em vermelho'], ciclo: ['Acima do esperado', 'Dentro do esperado', 'Abaixo do esperado'] }[t];
-      if (t === 'tempo') linha(nome[0], x[0], y[0], 1); else x.forEach(function (q, i) { linha(nome[i], q, y[i], LB_IMPACTOS[t][2][i][2]); });
-    });
-    return '<div class="rg-tambem"><h4>O que muda com os ajustes</h4><ul>' + l.join('') + '</ul></div>';
-  }
-  function lbEfeitoPeso() {
+  // o que vai ser publicado: o assunto, o item e de quanto para quanto
+  var LB_CURTOS = { modoPeso: 'Forma de pesar', pesoTec: 'Técnicas', pesoComp: 'Comportamentais', pesoForm: 'Formação', notaAtende: 'Nota mínima', faltaQuase: 'Competências que podem faltar', mesesNoCargo: 'Meses no cargo',
+    farolVerde: 'Verde a partir de', farolAzul: 'Azul a partir de', farolAmarelo: 'Amarelo a partir de', cicloComp: 'Média das competências', cicloMetas: 'Metas', cicloCompAcima: 'Média das competências', cicloMetasAcima: 'Metas' };
+  function lbDePara() {
+    var a = lbAtual(), r = lbR(), m = lbMudancas(), trocou = m.indexOf('modoPeso') > -1;
+    var valor = function (k, g) { return k === 'modoPeso' ? (g.modoPeso === 'igual' ? 'Todos iguais' : 'Por grupo') : /^peso/.test(k) && g.modoPeso === 'igual' ? 'igual' : lbTexto(k, g); };
+    return '<div class="rg-muds">' + lbAssuntos().map(function (id) {
+      var x = lbRegra(id).x, ks = id === 'peso' && trocou && r.modoPeso === 'blocos' ? x.ks : x.ks.filter(function (k) { return m.indexOf(k) > -1; });
+      return '<div class="rg-mud"><div class="rg-mud-t"><b>' + x.curto + '</b><button type="button" data-rh="lb-desfazer" data-id="' + id + '" aria-label="Desfazer ' + x.curto + '">desfazer</button></div><ul>' +
+        ks.map(function (k) { return '<li>' + (LB_CURTOS[k] === x.curto ? '' : '<span>' + LB_CURTOS[k] + '</span>') + '<span>' + valor(k, a) + ' → <b>' + valor(k, r) + '</b></span></li>'; }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+  }  function lbEfeitoPeso() {
     var c = lbContaNotas(), sobe = c.sobe, desce = c.desce, igual = c.igual, primeiro = c.primeiro, a = { length: c.vagas };
     var cartao = function (n, t) { return '<div><b>' + n + '</b><span>' + t + '</span></div>'; };
     return '<div class="rg-efeito">' + cartao(sobe, 'notas sobem') + cartao(desce, 'notas descem') + cartao(igual, 'ficam iguais') + cartao(primeiro + ' de ' + a.length, 'vagas trocam o 1º lugar') + '</div>' +
@@ -10463,11 +10462,10 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var m = lbAssuntos(), a = lbAtual(), r = lbR();
     var vigor = E.regrasHist && E.regrasHist[0] && E.regrasHist[0].por ? 'publicada em ' + data(E.regrasHist[0].data) + ' por ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
     return '<div class="rg-cab"><b>Para publicar</b>' + (m.length ? ltBola(m.length, adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar')) : '') + '</div>' +
-      '<p class="rg-vazio">' + (m.length ? adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar') + ', ' + (m.length === 1 ? 'marcado' : 'marcados') + ' na lista de assuntos.' : 'Nada para publicar. Ajuste uma regra e compare o antes e o depois.') + '</p>' +
-      lbAlertaSoma(true) +
+      (m.length ? lbDePara() : '<p class="rg-vazio">Nada para publicar. Ajuste uma regra e compare o antes e o depois.</p>') +
       '<button type="button" class="mini rg-publicar" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para a empresa toda</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') +
-      '<div class="rg-todo"><h3>Visão geral do impacto</h3>' + lbImpacto('vagas', true) + (lbMudancas().length ? lbMudaNaEmpresa() : '') + '</div>' +
-      '<p class="rg-vigor">Versão em vigor: ' + vigor + '.</p>';
+      lbAlertaSoma(true) +
+      '<div class="rg-todo"><h3>Visão geral do impacto</h3>' + lbImpacto('eleg', true) + '</div>' +      '<p class="rg-vigor">Versão em vigor: ' + vigor + '.</p>';
   }
 
   /* ---------- histórico: cada passo de quem mexeu nas regras ---------- */

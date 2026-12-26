@@ -97,6 +97,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 89 | 26/12 | Visão geral do impacto muda a cada ajuste | feito | Regras globais |
 | 90 | 26/12 | Alerta forte dos 100%, com o que ajustar, e publicação travada | feito | Regras globais |
 | 91 | 26/12 | Alerta dos 100% mais discreto | feito | Regras globais |
+| 92 | 26/12 | Para publicar: cada alteração de → para; impacto só em pessoas elegíveis; alerta abaixo de Descartar tudo | feito | Regras globais |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
