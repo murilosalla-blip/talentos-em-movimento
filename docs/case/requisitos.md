@@ -63,7 +63,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 6.7 | Tempo aproximado por etapa | ia | documentador | guardiao-do-case | ok | [Registro](../registro-de-uso-de-ia.md): tempo por etapa |
 | 7.1 | Informações públicas da Mereo: site | ux | pesquisador | guardiao-do-case | ok | [Referências](../referencias.md) |
 | 7.2 | Informações públicas: branding book e style guide | ux | pesquisador | guardiao-do-case | ok | Branding book e style guide não localizados em fonte pública (busca em 26/12/2026); aplicada a identidade do site oficial, [referências](../referencias.md) |
-| 7.3 | Informações públicas: LinkedIn | ux | pesquisador | guardiao-do-case | ok | [Referências](../referencias.md) |
+| 7.3 | Informações públicas: LinkedIn | ux | pesquisador | guardiao-do-case | ok | [Referências](../referencias.md): LinkedIn oficial da Mereo |
 | 7.4 | Apenas dados fictícios de pessoas | privacidade | especialista-matching | privacidade-vies | ok | `src/js/dados.js`, dados gerados |
 | 7.5 | Gênero, idade, estado civil e filhos não pesam | privacidade | especialista-matching | privacidade-vies | ok | `src/js/matching.js` e testes de viés em `tests/testes.html` |
 | 7.6 | Mostrar como o produto garante isso | privacidade | designer-ux | privacidade-vies | ok | Dica da nota e janela "Como protegemos esses dados" |

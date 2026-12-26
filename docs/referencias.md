@@ -78,3 +78,14 @@ Busca por brand book, style guide e manual de marca não localizou documento pú
 | Roxo | #6227EA | #6227EA |
 | Fundo escuro da abertura | #14151B | #141720 na tela inicial |
 | Fonte | Graphik (licenciada), Inter e Open Sans | Open Sans no texto, Poppins na marca do protótipo |
+
+## LinkedIn oficial da Mereo (26/12/2026)
+
+Página [linkedin.com/company/mereobrasil](https://www.linkedin.com/company/mereobrasil/), indicada pelo site oficial.
+
+| O que a página informa | Onde aparece no projeto |
+|---|---|
+| Ecossistema em que pessoas e negócio performam juntos; empresa fundada em 2012, em Belo Horizonte | contexto do problema |
+| Ciclo integrado: direcionamento, engajamento, desenvolvimento e recompensa | jornadas e dados dos módulos no produto |
+| Soluções: metas, OKRs, competências, feedback, pesquisas de clima e pulso, sucessão, remuneração variável e capacitação | conexões do diferencial no [documento de apoio](documento-de-apoio.md) |
+
