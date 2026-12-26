@@ -40,6 +40,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 | Precisa de | Use |
 |---|---|
 | Abas, em qualquer nível | `.seg.pf-abas` (mesma aparência em todos os níveis) |
+| Escolher um recorte da tela (área, ordenação, visão) | o mesmo `.seg` das abas; nunca botões soltos, etiquetas arredondadas ou seletor próprio |
 | Indicador | `tpCartao` dentro de `.tp-kpis` |
 | Bloco com título | `pfBloco` (ficha) ou `.painel` com título |
 | Lista de campos | `pfFichas` |

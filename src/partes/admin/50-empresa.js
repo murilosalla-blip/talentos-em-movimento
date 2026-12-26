@@ -143,7 +143,7 @@
     var l = Object.keys(ped).map(function (k) { return { k: k, v: ped[k], tem: g.filter(function (p) { return adNota(p, k) >= 4; }).length, quase: g.filter(function (p) { return adNota(p, k) === 3; }) }; })
       .sort(function (a, b) { return VG.gap === 'falta' ? b.v / (b.tem + 1) - a.v / (a.tem + 1) : b.v - a.v; }).slice(0, 6);
     var mx = Math.max.apply(null, l.map(function (x) { return Math.max(x.v, x.tem); }).concat(1));
-    return '<section class="painel vg-p"><div class="vg-cab"><h2>Competências: procura x oferta</h2><div class="vg-seg">' + [['falta', 'Mais escassas'], ['pedidas', 'Mais pedidas']].map(function (o) { return vgBt('gap', o[0], o[1], '', ' aria-pressed="' + (VG.gap === o[0]) + '"'); }).join('') + '</div></div>' +
+    return '<section class="painel vg-p"><div class="vg-cab"><h2>Competências: procura x oferta</h2><div class="seg vg-ordem">' + [['falta', 'Mais escassas'], ['pedidas', 'Mais pedidas']].map(function (o) { return vgBt('gap', o[0], o[1], '', ' aria-pressed="' + (VG.gap === o[0]) + '"'); }).join('') + '</div></div>' +
       (l.map(function (x) {
         return vgBt('comp', x.k, '<b>' + comp(x.k) + '</b><span><i class="vg-barra"><i style="width:' + (x.v / mx * 100) + '%;background:var(--coral)"></i></i><i class="vg-barra"><i style="width:' + (x.tem / mx * 100) + '%;background:#1B8F4E"></i></i></span><small>' + adPl(x.v, 'vaga pede', 'vagas pedem') + '<br>' + x.tem + ' com nota 4</small>', 'vg-gap', ' aria-expanded="' + (VG.comp === x.k) + '"') +
           (VG.comp === x.k ? '<div class="vg-lista vg-perto"><p class="sub">' + adPl(x.quase.length, 'pessoa está', 'pessoas estão') + ' a um passo (nota 3):</p>' + x.quase.map(function (p) { return vgPessoa(p); }).join('') + '</div>' : '');
@@ -151,7 +151,7 @@
   }
   function vgCorpo() {
     var el = lbElegiveis(window.Regras);
-    return '<div class="vg-chips">' + [''].concat(adAreas()).map(function (a) { var al = vgAlertas(a); return vgBt('area', a, (a ? D.areas[a] : 'Empresa toda') + vgBola(al.total, al.texto), 'vg-chip', ' aria-pressed="' + (VG.area === a) + '"'); }).join('') + '</div>' +
+    return '<div class="seg pf-abas vg-areas" role="tablist" aria-label="Área">' + [''].concat(adAreas()).map(function (a) { var al = vgAlertas(a); return vgBt('area', a, (a ? D.areas[a] : 'Empresa toda') + vgBola(al.total, al.texto), '', ' aria-pressed="' + (VG.area === a) + '"'); }).join('') + '</div>' +
       (VG.area ? '<p class="vg-filtro">Filtro ativo: <b>' + D.areas[VG.area] + '</b>. Vale para a tela toda. ' + vgBt('area', VG.area, 'Ver a empresa toda ×', 'vg-limpar') + '</p>' : '') +
       vgAvisos(el) + vgIndicadores(el) + '<div class="vg-duas">' + vgRadar() + vgDetalhe(el) + '</div><div class="vg-duas">' + vgCaminho(el) + vgListaFunil(el) + '</div><div class="vg-duas">' + vgMapa(el) + vgListaMapa(el) + '</div>' + vgCompetencias();
   }

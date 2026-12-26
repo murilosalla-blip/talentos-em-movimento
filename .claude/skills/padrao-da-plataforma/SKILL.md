@@ -216,3 +216,6 @@ Para chamar atenção, marque o que já existe com o ponto laranja. Não crie ca
 ## Alerta: um só desenho
 
 Bolinha laranja com número no canto superior direito. O que falta fazer é contado na dica da própria bolinha (mouse, foco ou toque), nunca num texto inserido no componente. Antes de criar qualquer sinal visual, procure o que já existe na plataforma e use igual. Não inventar variação.
+
+## Seletores
+Todo seletor de aba, área, ordenação ou visão usa `.seg` (nas abas, `.seg.pf-abas`), o desenho de Meu time. Antes de criar um controle, procure o que já existe e reaproveite.
