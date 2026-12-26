@@ -183,3 +183,5 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 143 | 26/12 | Remover o gráfico Quanto tempo ficam | feito | src/partes/admin/55-retencao.js |
 | 144 | 26/12 | Mais desligados e pedidos de demissão | feito | src/js/dados.js |
 | 145 | 26/12 | Filtro de período em calendário na Retenção, o mesmo das outras telas | feito | src/partes/admin/55-retencao.js |
+| 146 | 26/12 | Conferir a cobertura do case contra o enunciado | feito | docs/case/requisitos.md |
+| 147 | 26/12 | Atualizar documento de apoio, registro de IA e privacidade, com a resposta sobre o líder | feito | docs/documento-de-apoio.md |
