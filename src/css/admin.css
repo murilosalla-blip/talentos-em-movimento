@@ -476,14 +476,12 @@ main .vg .vg-areas button > .lt-bola { position:absolute; }
 main .vg .seg.vg-ordem { display:inline-flex; }
 @media (max-width:620px) { main .vg > .seg.pf-abas.vg-areas { flex-wrap:nowrap !important; overflow-x:auto !important; width:100%; scrollbar-width:none; padding-top:8px; } main .vg .vg-areas button { flex:0 0 auto !important; } }
 /* soma dos pesos fora de 100%: alerta que diz o que fazer e trava a publicação */
-main .rg-alerta { display:flex; gap:12px; align-items:flex-start; margin-top:12px; padding:14px; border:2px solid #B3261E; border-radius:12px; background:#FDECEA; color:#5C130E; }
-main .rg-alerta > i { flex:0 0 26px; height:26px; border-radius:50%; background:#B3261E; color:#fff; font-style:normal; font-weight:800; display:flex; align-items:center; justify-content:center; }
-main .rg-alerta > div { min-width:0; flex:1; } main .rg-alerta b { font-size:14px; } main .rg-alerta p { margin:4px 0 0; font-size:12.5px; }
-main .rg-medida { display:block; position:relative; height:10px; margin:10px 0 4px; border-radius:99px; background:#fff; } main .rg-medida s { display:block; height:100%; border-radius:99px; background:#B3261E; } main .rg-medida u { position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-3px; background:#2C2C38; }
-main .rg-lado > .rg-alerta { margin:12px 12px 0; flex-direction:column; gap:8px; padding:12px; }
-html body main .rg-alerta button { margin-top:8px; background:#B3261E; color:#fff; border:0; min-height:32px; padding:4px 12px; }
 html body main .rg-nav button em.erro { color:#B3261E; }
 main .rg-tambem h4 { margin:0 0 6px; font-size:12.5px; } main .rg-tambem ul { list-style:none; margin:0; padding:0; }
 main .rg-tambem li { display:flex; flex-direction:column; gap:1px; padding:6px 0; border-bottom:1px solid var(--borda); font-size:12px; } main .rg-tambem li > span:first-child { color:var(--texto2); } main .rg-tambem li.igual { color:var(--texto2); }
 main .rg-tambem em { font-style:normal; font-weight:700; font-size:11px; } main .rg-tambem em.mais { color:#1B7F45; } main .rg-tambem em.menos { color:#B3261E; } main .rg-tambem em.neutro { color:var(--texto2); }
-main .rg-lado > .rg-alerta > i { flex:0 0 auto; width:26px; height:26px; }
+main .rg-alerta { display:flex; gap:8px; align-items:flex-start; margin:10px 0 0; padding:8px 10px; border-left:3px solid #B3261E; border-radius:6px; background:#FDF3F2; font-size:12.5px; line-height:1.4; }
+main .rg-alerta > i { flex:0 0 auto; width:18px; height:18px; border-radius:50%; background:#B3261E; color:#fff; font-style:normal; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; }
+main .rg-alerta > span { flex:1; min-width:0; } main .rg-alerta b { color:#8E1F18; }
+main .rg-lado > .rg-alerta { margin:10px 16px 0; }
+html body main .rg-alerta button { display:inline; min-height:0; padding:0; background:none; border:0; color:var(--acao); font-weight:700; text-decoration:underline; }

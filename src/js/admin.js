@@ -10404,9 +10404,8 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   function lbSoma() { var r = lbR(); return r.pesoTec + r.pesoComp + r.pesoForm; }
   function lbAlertaSoma(noQuadro) {
     if (lbSomaOk()) return '';
-    var s = lbSoma(), fazer = s > 100 ? 'Tire ' + (s - 100) + '% de um ou mais grupos.' : 'Some mais ' + (100 - s) + '% em um ou mais grupos.';
-    return '<div class="rg-alerta" role="alert"><i aria-hidden="true">!</i><div><b>' + (noQuadro ? 'Não dá para publicar ainda' : 'A soma dos pesos está em ' + s + '%') + '</b><p>' + (noQuadro ? 'Os pesos de "Peso de cada item" somam ' + s + '%. ' : 'Precisa dar exatamente 100% para publicar. ') + fazer + '</p>' +
-      (noQuadro ? '<button type="button" data-rh="lb-ir" data-id="peso">Corrigir os pesos</button>' : '<span class="rg-medida" aria-hidden="true"><s style="width:' + Math.min(100, s / Math.max(s, 100) * 100) + '%"></s><u style="left:' + (100 / Math.max(s, 100) * 100) + '%"></u></span><small>A linha marca os 100%.</small>') + '</div></div>';
+    var s = lbSoma(), fazer = s > 100 ? 'tire ' + (s - 100) + '%' : 'some mais ' + (100 - s) + '%';
+    return '<p class="rg-alerta" role="alert"><i aria-hidden="true">!</i><span><b>Soma dos pesos: ' + s + '%.</b> Para publicar, ' + fazer + '.' + (noQuadro ? ' <button type="button" data-rh="lb-ir" data-id="peso">Corrigir</button>' : '') + '</span></p>';
   }
   function lbAssuntos() { var m = lbMudancas(), l = []; m.forEach(function (k) { var id = lbRegraDe(k); if (l.indexOf(id) < 0) l.push(id); }); return l; }
   function lbAjustes(x) {
