@@ -161,7 +161,7 @@
   function lbAlertaSoma(noQuadro) {
     if (lbSomaOk()) return '';
     var s = lbSoma(), fazer = s > 100 ? 'tire ' + (s - 100) + '%' : 'some mais ' + (100 - s) + '%';
-    return '<p class="rg-alerta" role="alert"><i aria-hidden="true">!</i><span><b>Soma dos pesos: ' + s + '%.</b> Para publicar, ' + fazer + '.' + (noQuadro ? ' <button type="button" data-rh="lb-ir" data-id="peso">Corrigir</button>' : '') + '</span></p>';
+    return '<p class="rg-alerta" role="alert"><i aria-hidden="true">!</i><span><b>Soma dos pesos: ' + s + '%.</b> Para publicar, ' + fazer + '.' + (noQuadro ? ' <button type="button" data-rh="lb-levar" data-id="pesoTec">Corrigir</button>' : '') + '</span></p>';
   }
   function lbAssuntos() { var m = lbMudancas(), l = []; m.forEach(function (k) { var id = lbRegraDe(k); if (l.indexOf(id) < 0) l.push(id); }); return l; }
   function lbAjustes(x) {
@@ -189,8 +189,8 @@
     var valor = function (k, g) { return k === 'modoPeso' ? (g.modoPeso === 'igual' ? 'Todos iguais' : 'Por grupo') : /^peso/.test(k) && g.modoPeso === 'igual' ? 'igual' : lbTexto(k, g); };
     return '<div class="rg-muds">' + lbAssuntos().map(function (id) {
       var x = lbRegra(id).x, ks = id === 'peso' && trocou && r.modoPeso === 'blocos' ? x.ks : x.ks.filter(function (k) { return m.indexOf(k) > -1; });
-      return '<div class="rg-mud"><div class="rg-mud-t"><b>' + x.curto + '</b><button type="button" data-rh="lb-desfazer" data-id="' + id + '" aria-label="Desfazer ' + x.curto + '">desfazer</button></div><ul>' +
-        ks.map(function (k) { return '<li>' + (LB_CURTOS[k] === x.curto ? '' : '<span>' + LB_CURTOS[k] + '</span>') + '<span>' + valor(k, a) + ' → <b>' + valor(k, r) + '</b></span></li>'; }).join('') + '</ul></div>';
+      return '<div class="rg-mud"><div class="rg-mud-t"><b>' + x.curto + '</b></div><ul>' +
+        ks.map(function (k) { return '<li><div>' + (LB_CURTOS[k] === x.curto ? '' : '<span>' + LB_CURTOS[k] + '</span>') + '<span>' + valor(k, a) + ' → <b>' + valor(k, r) + '</b></span></div><button type="button" data-rh="lb-levar" data-id="' + k + '" aria-label="Ir para ' + x.curto + ': ' + LB_CURTOS[k] + '">ir</button></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div>';
   }  function lbEfeitoPeso() {
     var c = lbContaNotas(), sobe = c.sobe, desce = c.desce, igual = c.igual, primeiro = c.primeiro, a = { length: c.vagas };
@@ -257,8 +257,18 @@
     var r = lbR(), antes = lbTexto(k, r); if (r[k] === valor) return;
     r[k] = valor; LB.ir = lbRegraDe(k); lbAnotar('Ajustou', LB_NOMES[k], antes, lbTexto(k, r));
   }
+  // do quadro de publicação direto ao controle que foi mexido, marcado para a pessoa achar
+  function lbLevar(k) {
+    LB.ir = lbRegraDe(k); LB.aba = 'ajustar';
+    var c = app.querySelector('.rg'); if (!c) return;
+    c.innerHTML = lbMiolo(); rhBolas();
+    var b = c.querySelector('.rg-assunto [data-id^="' + k + '|"]') || c.querySelector('.rg-assunto .rg-bloco');
+    var alvo = b.closest('.rg-opcoes, .lb-passo') || b;
+    alvo.classList.add('rg-aqui'); alvo.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true });
+  }
   function lbAcao(a, id) {
     var alvo = '';
+    if (a === 'lb-levar') return lbLevar(id);
     if (a === 'lb-ir') { LB.ir = id; alvo = '.rg-assunto'; }
     else if (a === 'lb-aba') LB.aba = id;
     else if (a === 'lb-passo') { var p = id.split('|'); lbMexer(p[0], Math.round(Math.min(Number(p[3]), Math.max(Number(p[2]), lbR()[p[0]] + Number(p[1]))) * 10) / 10); }

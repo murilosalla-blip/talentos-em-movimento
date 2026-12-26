@@ -10242,7 +10242,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   AJUDA.push({ id: 'rh-config', m: 'gente', t: 'Como altero as regras globais?', resumo: 'No menu Regras globais: um assunto por vez, com o efeito ao lado.',
     oque: ['O RH define como a nota é calculada, quem está pronto, quem pode se candidatar, o farol das metas e o resultado do ciclo. Vale para a empresa toda.', 'São regras globais: valem para todas as vagas, pessoas e ciclos. Não há ajuste vaga a vaga.', 'Seis indicadores no alto mostram, na hora, o que cada ajuste muda. Toque em um deles para abrir a regra ligada a ele.'],
     passos: ['Abra "Regras globais".', 'Escolha o assunto na coluna da esquerda e ajuste no passo 1; o passo 2 mostra o antes e o depois em pontos.', 'Veja nos indicadores o número novo e o anterior.', 'Confira as alterações e a "Visão geral do impacto" no quadro "Para publicar" e toque em "Publicar para a empresa toda". Para desistir de um ajuste, use "Voltar ao que está em vigor" no assunto.', 'Para voltar atrás, abra "Histórico de alterações" e use "Voltar a esta". Lá ficam todos os ajustes, com quem fez e quando.'],
-    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Por grupo, precisa somar 100%. Um grupo com 0% não conta na nota e deixa de ser exigido; com todos acima de 0%, o peso não muda quem está pronto.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Soma diferente de 100%', 'Um alerta diz quanto tirar ou somar, e a publicação fica travada até a soma fechar.'], ['Para publicar', 'Lista cada alteração: o assunto, o item e de quanto para quanto, com a opção de desfazer.'], ['Visão geral do impacto', 'Quantas pessoas estão elegíveis hoje e quantas ficam com os ajustes.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
+    regras: [['Elegível', 'Cumpre o tempo mínimo no cargo e está pronta ou quase pronta para ao menos uma vaga aberta.'], ['Quanto vale cada item', 'Define a nota da pessoa na vaga (de 1 a 4, também em %) e a ordem da lista. Aparece na coluna "Peso" da ficha da vaga. Por grupo, precisa somar 100%. Um grupo com 0% não conta na nota e deixa de ser exigido; com todos acima de 0%, o peso não muda quem está pronto.'], ['Nota mínima por competência', 'A partir dela a competência aparece como "atende". Muda quem está pronto, quase pronto ou a contratar fora.'], ['Antes de publicar', 'Ninguém é afetado.'], ['Soma diferente de 100%', 'Um alerta diz quanto tirar ou somar, e a publicação fica travada até a soma fechar.'], ['Para publicar', 'Lista cada alteração: o assunto, o item e de quanto para quanto. O botão "ir" leva ao controle que foi mexido.'], ['Visão geral do impacto', 'Quantas pessoas estão elegíveis hoje e quantas ficam com os ajustes.'], ['Exemplo', 'Vaga modelo e pessoa inventadas; a coluna destacada é a que a regra muda.'], ['Bolinha laranja', 'Há ajuste esperando publicação.'], ['O que cada cargo exige', 'Quem escolhe é a liderança, em "Minha área".'], ['Quem vê', 'Só o RH altera.']],
 demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as regras.'], ['c-rh-config', 'main .rg-nav', 'Um assunto por vez: toque no que quer mudar.'], ['c-rh-config', 'main .rg-lado', 'O que falta publicar.']] });
   /* ================= administrador (RH): Regras, um assunto por vez, com o efeito ao lado ================= */
   var LB = { r: null, ir: 'peso', kpi: -1, aba: 'ajustar' };
@@ -10407,7 +10407,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   function lbAlertaSoma(noQuadro) {
     if (lbSomaOk()) return '';
     var s = lbSoma(), fazer = s > 100 ? 'tire ' + (s - 100) + '%' : 'some mais ' + (100 - s) + '%';
-    return '<p class="rg-alerta" role="alert"><i aria-hidden="true">!</i><span><b>Soma dos pesos: ' + s + '%.</b> Para publicar, ' + fazer + '.' + (noQuadro ? ' <button type="button" data-rh="lb-ir" data-id="peso">Corrigir</button>' : '') + '</span></p>';
+    return '<p class="rg-alerta" role="alert"><i aria-hidden="true">!</i><span><b>Soma dos pesos: ' + s + '%.</b> Para publicar, ' + fazer + '.' + (noQuadro ? ' <button type="button" data-rh="lb-levar" data-id="pesoTec">Corrigir</button>' : '') + '</span></p>';
   }
   function lbAssuntos() { var m = lbMudancas(), l = []; m.forEach(function (k) { var id = lbRegraDe(k); if (l.indexOf(id) < 0) l.push(id); }); return l; }
   function lbAjustes(x) {
@@ -10435,8 +10435,8 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var valor = function (k, g) { return k === 'modoPeso' ? (g.modoPeso === 'igual' ? 'Todos iguais' : 'Por grupo') : /^peso/.test(k) && g.modoPeso === 'igual' ? 'igual' : lbTexto(k, g); };
     return '<div class="rg-muds">' + lbAssuntos().map(function (id) {
       var x = lbRegra(id).x, ks = id === 'peso' && trocou && r.modoPeso === 'blocos' ? x.ks : x.ks.filter(function (k) { return m.indexOf(k) > -1; });
-      return '<div class="rg-mud"><div class="rg-mud-t"><b>' + x.curto + '</b><button type="button" data-rh="lb-desfazer" data-id="' + id + '" aria-label="Desfazer ' + x.curto + '">desfazer</button></div><ul>' +
-        ks.map(function (k) { return '<li>' + (LB_CURTOS[k] === x.curto ? '' : '<span>' + LB_CURTOS[k] + '</span>') + '<span>' + valor(k, a) + ' → <b>' + valor(k, r) + '</b></span></li>'; }).join('') + '</ul></div>';
+      return '<div class="rg-mud"><div class="rg-mud-t"><b>' + x.curto + '</b></div><ul>' +
+        ks.map(function (k) { return '<li><div>' + (LB_CURTOS[k] === x.curto ? '' : '<span>' + LB_CURTOS[k] + '</span>') + '<span>' + valor(k, a) + ' → <b>' + valor(k, r) + '</b></span></div><button type="button" data-rh="lb-levar" data-id="' + k + '" aria-label="Ir para ' + x.curto + ': ' + LB_CURTOS[k] + '">ir</button></li>'; }).join('') + '</ul></div>';
     }).join('') + '</div>';
   }  function lbEfeitoPeso() {
     var c = lbContaNotas(), sobe = c.sobe, desce = c.desce, igual = c.igual, primeiro = c.primeiro, a = { length: c.vagas };
@@ -10503,8 +10503,18 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
     var r = lbR(), antes = lbTexto(k, r); if (r[k] === valor) return;
     r[k] = valor; LB.ir = lbRegraDe(k); lbAnotar('Ajustou', LB_NOMES[k], antes, lbTexto(k, r));
   }
+  // do quadro de publicação direto ao controle que foi mexido, marcado para a pessoa achar
+  function lbLevar(k) {
+    LB.ir = lbRegraDe(k); LB.aba = 'ajustar';
+    var c = app.querySelector('.rg'); if (!c) return;
+    c.innerHTML = lbMiolo(); rhBolas();
+    var b = c.querySelector('.rg-assunto [data-id^="' + k + '|"]') || c.querySelector('.rg-assunto .rg-bloco');
+    var alvo = b.closest('.rg-opcoes, .lb-passo') || b;
+    alvo.classList.add('rg-aqui'); alvo.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true });
+  }
   function lbAcao(a, id) {
     var alvo = '';
+    if (a === 'lb-levar') return lbLevar(id);
     if (a === 'lb-ir') { LB.ir = id; alvo = '.rg-assunto'; }
     else if (a === 'lb-aba') LB.aba = id;
     else if (a === 'lb-passo') { var p = id.split('|'); lbMexer(p[0], Math.round(Math.min(Number(p[3]), Math.max(Number(p[2]), lbR()[p[0]] + Number(p[1]))) * 10) / 10); }

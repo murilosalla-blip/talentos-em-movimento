@@ -98,6 +98,9 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 90 | 26/12 | Alerta forte dos 100%, com o que ajustar, e publicação travada | feito | Regras globais |
 | 91 | 26/12 | Alerta dos 100% mais discreto | feito | Regras globais |
 | 92 | 26/12 | Para publicar: cada alteração de → para; impacto só em pessoas elegíveis; alerta abaixo de Descartar tudo | feito | Regras globais |
+| 93 | 26/12 | Botão "ir" em cada alteração do Para publicar | feito | Regras globais |
+| 94 | 26/12 | Um só botão para desistir no Para publicar (sai o desfazer) | feito | Regras globais |
+| 95 | 26/12 | Recados do menu sumiam no administrador em tela baixa | feito: mural compacto | menu |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 

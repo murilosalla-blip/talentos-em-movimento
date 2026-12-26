@@ -4,6 +4,14 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Para publicar com um só botão para desistir; recados de volta ao menu do administrador, em formato compacto nas telas baixas.
+
+## 26/12/2026 · Produto
+
+- Cada alteração no Para publicar tem um "ir" que leva ao controle mexido.
+
+## 26/12/2026 · Produto
+
 - Para publicar lista cada alteração (de → para) e mostra o impacto em pessoas elegíveis; alerta da soma abaixo dos botões.
 
 ## 26/12/2026 · Produto
