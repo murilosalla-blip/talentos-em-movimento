@@ -470,3 +470,12 @@ main .rg-efeito > div { border:1px solid var(--borda); border-radius:10px; paddi
 main .rg-todo table { table-layout:auto; max-width:100%; } main .rg-todo td { overflow-wrap:anywhere; }
 html body main .pg-colunas > button > span { font-size:9.5px; overflow-wrap:normal; letter-spacing:-.01em; }
 html body main .pg-colunas { gap:4px; }
+main .rg-imp.curto .rg-lados { flex-wrap:nowrap; justify-content:space-between; gap:6px; } main .rg-imp.curto .rg-seta { font-size:16px; }
+/* na visão geral a legenda usa a largura toda e os números não quebram o texto */
+html body main .rg-imp.curto table { width:100%; max-width:none; }
+html body main .rg-imp.curto td { overflow-wrap:normal; }
+html body main .rg-imp.curto th:not(:first-child), html body main .rg-imp.curto td:not(:first-child) { width:1%; white-space:nowrap; padding-left:7px; }
+html body main .rg-imp.curto td .lb-cor { margin-right:4px; }
+main .rg-imp.curto .rg-seta { align-self:center; }
+html body main .rg-imp.curto .rg-100 { min-height:0; }
+html body main .rg-todo { padding-left:12px; padding-right:12px; }

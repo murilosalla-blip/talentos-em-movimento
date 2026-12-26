@@ -10352,7 +10352,7 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   }
   // [título, o que se conta, partes: nome, cor, e se subir é bom (1), ruim (-1) ou indiferente (0)]
   var LB_IMPACTOS = {
-    vagas: ['Situação das vagas abertas', 'vagas', [['Com candidato pronto', 'verde', 1], ['Quase pronto', 'amarelo', 0], ['Contratar fora', 'vermelho', -1]]],
+    vagas: ['Situação das vagas abertas', 'vagas', [['Com candidato pronto', 'verde', 1, 'Pronto'], ['Quase pronto', 'amarelo', 0, 'Quase'], ['Contratar fora', 'vermelho', -1, 'Fora']]],
     tempo: ['Tempo no cargo para se candidatar', 'pessoas', [['Já podem', 'verde', 1], ['Ainda não', 'cinza', -1]]],
     farol: ['Cores das metas', 'metas', [['Verde', 'verde', 1], ['Azul', 'azul', 0], ['Amarelo', 'amarelo', 0], ['Vermelho', 'vermelho', -1]]],
     ciclo: ['Resultado do ciclo', 'pessoas', [['Acima do esperado', 'verde', 1], ['Dentro do esperado', 'azul', 0], ['Abaixo do esperado', 'vermelho', -1]]],
@@ -10366,11 +10366,11 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   }
   function lbDif(a, b, bom) { if (a === b) return '<em class="igual">igual</em>'; var tom = !bom ? 'neutro' : (b > a) === (bom > 0) ? 'mais' : 'menos'; return '<em class="' + tom + '">' + (b > a ? '▲ ' : '▼ ') + Math.abs(b - a) + '</em>'; }
   function lbImpacto(tipo, curto) {
-    var d = LB_IMPACTOS[tipo], a = lbDados(tipo, lbAtual()), b = lbDados(tipo, lbR()), total = a.reduce(function (s, x) { return s + x; }, 0), mudou = String(a) !== String(b);
+    var d = LB_IMPACTOS[tipo], a = lbDados(tipo, lbAtual()), b = lbDados(tipo, lbR()), total = a.reduce(function (s, x) { return s + x; }, 0);
     var escala = total <= 100 ? 'Cada ponto é 1 de ' + total + ' ' + d[1] + '.' : 'Cada ponto é 1% das ' + d[1] + ' (cerca de ' + Math.max(1, Math.round(total / 100)) + ').';
     var lado = function (rot, n) { return '<figure><figcaption>' + rot + '</figcaption>' + lbPontinhos(n, d[2]) + '</figure>'; };
-    return '<div class="rg-imp' + (curto ? ' curto' : '') + '"><h4>' + d[0] + '</h4><div class="rg-lados">' + lado('Hoje', a) + (curto && !mudou ? '' : '<span class="rg-seta" aria-hidden="true">→</span>' + lado('Com o ajuste', b)) + '</div>' +
-      '<table><thead><tr><th></th><th>Hoje</th>' + (curto && !mudou ? '' : '<th>Ajuste</th><th></th>') + '</tr></thead><tbody>' + d[2].map(function (p, i) { return '<tr><td><i class="lb-cor ' + p[1] + '"></i>' + p[0] + '</td><td>' + a[i] + '</td>' + (curto && !mudou ? '' : '<td><b>' + b[i] + '</b></td><td>' + lbDif(a[i], b[i], p[2]) + '</td>') + '</tr>'; }).join('') + '</tbody></table>' + (curto ? '' : '<p class="sub">' + escala + '</p>') + '</div>';
+    return '<div class="rg-imp' + (curto ? ' curto' : '') + '"><h4>' + d[0] + '</h4><div class="rg-lados">' + lado('Hoje', a) + '<span class="rg-seta" aria-hidden="true">→</span>' + lado('Com o ajuste', b) + '</div>' +
+      '<table><thead><tr><th></th><th>Hoje</th><th>Ajuste</th><th></th></tr></thead><tbody>' + d[2].map(function (p, i) { return '<tr><td><i class="lb-cor ' + p[1] + '"></i>' + (curto && p[3] ? p[3] : p[0]) + '</td><td>' + a[i] + '</td><td><b>' + b[i] + '</b></td><td>' + lbDif(a[i], b[i], p[2]) + '</td></tr>'; }).join('') + '</tbody></table>' + (curto ? '' : '<p class="sub">' + escala + '</p>') + '</div>';
   }
   function lbRot(t, c) { return '<span class="rg-rot">' + t + c + '</span>'; }
   var LB_GRUPOS = [
@@ -10438,11 +10438,10 @@ demo: [['c-rh-config', 'main .rg-kpis', 'Os indicadores, que mudam junto com as 
   function lbLado() {
     var m = lbAssuntos(), a = lbAtual(), r = lbR();
     var vigor = E.regrasHist && E.regrasHist[0] && E.regrasHist[0].por ? 'publicada em ' + data(E.regrasHist[0].data) + ' por ' + esc(nomeDe(E.regrasHist[0].por)) : 'padrão, desde ' + data(D.base.periodo.inicio);
-    var tipos = ['vagas'].concat(['notas', 'tempo', 'farol', 'ciclo'].filter(function (t) { return String(lbDados(t, a)) !== String(lbDados(t, r)); }));
     return '<div class="rg-cab"><b>Para publicar</b>' + (m.length ? ltBola(m.length, adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar')) : '') + '</div>' +
       '<p class="rg-vazio">' + (m.length ? adPl(m.length, 'ajuste sem publicar', 'ajustes sem publicar') + ', ' + (m.length === 1 ? 'marcado' : 'marcados') + ' na lista de assuntos.' : 'Nada para publicar. Ajuste uma regra e compare o antes e o depois.') + '</p>' +
       '<button type="button" class="mini rg-publicar" data-rh="lb-publicar"' + (m.length && lbSomaOk() ? '' : ' disabled') + '>Publicar para a empresa toda</button>' + (m.length ? '<button type="button" class="sec mini" data-rh="lb-descartar">Descartar tudo</button>' : '') +
-      '<div class="rg-todo"><h3>Visão geral do impacto</h3>' + tipos.map(function (t) { return lbImpacto(t, true); }).join('') + '</div>' +
+      '<div class="rg-todo"><h3>Visão geral do impacto</h3>' + lbImpacto('vagas', true) + '</div>' +
       '<p class="rg-vigor">Versão em vigor: ' + vigor + '.</p>';
   }
 
