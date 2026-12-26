@@ -105,6 +105,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 97 | 26/12 | Menus compactos de novo; recados ocupam a sobra | feito | menu |
 | 98 | 26/12 | Remover as duas divisórias do menu lateral | feito | menu |
 | 99 | 26/12 | Assinatura de autoria no menu lateral e no menu "Mais" do celular | feito | menu |
+| 100 | 26/12 | Assinatura em linhas sem negrito e sem a linha do protótipo | feito | menu |
 | 11 | antes | Visão do administrador | na fila | não iniciada |
 | 12 | antes | Documento de apoio do case (itens 8.3 a 8.8) | na fila | não iniciado |
 
