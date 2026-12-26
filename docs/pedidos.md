@@ -127,6 +127,7 @@ Situação: **feito** (no produto e conferido), **parcial**, **na fila**, **em a
 | 119 | 26/12 | Documentar a validação em celular, dobrável e tablet | feito | docs/celular.md, docs/qualidade.md e documento de apoio |
 | 120 | 26/12 | README com os formatos de tela e a visão do colaborador | feito | README e docs/imagens |
 | 121 | 26/12 | Simular o Fold e o Fold Ultra e mostrar no README | feito | medidas estimadas; docs/celular.md |
+| 122 | 26/12 | Remover da tela inicial a frase sobre o administrador | feito | src/js/dados.js |
 | 11 | 25/12 | Visão do administrador | feito (26/12) | perfil Administrador |
 | 12 | 25/12 | Documento de apoio do case (itens 8.3 a 8.8) | feito (26/12) | docs/documento-de-apoio.md |
 
