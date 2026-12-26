@@ -143,8 +143,10 @@
     // o meio do menu fica numa caixa própria: a data e os recados não saem do lugar
     var meio = g.querySelector('.menu-meio');
     if (!meio) { meio = document.createElement('div'); meio.className = 'menu-meio'; g.insertBefore(meio, g.querySelector('.mural-menu')); }
-    [].slice.call(g.children).forEach(function (c) { if (!c.matches('.hoje-menu, .mural-menu, .menu-meio')) meio.appendChild(c); });
+    [].slice.call(g.children).forEach(function (c) { if (!c.matches('.hoje-menu, .mural-menu, .menu-meio, .autoria')) meio.appendChild(c); });
   }
+  // assinatura do projeto, no pé do menu e no "Mais" do celular
+  function htmlAutoria() { return '<p class="autoria"><b>' + D.base.autoria[0] + '</b><span>' + D.base.autoria[1] + '</span><span>' + D.base.autoria[2] + '</span></p>'; }
   function moldura_base(atual, corpo, semMenu) {
     document.body.className = semMenu ? 'sem-menu' : 'com-abas' + (menuFechado ? ' menu-fechado' : '');
     var n = semMenu ? 0 : snTotal();
@@ -162,7 +164,7 @@
       '</header>' +
       (semMenu ? '' : '<button type="button" class="cortina" data-acao="menu" aria-label="Fechar menu"></button>' +
         '<nav class="gaveta" aria-label="Principal">' + htmlHoje('hoje-menu') +
-        lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>' + htmlMural('mural-menu') + '</nav>') +
+        lidMenu().map(function (i) { return link(i[0] === 'c-tempo' ? [i[0], 'Gestão do tempo', i[2]] : i, atual); }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a>' + htmlMural('mural-menu') + htmlAutoria() + '</nav>') +
       '<div class="conteudo"><main>' + (TRILHAS[atual] ? '<p class="trilha"><a href="#c-inicio">Início</a> / ' + TRILHAS[atual] + '</p>' : '') + corpo + '</main>' +
       '</div>' +
       (semMenu ? '' : '<nav class="abas-baixo" aria-label="Atalhos">' + lidMenu().filter(function (i) { return i[0] !== 'c-ajuda'; }).map(function (i) { return link(i[0] === 'c-dev' ? [i[0], 'Desenv.', i[2]] : i, atual); }).join('') + '</nav>');
@@ -2774,7 +2776,7 @@
     if (ADM) ADM.mais(itens);
     abrirJanela('Mais', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button><nav class="om-mais">' + itens.map(function (x) {
       return '<a href="#' + x[0] + '"' + (location.hash.indexOf('#' + x[0]) === 0 ? ' aria-current="page"' : '') + '>' + icone(x[2]) + '<span>' + x[1] + '</span>' + ltBola(ltContagemMenu()[x[0]] || 0) + '</a>';
-    }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>', 'om-folha');
+    }).join('') + '<a href="#entrada">' + icone('sair') + '<span>Sair</span></a></nav><p class="om-periodo">Período de gestão: ' + D.base.periodo.nome + ' · ' + data(D.base.periodo.inicio) + ' a ' + data(D.base.periodo.fim) + '</p>' + htmlAutoria(), 'om-folha');
   }
 
   /* ajustes aplicados depois que cada tela é desenhada */

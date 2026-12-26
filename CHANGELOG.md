@@ -4,6 +4,10 @@ Marcos do projeto. O detalhe de cada mudança está no histórico de commits.
 
 ## 26/12/2026 · Produto
 
+- Assinatura do projeto no pé do menu lateral e no menu "Mais" do celular, nos três perfis.
+
+## 26/12/2026 · Produto
+
 - Menu lateral contínuo: itens compactos, sem divisórias, e recados ocupando o espaço que sobra.
 
 ## 26/12/2026 · Produto
