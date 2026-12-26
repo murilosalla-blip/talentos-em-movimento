@@ -3139,36 +3139,41 @@ html body .exg-linha label { min-width:0; margin:0; }
 html body .fundo-janela.dialogo .caixa { position:relative; }
 html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important; top:0; right:auto; align-self:flex-end; order:-10; margin:-16px -16px -44px 0; z-index:5; background:#fff !important; }
 
-/* ---------- menu fixo em três partes: data no alto, menus no meio, recados embaixo (igual nos três perfis) ---------- */
+/* ---------- menu fixo: data no alto, menus juntos e os recados no espaço que sobra (igual nos três perfis) ---------- */
 @media (min-width:901px) {
   html body .gaveta { display:flex; flex-direction:column; overflow:hidden; padding:0; }
-  html body .gaveta > .hoje-menu { flex:0 0 auto; margin:0; padding:10px 12px; }
-  html body .gaveta > .menu-meio { position:relative; flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; padding:6px 0; }
-  html body .gaveta .menu-meio > a { flex:1 1 0; min-height:26px; max-height:42px; margin:0; padding-top:0; padding-bottom:0; }
-  html body .gaveta .menu-meio > .menu-grupo { flex:0 0 auto; }
-  html body .gaveta > .mural-menu { flex:0 0 auto; height:132px; min-height:0; max-height:none; margin:0; padding:7px 10px 8px; border-top:1px solid var(--borda); }
+  html body .gaveta > .hoje-menu { flex:0 0 auto; margin:0; padding:8px 12px; border:0; }
+  html body .gaveta > .menu-meio { position:relative; flex:0 1 auto; min-height:0; display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden; padding:6px 0; }
+  html body .gaveta .menu-meio > a { flex:0 0 auto; min-height:0; margin:0; padding-top:6px; padding-bottom:6px; }
+  html body .gaveta .menu-meio > .menu-grupo { flex:0 0 auto; margin:9px 0 2px; padding:0 16px; }
+  html body .gaveta .menu-meio > .menu-grupo.sem-nome { margin:7px 16px; padding:0; height:1px; line-height:1px; }
+  html body .gaveta > .mural-menu { container-type:size; flex:1 1 0; min-height:112px; max-height:330px; margin:auto 0 0; padding:7px 10px 8px; border:0; }
   html body .gaveta > .mural-menu h2 { margin:0 0 5px; font-size:10px; line-height:13px; }
   html body .gaveta > .mural-menu .mural-caixa { flex:1; min-height:0; }
   html body .gaveta > .mural-menu ul { height:100%; min-height:0; max-height:none; }
-  html body .gaveta > .mural-menu li { min-height:0; padding:6px 10px 12px; gap:3px; }
+  html body .gaveta > .mural-menu li { min-height:0; padding:6px 10px 12px; gap:4px; }
   html body .gaveta > .mural-menu li > i { display:none; }
-  html body .gaveta > .mural-menu li > b { font-size:12px; line-height:1.2; }
-  html body .gaveta > .mural-menu li > span { font-size:11px; line-height:1.3; }
+  html body .gaveta > .mural-menu li > b { font-size:12.5px; line-height:1.2; }
+  html body .gaveta > .mural-menu li > span { font-size:11px; line-height:1.35; }
   html body .gaveta > .mural-menu li::after { left:10px; }
   html body .gaveta > .mural-menu .mural-pausa { left:auto; right:4px; top:4px; bottom:auto; width:22px; height:22px; border-radius:50%; background:#fff; z-index:2; }
   html body .gaveta > .mural-menu .mural-pausa svg { width:9px; height:9px; }
 }
-/* a sobra de altura se divide por igual entre os itens; o título fica junto do primeiro item do grupo */
-@media (min-width:901px) {
-  html body .gaveta .menu-meio > a { flex:0 1 38px; max-height:38px; }
-  html body .gaveta .menu-meio > * ~ a, html body .gaveta .menu-meio > * ~ .menu-grupo { margin-top:auto; }
-  html body .gaveta .menu-meio > .menu-grupo { padding-top:4px; margin-bottom:1px; }
-  html body .gaveta .menu-meio > .menu-grupo + a { margin-top:0; }
+/* tela baixa: os menus apertam um pouco para os recados continuarem inteiros */
+@media (min-width:901px) and (max-height:820px) {
+  html body .gaveta .menu-meio { padding:3px 0; }
+  html body .gaveta .menu-meio > a { padding-top:4px; padding-bottom:4px; }
+  html body .gaveta .menu-meio > .menu-grupo { margin:5px 0 1px; }
+  html body .gaveta .menu-meio > .menu-grupo.sem-nome { margin:4px 16px; }
 }
 @media (min-width:901px) and (max-height:700px) {
   html body .gaveta > .hoje-menu { padding-top:5px; padding-bottom:5px; }
-  html body .gaveta .menu-meio { padding:2px 0; }
-  html body .gaveta .menu-meio > a { min-height:22px; font-size:12px; }
-  html body .gaveta .menu-meio > .menu-grupo { padding-top:1px; margin-bottom:0; font-size:9.5px; line-height:13px; }
-  html body .gaveta .menu-meio > .menu-grupo.sem-nome { padding:0; line-height:1px; }
+  html body .gaveta .menu-meio > a { padding-top:2px; padding-bottom:2px; font-size:12px; }
+  html body .gaveta .menu-meio > .menu-grupo { margin:2px 0 0; font-size:9.5px; line-height:13px; }
+  html body .gaveta > .mural-menu { min-height:96px; }
+}
+/* sobrando altura, o recado volta a ter o desenho */
+@container (min-height:190px) {
+  html body .gaveta > .mural-menu li > i { display:grid; width:48px; height:48px; flex-basis:48px; font-size:25px; }
+  html body .gaveta > .mural-menu li { gap:7px; }
 }

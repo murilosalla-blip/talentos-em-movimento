@@ -102,4 +102,4 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 - **Cartões irmãos:** quando o seletor troca o que se vê (pessoa, time), o cartão mantém a mesma estrutura: faixa, anel, resumo em frase, etiquetas e rodapé.
 
 ## Menu lateral (computador)
-Três partes, iguais nos três perfis: data e temperatura fixas no topo; menus no meio, com a sobra de altura dividida por igual e o título junto do primeiro item do grupo; recados embaixo, sempre com 132 px, e o botão de pausa no canto do cartão.
+Três partes, iguais nos três perfis e sem linhas entre elas: data no topo; menus juntos, com espaçamento compacto e constante; recados no espaço que sobrar (de 96 a 330 px, com o desenho quando houver altura) e a pausa no canto do cartão. Não esticar os itens para preencher a tela.
