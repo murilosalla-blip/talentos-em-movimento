@@ -2136,6 +2136,7 @@
     if (n < 0) n = 0;
     if (n >= t.a.demo.length) { var id = t.a.id, fim = t.a.fim; ajFim(); location.hash = fim || 'c-ajuda-' + id; return; }
     t.n = n;
+    if (t.a.fim) t.pausado = false; // no tour, cada passo começa em play
     var p = t.a.demo[n], rota = p[0];
     // a conta e os botões da vaga ficam no detalhe (no celular, em tela própria)
     if (rota === 'c-vagas' && /placar|comps|v-acoes/.test(p[1])) {
