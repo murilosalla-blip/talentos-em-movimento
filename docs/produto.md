@@ -79,4 +79,4 @@ A métrica principal é a proporção de vagas preenchidas por quem já trabalha
 
 ## Próximos passos
 
-Primeiro, levar o produto para um ambiente real, com login, permissões, servidor, integração com os módulos da Mereo e com o LinkedIn, e avisos por e-mail. Depois, avaliar recrutamento externo, trilhas de capacitação ligadas ao que falta para cada vaga, mentoria, projetos temporários e uma IA com revisão humana, que sugere competências sem decidir nem receber dados protegidos.
+Primeiro, levar o produto para um ambiente real, com login, permissões, servidor, integração com os módulos da Mereo e com o LinkedIn, e avisos por e-mail. Depois, avaliar recrutamento externo, trilhas de capacitação integradas ao módulo de Gestão de Treinamentos da Mereo, mentoria, projetos temporários e uma IA com revisão humana, que sugere competências sem decidir nem receber dados protegidos.

@@ -105,7 +105,7 @@ No teste de usabilidade, também vou observar se as pessoas concluem as tarefas 
 Os próximos passos partem do que ficou de fora e abrem caminho para novos módulos. Primeiro, eu levaria o produto para um ambiente real, com login, permissões, servidor, integração com os módulos da Mereo e com o LinkedIn, e avisos por e-mail. Depois, avaliaria estes acréscimos:
 
 - **Recrutamento externo**, para dar continuidade a uma vaga quando não houver candidato interno.
-- **Trilhas de capacitação** ligadas ao que falta para cada vaga, para que a pessoa vá da lacuna direto ao curso indicado.
+- **Trilhas de capacitação**, integradas ao módulo de Gestão de Treinamentos da Mereo, para que o que falta para uma vaga vire uma indicação de treinamento.
 - **Mentoria e projetos temporários**, para que a pessoa experimente uma área antes de mudar de cargo.
 - **IA com revisão humana**, para sugerir competências a partir da experiência e rascunhar requisitos de vaga. A pessoa confirma cada sugestão, e a IA não decide nem recebe dados protegidos.
 

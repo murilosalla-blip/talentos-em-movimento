@@ -112,3 +112,7 @@ O produto usa 360 × 840 e 645 × 715 para o Fold8 Ultra (resolução dividida p
 Definições do produto: "perda com impacto" como pedido de demissão com desempenho de 90% ou mais; o quadro "Antes que vire saída", que liga a retenção à mobilidade interna; retenção por área lado a lado.
 
 Sobre a Mereo: a busca não encontrou página que descreva estes indicadores na plataforma.
+
+## Próximos passos: capacitação
+
+A Mereo apresenta um módulo de Gestão de Treinamentos, que organiza demandas, turmas, participantes e investimentos ([Mereo, capacitação profissional](https://mereo.com/hub/capacitacao-profissional/), consultado em 27/12/2026). Por isso, as trilhas aparecem nos próximos passos como integração com esse módulo.
