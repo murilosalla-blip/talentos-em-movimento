@@ -2233,7 +2233,7 @@
   window.AjudaTour = {
     perfil: window.Perfil.ativo, fechar: function () { fecharJanela(); },
     iniciar: function (a) { AJ.tour = { a: a, n: 0, pausado: false }; ajPasso(0); },
-    convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Quer um tour rápido pelos menus? Leva cerca de 1 minuto e você pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="tour-comecar">Começar</button><button type="button" class="sec" data-acao="tour-pular">Pular</button></div>' }); }
+    convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Que tal um passeio rápido pelos menus? Em cerca de 1 minuto você conhece tudo, e pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="tour-comecar">Começar</button><button type="button" class="sec" data-acao="tour-pular">Pular</button></div>' }); }
   };
   var AJ_ACOES = {
     'aj-mod': function (id) { AJ.mod = AJ.mod === id ? '' : id; desenhar(); var l = document.getElementById('aj-artigos'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
