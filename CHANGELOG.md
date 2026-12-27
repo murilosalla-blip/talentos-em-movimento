@@ -9,6 +9,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 - No formulário de vaga, os percentuais somam 100, iguais aos da vaga, e o percentual deixou de aparecer repetido na linha.
 - A vaga preenchida por quem aceita a proposta passa a contar em "Contratações internas", no painel do administrador.
 - Quem não é aprovado passa a ver, na tela da vaga, o motivo informado pela liderança.
+- A simulação de movimentação passa a respeitar o tempo mínimo no cargo.
 
 ## Convite e "quase pronta" (27/12/2026)
 

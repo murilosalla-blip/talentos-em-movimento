@@ -10148,12 +10148,12 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     while (passos.length < 4) {
       var degrau = M.degrau(sai.cargo), alvo = cbExige(sai.area, degrau, sai.cargo);
       if (!alvo) break;
-      var melhor = E.pessoas.filter(function (p) { return !usados[p.id] && p.area === sai.area && M.degrau(p.cargo) === degrau - 1 && p.aceitaSugestao; })
+      var melhor = E.pessoas.filter(function (p) { return !usados[p.id] && p.area === sai.area && M.degrau(p.cargo) === degrau - 1 && p.aceitaSugestao && lbMeses(p) >= window.Regras.mesesNoCargo; })
         .map(function (p) { return { p: p, r: M.calcular(p.competencias, p.formacao, alvo) }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia; })[0];
       if (!melhor || melhor.r.aderencia < 0.6) break;
       passos.push({ p: melhor.p, para: sai.cargo, r: melhor.r }); usados[melhor.p.id] = true; sai = melhor.p;
     }
-    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, chega à nota 2,4 de 4 no que o cargo pede.';
+    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, tem o tempo mínimo no cargo e nota 2,4 de 4 no que o cargo pede.';
     return { passos: passos, sobra: sai, motivo: motivo };
   }
   var CB_NIVEL = ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', 'Especialista ou coordenação', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'];
@@ -10425,7 +10425,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   AJUDA.push({ id: 'rh-combinacoes', m: 'gente', t: 'Como funciona o Recrutamento interno?', resumo: 'Vagas cruzadas com perfis, e a simulação do que acontece depois.',
     oque: ['Cada vaga aberta é comparada com os perfis da empresa pelas competências.', '"Simular movimentação" mostra a cadeia: quem sobe deixa uma vaga, que outra pessoa pode ocupar.'],
     passos: ['Abra "Recrutamento interno".', 'Escolha uma vaga à esquerda.', 'Marque duas ou três pessoas para comparar.', 'Toque em "Simular movimentação".'],
-    regras: [['Pessoa pronta', 'Cumpre o tempo mínimo no cargo, atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras globais (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
+    regras: [['Pessoa pronta', 'Cumpre o tempo mínimo no cargo, atende tudo o que a vaga pede e está, no máximo, um nível abaixo.'], ['Quase pronta', 'Falta o número de competências definido em Regras globais (padrão: uma).'], ['Contratar fora', 'Nenhum colaborador atende, mesmo contando quem está quase pronto.'], ['Cadeia', 'Sobe um nível por vez, na mesma área, até três movimentos depois do primeiro. Só entra quem já cumpriu o tempo mínimo no cargo.'], ['Encerrar vaga', 'Só sem candidatura em andamento: quem decide é o gestor da vaga.']],
     demo: [['c-rh-match', 'main .cb-placar', 'O resumo das vagas. Toque para filtrar.'], ['c-rh-match', 'main .cb-vagas', 'As vagas abertas.'], ['c-rh-match', 'main .cb-detalhe', 'Quem combina com a vaga, e por quê.']] });
   AJUDA.push({ id: 'rh-vagas', m: 'gente', t: 'Como abro e publico uma vaga?', resumo: 'O RH abre, o gestor define os critérios e o RH publica.',
     oque: ['A vaga só aparece para as pessoas depois de publicada. Até lá ela fica em "Em preparação".'],

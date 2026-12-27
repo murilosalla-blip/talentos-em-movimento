@@ -116,12 +116,12 @@
     while (passos.length < 4) {
       var degrau = M.degrau(sai.cargo), alvo = cbExige(sai.area, degrau, sai.cargo);
       if (!alvo) break;
-      var melhor = E.pessoas.filter(function (p) { return !usados[p.id] && p.area === sai.area && M.degrau(p.cargo) === degrau - 1 && p.aceitaSugestao; })
+      var melhor = E.pessoas.filter(function (p) { return !usados[p.id] && p.area === sai.area && M.degrau(p.cargo) === degrau - 1 && p.aceitaSugestao && lbMeses(p) >= window.Regras.mesesNoCargo; })
         .map(function (p) { return { p: p, r: M.calcular(p.competencias, p.formacao, alvo) }; }).sort(function (a, b) { return b.r.aderencia - a.r.aderencia; })[0];
       if (!melhor || melhor.r.aderencia < 0.6) break;
       passos.push({ p: melhor.p, para: sai.cargo, r: melhor.r }); usados[melhor.p.id] = true; sai = melhor.p;
     }
-    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, chega à nota 2,4 de 4 no que o cargo pede.';
+    var motivo = M.degrau(sai.cargo) === 1 ? 'É a porta de entrada da área: a contratação mais simples de fazer.' : passos.length >= 4 ? 'A simulação para em quatro movimentos.' : 'Ninguém do nível abaixo, na área, tem o tempo mínimo no cargo e nota 2,4 de 4 no que o cargo pede.';
     return { passos: passos, sobra: sai, motivo: motivo };
   }
   var CB_NIVEL = ['', 'Estagiário', 'Assistente', 'Júnior', 'Pleno', 'Sênior', 'Especialista ou coordenação', 'Gerência', 'Head', 'Diretoria', 'Vice-presidência', 'Presidência'];
