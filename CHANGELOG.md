@@ -2,6 +2,11 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Documento de apoio revisado (27/12/2026)
+
+- Texto mais enxuto e com mais espaçamento, igual ao PDF entregue.
+- Imagem da nota explicada junto das decisões.
+
 ## Documentação do produto
 - README como vitrine, produto e jornadas, arquitetura com modelo de dados e algoritmo, catálogo da equipe de agentes e decisões de produto. Design system completo, acessibilidade, testes, glossário, atendimento ao case e índice. Documento de apoio revisado, com as regras de aviso à liderança, as métricas consultáveis no produto e os próximos passos.
 
