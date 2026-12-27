@@ -1,4 +1,4 @@
-# Regrava as capturas do README a partir do próprio protótipo (dados fictícios).
+﻿# Regrava as capturas do README a partir do próprio protótipo (dados fictícios).
 # Trabalha numa cópia temporária de src, com um roteiro que escolhe o perfil, abre a tela e toca no que for preciso.
 $ErrorActionPreference = 'Continue' # o navegador escreve avisos no erro padrão
 $raiz = Split-Path -Parent $PSScriptRoot
