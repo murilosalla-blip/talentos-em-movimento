@@ -103,7 +103,7 @@
     }).join('');
     var capa = document.createElement('div'); capa.className = 'tour-capa';
     capa.innerHTML = '<svg class="tour-arco" viewBox="0 0 90 48" aria-hidden="true"><path d="M6 42c0-18 18-18 18 0 0-30 27-30 27 0 0-48 33-48 33 0"/></svg><small>Seu próximo passo começa por aqui</small><div class="tour-faixa" aria-hidden="true">' + cartoes + cartoes + '</div>';
-    titulo.textContent = 'Que bom ter você aqui' + (nome ? ', ' + nome.textContent.split(' ')[0] : '') + '!';
+    titulo.textContent = 'Que bom ver você' + (nome ? ', ' + nome.textContent.split(' ')[0] : '') + '!';
     capa.insertBefore(titulo, capa.querySelector('small'));
     var corpo = document.createElement('div'); corpo.className = 'tour-corpo';
     corpo.appendChild(botao.closest('.dlg-botoes').previousElementSibling); corpo.appendChild(botao.closest('.dlg-botoes'));
