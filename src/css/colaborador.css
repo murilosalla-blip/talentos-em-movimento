@@ -3023,3 +3023,26 @@ html body .fundo-janela.dialogo .caixa.tour-convite > .fechar-x { position:absol
 @media (max-height:500px) { .aj-balao > .tour-quadro { display:none; } }
 /* aparelho deitado: o titulo e as abas rolam junto com a pagina, para sobrar tela ao conteudo */
 @media (max-height:500px) { html body main .lt-fixo { position:static; box-shadow:none; } html body main .seg.pf-abas, html body main .seg.lt-partes, html body.eh-lider main .seg.pf-abas { position:static !important; } html body.eh-lider main .seg.pf-abas, html body main .seg.lt-partes { flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; } }
+/* celular deitado com as barras do navegador: sobram menos de 200 px de altura */
+@media (max-height:360px) {
+  html body .topo { height:40px; }
+  html body .conteudo { margin-top:40px; min-height:calc(100vh - 40px); }
+  html body .gaveta { top:40px; }
+  html body.menu-aberto .cortina { inset:40px 0 0; }
+  html body main { padding-top:6px; }
+  html .abas-baixo, html.no-aparelho .abas-baixo { top:var(--om-topo,40px); padding:2px 0; }
+  html body .abas-baixo .om-periodo-lado, html body .abas-baixo .hoje-lado { display:none; }
+  html body .abas-baixo a, html body .abas-baixo button { min-height:44px; padding-top:3px; padding-bottom:3px; }
+  html body .tour-convite .tour-faixa, html body .tour-convite .tour-logo { display:none; }
+  html body .tour-convite .tour-capa { padding:8px 40px 8px 16px; }
+  html body .tour-convite .tour-capa h2 { margin:0 !important; font-size:15px; }
+  html body .tour-convite .tour-capa small { font-size:12px; }
+  html body .tour-convite .tour-corpo { padding:8px 14px 10px; }
+  html body .tour-convite .tour-corpo p { margin:0 0 8px; font-size:13px; line-height:1.35; }
+  html body .fundo-janela .caixa.tour-convite { max-height:calc(100dvh - 8px); overflow-y:auto; }
+  html body .aj-balao, html body .aj-balao:has(> .tour-quadro) { width:min(520px, calc(100vw - 16px)); padding:8px 12px; }
+  html body .aj-balao > p { margin:2px 0 4px; font-size:13px; line-height:1.35; }
+  html body .aj-balao .aj-linha { margin:0 0 2px; }
+  html body .aj-balao button.aj-pausa { width:32px; height:32px; min-width:32px; min-height:32px; }
+  html body .aj-balao > div button:not(.aj-pausa) { min-height:36px; }
+}

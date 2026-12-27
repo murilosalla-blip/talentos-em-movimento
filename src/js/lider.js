@@ -2222,7 +2222,7 @@
     if (AJ.tour !== t) return;
     var v = document.getElementById('aj-tour');
     if (!v) { v = document.createElement('div'); v.id = 'aj-tour'; document.body.appendChild(v); }
-    var r = alvo.getBoundingClientRect(), topo = r.bottom <= 56 ? Math.max(2, r.top - 4) : Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
+    var cab = (app.querySelector('.topo') || {}).offsetHeight || 52, r = alvo.getBoundingClientRect(), topo = r.bottom <= cab + 4 ? Math.max(2, r.top - 4) : Math.max(cab + 2, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
     v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
       '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração">' + (t.a.fim ? '<button type="button" class="aj-x" data-acao="aj-sair" aria-label="Fechar o tour">×</button>' : '') + '<small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><div class="aj-linha"><button type="button" class="aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button><span class="aj-trilho"><i class="aj-tempo"></i></span></div><div>' + (t.a.fim ? '' : '<button type="button" class="texto" data-acao="aj-sair">Sair</button>') + '<span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
       '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? t.a.botao || 'Concluir' : 'Avançar') + '</button></div></div>';
@@ -2234,10 +2234,10 @@
     var w = balao.offsetWidth, W = window.innerWidth, H = window.innerHeight;
     var esq = Math.max(4, r.left - 6), dir = Math.min(W - 4, r.right + 6), y, x = Math.max(8, Math.min(W - w - 8, r.left));
     if (base + 12 + h < H) y = base + 12;
-    else if (topo - h - 12 > 56) y = topo - h - 12;
-    else if (dir + 12 + w < W) { x = dir + 12; y = Math.max(60, Math.min(H - h - 8, topo)); }
-    else if (esq - 12 - w > 0) { x = esq - 12 - w; y = Math.max(60, Math.min(H - h - 8, topo)); }
-    else { y = H - h - 8; v.querySelector('.aj-foco').style.height = Math.max(30, y - 10 - topo) + 'px'; }
+    else if (topo - h - 12 > cab + 4) y = topo - h - 12;
+    else if (dir + 12 + w < W) { x = dir + 12; y = Math.max(8, Math.min(H - h - 8, Math.max(cab + 8, topo))); }
+    else if (esq - 12 - w > 0) { x = esq - 12 - w; y = Math.max(8, Math.min(H - h - 8, Math.max(cab + 8, topo))); }
+    else { y = Math.max(8, H - h - 8); v.querySelector('.aj-foco').style.height = Math.max(30, y - 10 - topo) + 'px'; }
     balao.style.top = y + 'px';
     balao.style.left = x + 'px';
     t.resta = t.a.tempo || AJ_TEMPO; t.desde = Date.now();
