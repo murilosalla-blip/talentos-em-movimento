@@ -72,7 +72,7 @@ Cada item tem responsável pela construção, revisor diferente e evidência. `o
 | 7.9 | Considerar a Lei 9.029/1995 | privacidade | documentador | privacidade-vies | ok | [Privacidade](../apoio-privacidade.md) e [documento de apoio](../documento-de-apoio.md) |
 | 7.10 | Uso de IA recomendado e avaliado | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md) |
 | 8.1 | Link do protótipo | jornadas | release | guardiao-do-case | ok | [link do protótipo](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ) |
-| 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | ok | [README](../../README.md): como acessar e usar, seis jornadas |
+| 8.2 | Duas jornadas funcionando: J1 central de pessoas e J2 matching de vagas internas, nos três perfis | jornadas | release | guardiao-do-case | ok | [README](../../README.md#duas-jornadas-três-perfis): as seis jornadas |
 | 8.3 | Documento de apoio com até 3 páginas | problema | documentador | guardiao-do-case | ok | [Documento de apoio](../documento-de-apoio.md); o PDF de 3 páginas segue na entrega |
 | 8.4 | Documento: problema | problema | documentador | guardiao-do-case | ok | Documento de apoio, seção 1 |
 | 8.5 | Documento: decisões | problema | documentador | guardiao-do-case | ok | Documento de apoio, seção 2 |
@@ -85,7 +85,7 @@ Cada item tem responsável pela construção, revisor diferente e evidência. `o
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega | Manter o link publicado até o fim da avaliação |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok | [Tela inicial](../imagens/boas-vindas.png) |
 | 8.14 | Nenhuma instrução fora do protótipo | ux | designer-ux | teste-usuario-novo | ok | Toda a orientação está no produto |
-| 8.15 | Instruções de acesso, navegação e utilização (e-mail do desafio) | ux | documentador | guardiao-do-case | ok | [README](../../README.md): como acessar e usar |
+| 8.15 | Instruções de acesso, navegação e utilização (e-mail do desafio) | ux | documentador | guardiao-do-case | ok | [README](../../README.md) e [documento de apoio](../documento-de-apoio.md#como-acessar-e-usar) |
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | entrega | Etapa posterior ao teste de usabilidade |
 | 9.1 | E-mail do desafio: conhecimento técnico aplicado a produtos com IA | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md), [equipe de agentes](../agentes.md) e proposta de IA com revisão humana nos próximos passos do [documento de apoio](../documento-de-apoio.md) |
 | 9.2 | E-mail do desafio: estruturar problemas, priorizar e decidir | problema | documentador | guardiao-do-case | ok | Documento de apoio e [decisões](../decisoes.md) |

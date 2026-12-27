@@ -1,10 +1,79 @@
-# Design system da plataforma
+# Design system
 
-Padrão obrigatório de interface. A referência é a visão colaborador: antes de desenhar, procure o componente aqui; se ele existe, use. Componente novo só quando nenhum serve, e entra neste documento no mesmo commit.
+O padrão único de interface das três visões (Colaborador, Líder e Administrador). Antes de desenhar, procure aqui; componente novo só quando nenhum serve, e entra neste documento na mesma entrega.
 
-## Fontes
+**Índice:** [princípios](#princípios) · [cores](#cores) · [tipografia](#tipografia) · [forma](#forma-e-elevação) · [espaçamento](#espaçamento) · [componentes](#biblioteca-de-componentes) · [composição](#padrões-de-composição) · [responsividade](#responsividade) · [movimento](#movimento) · [acessibilidade](#acessibilidade) · [voz](#voz-e-conteúdo) · [comportamento](#comportamento)
 
-Sete tamanhos, nas três visões (colaborador, líder e administrador). Nenhum outro.
+## Princípios
+
+| Princípio | Na prática |
+|---|---|
+| Autoexplicativo | cada indicador tem "?" e cada tela tem artigo na Central de Ajuda |
+| Poucos cliques | a ação fica junto do que ela afeta; candidatura a partir da própria vaga |
+| Uma plataforma só | o mesmo componente nas três visões; a referência é a do colaborador |
+| Informação que vira ação | todo alerta leva a uma tela com o que fazer |
+| Nada se perde | voltar devolve a mesma aba, o mesmo item e a mesma altura da página |
+
+## Cores
+
+Tokens declarados em `:root`. A cor tem papel fixo e, quando carrega significado, vem com legenda ou explicação.
+
+| Token | Valor | Papel | Contraste |
+|---|---|---|---|
+| `--coral` | `#FF5C39` | marca, navegação e pendência | 3,1:1 no branco (gráficos e destaques) |
+| `--roxo` | `#6227EA` | marca e apoio | 7,0:1 no branco |
+| `--acao` | `#006FD0` | botões e links | 5,0:1 no branco |
+| `--acao-escura` | `#0058A6` | botão sob o ponteiro | |
+| `--texto` | `#2A2D34` | texto principal | 13,8:1 no branco |
+| `--texto2` | `#585C66` | texto de apoio | 6,7:1 no branco · 6,0:1 no fundo |
+| `--verde` / `--verde-claro` | `#00753A` / `#E2F5E9` | atendido | 5,1:1 |
+| `--ambar` / `--ambar-claro` | `#7A4B00` / `#FFF1D6` | atenção | 6,6:1 |
+| `--menu` | `#2C2C38` | navegação e avisos | 13,8:1 com branco |
+| `--fundo` · `--cab` · `--borda` · `--cinza-claro` | `#F3F3F5` · `#FAFAFB` · `#DFE0E4` · `#ECECEF` | superfícies e divisórias | |
+
+A paleta parte da identidade pública da Mereo ([referências](referencias.md#identidade-visual-da-mereo)). Os contrastes foram calculados pela fórmula da WCAG 2.
+
+## Forma e elevação
+
+| Raio | Onde |
+|---|---|
+| 4px | botões, campos e avisos |
+| 8px | seletor segmentado e quadros internos |
+| 10px e 12px | cartões e painéis |
+| 99px | etiquetas |
+| 50% | avatar e bolinha de alerta |
+
+**Elevação:** o painel usa sombra suave (`0 1px 2px` e `0 4px 16px`), sem borda; janelas usam sombra mais funda. O painel não se move nem cresce sob o ponteiro.
+
+## Biblioteca de componentes
+
+| Componente | Classe | Variações e estados |
+|---|---|---|
+| Botão | `button`, `.botao` | principal (azul) · secundário `.sec` (branco com borda) · sob o ponteiro · foco por teclado |
+| Seletor segmentado | `.seg`, `.seg.pf-abas` | escolhido (`aria-pressed`), com bolinha de alerta |
+| Painel | `.painel` | bloco branco com título; adapta o conteúdo à própria largura |
+| Indicador | `.tp-kpis` | número, rótulo e "?" com explicação |
+| Anel de aderência | `.anel` | nota de 1 a 4 na cor da faixa |
+| Etiqueta | `.lt-chip` | situação, faixa e categoria |
+| Bolinha de alerta | `.lt-bola` | sempre com número, no canto superior direito |
+| Avatar | `.avatar` | iniciais, 32px |
+| Campos | `input`, `select`, `textarea` | largura total, borda 1px, mensagem de erro `.erro` |
+| Janela | `.dlg-botoes`, `.fechar-x` | título, conteúdo, ações; fecha no X, com Esc e volta à anterior |
+| Aviso de retorno | `.aviso` | confirma a ação, anunciado a leitores de tela |
+| Estado vazio | `.sem-itens`, `.dv-vazio` | diz por que está vazio e o que fazer |
+
+### Faixas da nota
+
+| Faixa | Nota | Leitura |
+|---|---|---|
+| Acima do esperado | 3,5 a 4 | pronta, com folga |
+| Dentro do esperado | 2,5 a 3,4 | pronta ou quase |
+| Abaixo do esperado | menor que 2,5 | há o que desenvolver, com o caminho indicado |
+## Tipografia
+
+Família **Open Sans** (400, 600, 700), com Arial de reserva; corpo em 14px e entrelinha 1,5. A marca usa Poppins quando instalada.
+
+Escala de sete tamanhos, nas três visões (colaborador, líder e administrador).
 
 | Tamanho | Uso |
 |---|---|
@@ -22,7 +91,7 @@ Uma coluna, 6px entre linhas, 16px de respiro: etiqueta e nome; o quê (14px); d
 
 ## Espaçamento
 
-Escala única. Nenhum outro valor é usado.
+Escala única de referência.
 
 | Onde | Computador | Celular |
 |---|---|---|
@@ -35,7 +104,7 @@ Escala única. Nenhum outro valor é usado.
 
 Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; componentes não somam margem própria.
 
-## Componentes
+## Padrões de composição
 
 | Precisa de | Use |
 |---|---|
@@ -53,6 +122,32 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 | Leitura e orientação | bloco "O que merece atenção": o quê, por quê e a ação; no máximo três |
 | Janela | título, conteúdo, rodapé; fecha no X e volta à anterior |
 
+## Responsividade
+
+| Formato | Largura | Arranjo |
+|---|---|---|
+| Celular | até 599px | navegação inferior com 4 telas e "Mais"; colunas empilhadas |
+| Tablet e dobrável aberto | 600 a 900px | menu lateral compacto; grades reduzidas |
+| Computador | 901px ou mais | menu lateral, lista e detalhe lado a lado |
+
+Nada exige rolagem lateral da página a partir de 344px. Critérios por tela em [celular](celular.md).
+
+## Movimento
+
+Entrada curta em cascata, anel que se preenche e retorno visível da ação concluída. Com `prefers-reduced-motion`, as animações param e o mural vira lista.
+
+## Acessibilidade
+
+Critérios, o que já está no produto e próximos passos em [acessibilidade](ACCESSIBILITY.md).
+
+## Voz e conteúdo
+
+| Faça | Evite |
+|---|---|
+| frases curtas e gentis, falando com quem lê | jargão jurídico e sigla sem explicação |
+| dizer de quê é o número ("7 de 22 pessoas") | percentual solto |
+| "o que falta" e "próximo passo" | rótulos de reprovação |
+| mesmo nome para a mesma coisa | duas palavras para um conceito |
 ## Comportamento
 
 - Todo clique que abre algo leva a detalhe suficiente para decidir: quem, quanto, quando, por quê e o que fazer. Uma frase solta não é detalhe.
@@ -88,7 +183,7 @@ Colunas lado a lado começam na mesma altura. O espaço vem do contêiner; compo
 
 ## Conferência automática
 
-`tools/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Erro que se repete ganha uma trava nova aqui.
+`tools/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Todo padrão mensurável ganha uma conferência própria.
 
 ## Peças da visão do líder
 

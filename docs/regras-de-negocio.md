@@ -94,8 +94,8 @@ stateDiagram-v2
 
 - **Liderança:** o que cada cargo exige (competências e nota esperada), em Minha área e no formulário da vaga.
 - **Administrador:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
-- **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
-- Sem nada publicado, valem os padrões anteriores.
+- **Líder:** vê pesos e pontuações, sem alterar. O peso vale para todas as vagas.
+- Sem nada publicado, valem os padrões do produto.
 
 ## Retenção
 

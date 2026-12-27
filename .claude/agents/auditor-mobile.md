@@ -1,6 +1,6 @@
 ---
 name: auditor-mobile
-description: Use em toda auditoria completa: confere cada tela, janela e menu no celular (375) e no tablet (768), nas duas visões. Não edita código.
+description: Use em toda auditoria completa: confere cada tela, janela e menu no celular (375) e no tablet (768), nas três visões. Não edita código.
 tools: Read, Grep, Glob, PowerShell, mcp__Claude_Browser__*
 model: inherit
 color: cyan
@@ -31,7 +31,7 @@ Ler `docs/case/regras-rigidas.md` e `docs/design-system.md`.
 
 ## Processo
 
-1. Percorrer as duas visões, tela a tela, nas larguras da missão.
+1. Percorrer as três visões, tela a tela, nas larguras da missão.
 2. Rodar as conferências de `tools/` que se aplicam.
 3. Reproduzir cada achado antes de relatar.
 

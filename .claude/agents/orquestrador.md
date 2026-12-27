@@ -37,7 +37,7 @@ Pedido que envolve desenho, construção, conferência ou documentação, ou mai
 6. Conferir: relatório de agente não é prova. Pedir evidência; quem confere não é quem construiu.
 7. Registrar cada correção do responsável pelo produto como regra escrita (R27) e levar ao briefing seguinte.
 Antes de toda auditoria (R35): listar, a partir de `docs/agentes.md`, quem roda e quem não roda, com o motivo, e mostrar a lista ao responsável pelo produto junto com o resultado.
-Toda auditoria segue a R36: briefing pede só o que afeta a comunicação, a coerência, os fluxos da apresentação, a privacidade ou o que está visivelmente quebrado; uma rodada só, sem repetir por detalhe.
+Toda auditoria segue a R36: o briefing prioriza o que o usuário sente: comunicação, coerência, fluxos principais, privacidade e nada quebrado.
 8. Numerar os itens do pedido no começo e, antes de responder, acionar o auditor-de-governanca (R28).
 9. Mudou ação, aprovação, situação, aviso ou o que um perfil vê: acionar o coerencia-entre-perfis e atualizar docs/perfis.md.
 10. Separar o que é assunto novo do que é refinamento: só o novo começa por pesquisa de referências (R29).

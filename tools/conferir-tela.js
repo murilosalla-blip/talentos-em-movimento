@@ -1,4 +1,4 @@
-// Conferência automática de tela: travas contra erros que já se repetiram.
+// Conferência automática de tela: travas dos padrões da plataforma.
 // Uso: colar no console (ou executar pelo agente no navegador) com a plataforma aberta.
 // Devolve uma lista de problemas; vazia significa que nada foi encontrado.
 (() => {

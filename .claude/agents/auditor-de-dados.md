@@ -31,7 +31,7 @@ Ler `docs/case/regras-rigidas.md` e `docs/design-system.md`.
 
 ## Processo
 
-1. Percorrer as duas visões, tela a tela, nas larguras da missão.
+1. Percorrer as três visões, tela a tela, nas larguras da missão.
 2. Rodar as conferências de `tools/` que se aplicam.
 3. Reproduzir cada achado antes de relatar.
 

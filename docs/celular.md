@@ -10,7 +10,7 @@ Critérios que definem o que aparece em cada formato de tela, para que a tarefa 
 | Tablet | 600 a 900 px | tudo fica; muda só o arranjo |
 | Computador | 901 px ou mais | tudo |
 
-Desenhar em 375; nada pode exigir rolagem lateral da página em 360. O que "sai do celular" some só até 599 px (o corte atual de 900 px do código inclui o tablet).
+Desenhar em 375; nada pode exigir rolagem lateral da página em 360. O que "sai do celular" some só até 599 px.
 
 ## Como decidir (na ordem)
 
@@ -26,15 +26,15 @@ Sempre:
 
 - O que conta numa bolinha existe no celular, com a ação. As contagens são iguais nas três larguras.
 - Nada some calado. Onde algo saiu, uma linha no mesmo lugar: "Para [ação], use o computador ou o tablet." Sem botão morto.
-- Alvo de toque de 44 px; o que o mouse explica, o toque também explica.
+- Alvo de toque confortável (meta de 44 px); o que o mouse explica, o toque também explica.
 - Recurso novo só entra depois de classificado aqui: fica, reduz ou sai.
 
 ## Navegação inferior: no máximo 5 (4 telas e "Mais")
 
 | Visão | Barra | Dentro de "Mais" |
 |---|---|---|
-| Colaborador | Início, Vagas, Perfil, Desenv., Mais (como hoje) | Gestão do tempo, Organograma, Central de Ajuda, Sair |
-| Líder (hoje são 7) | Início, Meu time, Vagas, Desenv., Mais | Minha área, Perfil, Gestão do tempo, Organograma, Central de Ajuda, Sair |
+| Colaborador | Início, Vagas, Perfil, Desenv., Mais | Gestão do tempo, Organograma, Central de Ajuda, Sair |
+| Líder | Início, Meu time, Vagas, Desenv., Mais | Minha área, Perfil, Gestão do tempo, Organograma, Central de Ajuda, Sair |
 
 No líder, Perfil desce porque também abre pela foto no topo. A bolinha de "Mais" soma o que está dentro dele.
 

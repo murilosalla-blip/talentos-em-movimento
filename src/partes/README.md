@@ -16,9 +16,9 @@ Compartilhado: `js/dados.js` (dados e textos), `js/matching.js` (regras de nota 
 
 O administrador soma os papéis de colaborador, líder e administrador: o pacote dele é o do líder com os arquivos de `partes/admin/` encaixados antes do início, sem cópia na pasta. Os encaixes no líder são a variável `ADM`, que fica vazia para ele. Um ajuste no líder vale também para o administrador.
 
-## O preço da independência
+## Visões isoladas
 
-O líder também é colaborador, então as telas que as duas visões têm em comum existem nas duas pastas. Um ajuste que deve valer para as duas é feito nas duas.
+Cada visão evolui sem risco para a outra. As telas comuns existem nas duas pastas: um ajuste que vale para as duas é feito e conferido nas duas. No produto, o caminho é uma biblioteca única de componentes.
 
 ## Arquivos
 

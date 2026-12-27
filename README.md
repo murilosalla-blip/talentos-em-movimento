@@ -162,7 +162,7 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 | Priorização, métricas e defesa | [produto e jornadas](docs/produto.md#priorização) |
 | Conexão com outros módulos | competências, desempenho, metas e OKR, sucessão e engajamento |
 
-Item a item na [matriz de requisitos](docs/case/requisitos.md).
+Resumo por critério em [atendimento ao case](docs/atendimento-ao-case.md); item a item na [matriz de requisitos](docs/case/requisitos.md). Toda a documentação está no [índice](docs/README.md).
 
 ## Próximos passos
 
