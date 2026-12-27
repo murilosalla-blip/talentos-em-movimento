@@ -13,6 +13,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 - Passo a passo com voltar, avançar, reproduzir, pausar e fechar; pode ser revisto na Central de Ajuda.
 - Avança sozinho desde o início, mostra uma miniatura em movimento da tela de cada menu e termina com o Início ao fundo.
 - No celular, as etapas seguem a ordem da barra de baixo e depois o que fica em Mais.
+- Com o aparelho deitado, o balão do passeio cabe na tela (sem a miniatura), e a rolagem no aparelho simulado vai até o fim.
 - Convite com capa animada: logo, saudação e os menus do perfil passando.
 - O convite volta ao passar pela escolha de perfil ou ao trocar a pessoa da demonstração.
 

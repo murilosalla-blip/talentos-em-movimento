@@ -2623,9 +2623,14 @@
     document.addEventListener('wheel', function (ev) { if (ev.ctrlKey) { ev.preventDefault(); window.parent.postMessage({ tm: 'zoom', d: ev.deltaY }, '*'); } }, { passive: false });
     // como no navegador do celular, a barra de endereço some ao descer e volta ao subir
     var antes = 0, escondida = false;
+    // com o dedo arrastando, a barra fica parada: se ela mudasse o tamanho da tela, a rolagem voltaria sozinha
     window.addEventListener('scroll', function () {
+      if (document.documentElement.classList.contains('arrastando')) return;
       var y = window.scrollY, dif = y - antes; if (Math.abs(dif) < 8) return; antes = y;
-      var desce = dif > 0 && y > 60; if (desce === escondida) return; escondida = desce;
+      // e só se esconde quando há bastante para rolar; em tela baixa, escondê-la faria a página pular
+      // no fim da página, esconder a barra encurta a rolagem; esse recuo não é a pessoa subindo
+      if (dif < 0 && y + window.innerHeight >= document.documentElement.scrollHeight - 2) return;
+      var desce = !document.body.classList.contains('bv-corpo') && dif > 0 && y > 60 && document.documentElement.scrollHeight - window.innerHeight > 160; if (desce === escondida) return; escondida = desce;
       window.parent.postMessage({ tm: 'rolar', desce: desce }, '*');
     }, { passive: true });
   }
@@ -2649,7 +2654,8 @@
       ini = { x: ev.clientX, y: ev.clientY, alvo: ev.target, eixo: '', el: null };
     });
     document.addEventListener('pointermove', function (ev) {
-      if (!ini || !(ev.buttons & 1)) return;
+      if (!ini) return;
+      if (!(ev.buttons & 1)) { soltar(); return; }
       var dx = ev.clientX - ini.x, dy = ev.clientY - ini.y;
       if (!ini.eixo) {
         if (Math.abs(dx) + Math.abs(dy) < 8) return;
@@ -2658,11 +2664,12 @@
         ini.el = rolavel(ini.alvo, ini.eixo);
         if (ini.el) { ini.l = ini.el.scrollLeft; ini.t = ini.el.scrollTop; }
       }
-      arrastou = true;
+      arrastou = true; document.documentElement.classList.add('arrastando');
       if (!ini.el) return;
       if (ini.eixo === 'x') ini.el.scrollLeft = ini.l - dx; else ini.el.scrollTop = ini.t - dy;
     });
-    document.addEventListener('pointerup', function () { ini = null; });
+    var soltar = function () { ini = null; if (!document.documentElement.classList.contains('arrastando')) return; document.documentElement.classList.remove('arrastando'); window.dispatchEvent(new Event('scroll')); };
+    document.addEventListener('pointerup', soltar); document.addEventListener('pointercancel', soltar);
     // quem arrastou não queria tocar no que ficou embaixo do dedo
     document.addEventListener('click', function (ev) { if (arrastou) { arrastou = false; ev.preventDefault(); ev.stopImmediatePropagation(); } }, true);
     document.addEventListener('dragstart', function (ev) { ev.preventDefault(); });

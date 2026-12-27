@@ -3018,3 +3018,6 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 .caixa.tour-convite { position:relative; }
 html body .fundo-janela.dialogo .caixa.tour-convite > .fechar-x { position:absolute !important; top:8px; right:8px; margin:0 !important; color:#fff !important; background:transparent !important; border:0 !important; box-shadow:none !important; z-index:5; }
 .tour-logo { width:86px; height:46px; overflow:visible; }
+/* aparelho deitado: o balão da demonstração cabe na tela; a miniatura sai para sobrar espaço ao texto e aos botões */
+.aj-balao { max-height:calc(100dvh - 16px); overflow-y:auto; }
+@media (max-height:500px) { .aj-balao > .tour-quadro { display:none; } }
