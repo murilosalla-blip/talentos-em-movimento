@@ -3,7 +3,7 @@ name: ajuda
 description: Padrão dos artigos da Central de Ajuda. Use ao escrever ou revisar a ajuda de qualquer função.
 ---
 
-# Formato aprovado (26/12/2026)
+# Formato aprovado
 
 Explicar para que serve e de onde vem, não só o que aparece. Textos curtos.
 

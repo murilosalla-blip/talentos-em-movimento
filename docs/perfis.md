@@ -22,9 +22,9 @@ Situação: as visões do colaborador, do líder e do administrador (RH) estão 
 
 Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM`). A liderança direta vê aniversário e data de nascimento, contato de emergência e holerite do time direto; fora do time direto, nada disso aparece. Nenhum desses dados entra no matching.
 
-**Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. Regra aprovada pelo responsável pelo produto em 24/12/2026 (as notas fora do time aparecem só como "atende" ou "ainda não").
+**Área x time direto:** a liderança vê perfil profissional e competências de toda a sua área, abaixo do próprio nível. Salário, ponto, avaliações numéricas e dados pessoais, só do time direto. (As notas fora do time aparecem só como "atende" ou "ainda não").
 
-**Dois menus do líder, um tipo de perfil em cada** (decisão do responsável pelo produto, 24/12): **Meu time**, só o time direto, perfil completo; **Minha área**, todos abaixo do próprio nível, perfil profissional e competências, com as abas Perfis e Competências (requisitos 3.5 e 5.5). Não há visão de "time completo".
+**Dois menus do líder, um tipo de perfil em cada**: **Meu time**, só o time direto, perfil completo; **Minha área**, todos abaixo do próprio nível, perfil profissional e competências, com as abas Perfis e Competências (requisitos 3.5 e 5.5). Não há visão de "time completo".
 
 ## Regras de coerência
 
@@ -36,4 +36,4 @@ Quem vê cada dado está na janela "Como protegemos esses dados" (lista `PF_QUEM
 6. Texto fala com quem está olhando; sobre outra pessoa, usa o nome.
 7. Perfil novo não muda o que os anteriores veem sem que a tabela acima mude junto.
 
-**Exceção mantida (25/12/2026, responsável pelo produto):** nos candidatos sugeridos de fora do time, a liderança vê a nota de aderência à vaga.
+**Exceção:** nos candidatos sugeridos de fora do time, a liderança vê a nota de aderência à vaga.

@@ -1,100 +1,68 @@
 # Decisões de produto
 
-As entradas com data retratam o momento da decisão: o que aparece como mockup ou a construir foi depois publicado no produto.
+Cada decisão com o contexto, o caminho escolhido e o que foi considerado.
 
-## O líder atual deve saber da candidatura?
+## 1. O líder atual deve saber da candidatura?
 
-Recomendamos o alinhamento, sem obrigar. Ao enviar a candidatura, a pessoa escolhe:
+**Decisão:** recomendar o alinhamento sem obrigar no envio; informar a liderança direta quando a candidatura chega à entrevista.
 
-- **Enviar e informar:** a liderança direta passa a ver a candidatura. O aviso não se desfaz.
-- **Enviar sem informar por enquanto:** ela não vê; a pessoa pode informar depois.
+- No envio, a pessoa escolhe **informar** (o aviso não se desfaz) ou **não informar por enquanto** (pode informar depois).
+- Na entrevista, a liderança direta é informada, para planejar a transição.
+- Quando a liderança direta é quem contrata, o produto avisa antes que ela verá a candidatura.
+- A escolha não entra na nota e não aparece como critério para o gestor da vaga.
 
-Se a candidatura avançar para a entrevista, a liderança direta é informada, para planejarem a transição. Quando a liderança direta é quem contrata para a vaga, o produto avisa que ela verá a candidatura de qualquer forma.
+| Alternativa | Por que não |
+|---|---|
+| Aprovação obrigatória do líder | permite reter talento e desestimula a candidatura |
+| Avisar já no envio, sem perguntar | o receio de retaliação reduz candidaturas |
+| Avisar só na aprovação | a liderança fica sem tempo de planejar |
 
-A resposta não entra na nota. No produto, cada empresa configuraria o momento do aviso.
+Referências: [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) (41% temem se candidatar se o gestor souber) · [Gartner, via SHRM](https://www.shrm.org/in/topics-tools/news/talent-acquisition/just-one-third-workers-consider-internal-role-quitting) (17% dizem que o gestor facilita) · [política de exemplo da Lattice](https://lattice.com/templates/internal-hiring-process-policy-template).
 
-Referências:
+## 2. Regras explicáveis em vez de IA ao vivo
 
-- [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098): em uma grande indústria, 41% temem se candidatar se o gestor souber.
-- [Gartner, via SHRM (2022)](https://www.shrm.org/in/topics-tools/news/talent-acquisition/just-one-third-workers-consider-internal-role-quitting): 17% dizem que o gestor facilita a candidatura interna.
-- [Modelo de política da Lattice](https://lattice.com/templates/internal-hiring-process-policy-template): sem exigir aprovação do gestor.
+O link precisa abrir sem conta e quem é avaliado precisa entender o resultado. Regras determinísticas são explicáveis, testáveis e auditáveis. A IA entra depois, com revisão humana, para sugerir e não decidir.
 
-## Desempenho e metas ficam fora da nota
+## 3. Nota de 1 a 4, na escala da Mereo
 
-Aparecem como contexto para quem decide. Desempenho mostra como a pessoa foi onde estava; competências mostram o quanto está pronta para onde quer ir. Referência: [Benson, Li e Shue, Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly).
+A pessoa vê nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas são definição deste produto. Percentual próprio de prontidão e escala de 5 pontos foram considerados e deixados de lado para falar a língua que a empresa já usa.
 
-## Nota e faixa, na escala da Mereo
+## 4. Sem ranking entre colegas
 
-A pessoa vê a nota de 1 a 4, a faixa (abaixo, dentro ou acima do esperado), o peso de cada item e o que falta. Não há ranking entre colegas nem quadrante. A escala de 1 a 4 segue o material público da Mereo; a soma por peso e os limites das faixas são decisão deste projeto.
+O colaborador compara a si mesmo com a vaga, não com as outras pessoas. Isso reduz competição e exposição.
 
-## Regras em vez de IA ao vivo
+## 5. Desempenho e metas como contexto, fora da nota
 
-O link precisa abrir sem conta, e o matching precisa ser explicável e testável.
+Desempenho mostra como a pessoa foi onde estava; competências mostram o quanto está pronta para onde quer ir. Quem decide vê os dois. Referência: [Benson, Li e Shue, Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly).
 
-## Ausências: a liderança vê o motivo
+## 6. Regras de cálculo são globais e do RH
 
-A liderança direta vê o motivo e as datas de cada ausência, para planejar o trabalho. O documento (atestado, comprovante) fica com o RH.
+A liderança define o que cada cargo exige; o RH define como se calcula, para todos, vê o efeito antes de publicar e mantém versões. Ninguém ajusta a conta para favorecer uma vaga ou pessoa.
 
-## Vaga congelada não traz justificativa
+## 7. Um produto, três papéis que se somam
 
-Congelar é decisão do gestor da vaga e pode envolver motivo sensível ou reservado.
+Líder e RH também são colaboradores. Os menus se acumulam, sem segunda plataforma e sem trocar de contexto. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
 
-## Escolha de perfil na tela inicial e dentro do portal
+## 8. Processo seletivo transparente
 
-O case pede uma tela inicial que permita escolher o perfil. A tela de boas-vindas passou a ter uma lista suspensa com Colaborador, Líder e Administrador, com o mesmo símbolo e texto da troca de perfil, e libera o acesso depois da escolha. A lista substituiu três cartões para deixar a entrada mais limpa (decisões do responsável pelo produto, 24/12/2026). A troca de perfil no alto do portal continua.
+- Etapas em ordem: Avaliação, Entrevista, Calibragem e Resultado.
+- Recusar vale em qualquer etapa, com motivo.
+- A vaga encerra quando a pessoa **aceita** a proposta.
+- Encerrar ou congelar exige motivo do gestor; vaga encerrada por contratação só pode ser copiada, com novo ID.
+- Os candidatos veem a situação, sem exposição de motivo reservado no congelamento.
 
-## Aprovar um candidato encerra a vaga
+## 9. Abertura de vaga com conferência
 
-Ao aprovar, a vaga é encerrada e os demais candidatos veem "Vaga encerrada" (decisão do responsável pelo produto, 24/12/2026).
+O RH abre com os dados, o gestor define competências, notas e formação, e o RH publica ou devolve com comentário. A vaga aberta pela liderança segue o mesmo controle.
 
-## Proposta da liderança pode ser recusada (24/12/2026)
-O colaborador aceita ou recusa PDI, meta e OKR propostos, e confirma ou pede outro horário de entrevista. A recusa exige motivo; a liderança vê, propõe outra ou arquiva. Visão em mockup.
+## 10. Entrada simples
 
-## Etapas, encerramento de vaga e calibragem (24/12/2026)
-Congelar e encerrar exigem motivo, visível aos candidatos. Vaga encerrada sem contratação pode ser reaberta; encerrada por contratação só pode ser copiada, com novo ID. O convite, iniciativa do gestor da vaga, avisa a liderança direta da pessoa; é um caso distinto da candidatura, em que a própria pessoa escolhe quando informar. Calibragem lista quem já passou pela entrevista. Visão em mockup.
+Uma tela inicial com a escolha do perfil em uma lista, para quem testa começar sem explicação. A troca de perfil continua disponível dentro do portal.
 
-## Etapas obrigatórias e aceite da proposta (24/12/2026)
-Avaliação, Entrevista, Calibragem e Resultado, nesta ordem; recusar vale em qualquer etapa, com motivo. A vaga só encerra quando a pessoa aceita a proposta. Convite a alguém de outra liderança exige alinhamento confirmado. Idioma da vaga é informativo e não entra na nota. Visão em mockup.
+## 11. Ausências: a liderança vê o motivo
 
-## Visão do líder no produto como está (24/12/2026)
+A liderança direta vê motivo e datas para planejar o trabalho; o documento (atestado, comprovante) fica com o RH. A validação jurídica desse ponto é recomendada no produto real.
 
-Decisão do responsável pelo produto: publicar a visão do líder no estado atual e refinar depois. Consequência conhecida: o código do líder está em camadas que redefinem funções; a consolidação é o próximo trabalho técnico.
+## 12. Base de demonstração
 
-## Sem dívida de código antes do administrador (25/12/2026)
-
-Decisão do responsável pelo produto. As redefinições de funções foram eliminadas e a CI impede que voltem. O perfil de administrador deve nascer em arquivos próprios, sem redefinir funções existentes.
-
-## Administrador é o RH, com papéis que se somam (25/12/2026)
-
-Decisões do responsável pelo produto:
-
-1. O administrador da demonstração é o **RH (Gente e Gestão)**. Um perfil de RH só; níveis de RH ficam como próximo passo.
-2. Os papéis **se somam na mesma pessoa** (colaborador, líder, RH), sem trocar de perfil: o menu se monta em grupos. A pessoa de RH da demonstração também lidera um time.
-3. O RH vê a ficha individual; indicadores de gênero e idade, se vierem a existir, serão só somados, em grupos de 5 ou mais (proposta, não construída). Vê também a candidatura não informada ao líder.
-4. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
-5. Menus novos: Empresa, Pessoas e Configurações. Primeira entrega pela tela Empresa, com mockup antes.
-6. **Preservar o que foi validado:** o administrador entra em arquivos próprios, por cima do pacote do líder. Mudança que apareça para colaborador ou líder é perguntada antes.
-
-## 25 vagas abertas (26/12/2026)
-
-Decisão do responsável pelo produto. Substitui o pedido de 22/12 de ter pelo menos duas vagas por cargo: com 166 pessoas, 166 vagas abertas não faziam sentido na visão da empresa. Ficam 25, com todas as áreas e níveis; há cargos sem vaga aberta.
-
-## Telas do RH (26/12/2026)
-
-Pedido do responsável pelo produto para cobrir o case. Escolhas de construção, a validar por ele: Combinações em menu próprio; pessoa pronta = atende tudo e está no máximo um nível abaixo, quase = falta uma competência; simulação de movimentação em cadeia; RH inativa em vez de excluir e não encerra vaga com candidatura em andamento; exigência por cargo altera as vagas abertas.
-
-## Regras de cálculo são do RH (26/12/2026)
-
-Decisão do responsável pelo produto: exigência por cargo é da liderança; cálculo, match, pontuação e indicadores são do RH, globais; o líder só consulta.
-
-## Quatro menus do RH (26/12/2026)
-
-Aprovado pelo responsável pelo produto, com mockup: Visão geral, Pessoas, Recrutamento interno e Regras. Saem a consulta de exigências, o catálogo de competências e o quadro repetido no Início. Pesos passam a percentual por parte (técnicas, comportamentais, formação). Elegível = cumpre o tempo no cargo e está pronto ou quase para alguma vaga aberta.
-
-## Abertura de vaga em três passos (26/12/2026)
-
-Aprovado pelo responsável pelo produto: o RH abre com os dados, o gestor define competências, notas e formação, o RH publica ou devolve com comentário. Depois de publicada, o RH altera dados, congela, reabre e encerra; área e cargo não mudam. A vaga aberta direto pela liderança continua como antes.
-
-## Vaga do líder também passa pelo RH (26/12/2026)
-
-Decisão do responsável pelo produto, por coerência: a vaga aberta pela liderança segue com os critérios para o RH conferir e só aparece depois de publicada ou volta com comentário.
+166 pessoas e 25 vagas, com todas as áreas e níveis: volume suficiente para os indicadores terem leitura, sem vagas em excesso.

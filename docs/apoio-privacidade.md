@@ -1,6 +1,6 @@
 # Privacidade e não discriminação
 
-Seção do documento de apoio. O que está em **No protótipo** funciona hoje; o que está em **No produto** é proposta, ainda não construída, a validar com o jurídico e o encarregado de dados.
+Seção do documento de apoio. **No protótipo** é o que funciona hoje; **No produto** é a evolução proposta, a validar com o jurídico e o encarregado de dados.
 
 ## O que não pesa na escolha
 

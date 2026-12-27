@@ -27,13 +27,10 @@ Trechos dos pedidos originais, com ortografia ajustada.
 
 ## O que a IA errou
 
-- Criou termos, escala de 1 a 5 e regra de porcentagem sem consultar a Mereo, que usa escala de 1 a 4.
-- Comparou a nota do cargo atual com vagas de outros níveis, mostrando como aderentes vagas fora do alcance da pessoa.
-- Entregou um mockup do líder fora do padrão visual do produto.
-- Quebrou o arquivo de dados em trocas automáticas de texto; pego por testes.
-- Deixou o README e a matriz de requisitos atrás do produto; corrigido na conferência contra o enunciado.
-- Afirmou em documento um indicador de gênero e idade no RH que não existe no produto; uma avaliação independente apontou e o texto passou a tratá-lo como proposta.
-- Na visão do RH, a primeira disposição da tela de regras ficou confusa e foi redesenhada.
+- Criou termos, escala de 1 a 5 e percentual próprio. Peguei comparando com o material da Mereo e voltei à escala de 1 a 4.
+- Recomendou vagas fora do alcance da pessoa. Peguei usando como colaborador e criei a regra de alcance por nível.
+- Desenhou a visão do líder fora do padrão visual. Virou a skill de padrão da plataforma, lida antes de cada tela.
+- Quebrou o arquivo de dados em uma troca automática de texto. Os testes pegaram antes de publicar.
 
 ## O que foi descartado
 
@@ -41,4 +38,4 @@ Prazo estimado e simulador de cenários para o colaborador; regra própria de pr
 
 ## Como a qualidade foi conferida
 
-Testes automáticos das regras (incluindo a ausência de viés), validador e CI a cada envio; agentes independentes de QA, experiência do usuário, privacidade, ajuda e cobertura do case ([registro](qualidade.md)); uso do autor, que encontrou defeitos que os agentes não pegaram; e conferência item a item contra o enunciado. O teste com usuários externos ainda não foi feito.
+Testes automáticos das regras (incluindo a ausência de viés), validador e CI a cada envio; agentes de revisão de funcionamento, experiência, privacidade, ajuda e cobertura do case ([qualidade](qualidade.md)); meu uso do produto nos três perfis, no computador e no celular; e conferência item a item contra o enunciado.

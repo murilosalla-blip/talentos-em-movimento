@@ -48,9 +48,9 @@ Para uma área nova com várias abas, entregue **uma aba pronta** antes de fazer
 - Curto, gentil, sem frase de efeito e sem jargão. A explicação longa vai para a Central de Ajuda.
 - Nada repetido na mesma tela (R07). Um percentual sempre diz "de quê".
 
-## Reprova na hora
+## Critérios que reprovam
 
-Estes erros já aconteceram neste projeto e não podem voltar:
+Uma tela não passa quando tem:
 
 - tela feita de listas brancas com linhas finas, sem hierarquia nem cor;
 - texto ou avatar saindo do componente, ou iniciais cortadas por sobreposição;
@@ -67,7 +67,7 @@ Estes erros já aconteceram neste projeto e não podem voltar:
 3. Todo botão clicado; ida e volta conferidas; sem erro no console.
 4. `revisor-ux` aprova, comparando com a referência do colaborador. Só então o responsável pelo produto vê.
 
-## Padrões aprendidos (R27)
+## Padrões da plataforma (R27)
 
 Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 
@@ -160,8 +160,8 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Candidatura fora dos requisitos recebe o aviso "Não se enquadra", com o porquê; a decisão continua sendo humana.
 - Sugeridos separados em "do seu time" e "de outros times"; o aviso de liderança só vale para o segundo.
 
-**Travas (menos retrabalho)**
-- Todo erro que se repetiu ganha uma trava: teste, item em `tools/conferir-tela.js` ou critério de um agente. Só a regra escrita não basta quando dá para medir.
+**Travas automáticas**
+- Todo padrão que dá para medir ganha uma trava: teste, item em `tools/conferir-tela.js` ou critério de um agente. Só a regra escrita não basta quando dá para medir.
 - Antes de mostrar uma tela: rodar `tools/conferir-tela.js` em computador e celular; a lista precisa sair vazia.
 - Reaproveitar o componente existente antes de criar outro: o que já foi conferido não volta a quebrar.
 

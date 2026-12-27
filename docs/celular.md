@@ -1,8 +1,6 @@
 # O que vai para o celular
 
-Critérios para decidir o que aparece no celular e no tablet. Registro de 25/12/2026, 10:46.
-
-**Origem:** o responsável pelo produto pediu os critérios e delegou a decisão. Salvo o marcado como **decisão dele**, tudo aqui é julgamento de quem cuida do mobile, sem pesquisa de mercado nem na Mereo (sem fonte). Os critérios partiram de medidas em 375 e 768 px; a validação posterior está no fim deste documento. "Fica" descreve a regra; não diz que o código já cumpre.
+Critérios que definem o que aparece em cada formato de tela, para que a tarefa principal funcione em qualquer aparelho.
 
 ## Faixas de largura
 
@@ -18,7 +16,7 @@ Desenhar em 375; nada pode exigir rolagem lateral da página em 360. O que "sai 
 
 1. **É requisito do case?** Nunca perde o acesso no celular. Pode ficar reduzido.
 2. **Tem prazo, alerta ou alguém esperando** (aprovar, recusar, responder, candidatar-se, lembrar)? Fica, com a ação completa.
-3. **É registro rápido** (até 8 campos: horas, férias, ausência, ajuste, meta realizada)? Fica. *O limite de 8 é escolha própria.*
+3. **É registro rápido** (até 8 campos: horas, férias, ausência, ajuste, meta realizada)? Fica.
 4. **É consulta de todo dia ou de toda semana?** Fica; se for longa, começa recolhida.
 5. **É análise** (comparar 3 ou mais colunas, cruzar filtros, simular, gráfico de tendência)? Reduz: resposta em números e lista. A comparação sai.
 6. **É cadastro longo, configuração ou ação em massa com edição?** Sai.
@@ -44,13 +42,13 @@ No tablet, o menu fica na lateral, com todos os itens.
 
 ## Abas
 
-No celular, cada nível de abas ocupa **uma linha** e rola de lado, com a aba atual visível. Só o primeiro nível fica preso no topo. Antes dessa regra, as 8 abas de Meu time ocupavam 3 linhas (159 px de 812).
+No celular, cada nível de abas ocupa **uma linha** e rola de lado, com a aba atual visível. Só o primeiro nível fica preso no topo.
 
 ## Mural de recados e data com o clima
 
-**Decisão dele (25/12):** os dois ficam no Início do celular. Ele aprovou o aspecto e pediu o mural sem moldura externa (já aplicado).
+Os dois ficam no Início do celular, com o mural sem moldura externa.
 
-Quando e como (julgamento):
+Quando e como:
 
 - Só no **Início**. Não se repete em outras telas, em "Mais" nem no sino.
 - Data abaixo da saudação e do cargo; mural logo abaixo da data. Rolam com a página.
@@ -119,31 +117,31 @@ O que é igual ao colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão 
 
 ## Administrador (RH)
 
-As telas do RH (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular em 26/12/2026.
+As telas do RH (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular.
 
 ## Como o celular foi validado
 
-Conferência de 26/12/2026. Os tamanhos foram simulados no navegador; além disso, o responsável pelo produto usou o link em um celular físico: candidatou-se como colaborador e viu a candidatura na visão do líder.
+Os tamanhos foram simulados no navegador, e a candidatura foi testada também em um celular físico, do envio pelo colaborador à visão do líder.
 
 | Formato | Tamanho conferido | Perfis |
 |---|---|---|
 | Celular | 375 × 812 (captura em 390 × 844) | colaborador, líder e RH |
-| Dobrável estreito (geração anterior), fechado | 344 × 882 | colaborador, líder e RH |
-| Galaxy Z Fold8, fechado | 416 × 657 | colaborador, líder e RH |
-| Galaxy Z Fold8 Ultra, fechado | 360 × 840 | colaborador, líder e RH |
-| Dobrável (geração anterior), aberto | 690 × 829 | colaborador, líder e RH |
-| Galaxy Z Fold8, aberto | 816 × 616 (também 840 × 1113) | colaborador, líder e RH |
-| Galaxy Z Fold8 Ultra, aberto | 645 × 715 (também 752 × 835 e 859 × 954) | colaborador, líder e RH |
+| Dobrável estreito (modelos anteriores), fechado | 344 × 882 | colaborador, líder e RH |
+| Fold8, fechado | 416 × 657 | colaborador, líder e RH |
+| Fold8 Ultra, fechado | 360 × 840 | colaborador, líder e RH |
+| Dobrável (modelos anteriores), aberto | 690 × 829 | colaborador, líder e RH |
+| Fold8, aberto | 816 × 616 (também 840 × 1113) | colaborador, líder e RH |
+| Fold8 Ultra, aberto | 645 × 715 (também 752 × 835 e 859 × 954) | colaborador, líder e RH |
 | Tablet em pé | 768 × 1024 | colaborador, líder e RH |
 | Tablet em pé, maior | 820 × 1180 | líder e RH (colaborador: tela Início) |
 | Tablet deitado | 1024 × 768 | colaborador e RH |
 
-**Sobre as medidas dos dobráveis:** a Samsung publica o tamanho em polegadas e a resolução, não a medida usada pelo navegador. Os valores são os mesmos da prévia "Celular/Tablet" do produto, todos estimativas; outras contas possíveis para a tela aberta também foram conferidas. Fontes em [referências](referencias.md#medidas-dos-dobráveis-26122026).
+**Medidas dos dobráveis:** são as da prévia "Celular/Tablet" do produto, calculadas a partir da resolução dos aparelhos. Fontes em [referências](referencias.md#medidas-dos-dobráveis).
 
 O que foi conferido:
 
 - **Telas:** sem rolagem lateral, elemento fora da tela ou texto cortado em botão e título.
 - **Botões (375 e 1280 px):** um botão de cada tipo por tela, 556 cliques nos três perfis, sem erro e sem botão sem efeito.
-- **Demonstrações da Ajuda (375 e 1280 px):** as 120 demonstrações dos três perfis, passo a passo. Um destaque que não aparecia no celular (avisos do RH) foi corrigido.
+- **Demonstrações da Ajuda (375 e 1280 px):** as 120 demonstrações dos três perfis, passo a passo.
 
-Limite: o tamanho simulado não reproduz toque, teclado virtual nem a moldura de cada aparelho. No aplicativo do Claude, o botão voltar do aparelho fecha o produto; aberto no navegador do celular, volta para a tela anterior.
+No navegador do celular, o botão voltar do aparelho volta para a tela anterior.

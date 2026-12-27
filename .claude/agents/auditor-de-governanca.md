@@ -74,4 +74,4 @@ Antes do veredito, rodar no navegador `await espaco()` (`tools/conferir-espaco.j
 
 ## Controle de pedidos (R34)
 
-Abrir `docs/pedidos.md`. Reprovar se: um pedido da conversa não está no controle; a ordem foi furada; há item marcado como feito sem evidência na tela. Devolver a lista item a item.
+Abrir o registro de demandas. Reprovar se: um pedido da conversa não está no controle; a ordem foi furada; há item marcado como feito sem evidência na tela. Devolver a lista item a item.

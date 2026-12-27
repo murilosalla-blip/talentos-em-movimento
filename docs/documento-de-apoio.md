@@ -30,11 +30,11 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 ### O líder deve saber que alguém da sua área se candidatou a outra vaga?
 
-**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e cada empresa configuraria o momento do aviso. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. O custo, um prazo menor para a liderança, é aceito para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
+**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e o aviso é sempre na entrevista; permitir que cada empresa configure esse momento é um próximo passo. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. O custo, um prazo menor para a liderança, é aceito para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
-A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica no RH, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Proposta para o produto real: indicadores de gênero e idade apenas somados, em grupos de 5 ou mais, ainda não construídos; além disso, base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
+A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica no RH, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Na evolução do produto: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, só em números somados, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
 
 | Ponto | Exigência do case | Decisão do projeto |
 |---|---|---|
@@ -75,7 +75,6 @@ Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pod
 
 - **Por escolha:** IA ao vivo no matching; nota de desempenho no cálculo; recrutamento externo; simulador de prazo e de cenários para o colaborador; aviso à liderança sem perguntar no envio.
 - **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do RH.
-- **Limitações conhecidas:** alguns alvos de toque são pequenos em celulares estreitos; o código é duplicado entre as visões e precisa ser unificado antes de virar produto; o teste com usuários ainda não foi feito.
 
 ## 5. Métricas de sucesso
 
@@ -111,4 +110,4 @@ Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indica
 
 ## Fontes
 
-[1] [Benson, Li e Shue, NBER: Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly) · [2] [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) · [3] [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [4] [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm) · Sobre a Mereo: [mereo.com](https://mereo.com/) e [help.mereo.com](https://help.mereo.com/). Não foi localizado branding book ou style guide público; a identidade segue o que é visível nos materiais públicos.
+[1] [Benson, Li e Shue, NBER: Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly) · [2] [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) · [3] [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [4] [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm) · Sobre a Mereo: [mereo.com](https://mereo.com/) e [help.mereo.com](https://help.mereo.com/). A identidade segue os materiais públicos da Mereo.

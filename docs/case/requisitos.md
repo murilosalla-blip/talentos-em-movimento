@@ -2,7 +2,7 @@
 
 Fonte: PDF de instruções do case (3 páginas) e e-mail do desafio, conferidos em 26/12/2026. A numeração é deste projeto. **Constrói** é quem responde pelo item; **Revisor designado** é o papel que revisa o item, sempre diferente de quem constrói.
 
-Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o enunciado e o e-mail do desafio. A matriz mede o que depende deste projeto: cada item atendido tem evidência. `ok` atendido · `parcial` · `falta` (não entregue) · `entrega` só na hora de entregar.
+Cada item tem responsável pela construção, revisor diferente e evidência. `ok` atendido · `entrega` depende da data de entrega ou da apresentação.
 
 | ID | O case pede | Peso | Constrói | Revisor designado | Situação | Evidência |
 |---|---|---|---|---|---|---|
@@ -36,15 +36,15 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 4.2 | Sem telas quebradas | ux | release | qa | ok | Conferência em três larguras, [qualidade](../qualidade.md) |
 | 4.3 | Sem caminhos sem saída | ux | designer-ux | qa | ok | Voltar em todo detalhe; endereço errado mostra "Ir para o início" |
 | 4.4 | Tarefas principais em poucos passos | ux | designer-ux | teste-usuario-novo | ok | Candidatura feita a partir da própria vaga |
-| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | ok | Explicação ao passar o mouse e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
+| 4.5 | Sem precisar de explicação | ux | designer-ux | teste-usuario-novo | ok | Explicação ao passar o mouse e Central de Ajuda |
 | 4.6 | Visual consistente com a identidade da Mereo | ux | designer-ux | revisor-ux | ok | Coral e roxo iguais aos do site oficial e fundo escuro muito próximo, [referências](../referencias.md) |
-| 4.7 | Hierarquia clara | ux | designer-ux | revisor-ux | ok | [Capturas do produto](../imagens/); rodadas de UX em [qualidade](../qualidade.md) |
-| 4.8 | Textos simples | ux | designer-ux | revisor-ux | ok | Telas em [capturas](../imagens/); revisão de redação em [pedidos](../pedidos.md) |
+| 4.7 | Hierarquia clara | ux | designer-ux | revisor-ux | ok | [Capturas do produto](../imagens/) |
+| 4.8 | Textos simples | ux | designer-ux | revisor-ux | ok | Telas em [capturas](../imagens/) |
 | 4.9 | Retorno visível a cada ação | ux | designer-ux | qa | ok | Aviso de confirmação após cada ação |
 | 4.10 | Estados de erro | ux | designer-ux | qa | ok | Mensagens de erro nos formulários; página não encontrada |
 | 4.11 | Estados de tela vazia | ux | designer-ux | qa | ok | Listas sem resultado com mensagem própria |
 | 4.12 | Boa leitura no computador | ux | designer-ux | revisor-ux | ok | [Capturas do produto](../imagens/) |
-| 4.13 | Boa leitura no celular | ux | designer-ux | revisor-ux | ok | Rodadas de 26/12 em três larguras, [qualidade](../qualidade.md); [captura no celular](../imagens/celular.png) |
+| 4.13 | Boa leitura no celular | ux | designer-ux | revisor-ux | ok | Três larguras e dobráveis, [celular](../celular.md); [captura no celular](../imagens/celular.png) |
 | 5.1 | Colaborador: vagas compatíveis | valor | inteligencia-e-valor | qa | ok | Colaborador > Vagas, ordenadas pela nota |
 | 5.2 | Colaborador: o que falta para concorrer | valor | inteligencia-e-valor | qa | ok | Vaga: requisitos atendidos e a desenvolver |
 | 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | ok | Colaborador > Desenvolvimento: PDI e próximo cargo |
@@ -80,7 +80,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.7 | Documento: métricas de sucesso | defesa | documentador | guardiao-do-case | ok | Documento de apoio, seção 5 |
 | 8.8 | Documento: próximos passos | defesa | documentador | guardiao-do-case | ok | Documento de apoio, seção 6 |
 | 8.9 | Registro de IA entregue junto | ia | release | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md) |
-| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok | Tela inicial, explicações ao passar o mouse e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
+| 8.10 | Funciona em teste sem apresentação nem explicação | ux | designer-ux | teste-usuario-novo | ok | Tela inicial, explicações ao passar o mouse e Central de Ajuda |
 | 8.11 | Link abre sem exigir conta | jornadas | release | guardiao-do-case | ok | Link público, testado em aba anônima em 26/12/2026 |
 | 8.12 | Link segue no ar até o fim da avaliação | jornadas | release | guardiao-do-case | entrega | Manter o link publicado até o fim da avaliação |
 | 8.13 | Tela inicial para escolher o perfil | jornadas | construtor-colaborador | qa | ok | [Tela inicial](../imagens/boas-vindas.png) |
@@ -89,7 +89,7 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 8.16 | Apresentação de 30 minutos com demonstração e perguntas | defesa | apresentacao | guardiao-do-case | entrega | Etapa posterior ao teste de usabilidade |
 | 9.1 | E-mail do desafio: conhecimento técnico aplicado a produtos com IA | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md), [equipe de agentes](../agentes.md) e proposta de IA com revisão humana nos próximos passos do [documento de apoio](../documento-de-apoio.md) |
 | 9.2 | E-mail do desafio: estruturar problemas, priorizar e decidir | problema | documentador | guardiao-do-case | ok | Documento de apoio e [decisões](../decisoes.md) |
-| 9.3 | E-mail do desafio: soluções intuitivas e autoexplicativas | ux | designer-ux | teste-usuario-novo | ok | Explicações na tela e Central de Ajuda; teste de primeira viagem de líder e RH em [qualidade](../qualidade.md) |
+| 9.3 | E-mail do desafio: soluções intuitivas e autoexplicativas | ux | designer-ux | teste-usuario-novo | ok | Explicações na tela e Central de Ajuda |
 | 9.4 | Priorização das entregas | defesa | documentador | guardiao-do-case | ok | [Documento de apoio](../documento-de-apoio.md): como as entregas foram priorizadas |
 | 9.5 | Entrega em até uma semana a partir do envio do teste | jornadas | release | guardiao-do-case | entrega | Feita pelo responsável pelo produto |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok | Nota da vaga, PDI e mapa da área; [documento de apoio](../documento-de-apoio.md) |
@@ -99,25 +99,6 @@ Situação em 26/12/2026: três perfis no produto, conferidos na tela contra o e
 | 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok | RH > Visão geral: engajamento agregado por área |
 
 A apresentação (8.16) acontece depois do teste de usabilidade. Os itens 3.7, 3.8 e 8.3 a 8.8 estão no [documento de apoio](../documento-de-apoio.md).
-
-## Conformidade da entrega
-
-Autoconferência do projeto, com as evidências auditadas por um agente independente em 26/12/2026. Pontos de cada critério proporcionais aos itens atendidos entre os que já são devidos. Mede a entrega contra o enunciado; a percepção de uso é avaliada pelos colaboradores da Mereo no teste e não entra nesta conta.
-
-| Critério | Itens atendidos | Conformidade |
-|---|---|---|
-| UI/UX e fluidez | 27 de 27 | 25 de 25 |
-| Inteligência e valor | 9 de 9 | 25 de 25 |
-| Fluência no uso de IA | 10 de 10 | 15 de 15 |
-| Jornadas funcionando | 13 de 13 | 10 de 10 |
-| Problema e solução | 6 de 6 | 10 de 10 |
-| Matching | 3 de 3 | 5 de 5 |
-| Privacidade e viés | 11 de 11 | 5 de 5 |
-| Priorização, métricas e defesa | 4 de 4 | 5 de 5 |
-| Diferencial: outros módulos | 5 de 5 | 5 de 5 |
-| **Total** | | **100 de 100 e 5 de 5** |
-
-Devidos depois da entrega: o envio no prazo (9.5), manter o link no ar (8.12) e a apresentação de 30 minutos (8.16).
 
 ## Pesos da avaliação
 

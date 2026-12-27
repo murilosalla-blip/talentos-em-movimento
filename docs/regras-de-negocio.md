@@ -84,20 +84,20 @@ stateDiagram-v2
 | Banco de horas | jornada de 8 h, tolerância de 10 min, até 2 h extras por dia |
 | Férias | até 3 períodos (um de 14 dias ou mais, os demais de 5 ou mais), 30 dias de antecedência, sem começar nos 2 dias antes de feriado ou domingo |
 
-## Decisões de 25/12/2026
+## Férias, PDI e mérito
 
 - Férias que deixam saldo menor que 5 dias: a plataforma avisa e permite enviar.
 - Marco de PDI sem nenhuma ação não conta como alcançado.
 - Mérito: menos de 6 meses no cargo, salário no teto da faixa ou desempenho abaixo de 70% impedem a indicação.
 
-## Quem define o quê (26/12/2026)
+## Quem define o quê
 
 - **Liderança:** o que cada cargo exige (competências e nota esperada), em Minha área e no formulário da vaga.
 - **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
 - **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
 - Sem nada publicado, valem os padrões anteriores.
 
-## Retenção (26/12/2026)
+## Retenção
 
 - **Base:** pessoas ativas, mais quem pediu demissão ou foi desligado no período. Afastamento longo e cadastro duplicado não são saída.
 - **Retenção:** de quem estava no começo do período, quantos continuam.
@@ -110,23 +110,23 @@ stateDiagram-v2
 - **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
 - **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
 
-## Pronta para a vaga (26/12/2026)
+## Pronta para a vaga
 
 - Só conta como pronta ou quase pronta, e só é sugerida, quem já cumpriu o tempo mínimo no cargo definido em Regras globais.
 
-## Movimento do quadro (26/12/2026)
+## Movimento do quadro
 
 - A cada mês: ativos no início, mais entradas, menos desligados e pedidos de demissão, igual aos ativos no fim.
 - **Churn:** saídas divididas pelo quadro médio, a mesma conta da Rotatividade.
 
-## Reativar é recadastrar (26/12/2026)
+## Reativar é recadastrar
 
 - **Recontratação:** contrato novo, com admissão e salário informados de novo; o vínculo anterior fica guardado e a saída continua na Retenção.
 - **Reintegração:** o contrato anterior volta a valer, com a admissão original; a saída deixa de contar.
 - Afastamento e cadastro inativado por engano: retorno ao quadro, com a admissão original.
 - O perfil de quem saiu continua consultável pelo RH, com contatos profissionais e pessoais.
 
-## Período da Retenção (26/12/2026)
+## Período da Retenção
 
 - O período é escolhido no calendário: ano, trimestre, mês ou dia; o padrão é o ano corrente. Indicadores, quadro, áreas e lista seguem o mesmo recorte.
 - O quadro mostra uma coluna por mês do período e não vai além do dia de hoje.
