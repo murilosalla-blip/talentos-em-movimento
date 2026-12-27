@@ -1,5 +1,7 @@
 # Registro de uso de IA
 
+Como trabalhei com a IA: eu decidi, ela construiu comigo, e conferi o resultado.
+
 Autor: Murilo Salla. Atualizado em 27/12/2026.
 
 ## Ferramentas, etapas e tempo
@@ -14,11 +16,11 @@ Modelos: Claude Sonnet 5.6 na maior parte do trabalho; Claude Opus 5.6 e Claude 
 | Visão do administrador, retenção, conferência e documentação (26/12) | Claude Code, Git, GitHub Actions | 8,5 h |
 | Documentação de produto e técnica, design system e revisão (27/12) | Claude Code, busca na web, Git, GitHub Actions | 0,5 h |
 
-Cerca de 39,5 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
+Dediquei cerca de 39,5 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
 
 ## Três pedidos decisivos e o refino
 
-Trechos dos pedidos originais, com ortografia ajustada.
+Trechos do que pedi, com a ortografia ajustada.
 
 | Pedido | O que motivou | Como foi refinado e o efeito |
 |---|---|---|
@@ -28,9 +30,9 @@ Trechos dos pedidos originais, com ortografia ajustada.
 
 ## O que a IA errou
 
-- Criou termos, escala de 1 a 5 e percentual próprio. Peguei comparando com o material da Mereo e voltei à escala de 1 a 4.
+- Ela criou termos, escala de 1 a 5 e um percentual próprio. Peguei comparando com o material da Mereo e voltei à escala de 1 a 4.
 - Recomendou vagas fora do alcance da pessoa. Peguei usando como colaborador e criei a regra de alcance por nível.
-- Desenhou a visão do líder fora do padrão visual. Virou a skill de padrão da plataforma, lida antes de cada tela.
+- Desenhou a visão do líder fora do padrão visual. Transformei a correção na skill de padrão da plataforma, lida antes de cada tela.
 - Quebrou o arquivo de dados em uma troca automática de texto. Os testes pegaram antes de publicar.
 
 ## O que foi descartado

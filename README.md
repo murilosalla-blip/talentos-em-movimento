@@ -164,10 +164,6 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 Resumo por critério em [atendimento ao case](docs/atendimento-ao-case.md); item a item na [matriz de requisitos](docs/case/requisitos.md). Toda a documentação está no [índice](docs/README.md).
 
-## Próximos passos
-
-Teste de usabilidade, entrevistas com liderança e administrador, login e permissões, integração com os módulos da Mereo e IA com revisão humana para sugerir competências e ações de desenvolvimento.
-
 ---
 
 <sub>Protótipo conceitual com dados fictícios. Não é um produto da Mereo e não representa a empresa. © 2026 Murilo Salla · [LICENSE](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Referências](docs/referencias.md)</sub>

@@ -2,6 +2,8 @@
 
 Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
 
+Olá! Este documento conta como pensei o produto. Parti de uma pergunta simples: **se a empresa já sabe tanto sobre as pessoas, por que é tão difícil alguém crescer dentro dela?**
+
 ## Como acessar e usar
 
 **Protótipo:** [claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ). Na tela inicial, escolha o perfil e toque em **Acessar**. Para trocar de perfil, use **Sair**. Funciona no computador, no tablet e no celular. O que for alterado fica só no seu navegador. Dúvidas de uso: menu **Central de Ajuda**.
@@ -12,17 +14,17 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
 | **Administrador** (usado principalmente pelo RH) | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
 
-**Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas nos três perfis em computador, tablet, celular e dobrável (fechado e aberto), com tamanhos simulados; a candidatura também foi testada em um celular físico.
+Cuidei para que a candidatura saia em poucos passos, direto da vaga, com retorno a cada ação, avisos nos formulários e mensagem própria nas listas vazias. Conferi os três perfis em computador, tablet, celular e dobrável, em tamanhos simulados, e testei a candidatura em um celular físico.
 
 ## 1. Problema
 
-A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Que os módulos da Mereo ainda não convertam esses dados em mobilidade é uma hipótese deste trabalho, a validar.
+A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Minha hipótese, a validar, é que os dados dos módulos de gestão de pessoas ainda não se convertem em mobilidade.
 
 ## 2. Decisões
 
 | Decisão | Por quê |
 |---|---|
-| **Matching explicável, por regra** | Cada competência vale de 1 a 4; a nota da vaga é a média ponderada, com formação concluída quando a vaga pede. A tela mostra nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas são decisão deste projeto. Regra em vez de IA ao vivo: precisa ser explicável, testável e abrir sem conta. |
+| **Matching explicável, por regra** | Cada competência vale de 1 a 4; a nota da vaga é a média ponderada, com formação concluída quando a vaga pede. A tela mostra nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas defini eu. Preferi regra a IA ao vivo: precisa ser explicável, testável e abrir sem conta. |
 | **A nota apoia, quem decide é o gestor** | Sem ranking entre colegas visível ao colaborador. Desempenho e metas aparecem como contexto e ficam fora da nota: mostram como a pessoa foi onde estava, não o quanto está pronta para onde quer ir [1]. |
 | **Regras de cálculo globais** | O administrador define pesos e critérios, vê o efeito antes de publicar e mantém histórico. A liderança define o que cada cargo exige. Ninguém ajusta o cálculo para uma vaga específica. |
 | **Dados protegidos fora do cálculo** | Gênero, idade, estado civil e filhos não entram na nota, na ordem das pessoas nem nas sugestões; testes automáticos alteram esses dados e conferem que o resultado não muda. |
@@ -30,7 +32,7 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 ### O líder deve saber que alguém da sua área se candidatou a outra vaga?
 
-**Recomendamos o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e o aviso é sempre na entrevista; permitir que cada empresa configure esse momento é um próximo passo. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. O custo, um prazo menor para a liderança, é aceito para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
+**Minha resposta: sim, no momento certo. Recomendo o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e o aviso é sempre na entrevista; permitir que cada empresa configure esse momento é um próximo passo. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. Aceito um prazo menor para a liderança para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
@@ -69,7 +71,7 @@ O case não define quais desses dados o líder vê. Para a liderança, a data de
 
 ### Como as entregas foram priorizadas
 
-Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e o que o case exige; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e administrador (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
+Comecei pelo que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e pelo que o case exige; depois, o que aumenta o valor sem criar dependência. A ordem que segui foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e administrador (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
 
 ## 4. O que ficou de fora
 
@@ -78,7 +80,7 @@ Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pod
 
 ## 5. Métricas de sucesso
 
-Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indicam direção e mínimo aceitável; os números são fixados com a empresa a partir dessa medida. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
+Ainda não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indicam direção e mínimo aceitável; os números são fixados com a empresa a partir dessa medida. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
 
 | Métrica | Como medir | Meta inicial | O que indica |
 |---|---|---|---|
@@ -95,7 +97,7 @@ Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indica
 1. **Aprender:** teste de usabilidade, entrevistas com líderes e administrador, validação dos pesos e faixas com a regra que a Mereo usa.
 2. **Fundamentar:** login, perfis de acesso, registro de alterações e privacidade revisada pelo jurídico.
 3. **Integrar:** ler dos módulos de competências, desempenho, metas, sucessão e engajamento.
-4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável. A qualidade seria medida pelas sugestões aceitas ou corrigidas pela pessoa, com acompanhamento de diferenças entre grupos para detectar viés.
+4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável. Eu mediria a qualidade pelas sugestões aceitas ou corrigidas pela pessoa, com acompanhamento de diferenças entre grupos para detectar viés.
 
 ## Conexão com os módulos e o que foi além do pedido
 
@@ -106,7 +108,7 @@ Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indica
 | Sucessão | cargos críticos com e sem sucessor | onde preparar alguém antes da saída do titular |
 | Engajamento | índice agregado por área, nunca individual | em que área investigar o risco de perda de pessoas |
 
-**Obrigatório:** perfil, vagas com candidatura, sugestões explicadas, duas jornadas para três perfis, indicadores para decidir, privacidade. **Acrescentado:** Central de Ajuda, gestão do tempo, retenção, remuneração, organograma, ciclo de PDI e metas, regras globais configuráveis e a conexão com os módulos (diferencial opcional).
+Além do pedido, construí Central de Ajuda, gestão do tempo, retenção, remuneração, organograma, ciclo de PDI e metas e regras globais configuráveis. Obrigado pela leitura!
 
 ## Fontes
 
