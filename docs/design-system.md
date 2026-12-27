@@ -2,7 +2,7 @@
 
 O padrão único de interface das três visões (Colaborador, Líder e Administrador). Antes de desenhar, procure aqui; componente novo só quando nenhum serve, e entra neste documento na mesma entrega.
 
-**Índice:** [princípios](#princípios) · [cores](#cores) · [tipografia](#tipografia) · [forma](#forma-e-elevação) · [espaçamento](#espaçamento) · [componentes](#biblioteca-de-componentes) · [composição](#padrões-de-composição) · [responsividade](#responsividade) · [movimento](#movimento) · [acessibilidade](#acessibilidade) · [voz](#voz-e-conteúdo) · [comportamento](#comportamento)
+**Índice:** [princípios](#princípios) · [cores](#cores) · [tipografia](#tipografia) · [forma](#forma-e-elevação) · [espaçamento](#espaçamento) · [componentes](#biblioteca-de-componentes) · [composição](#padrões-de-composição) · [responsividade](#responsividade) · [movimento](#movimento) · [voz](#voz-e-conteúdo) · [comportamento](#comportamento)
 
 ## Princípios
 
