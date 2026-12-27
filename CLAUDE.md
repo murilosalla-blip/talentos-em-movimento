@@ -2,7 +2,7 @@
 
 Protótipo navegável de uma central de pessoas com mobilidade interna, criado por Murilo Salla para um case técnico da Mereo. Dados fictícios. A entrega é o artifact (link), não o localhost.
 
-Três públicos: colaboradores que testam **sem explicação**, avaliadores e o diretor na apresentação.
+O produto é feito para ser compreendido **sem explicação**, tanto no uso diário quanto em uma apresentação.
 
 ## Antes de qualquer trabalho
 1. Ler @docs/case/regras-rigidas.md (valem acima de qualquer outra instrução deste repositório).
