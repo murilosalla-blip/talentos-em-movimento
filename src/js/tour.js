@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   var CHAVE = 'talentos-tour', memoria = { convites: {} }, aberto = '', dono = '';
+  // o que já foi respondido nesta aba: outra aba aberta na entrada não faz o convite voltar aqui
+  var respondidos = {};
   var MENUS = [
     ['c-inicio', 'O resumo do seu dia: o que precisa de você e as novidades.'],
     ['c-vagas', 'As vagas abertas, com a sua nota de 1 a 4, o que falta e o botão para se candidatar.'],
@@ -97,7 +99,7 @@
   // cada volta à escolha de perfil zera as respostas, para o convite aparecer de novo na entrada
   function naEntrada() {
     if (window.name === 'tm-celular-mini' || !/^#?(entrada)?$/.test(location.hash)) return false;
-    aberto = '';
+    aberto = ''; respondidos = {};
     if (Object.keys(ler().convites).length) guardar({ convites: {} });
     return true;
   }
@@ -130,7 +132,7 @@
     var perfil = window.Perfil && window.Perfil.ativo, janela = document.getElementById('janela');
     if (aberto) {
       if (janela && janela.querySelector('[data-acao="tour-comecar"]')) return;
-      var y = ler(); y.convites[aberto] = dono; guardar(y); aberto = '';
+      var y = ler(); y.convites[aberto] = dono; guardar(y); respondidos[aberto + '|' + dono] = true; aberto = '';
       return;
     }
     if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name === 'tm-celular-mini') return;
@@ -139,7 +141,7 @@
     if (/^#?(entrada)?$/.test(location.hash) || !document.querySelector('.gaveta') || (janela && janela.children.length)) return;
     var x = ler(); var quem = (document.querySelector('.tm-menu p') || {}).textContent || perfil;
     // a resposta vale para aquela pessoa: trocando de pessoa, o convite volta
-    if (x.convites[perfil] === quem || document.getElementById('aj-tour')) return;
+    if (x.convites[perfil] === quem || respondidos[perfil + '|' + quem] || document.getElementById('aj-tour')) return;
     window.AjudaTour.convidar(); enfeitar(); aberto = perfil; dono = quem;
   }, 700);
 })();

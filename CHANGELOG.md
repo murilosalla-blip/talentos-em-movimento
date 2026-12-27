@@ -2,6 +2,11 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Convite e "quase pronta" (27/12/2026)
+
+- O convite do passeio, depois de respondido, não volta na mesma aba, mesmo que a plataforma seja aberta em outra.
+- Em Regras globais, "quase pronta" aceita 0: nenhuma competência pode faltar.
+
 ## Filtros e aparelho deitado (27/12/2026)
 
 - No celular e no tablet, os filtros de Vagas, Desenvolvimento e Pendências ficam em uma linha que desliza para o lado, com a opção escolhida à vista.
