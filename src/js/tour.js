@@ -78,7 +78,13 @@
     var casa = menu('c-inicio') ? 'c-inicio' : passos[0][0];
     // só entra o que está à vista: no celular o botão Celular/Tablet fica escondido
     TOPO.forEach(function (t) { var alvo = document.querySelector(t[0]); if (alvo && alvo.getClientRects().length) passos.push([casa, t[0], t[1], '', t[2]]); });
-    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, tempo: 7000, ilustrar: ilustrar });
+    // ao mudar o formato da tela, a opção Celular/Tablet entra ou sai conforme o botão aparece
+    function ajustar(demo) {
+      var botao = document.querySelector(TOPO[1][0]), lista = demo.filter(function (p) { return p[4] !== 'celular'; });
+      if (botao && botao.getClientRects().length) lista.push(demo.filter(function (p) { return p[4] === 'celular'; })[0] || [casa, TOPO[1][0], TOPO[1][1], '', TOPO[1][2]]);
+      return lista;
+    }
+    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, tempo: 7000, ilustrar: ilustrar, ajustar: ajustar });
   }
 
   document.addEventListener('click', function (ev) {

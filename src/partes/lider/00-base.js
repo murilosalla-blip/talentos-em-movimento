@@ -2158,13 +2158,13 @@
   function ajFim() {
     clearTimeout(AJ.timer); var v = document.getElementById('aj-tour'); if (v) v.remove(); if (AJ.tour) fecharJanela(); AJ.tour = null;
   }
-  function ajPasso(n) {
+  function ajPasso(n, manter) {
     var t = AJ.tour; if (!t) return;
     clearTimeout(AJ.timer);
     if (n < 0) n = 0;
     if (n >= t.a.demo.length) { var id = t.a.id, fim = t.a.fim; ajFim(); location.hash = fim || 'c-ajuda-' + id; return; }
     t.n = n;
-    if (t.a.fim) t.pausado = false; // no tour, cada passo começa em play
+    if (t.a.fim && !manter) t.pausado = false; // no tour, cada passo começa em play
     var p = t.a.demo[n], rota = p[0];
     // a conta e os botões da vaga ficam no detalhe (no celular, em tela própria)
     if (rota === 'c-vagas' && /placar|comps|v-acoes/.test(p[1])) {
@@ -2188,6 +2188,20 @@
       }, 120);
     }, 120);
   }
+  // virar, abrir ou fechar o aparelho redesenha a etapa atual no novo formato; a barra de endereço, que muda pouco a altura, não conta
+  var ajLargura = window.innerWidth, ajAltura = window.innerHeight, ajEspera = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(ajEspera);
+    ajEspera = setTimeout(function () {
+      var mudou = Math.abs(window.innerWidth - ajLargura) > 1 || Math.abs(window.innerHeight - ajAltura) > 120;
+      ajLargura = window.innerWidth; ajAltura = window.innerHeight;
+      var t = AJ.tour; if (!t || !mudou) return;
+      var passo = t.a.demo[t.n];
+      if (t.a.ajustar) t.a.demo = t.a.ajustar(t.a.demo);
+      var n = t.a.demo.indexOf(passo);
+      ajPasso(n < 0 ? Math.min(t.n, t.a.demo.length - 1) : n, true);
+    }, 350);
+  });
   var AJ_TEMPO = 5200;
   document.addEventListener('click', function (ev) { if (AJ.tour && ev.isTrusted && ev.target.closest && ev.target.closest('.gaveta a, .abas-baixo a')) ajFim(); }, true);
   var AJ_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', AJ_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
