@@ -40,7 +40,7 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 | **Colaborador** | Perfil: preencher e atualizar | Vagas: entender a nota e candidatar-se |
 | **Líder** | Minha área e Organograma: perfis das pessoas | Meu time › Vagas: candidatos e sugeridos |
 
-Detalhe de cada caminho em [produto e jornadas](docs/produto.md).
+O perfil Administrador é usado principalmente pelo RH. Detalhe de cada caminho em [produto e jornadas](docs/produto.md).
 
 ## Matching que se explica
 

@@ -10,7 +10,7 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 |---|---|
 | **Colaborador** | Vagas → abrir uma vaga e ver o porquê da nota → Candidatar-se · Desenvolvimento → Próximos passos · Perfil → Meus dados → "Como protegemos esses dados" |
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
-| **Administrador** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
+| **Administrador** (usado principalmente pelo RH) | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
 
 **Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas nos três perfis em computador, tablet, celular e dobrável (fechado e aberto), com tamanhos simulados; a candidatura também foi testada em um celular físico.
 

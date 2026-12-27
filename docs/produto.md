@@ -16,6 +16,8 @@ Competências, desempenho, metas e sucessão costumam estar registrados, mas rar
 | **Líder** | preencher a vaga com a pessoa certa e desenvolver o time | decidir no escuro ou perder alguém de surpresa | candidatos e sugeridos com motivos, mapa de competências e aviso na entrevista |
 | **Administrador** | mobilidade, sucessão e retenção | descobrir tarde | indicadores com a ação ao lado, regras únicas e histórico |
 
+O perfil Administrador é usado principalmente pelo RH.
+
 ## Jornadas
 
 ### Colaborador
