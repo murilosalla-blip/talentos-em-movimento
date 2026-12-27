@@ -8,7 +8,7 @@ Para cada critério de avaliação: o que foi entregue e onde conferir. O detalh
 - Uma plataforma só para os três perfis, com [design system](design-system.md) e identidade visual baseada nos materiais públicos da Mereo.
 - Tela inicial de escolha de perfil; explicação nos indicadores; Central de Ajuda com demonstrações.
 - Retorno a cada ação, estados de erro e de tela vazia, voltar em todo detalhe.
-- Computador, tablet, celular e dobrável ([celular](celular.md)); [acessibilidade](ACCESSIBILITY.md).
+- Computador, tablet, celular e dobrável ([celular](celular.md)).
 
 ## Inteligência e valor · 25 pontos
 - **Colaborador:** vagas compatíveis, o que falta para concorrer e próximos passos de carreira.

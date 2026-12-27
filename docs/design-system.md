@@ -136,10 +136,6 @@ Nada exige rolagem lateral da página a partir de 344px. Critérios por tela em 
 
 Entrada curta em cascata, anel que se preenche e retorno visível da ação concluída. Com `prefers-reduced-motion`, as animações param e o mural vira lista.
 
-## Acessibilidade
-
-Critérios, o que já está no produto e próximos passos em [acessibilidade](ACCESSIBILITY.md).
-
 ## Voz e conteúdo
 
 | Faça | Evite |
