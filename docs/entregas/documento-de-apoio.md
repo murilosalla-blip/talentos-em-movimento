@@ -2,7 +2,7 @@
 
 Documento de apoio ao case Mereo · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
 
-Para onde cada um pode crescer, o que falta e qual é o próximo passo.
+Para onde cada um pode crescer, o que falta e qual é o próximo passo. Atualizado em 27/12/2026.
 
 Olá! Neste documento eu conto como pensei o produto, organizado em três perfis que se complementam.
 
