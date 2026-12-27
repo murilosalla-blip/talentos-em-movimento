@@ -3214,8 +3214,6 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 .tour-capa { background:linear-gradient(150deg,#26124d,#3b1a14 60%,#7a2a17); color:#fff; padding:22px 0 16px; overflow:hidden; }
 .tour-capa h2 { margin:8px 16px 2px !important; font-size:19px; color:#fff !important; text-align:center; }
 .tour-capa small { display:block; color:#ffd9cf; font-size:13px; }
-.tour-arco { width:86px; height:46px; fill:none; }
-.tour-arco path { fill:none; stroke:var(--coral); stroke-width:8; stroke-linecap:round; stroke-dasharray:230; animation:tour-traco 3.2s ease-in-out infinite; }
 .tour-faixa { display:flex; width:max-content; margin-top:16px; animation:tour-corre 24s linear infinite; }
 .tour-cartao { flex:none; width:128px; margin-right:10px; background:#fff; border-radius:10px; padding:10px; color:var(--texto); text-align:left; font-size:11px; }
 .tour-cartao svg { width:20px; height:20px; fill:none; stroke:var(--coral); stroke-width:1.8; }
@@ -3224,8 +3222,8 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 
 .tour-corpo { padding:16px 22px 20px; }
 .tour-corpo p { margin:0 0 14px; }
-@keyframes tour-traco { 0% { stroke-dashoffset:230; } 45%, 85% { stroke-dashoffset:0; } 100% { stroke-dashoffset:-230; } }
 @keyframes tour-corre { to { transform:translateX(-50%); } }
-@media (prefers-reduced-motion:reduce) { .tour-faixa, .tour-arco path { animation:none; stroke-dasharray:none; } }
+@media (prefers-reduced-motion:reduce) { .tour-faixa { animation:none; } }
 .caixa.tour-convite { position:relative; }
 html body .fundo-janela.dialogo .caixa.tour-convite > .fechar-x { position:absolute !important; top:8px; right:8px; margin:0 !important; color:#fff !important; background:transparent !important; border:0 !important; box-shadow:none !important; z-index:5; }
+.tour-logo { width:86px; height:46px; overflow:visible; }

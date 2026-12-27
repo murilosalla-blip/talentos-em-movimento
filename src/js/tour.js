@@ -101,8 +101,10 @@
       var icone = a.querySelector('svg'), rotulo = a.querySelector('span');
       return '<div class="tour-cartao">' + (icone ? icone.outerHTML : '') + '<b>' + (rotulo ? rotulo.textContent : '') + '</b><p>' + (RESUMOS[a.getAttribute('href').slice(1)] || '') + '</p></div>';
     }).join('');
+    // o logo oficial do topo, nas cores da tela de entrada
+    var marca = document.querySelector('.topo .tm-m'), logo = marca ? marca.outerHTML.replace('stroke="#fff"', 'stroke="url(#tm-g)"').replace('class="tm-m"', 'class="tour-logo"') : '';
     var capa = document.createElement('div'); capa.className = 'tour-capa';
-    capa.innerHTML = '<svg class="tour-arco" viewBox="0 0 90 48" aria-hidden="true"><path d="M6 42c0-18 18-18 18 0 0-30 27-30 27 0 0-48 33-48 33 0"/></svg><small>Seu próximo passo começa por aqui</small><div class="tour-faixa" aria-hidden="true">' + cartoes + cartoes + '</div>';
+    capa.innerHTML = logo + '<small>Seu próximo passo começa por aqui</small><div class="tour-faixa" aria-hidden="true">' + cartoes + cartoes + '</div>';
     titulo.textContent = 'Que bom ver você' + (nome ? ', ' + nome.textContent.split(' ')[0] : '') + '!';
     capa.insertBefore(titulo, capa.querySelector('small'));
     var corpo = document.createElement('div'); corpo.className = 'tour-corpo';
