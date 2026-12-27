@@ -69,6 +69,11 @@
       var rota = link.getAttribute('href').slice(1), a = 'a[href="#' + rota + '"]';
       if (textos[rota]) passos.push([rota, '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', textos[rota], '', 'tela']);
     });
+    // no celular a ordem é a da tela: a barra de baixo, da esquerda para a direita, e depois o que fica em Mais
+    var barra = [].filter.call(document.querySelectorAll('.abas-baixo a[href^="#c-"]'), function (a) { return a.getClientRects().length; })
+      .map(function (a) { return a.getAttribute('href').slice(1); });
+    var lugar = function (p) { var i = barra.indexOf(p[0]); return i < 0 ? barra.length : i; };
+    if (barra.length) passos.sort(function (a, b) { return lugar(a) - lugar(b); });
     // nas opções do topo a tela de trás já volta ao Início, para o tour terminar na tela principal
     var casa = menu('c-inicio') ? 'c-inicio' : passos[0][0];
     // só entra o que está à vista: no celular o botão Celular/Tablet fica escondido
