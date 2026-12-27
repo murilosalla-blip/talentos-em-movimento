@@ -18,8 +18,8 @@ Montei e dirigi uma equipe de agentes: defini as regras, orientei cada etapa e v
 | **Ajuda, celular e acabamento** (23/12) | Central de Ajuda, telas pequenas e revisão da experiência. | Subagentes, navegador embutido em vários tamanhos de tela | 10 h |
 | **Visão do líder** (24 e 25/12) | Candidatos, sugeridos, etapas, competências da área e privacidade. | Mockups, skills de padrão visual, testes automáticos | 12 h |
 | **Administrador e retenção** (26/12) | Cadastro, regras globais, indicadores, saídas e conferência do case. | Git, GitHub Actions, publicação do link | 9 h |
-| **Documentação e revisão final** (27/12) | Documentos, design system, PDFs e revisão de coerência. | Busca na web, Git, GitHub Actions, geração de PDF | 5,5 h |
-| **Total** | | | **48 h** |
+| **Documentação e revisão final** (27/12) | Documentos, design system, PDFs e revisão de coerência. | Busca na web, Git, GitHub Actions, geração de PDF | 8,5 h |
+| **Total** | | | **51 h** |
 
 ## Três prompts decisivos e o refino
 
