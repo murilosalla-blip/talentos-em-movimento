@@ -6873,6 +6873,10 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
   var MURAL_TOCA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
   function muralRelogio() { return window.muralEstado || (window.muralEstado = { parado: false, desde: Date.now(), ponto: 0 }); }
   /* ===== comuns (colar nos DOIS perfis; módulo "comeco") ===== */
+  AJUDA.push({ id: 'tour', m: 'comeco', t: 'Como funciona o tour de boas-vindas?', resumo: 'Ao entrar, um convite para conhecer os menus e as opções do topo, um passo de cada vez.',
+    oque: ['Cada passo destaca um item, explica o que há nele e mostra uma miniatura em movimento.', 'O tour acompanha o perfil: líder e administrador veem também os menus do colaborador, na ordem da barra lateral.'],
+    passos: ['Ao entrar por um perfil, toque em "Começar" ou em "Pular".', 'O tour avança sozinho. Use pausa, "Voltar" e "Avançar" para seguir no seu ritmo.', 'Para sair, toque no × ou aperte Esc.'],
+    regras: [['Quando aparece', 'Sempre que você passa pela tela de escolha de perfil e entra de novo.'], ['Rever depois', 'Na Central de Ajuda, toque em "Rever o tour de boas-vindas".']] });
   AJUDA.push({ id: 'trocar-perfil', m: 'comeco', t: 'Como troco de perfil?', resumo: 'O botão no alto da tela muda o perfil e a pessoa da demonstração, sem recarregar a página.',
     oque: ['A demonstração tem pessoas fictícias. Quem tem alguém respondendo a si entra como Líder. Quem não tem entra como Colaborador.', 'O menu muda junto: o líder ganha "Meu time" e "Minha área".'],
     passos: ['Toque no botão de trocar perfil, no alto da tela.', 'Escolha "Colaborador", "Líder" ou "Administrador", ou escolha uma pessoa na lista "Pessoa da demonstração".', 'Toque em "Aplicar". A tela atual fica à vista até a outra visão aparecer.'],

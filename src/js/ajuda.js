@@ -15,6 +15,7 @@
     'o-que-e': p('Ajuda a achar rápido onde resolver cada assunto, sem precisar de treinamento.', { responde: ['Onde vejo vagas e me candidato?', 'Onde cuido do meu perfil e do meu desenvolvimento?', 'Onde vejo horas e peço férias?', 'Onde encontro um colega?'] }),
     'topo': p('São os atalhos que você usa a partir de qualquer tela, sem perder o lugar onde estava.'),
     'recados': ori('Leva a todos as datas e os avisos da empresa que valem para o mês.', 'Os recados e o clima desta demonstração são exemplos prontos. Num uso real, os recados seriam escritos pela empresa.'),
+    'tour': p('Apresenta a plataforma a quem chega, sem precisar de explicação de outra pessoa.'),
     'trocar-perfil': dep('Permite ver a mesma empresa pelos olhos de cada papel e conferir o que um envia e o outro recebe.', 'A plataforma passa a mostrar os menus e os dados daquela pessoa. O que você já fez continua gravado: um pedido enviado como colaborador aparece para a liderança.'),
     'excluir': dep('Protege o que você escreveu de um toque sem querer.', 'Depois do segundo toque o item sai da lista e não há como desfazer. Ação de PDI já iniciada fica no histórico como cancelada.'),
     'datas-valores': dep('Evita gravar um dado que distorceria saldo, meta ou prazo.', 'Nada é gravado enquanto houver aviso. Depois de corrigir, o envio segue normalmente, sem precisar preencher tudo de novo.'),
