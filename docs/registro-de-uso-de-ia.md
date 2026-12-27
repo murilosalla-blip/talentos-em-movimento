@@ -1,6 +1,6 @@
 # Registro de uso de IA
 
-Autor: Murilo Salla. Atualizado em 26/12/2026.
+Autor: Murilo Salla. Atualizado em 27/12/2026.
 
 ## Ferramentas, etapas e tempo
 
@@ -12,8 +12,9 @@ Modelos: Claude Sonnet 5.6 na maior parte do trabalho; Claude Opus 5.6 e Claude 
 | Colaborador: Central de Ajuda, celular e acabamento (23/12) | Claude Code, navegador embutido, subagentes | 9 h |
 | Visão do líder (24 e 25/12) | Claude Code, mockups, subagentes, testes | 10,5 h |
 | Visão do administrador, retenção, conferência e documentação (26/12) | Claude Code, Git, GitHub Actions | 8,5 h |
+| Documentação de produto e técnica, design system e revisão (27/12) | Claude Code, busca na web, Git, GitHub Actions | 0,5 h |
 
-Cerca de 39 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
+Cerca de 39,5 h, medidas pelos horários das conversas com a IA (pausas acima de 10 minutos descontadas). Inclui leitura e decisão humana. Pesquisa, conferência e documentação acompanharam todas as etapas.
 
 ## Três pedidos decisivos e o refino
 
