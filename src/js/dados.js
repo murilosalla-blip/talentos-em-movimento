@@ -591,7 +591,7 @@
         ['Organograma', 'Conheça as equipes e quem lidera cada uma.']
       ]
     },
-    autoria: ['Idealizado e construído por:', 'Murilo Salla', 'Case técnico · Mereo · 2026'],
+    autoria: ['Idealizado e construído por:', 'Murilo Salla', 'Case técnico · Mereo · 2026', 'Dados fictícios · Data da demonstração: 22/12'],
     periodo: { nome: 'Anual 2026', inicio: '2026-01-01', fim: '2026-12-31' },
     // cidade e clima de exemplo: o protótipo não consulta serviço externo
     // recados fictícios do letreiro, um de cada vez

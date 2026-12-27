@@ -68,7 +68,7 @@
   AJUDA.push({ id: 'recados', m: 'comeco', t: 'O que são a data e os recados do menu?', resumo: 'O dia de hoje, o tempo na cidade e os avisos da empresa, um de cada vez.',
     oque: ['No computador, a data fica no alto do menu e o mural de recados embaixo.', 'No tablet, a data fica na coluna lateral e o mural no Início. No celular, os dois ficam no Início.'],
     passos: ['Os recados trocam sozinhos a cada seis segundos; a barra mostra quanto falta.', 'Para parar e ler, use o botão de pausa na frente da barra; toque de novo para continuar. A pausa vale até você sair ou recarregar.'],
-    regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'A data é fixa em 22/12/2026; o clima e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
+    regras: [['Quem vê', 'Todas as pessoas.'], ['Na demonstração', 'Os dados são fictícios, a data é fixa em 22/12/2026 e os recados são exemplos.']], demo: [['c-inicio', '.mural', 'Aqui ficam os recados da empresa.']] });
   // excluir pede um segundo toque no mesmo botão, para nada sumir por engano
   window.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-acao="dv-lanc-excluir"], [data-acao="dv-meta-excluir"], [data-acao="dv-pdi-excluir"], [data-acao="dv-okr-excluir"], [data-acao="remover-pdi"], [data-acao="pf-remover"], [data-acao="remover"]');
@@ -146,8 +146,8 @@
     });
   });
   window.addEventListener('hashchange', function () { if (location.hash === '#entrada') window.muralEstado = null; });
-  function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)], l = D.base.local;
-    return '<p class="data-hoje ' + classe + '"' + dica('Hoje é ' + semana + ', ' + data(D.HOJE) + '. ' + l.cidade + ': ' + l.temperatura + ' °C, ' + l.clima + '. Na demonstração, a data é fixa e o clima é um exemplo.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b><span>' + iconeClima(l.tipo) + '<i>' + l.cidade + ' · </i>' + l.temperatura + ' °C</span></p>';
+  function htmlHoje(classe) {    var semana = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.diaSemana(D.HOJE)];
+    return '<p class="data-hoje ' + classe + '"' + dica('Na demonstração, hoje é ' + semana + ', ' + data(D.HOJE) + '. A data é fixa, para combinar com os dados fictícios.', true) + '><b><i>Hoje, </i>' + data(D.HOJE).slice(0, 5) + '</b></p>';
   }
   // no menu lateral ele nasce junto com o menu; no celular, abaixo da saudação
   function mostrarHoje() {
