@@ -8,7 +8,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 - Passo a passo com voltar, avançar, reproduzir, pausar e fechar; pode ser revisto na Central de Ajuda.
 - Avança sozinho desde o início, mostra uma miniatura em movimento da tela de cada menu e termina com o Início ao fundo.
 - Convite com capa animada: logo, saudação e os menus do perfil passando.
-- O convite volta sempre que a pessoa passa pela escolha de perfil.
+- O convite volta ao passar pela escolha de perfil ou ao trocar a pessoa da demonstração.
 
 ## Registro de uso de IA revisado (27/12/2026)
 

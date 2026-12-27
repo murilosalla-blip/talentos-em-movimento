@@ -2,7 +2,7 @@
    Carregado antes de entrada.js, para continuar ligado quando o perfil muda. */
 (function () {
   'use strict';
-  var CHAVE = 'talentos-tour', memoria = { convites: {} }, aberto = '';
+  var CHAVE = 'talentos-tour', memoria = { convites: {} }, aberto = '', dono = '';
   var MENUS = [
     ['c-inicio', 'O resumo do seu dia: o que precisa de você e as novidades.'],
     ['c-vagas', 'As vagas abertas, com a sua nota de 1 a 4, o que falta e o botão para se candidatar.'],
@@ -116,12 +116,14 @@
     var perfil = window.Perfil && window.Perfil.ativo, janela = document.getElementById('janela');
     if (aberto) {
       if (janela && janela.querySelector('[data-acao="tour-comecar"]')) return;
-      var y = ler(); y.convites[aberto] = true; guardar(y); aberto = '';
+      var y = ler(); y.convites[aberto] = dono; guardar(y); aberto = '';
       return;
     }
     if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name.indexOf('tm-celular') === 0) return;
     if (/^#?(entrada)?$/.test(location.hash) || !document.querySelector('.gaveta') || (janela && janela.children.length)) return;
-    var x = ler(); if (x.convites[perfil] || document.getElementById('aj-tour')) return;
-    window.AjudaTour.convidar(); enfeitar(); aberto = perfil;
+    var x = ler(); var quem = (document.querySelector('.tm-menu p') || {}).textContent || perfil;
+    // a resposta vale para aquela pessoa: trocando de pessoa, o convite volta
+    if (x.convites[perfil] === quem || document.getElementById('aj-tour')) return;
+    window.AjudaTour.convidar(); enfeitar(); aberto = perfil; dono = quem;
   }, 700);
 })();
