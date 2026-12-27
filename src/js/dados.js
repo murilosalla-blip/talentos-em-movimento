@@ -605,7 +605,7 @@
       ['🤝', 'Dica', 'Feedback bom é cedo, específico e com respeito.']
     ],
     // tipo do desenho: sol, parcial, nublado, chuva ou tempestade
-    local: { cidade: 'São Paulo', temperatura: 27, clima: 'sol entre nuvens', tipo: 'parcial' },
+    local: { cidade: 'Belo Horizonte', temperatura: 27, clima: 'sol entre nuvens', tipo: 'parcial' },
     candidaturasExemplo: [
       { pessoa: 'lucas', vaga: 'cs-coord', alinhamento: 'sim', situacao: 'enviada', data: HOJE, movimento: HOJE },
       { pessoa: 'marina', vaga: 'po', alinhamento: 'sigilo', situacao: 'analise', data: '2026-12-11', movimento: '2026-12-19' },

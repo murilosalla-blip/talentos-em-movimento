@@ -4,7 +4,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
 ## Data da demonstração (27/12/2026)
 
-- O topo mostra só a data; cidade e temperatura saíram, para não contrariar o dia de quem testa.
+- O topo mostra a data com o clima de exemplo de Belo Horizonte.
 - A assinatura informa que os dados são fictícios e qual é a data da demonstração.
 
 ## Tour de boas-vindas (27/12/2026)
