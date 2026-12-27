@@ -22,34 +22,63 @@
     ['[data-acao="trocar"]', 'Troque de perfil ou de pessoa. Aqui também fica "Reiniciar demonstração", que volta tudo ao início.'],
     ['[data-acao="tr-celular"]', 'Veja a plataforma como no celular ou no tablet.']
   ];
-  var COMECO = {
-    colaborador: ['c-vagas', 'Para começar, sugiro abrir uma vaga e ver a sua nota explicada.', 'Ver vagas'],
-    lider: ['c-time', 'Para começar, sugiro ver quem se candidatou às vagas do seu time.', 'Ver meu time'],
-    admin: ['c-empresa', 'Para começar, sugiro a Visão geral, com o que pede decisão hoje.', 'Abrir visão geral']
-  };
-
+  // miniaturas do que a pessoa vai encontrar: cópias reduzidas dos blocos da própria tela
+  function visiveis(e) { return [].filter.call(e.children, function (c) { var r = c.getBoundingClientRect(); return r.width > 150 && r.height > 60; }); }
+  // os cartões brancos da tela são o conteúdo que a pessoa vai consultar
+  function cartoes(e, saida) {
+    [].forEach.call(e.children, function (c) {
+      if (saida.length >= 3) return;
+      var r = c.getBoundingClientRect(), s = getComputedStyle(c);
+      if (r.width > 200 && r.height > 100 && s.backgroundColor === 'rgb(255, 255, 255)' && parseFloat(s.borderTopLeftRadius) >= 6) saida.push(c); else cartoes(c, saida);
+    });
+    return saida;
+  }
+  function ilustrar(balao, passo) {
+    var raiz = document.querySelector('#app main');
+    if (!passo[4] || !raiz) return;
+    var blocos = cartoes(raiz, []), caixa = raiz;
+    if (!blocos.length) { blocos = visiveis(caixa); while (blocos.length === 1 && visiveis(blocos[0]).length) { caixa = blocos[0]; blocos = visiveis(caixa); } }
+    if (!blocos.length) return;
+    var faixa = document.createElement('div'); faixa.className = 'bv-minis'; faixa.setAttribute('aria-hidden', 'true'); faixa.setAttribute('inert', '');
+    blocos = blocos.slice(0, 3);
+    blocos.forEach(function (bloco) {
+      var copia = bloco.cloneNode(true), titulo = bloco.querySelector('h1, h2, h3, h4') || bloco.querySelector('b, strong');
+      // mantém a cadeia de pais, para o estilo da tela continuar valendo
+      for (var p = bloco.parentElement; p && p.id !== 'app'; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;overflow:visible;transform:none'; pai.appendChild(copia); copia = pai; }
+      var cartao = copia; while (cartao.style.position === 'static' && cartao.children.length === 1) cartao = cartao.firstElementChild;
+      cartao.style.margin = '0'; cartao.style.position = 'static'; cartao.style.width = '100%'; cartao.style.maxHeight = 'none';
+      [copia].concat([].slice.call(copia.querySelectorAll('[id], [name]'))).forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
+      var fig = document.createElement('figure'); fig.className = 'bv-mini';
+      fig.innerHTML = '<div class="bv-quadro"><div class="bv-palco"></div></div>' + (titulo ? '<figcaption></figcaption>' : '');
+      if (titulo) fig.lastChild.textContent = titulo.textContent.replace(/[\s\d?]+$/, '');
+      var palco = fig.querySelector('.bv-palco'); palco.style.width = bloco.getBoundingClientRect().width + 'px'; palco.appendChild(copia); faixa.appendChild(fig);
+    });
+    balao.insertBefore(faixa, balao.querySelector('.aj-linha'));
+    [].forEach.call(faixa.querySelectorAll('.bv-palco'), function (palco) { palco.style.transform = 'scale(' + (palco.parentNode.clientWidth / parseFloat(palco.style.width)) + ')'; });
+  }
   function ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || memoria; } catch (e) { return memoria; } }
   function guardar(x) { memoria = x; try { localStorage.setItem(CHAVE, JSON.stringify(x)); } catch (e) { /* fica na memória */ } }
   function menu(rota) { return document.querySelector('.gaveta a[href="#' + rota + '"]'); }
 
   function iniciar(rever) {
     var x = ler(), perfil = window.Perfil.ativo, passos = [];
+    var casa = menu('c-inicio') ? 'c-inicio' : 'c-empresa';
     // quem já viu um menu em outro perfil vê só o que é novo
     MENUS.forEach(function (m) {
       if (!menu(m[0]) || (!rever && x.vistos.indexOf(m[0]) > -1)) return;
       var a = 'a[href="#' + m[0] + '"]';
-      passos.push([m[0], '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', m[1]]);
+      passos.push([m[0], '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', m[1], '', m[0] !== 'c-ajuda']);
       if (x.vistos.indexOf(m[0]) < 0) x.vistos.push(m[0]);
     });
     TOPO.forEach(function (t) {
       if (!document.querySelector(t[0]) || (!rever && x.vistos.indexOf(t[0]) > -1)) return;
-      passos.push(['c-inicio', t[0], t[1]]);
+      passos.push([casa, t[0], t[1]]);
       if (x.vistos.indexOf(t[0]) < 0) x.vistos.push(t[0]);
     });
     guardar(x);
-    var c = COMECO[perfil] || COMECO.colaborador;
-    passos.push([c[0], '.gaveta a[href="#' + c[0] + '"], .abas-baixo a[href="#' + c[0] + '"], main', c[1]]);
-    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: c[0], botao: c[2] });
+    var nome = casa === 'c-inicio' ? 'Início' : 'Visão geral';
+    passos.push([casa, '.gaveta a[href="#' + casa + '"], .abas-baixo a[href="#' + casa + '"], main', 'Pronto! ' + (casa === 'c-inicio' ? 'O Início' : 'A Visão geral') + ' é o seu ponto de partida: ali aparece o que precisa de você.']);
+    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, botao: casa === 'c-inicio' ? 'Ir para o Início' : 'Ir para a ' + nome, tempo: 7000, ilustrar: ilustrar });
   }
 
   document.addEventListener('click', function (ev) {

@@ -2183,7 +2183,9 @@
     v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
       '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração">' + (t.a.fim ? '<button type="button" class="aj-x" data-acao="aj-sair" aria-label="Fechar o tour">×</button>' : '') + '<small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><div class="aj-linha"><button type="button" class="aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button><span class="aj-trilho"><i class="aj-tempo"></i></span></div><div>' + (t.a.fim ? '' : '<button type="button" class="texto" data-acao="aj-sair">Sair</button>') + '<span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
       '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? t.a.botao || 'Concluir' : 'Avançar') + '</button></div></div>';
-    var balao = v.querySelector('.aj-balao'), h = balao.offsetHeight;
+    var balao = v.querySelector('.aj-balao');
+    if (t.a.ilustrar) { t.a.ilustrar(balao, t.a.demo[t.n]); var barraT = balao.querySelector('.aj-tempo'); if (barraT) barraT.style.animationDuration = t.a.tempo + 'ms'; }
+    var h = balao.offsetHeight;
     // o balão nunca cobre o destaque: tenta abaixo, acima, à direita e à esquerda;
     // se o trecho for alto demais, o destaque encurta para sobrar lugar
     var w = balao.offsetWidth, W = window.innerWidth, H = window.innerHeight;
@@ -2195,13 +2197,13 @@
     else { y = H - h - 8; v.querySelector('.aj-foco').style.height = Math.max(30, y - 10 - topo) + 'px'; }
     balao.style.top = y + 'px';
     balao.style.left = x + 'px';
-    t.resta = AJ_TEMPO; t.desde = Date.now();
+    t.resta = t.a.tempo || AJ_TEMPO; t.desde = Date.now();
     if (!t.pausado) AJ.timer = setTimeout(function () { ajPasso(t.n + 1); }, t.resta);
   }
   // o tour de boas-vindas (tour.js) usa esta mesma demonstração; começa parado, para ler com calma
   window.AjudaTour = {
     perfil: window.Perfil.ativo, fechar: function () { fecharJanela(); },
-    iniciar: function (a) { AJ.tour = { a: a, n: 0, pausado: true }; ajPasso(0); },
+    iniciar: function (a) { AJ.tour = { a: a, n: 0, pausado: false }; ajPasso(0); },
     convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Quer um tour rápido pelos menus? Leva cerca de 1 minuto e você pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="bv-comecar">Começar</button><button type="button" class="sec" data-acao="bv-pular">Pular</button></div>' }); }
   };
   var AJ_ACOES = {
