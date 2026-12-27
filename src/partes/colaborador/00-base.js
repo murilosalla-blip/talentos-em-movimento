@@ -2118,7 +2118,7 @@
         '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
-      corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
+      corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><p><button type="button" class="sec mini" data-acao="bv-rever">▶ Rever o tour de boas-vindas</button></p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
         '</section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
@@ -2134,7 +2134,7 @@
     var t = AJ.tour; if (!t) return;
     clearTimeout(AJ.timer);
     if (n < 0) n = 0;
-    if (n >= t.a.demo.length) { var id = t.a.id; ajFim(); location.hash = 'c-ajuda-' + id; return; }
+    if (n >= t.a.demo.length) { var id = t.a.id, fim = t.a.fim; ajFim(); location.hash = fim || 'c-ajuda-' + id; return; }
     t.n = n;
     var p = t.a.demo[n], rota = p[0];
     // a conta e os botões da vaga ficam no detalhe (no celular, em tela própria)
@@ -2181,8 +2181,8 @@
     if (!v) { v = document.createElement('div'); v.id = 'aj-tour'; document.body.appendChild(v); }
     var r = alvo.getBoundingClientRect(), topo = r.bottom <= 56 ? Math.max(2, r.top - 4) : Math.max(60, r.top - 6), base = Math.min(window.innerHeight - 8, r.bottom + 6), total = t.a.demo.length;
     v.innerHTML = '<div class="aj-foco" style="left:' + Math.max(4, r.left - 6) + 'px;top:' + topo + 'px;width:' + Math.min(window.innerWidth - 8, r.width + 12) + 'px;height:' + Math.max(30, base - topo) + 'px"></div>' +
-      '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração"><small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><div class="aj-linha"><button type="button" class="aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button><span class="aj-trilho"><i class="aj-tempo"></i></span></div><div><button type="button" class="texto" data-acao="aj-sair">Sair</button><span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
-      '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? 'Concluir' : 'Avançar') + '</button></div></div>';
+      '<div class="aj-balao' + (t.pausado ? ' pausado' : '') + '" role="dialog" aria-label="Demonstração">' + (t.a.fim ? '<button type="button" class="aj-x" data-acao="aj-sair" aria-label="Fechar o tour">×</button>' : '') + '<small>' + t.a.t + ' · ' + (t.n + 1) + ' de ' + total + '</small><p>' + texto + '</p><div class="aj-linha"><button type="button" class="aj-pausa" data-acao="aj-pausa" aria-label="' + (t.pausado ? 'Continuar' : 'Pausar') + '" data-dica="' + (t.pausado ? 'Continuar' : 'Pausar para ler com calma') + '">' + (t.pausado ? AJ_PLAY : AJ_PAUSE) + '</button><span class="aj-trilho"><i class="aj-tempo"></i></span></div><div>' + (t.a.fim ? '' : '<button type="button" class="texto" data-acao="aj-sair">Sair</button>') + '<span></span>' + (t.n ? '<button type="button" class="sec mini" data-acao="aj-voltar">Voltar</button>' : '') +
+      '<button type="button" class="mini" data-acao="aj-avancar">' + (t.n + 1 === total ? t.a.botao || 'Concluir' : 'Avançar') + '</button></div></div>';
     var balao = v.querySelector('.aj-balao'), h = balao.offsetHeight;
     // o balão nunca cobre o destaque: tenta abaixo, acima, à direita e à esquerda;
     // se o trecho for alto demais, o destaque encurta para sobrar lugar
@@ -2198,6 +2198,12 @@
     t.resta = AJ_TEMPO; t.desde = Date.now();
     if (!t.pausado) AJ.timer = setTimeout(function () { ajPasso(t.n + 1); }, t.resta);
   }
+  // o tour de boas-vindas (tour.js) usa esta mesma demonstração; começa parado, para ler com calma
+  window.AjudaTour = {
+    perfil: window.Perfil.ativo, fechar: function () { fecharJanela(); },
+    iniciar: function (a) { AJ.tour = { a: a, n: 0, pausado: true }; ajPasso(0); },
+    convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Quer um tour rápido pelos menus? Leva cerca de 1 minuto e você pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="bv-comecar">Começar</button><button type="button" class="sec" data-acao="bv-pular">Pular</button></div>' }); }
+  };
   var AJ_ACOES = {
     'aj-mod': function (id) { AJ.mod = AJ.mod === id ? '' : id; desenhar(); var l = document.getElementById('aj-artigos'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
     'aj-util': function (id) { AJ.util[id] = true; AJ.duvida = ''; desenhar(); },

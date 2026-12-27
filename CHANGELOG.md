@@ -2,6 +2,11 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Tour de boas-vindas (27/12/2026)
+
+- Ao entrar em cada perfil, um convite para conhecer os menus, a troca de perfil e a visão no celular.
+- Passo a passo com voltar, avançar, reproduzir, pausar e fechar; pode ser revisto na Central de Ajuda.
+
 ## Registro de uso de IA revisado (27/12/2026)
 
 - Papéis e fluxo de trabalho, etapas e ferramentas detalhadas, três prompts consolidados e erros com a correção.

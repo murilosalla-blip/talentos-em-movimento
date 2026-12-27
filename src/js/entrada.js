@@ -29,7 +29,7 @@
     ler: function (chave) { if (lido) return ler(chave); lido = true; return guardado; },
     // apaga o guardado e recomeça na tela de entrada, com os exemplos montados de novo
     reiniciar: function (chave) {
-      try { localStorage.removeItem(chave); sessionStorage.clear(); } catch (e) { /* sem armazenamento, a recarga já recomeça */ }
+      try { localStorage.removeItem(chave); localStorage.removeItem('talentos-tour'); sessionStorage.clear(); } catch (e) { /* sem armazenamento, a recarga já recomeça */ }
       window.name = '';
       location.hash = 'entrada';
       location.reload();

@@ -3193,3 +3193,7 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 @media (min-width:901px) and (max-width:1179px) { .v-duas, .lt-vtela .v-duas { grid-template-columns:minmax(0,1fr); height:auto; } .v-duas > .v-lista { max-height:340px; overflow:auto; } }
 /* dobravel aberto estreito (600 a 759 px): as tres abas do painel cabem sem rolagem lateral */
 @media (min-width:600px) and (max-width:759px) { main .cab-painel .seg { margin-left:0; margin-right:0; } main .cab-painel .seg button { padding-left:2px; padding-right:2px; } }
+
+/* tour de boas-vindas */
+.aj-balao .aj-x { position:absolute; top:6px; right:6px; width:32px; height:32px; padding:0; border:0; background:none; font-size:20px; line-height:1; color:var(--texto2); cursor:pointer; }
+.aj-balao small { display:block; padding-right:28px; }
