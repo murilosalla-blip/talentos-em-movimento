@@ -31,8 +31,8 @@
     // mantém a cadeia de pais, para o estilo da tela continuar valendo
     for (var p = tela.parentElement; p && p.id !== 'app'; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;overflow:visible;transform:none'; pai.appendChild(copia); copia = pai; }
     [copia].concat([].slice.call(copia.querySelectorAll('[id], [name]'))).forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
-    var quadro = document.createElement('div'); quadro.className = 'bv-quadro'; quadro.setAttribute('aria-hidden', 'true'); quadro.setAttribute('inert', '');
-    var palco = document.createElement('div'); palco.className = 'bv-palco'; palco.style.width = largura + 'px';
+    var quadro = document.createElement('div'); quadro.className = 'tour-quadro'; quadro.setAttribute('aria-hidden', 'true'); quadro.setAttribute('inert', '');
+    var palco = document.createElement('div'); palco.className = 'tour-palco'; palco.style.width = largura + 'px';
     palco.appendChild(copia); quadro.appendChild(palco); balao.insertBefore(quadro, balao.querySelector('.aj-linha'));
     var escala = quadro.clientWidth / largura, desce = Math.min(palco.offsetHeight - quadro.clientHeight / escala, 900);
     var topo = 'scale(' + escala + ') translateY(0)', baixo = 'scale(' + escala + ') translateY(' + -Math.max(0, desce) + 'px)';
@@ -67,10 +67,10 @@
   }
 
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-acao^="bv-"]'); if (!b || !window.AjudaTour) return;
+    var b = ev.target.closest && ev.target.closest('[data-acao^="tour-"]'); if (!b || !window.AjudaTour) return;
     var acao = b.getAttribute('data-acao');
-    if (acao === 'bv-pular') window.AjudaTour.fechar();
-    else { window.AjudaTour.fechar(); iniciar(acao === 'bv-rever'); }
+    if (acao === 'tour-pular') window.AjudaTour.fechar();
+    else { window.AjudaTour.fechar(); iniciar(acao === 'tour-rever'); }
   });
 
   // convida uma vez em cada perfil, quando a tela já está montada e sem janela aberta

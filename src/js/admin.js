@@ -2146,7 +2146,7 @@
         '<aside class="painel aj-lado"><h2>Também em ' + m.nome + '</h2>' + (irmaos.length ? ajLista(irmaos) : '<p class="pequeno">Este é o único artigo por enquanto.</p>') + '</aside></div>';
     } else {
       var mods = AJ.mod ? [ajModulo(AJ.mod)] : [];
-      corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><p><button type="button" class="sec mini" data-acao="bv-rever">▶ Rever o tour de boas-vindas</button></p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
+      corpo = '<div class="cab-pagina"><h1 tabindex="-1">Central de Ajuda</h1></div><section class="aj-capa"><p>Como usar cada tela, o que significa cada coisa e quais são as regras.</p><p><button type="button" class="sec mini" data-acao="tour-rever">▶ Rever o tour de boas-vindas</button></p><input id="aj-busca" type="search" placeholder="Ex.: férias, nota da vaga" aria-label="Buscar na ajuda" value="' + esc(AJ.q) + '">' +
         '</section><div id="aj-resultados">' + ajResultados() + '</div>' +
         '<div class="aj-modulos">' + AJUDA_MODULOS.map(function (x) { var n = AJUDA.filter(function (y) { return y.m === x.id; }).length; return '<button type="button" class="painel aj-modulo" data-acao="aj-mod" data-id="' + x.id + '" aria-pressed="' + (AJ.mod === x.id) + '">' + icone(x.icone) + '<b>' + x.nome + '</b><span>' + x.texto + '</span><small>' + n + (n > 1 ? ' artigos' : ' artigo') + '</small></button>'; }).join('') + '</div>' +
         mods.map(function (x) { return '<section class="painel aj-bloco" id="aj-artigos"><h2>' + x.nome + '</h2>' + ajLista(AJUDA.filter(function (y) { return y.m === x.id; })) + '</section>'; }).join('') +
@@ -2232,7 +2232,7 @@
   window.AjudaTour = {
     perfil: window.Perfil.ativo, fechar: function () { fecharJanela(); },
     iniciar: function (a) { AJ.tour = { a: a, n: 0, pausado: false }; ajPasso(0); },
-    convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Quer um tour rápido pelos menus? Leva cerca de 1 minuto e você pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="bv-comecar">Começar</button><button type="button" class="sec" data-acao="bv-pular">Pular</button></div>' }); }
+    convidar: function () { dialogo({ titulo: 'Boas-vindas', icone: 'ajuda', corpo: '<p>Quer um tour rápido pelos menus? Leva cerca de 1 minuto e você pode sair quando quiser.</p><div class="dlg-botoes"><button type="button" data-acao="tour-comecar">Começar</button><button type="button" class="sec" data-acao="tour-pular">Pular</button></div>' }); }
   };
   var AJ_ACOES = {
     'aj-mod': function (id) { AJ.mod = AJ.mod === id ? '' : id; desenhar(); var l = document.getElementById('aj-artigos'); if (l) l.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
