@@ -1794,10 +1794,10 @@ main .sn-alvo { outline:3px solid var(--coral) !important; outline-offset:2px; b
 @media (max-width:400px) { main .vv-marcos button { padding-left:0; padding-right:0; } main .vv-marcos small { font-size:12px; letter-spacing:-.02em; hyphens:manual; overflow-wrap:normal; } }
 
 
-@media (max-width:900px) { html .v-barra .v-linha:last-child { flex-wrap:wrap; overflow:visible; } html .v-barra .v-linha:last-child > .seg { display:flex; flex-wrap:wrap !important; overflow:visible !important; flex:1 1 100%; width:100%; min-width:0; } html .v-barra .v-linha:last-child > .seg button { flex:1 1 30%; justify-content:center; } }
+@media (max-width:900px) { html .v-barra .v-linha:last-child { flex-wrap:wrap; overflow:visible; } html .v-barra .v-linha:last-child > .seg { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; flex:1 1 100%; width:100%; min-width:0; } html .v-barra .v-linha:last-child > .seg button { flex:1 0 auto; justify-content:center; white-space:nowrap; } }
 html.no-aparelho .v-barra .v-linha:last-child { flex-wrap:wrap; overflow:visible; }
-html.no-aparelho .v-barra .v-linha:last-child > .seg { display:flex; flex-wrap:wrap !important; overflow:visible !important; flex:1 1 100%; width:100%; min-width:0; }
-html.no-aparelho .v-barra .v-linha:last-child > .seg button { flex:1 1 30%; justify-content:center; }
+html.no-aparelho .v-barra .v-linha:last-child > .seg { display:flex !important; flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; flex:1 1 100%; width:100%; min-width:0; }
+html.no-aparelho .v-barra .v-linha:last-child > .seg button { flex:1 0 auto; justify-content:center; white-space:nowrap; }
 
 
 .fundo-janela.por-cima { z-index:21; }
@@ -2722,7 +2722,7 @@ html body main section.pf-bloco.tp-semana:has(> .lt-tit) { padding-left:22px !im
 html body main .v-barra .v-linha { flex-wrap:wrap; row-gap:8px; }
 html body main .tp-kpi b, html body main .tp-kpis b { white-space:nowrap; }
 @media (max-width:900px) {
-  html body main .pf-filtros { flex-wrap:wrap; overflow:visible; row-gap:6px; }
+  html body main .pf-filtros { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
   html body main .tp-semana .cab-painel { flex-wrap:wrap; row-gap:8px; }
   html body main .tp-semana .cab-painel .pf-acoes { flex-wrap:wrap; width:100%; justify-content:space-between; }
   html body main .tp-semana .cab-painel .pf-acoes > button { flex:0 0 auto; width:auto; }
@@ -2873,8 +2873,8 @@ html body main .mk-card footer button, html body main .mk-ativos button { min-he
 
 /* ---------- auditoria completa de 25/12: celular e tablet ---------- */
 @media (max-width:900px) {
-  html body main .pf-filtros, html body main .dv-topo .pf-filtros, html body main .lt-filtros { display:flex; flex-wrap:wrap !important; overflow:visible !important; height:auto !important; row-gap:8px; max-width:100%; }
-  html body main .pf-filtros > button { flex:0 0 auto; }
+  html body main .pf-filtros, html body main .dv-topo .pf-filtros, html body main .lt-filtros { display:flex; flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; height:auto !important; max-width:100%; }
+  html body main .pf-filtros > button, html body main .lt-filtros > button { flex:0 0 auto; white-space:nowrap; }
 }
 html body #janela .caixa > h2, html body #janela #t-janela { padding-right:44px; }
 @media (max-width:420px) {
@@ -3230,3 +3230,5 @@ html body .fundo-janela.dialogo .caixa.tour-convite > .fechar-x { position:absol
 /* aparelho deitado: o balão da demonstração cabe na tela; a miniatura sai para sobrar espaço ao texto e aos botões */
 .aj-balao { max-height:calc(100dvh - 16px); overflow-y:auto; }
 @media (max-height:500px) { .aj-balao > .tour-quadro { display:none; } }
+/* aparelho deitado: o titulo e as abas rolam junto com a pagina, para sobrar tela ao conteudo */
+@media (max-height:500px) { html body main .lt-fixo { position:static; box-shadow:none; } html body main .seg.pf-abas, html body main .seg.lt-partes, html body.eh-lider main .seg.pf-abas { position:static !important; } html body.eh-lider main .seg.pf-abas, html body main .seg.lt-partes { flex-wrap:nowrap !important; overflow-x:auto !important; scrollbar-width:none; } }

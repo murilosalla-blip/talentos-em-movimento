@@ -2882,14 +2882,14 @@
   }
   // a aba escolhida e o líder direto ficam à vista nas faixas que deslizam
   function omMostrarEscolhido() {
-    app.querySelectorAll('.seg, .pf-filtros').forEach(function (f) {
+    app.querySelectorAll('.seg, .pf-filtros, .lt-filtros').forEach(function (f) {
       var a = f.querySelector('[aria-pressed=true]');
       if (a && f.scrollWidth > f.clientWidth) f.scrollLeft = Math.max(0, a.offsetLeft - f.offsetLeft - (f.clientWidth - a.offsetWidth) / 2);
     });
     var t = app.querySelector('.om-trilha'); if (t) t.scrollLeft = t.scrollWidth;
   }
   // barrinha embaixo de tudo que desliza para o lado: quanto aparece e em que ponto está
-  var OM_DESLIZA = '.seg, .pf-filtros, .om-trilha, .om-chips, .aj-papeis';
+  var OM_DESLIZA = '.seg, .pf-filtros, .lt-filtros, .om-trilha, .om-chips, .aj-papeis';
   function omPosicao(f) {
     var barra = f.nextElementSibling; if (!barra || !barra.classList.contains('om-pos')) return;
     barra.hidden = f.scrollWidth <= f.clientWidth + 2;

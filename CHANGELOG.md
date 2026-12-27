@@ -2,6 +2,11 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Filtros e aparelho deitado (27/12/2026)
+
+- No celular e no tablet, os filtros de Vagas, Desenvolvimento e Pendências ficam em uma linha que desliza para o lado, com a opção escolhida à vista.
+- Com o aparelho deitado, títulos, abas e indicadores rolam com a página; só o cabeçalho fica fixo.
+
 ## Data da demonstração (27/12/2026)
 
 - O topo mostra a data com o clima de exemplo de Belo Horizonte.
