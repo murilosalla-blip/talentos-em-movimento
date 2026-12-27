@@ -2,6 +2,10 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Registro de uso de IA revisado (27/12/2026)
+
+- Papéis e fluxo de trabalho, etapas e ferramentas detalhadas, três prompts consolidados e erros com a correção.
+
 ## Documento de apoio revisado (27/12/2026)
 
 - Texto mais enxuto e com mais espaçamento, igual ao PDF entregue.

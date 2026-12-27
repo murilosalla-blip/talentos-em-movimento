@@ -1,46 +1,64 @@
 # Registro de uso de IA
 
-Neste registro eu conto como usei a IA ao longo do case, o que decidi e como conferi o resultado.
+**Talentos em Movimento** · central de pessoas com mobilidade interna · case Mereo · Murilo Salla
 
-Autor: Murilo Salla. Atualizado em 27/12/2026.
+Montei e dirigi uma equipe de agentes: defini as regras, orientei cada etapa e validei as entregas, com agentes revisores ao meu lado. Atualizado em 27/12/2026.
 
 **[▶ Abrir o protótipo Talentos em Movimento](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ)** · **[★ Abrir o repositório no GitHub](https://github.com/murilosalla-blip/talentos-em-movimento)**
 
+| 23 | 17 | 36 | 79 | 91 |
+|:---:|:---:|:---:|:---:|:---:|
+| agentes com papéis definidos | skills com os padrões do projeto | regras verificáveis de produto e qualidade | testes automáticos das regras | requisitos do case acompanhados |
+
 ## Ferramentas, etapas e tempo
 
-Modelos: Claude Sonnet 5.6 na maior parte do trabalho; Claude Opus 5.6 e Claude Haiku 5.5 em tarefas pontuais, pelo Claude Code.
+| Etapa | Como a IA participou | Ferramentas | Tempo |
+|---|---|---|---|
+| **Entendimento e visão do colaborador** (22/12) | Estudo do case, da Mereo e do mercado; perfil, vagas e nota. | Claude Code, busca e leitura na web, Claude in Chrome (LinkedIn e Gupy), mockups | 11,5 h |
+| **Ajuda, celular e acabamento** (23/12) | Central de Ajuda, telas pequenas e revisão da experiência. | Subagentes, navegador embutido em vários tamanhos de tela | 10 h |
+| **Visão do líder** (24 e 25/12) | Candidatos, sugeridos, etapas, competências da área e privacidade. | Mockups, skills de padrão visual, testes automáticos | 12 h |
+| **Administrador e retenção** (26/12) | Cadastro, regras globais, indicadores, saídas e conferência do case. | Git, GitHub Actions, publicação do link | 9 h |
+| **Documentação e revisão final** (27/12) | Documentos, design system, PDFs e revisão de coerência. | Busca na web, Git, GitHub Actions, geração de PDF | 5,5 h |
+| **Total** | | | **48 h** |
 
-| Etapa (data) | Ferramentas | Tempo aproximado |
+## Três prompts decisivos e o refino
+
+### 1. Regras da nota e do matching
+
+> Calcule a aderência por regra explicável, na escala da Mereo (1 distante do esperado a 4 supera o esperado), com média ponderada. Gênero, idade, estado civil e filhos não entram na nota nem na ordem, e um teste deve alterar esses dados e provar que nada muda. Não faça ranking entre colegas, use desempenho e metas só como contexto e mostre o porquê de cada nota e o que falta.
+
+**Refino:** saíram percentuais e a escala de 1 a 5; entrou o alcance por nível.
+
+### 2. Fontes e padrão de experiência
+
+> Antes de sugerir, consulte os documentos do projeto, a Mereo, a Gupy e o LinkedIn; sem fonte, declare e peça minha aprovação. A visão do colaborador é o padrão: mesmos componentes e espaçamentos, poucos cliques, textos curtos, explicação ao passar o mouse, nenhum caminho sem saída e leitura em computador, tablet, celular e dobrável.
+
+**Refino:** a visão do líder saiu do padrão, e a correção virou uma skill lida antes de cada tela.
+
+### 3. Coordenação e qualidade
+
+> Coordene a equipe: ligue cada pedido a um requisito do case e delegue a quem tem a competência. Quem constrói não aprova: QA, experiência e privacidade são outros agentes. Só diga que está pronto com testes sem falha, documentos em dia e integração contínua aprovada, e feche listando o pedido, o que foi feito e a situação.
+
+**Refino:** todos os agentes rodavam sempre; passaram a rodar só quando a sua área muda.
+
+Esses prompts são uma síntese das instruções dadas no decorrer da construção.
+
+**Fluxo de trabalho:** eu (direção e critérios) → coordenador (liga ao case e delega) → construtores (telas e regras) → revisores (QA, experiência e privacidade) → eu (teste e aceite). A equipe está descrita na [página dos agentes](agentes.md).
+
+## O que a IA errou e como corrigi
+
+| Erro | Como apareceu | Correção |
 |---|---|---|
-| Entendimento do case, pesquisa e visão do colaborador (22/12) | Claude Code, busca na web, Claude in Chrome, mockups | 11 h |
-| Colaborador: Central de Ajuda, celular e acabamento (23/12) | Claude Code, navegador embutido, subagentes | 9,5 h |
-| Visão do líder (24 e 25/12) | Claude Code, mockups, subagentes, testes | 11,5 h |
-| Visão do administrador, retenção, conferência e documentação (26/12) | Claude Code, Git, GitHub Actions | 8,5 h |
-| Documentação de produto e técnica, design system e revisão (27/12) | Claude Code, busca na web, Git, GitHub Actions | 0,5 h |
-
-Dediquei cerca de 41 h, medidas pelos horários das conversas com a IA, descontadas as pausas acima de 10 minutos. Esse tempo inclui a leitura e as decisões, e a pesquisa, a conferência e a documentação acompanharam todas as etapas.
-
-## Três pedidos decisivos e o refino
-
-Trechos do que pedi, com a ortografia ajustada.
-
-| Pedido | O que motivou | Como foi refinado e o efeito |
-|---|---|---|
-| "Está proibido você inferir e sugerir informações sem antes consultar bases oficiais; na pasta do projeto temos documentações e você também pode buscar na internet, no site da Mereo, Gupy e LinkedIn." | A IA propôs termos próprios, sem fonte | Virou regra verificável (só sugerir com fonte; a Mereo é a base de termos), e termos sem fonte saíram da tela |
-| "A Mereo já dá as notas e status: 1 distante do esperado, 2 atende parcialmente, 3 atende o esperado, 4 supera o esperado. Basta usarmos as notas e status originais." | O cálculo, com percentuais e níveis próprios, estava confuso | Seguido de "vamos usar 100% padrão Mereo, sem criar regras internas": nota de 1 a 4 e faixas do esperado |
-| "Só faz sentido o agente rodar se teve alteração na competência dele." | A equipe de agentes consumia tempo em conferências sem efeito | A revisão passou a ser de agente separado, acionado só quando a sua área muda |
-
-## O que a IA errou
-
-- Ela criou termos, uma escala de 1 a 5 e um percentual próprio. Percebi ao comparar com o material da Mereo e voltei à escala de 1 a 4.
-- Ela recomendou vagas fora do alcance da pessoa. Percebi ao usar o produto como colaborador e criei a regra de alcance por nível.
-- Ela desenhou a visão do líder fora do padrão visual. Transformei a correção em uma regra de padrão da plataforma, lida antes de cada tela.
-- Ela quebrou o arquivo de dados em uma troca automática de texto. Os testes apontaram o problema antes da publicação.
+| Criou termos, escala de 1 a 5 e percentual próprios. | Material da Mereo | Escala de 1 a 4 e sugestão só com fonte |
+| Recomendou vagas fora do alcance da pessoa. | Meu uso do produto | Regra de alcance por nível |
+| Quebrou os dados em uma troca automática de texto. | Testes automáticos | Corrigido antes da publicação |
+| Tratou como novidade trilhas que a Mereo já atende. | Site da Mereo | Integração com Gestão de Treinamentos |
+| Publicou capturas do líder com a tela errada. | Revisão das imagens | Capturas refeitas e script corrigido |
 
 ## O que foi descartado
 
-Descartei o simulador de prazo e de cenários para o colaborador, porque ele prometia uma precisão que os dados não sustentam. Também deixei de lado a regra própria de prontidão em percentual, o aviso à liderança sem perguntar no envio, o filtro "Posso me candidatar" e os efeitos visuais exagerados, que complicavam a experiência.
+Simulador de prazo e cenários, sem dados que o sustentem; prontidão em percentual; aviso à liderança sem perguntar; e IA ao vivo no matching, para o resultado ser explicável.
 
 ## Como a qualidade foi conferida
 
-A cada envio, os testes automáticos conferem as regras, inclusive a ausência de viés, e um validador verifica o projeto na integração contínua. Agentes de IA independentes revisaram o funcionamento, a experiência, a privacidade, a ajuda e a cobertura do case, como descrito na [página de qualidade](qualidade.md). Por fim, usei o produto nos três perfis, no computador e no celular, e conferi item por item o que o case pede.
+Testes de regras e de viés e validador a cada envio; revisão por agentes independentes, como descrito na [página de qualidade](qualidade.md); e a minha validação dos três perfis, no computador e no celular.
