@@ -3204,3 +3204,7 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 .tour-palco main { padding:10px !important; width:100% !important; box-sizing:border-box; }
 .tour-palco * { animation:none !important; transition:none !important; }
 @media (max-height:700px) { .aj-balao > .tour-quadro { height:120px; } }
+.tour-quadro.fone { width:172px; height:232px; border:6px solid var(--menu); border-radius:22px; }
+.tour-quadro iframe { display:block; width:375px; height:900px; border:0; }
+.tour-palco .caixa { max-height:none !important; max-width:none !important; box-shadow:none !important; margin:0 !important; }
+@media (max-height:700px) { .aj-balao > .tour-quadro.fone { width:120px; height:150px; } }

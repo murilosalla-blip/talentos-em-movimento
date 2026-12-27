@@ -19,23 +19,39 @@
     ['c-ajuda', 'A Central de Ajuda explica cada tela. Este tour também pode ser revisto por aqui.']
   ];
   var TOPO = [
-    ['[data-acao="trocar"]', 'Troque de perfil ou de pessoa. Aqui também fica "Reiniciar demonstração", que volta tudo ao início.'],
-    ['[data-acao="tr-celular"]', 'Veja a plataforma como no celular ou no tablet.']
+    ['[data-acao="trocar"]', 'Troque de perfil ou de pessoa. Aqui também fica "Reiniciar demonstração", que volta tudo ao início.', 'troca'],
+    ['[data-acao="tr-celular"]', 'Veja a plataforma como no celular ou no tablet.', 'celular']
   ];
-  // miniatura em movimento: uma cópia reduzida da própria tela, que desliza como um GIF
-  function ilustrar(balao, passo) {
-    var tela = document.querySelector('#app main');
-    if (!passo[4] || !tela) return;
-    var estilo = getComputedStyle(tela), largura = tela.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    var copia = tela.cloneNode(true);
-    // mantém a cadeia de pais, para o estilo da tela continuar valendo
-    for (var p = tela.parentElement; p && p.id !== 'app'; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;overflow:visible;transform:none'; pai.appendChild(copia); copia = pai; }
+  // miniatura em movimento: uma cópia reduzida da tela, da janela ou do celular, que desliza como um GIF
+  // mantém a cadeia de pais, para o estilo continuar valendo
+  function copiar(elemento, raiz) {
+    var copia = elemento.cloneNode(true);
+    for (var p = elemento.parentElement; p && p.id !== raiz; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;background:none;overflow:visible;transform:none;animation:none'; pai.appendChild(copia); copia = pai; }
     [copia].concat([].slice.call(copia.querySelectorAll('[id], [name]'))).forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
-    var quadro = document.createElement('div'); quadro.className = 'tour-quadro'; quadro.setAttribute('aria-hidden', 'true'); quadro.setAttribute('inert', '');
+    return copia;
+  }
+  function ilustrar(balao, passo) {
+    var tipo = passo[4], conteudo, largura;
+    if (tipo === 'celular') {
+      largura = 375;
+      conteudo = document.createElement('iframe'); conteudo.name = 'tm-celular-mini'; conteudo.tabIndex = -1; conteudo.title = 'Visão no celular';
+      conteudo.src = location.href.split('#')[0] + '#c-inicio';
+    } else if (tipo === 'troca') {
+      // abre a janela, copia e fecha antes de a tela ser redesenhada
+      document.querySelector('[data-acao="trocar"]').click();
+      var janela = document.querySelector('#janela .caixa'); if (!janela) return;
+      largura = janela.offsetWidth; conteudo = copiar(janela, 'janela'); window.AjudaTour.fechar();
+    } else {
+      var tela = document.querySelector('#app main'); if (!tela) return;
+      var estilo = getComputedStyle(tela);
+      largura = tela.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+      conteudo = copiar(tela, 'app');
+    }
+    var quadro = document.createElement('div'); quadro.className = 'tour-quadro' + (tipo === 'celular' ? ' fone' : ''); quadro.setAttribute('aria-hidden', 'true'); quadro.setAttribute('inert', '');
     var palco = document.createElement('div'); palco.className = 'tour-palco'; palco.style.width = largura + 'px';
-    palco.appendChild(copia); quadro.appendChild(palco); balao.insertBefore(quadro, balao.querySelector('.aj-linha'));
-    var escala = quadro.clientWidth / largura, desce = Math.min(palco.offsetHeight - quadro.clientHeight / escala, 900);
-    var topo = 'scale(' + escala + ') translateY(0)', baixo = 'scale(' + escala + ') translateY(' + -Math.max(0, desce) + 'px)';
+    palco.appendChild(conteudo); quadro.appendChild(palco); balao.insertBefore(quadro, balao.querySelector('.aj-linha'));
+    var escala = quadro.clientWidth / largura, desce = Math.max(0, Math.min(palco.offsetHeight - quadro.clientHeight / escala, 900));
+    var topo = 'scale(' + escala + ') translateY(0)', baixo = 'scale(' + escala + ') translateY(' + -desce + 'px)';
     palco.style.transform = topo;
     if (desce > 20 && palco.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       palco.animate([{ transform: topo }, { transform: topo, offset: 0.04 }, { transform: baixo, offset: 0.92 }, { transform: baixo }], { duration: 7000, iterations: Infinity, direction: 'alternate', easing: 'linear' });
@@ -49,15 +65,14 @@
   function iniciar() {
     var passos = [], textos = {};
     MENUS.forEach(function (m) { textos[m[0]] = m[1]; });
-    var casa = menu('c-inicio') ? 'c-inicio' : 'c-empresa';
     [].forEach.call(document.querySelectorAll('.gaveta a[href^="#c-"]'), function (link) {
       var rota = link.getAttribute('href').slice(1), a = 'a[href="#' + rota + '"]';
-      if (textos[rota]) passos.push([rota, '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', textos[rota], '', rota !== 'c-ajuda']);
+      if (textos[rota]) passos.push([rota, '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', textos[rota], '', 'tela']);
     });
-    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([casa, t[0], t[1]]); });
-    var nome = casa === 'c-inicio' ? 'Início' : 'Visão geral';
-    passos.push([casa, '.gaveta a[href="#' + casa + '"], .abas-baixo a[href="#' + casa + '"], main', 'Pronto! ' + (casa === 'c-inicio' ? 'O Início' : 'A Visão geral') + ' é o seu ponto de partida: ali aparece o que precisa de você.']);
-    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, botao: casa === 'c-inicio' ? 'Ir para o Início' : 'Ir para a ' + nome, tempo: 7000, ilustrar: ilustrar });
+    // as opções do topo ficam sobre a última tela vista, e o tour termina ali
+    var ultima = passos[passos.length - 1][0];
+    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([ultima, t[0], t[1], '', t[2]]); });
+    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: ultima, tempo: 7000, ilustrar: ilustrar });
   }
 
   document.addEventListener('click', function (ev) {

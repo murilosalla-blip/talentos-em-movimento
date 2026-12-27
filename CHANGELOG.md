@@ -6,7 +6,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
 - Ao entrar em cada perfil, um convite para conhecer os menus, a troca de perfil e a visão no celular.
 - Passo a passo com voltar, avançar, reproduzir, pausar e fechar; pode ser revisto na Central de Ajuda.
-- Avança sozinho desde o início, mostra uma miniatura em movimento da tela de cada menu e termina no Início.
+- Avança sozinho desde o início, mostra uma miniatura em movimento da tela de cada menu e termina no último item.
 
 ## Registro de uso de IA revisado (27/12/2026)
 
