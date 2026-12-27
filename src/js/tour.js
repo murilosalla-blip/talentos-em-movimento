@@ -22,39 +22,24 @@
     ['[data-acao="trocar"]', 'Troque de perfil ou de pessoa. Aqui também fica "Reiniciar demonstração", que volta tudo ao início.'],
     ['[data-acao="tr-celular"]', 'Veja a plataforma como no celular ou no tablet.']
   ];
-  // miniaturas do que a pessoa vai encontrar: cópias reduzidas dos blocos da própria tela
-  function visiveis(e) { return [].filter.call(e.children, function (c) { var r = c.getBoundingClientRect(); return r.width > 150 && r.height > 60; }); }
-  // os cartões brancos da tela são o conteúdo que a pessoa vai consultar
-  function cartoes(e, saida) {
-    [].forEach.call(e.children, function (c) {
-      if (saida.length >= 3) return;
-      var r = c.getBoundingClientRect(), s = getComputedStyle(c);
-      if (r.width > 200 && r.height > 100 && s.backgroundColor === 'rgb(255, 255, 255)' && parseFloat(s.borderTopLeftRadius) >= 6) saida.push(c); else cartoes(c, saida);
-    });
-    return saida;
-  }
+  // miniatura em movimento: uma cópia reduzida da própria tela, que desliza como um GIF
   function ilustrar(balao, passo) {
-    var raiz = document.querySelector('#app main');
-    if (!passo[4] || !raiz) return;
-    var blocos = cartoes(raiz, []), caixa = raiz;
-    if (!blocos.length) { blocos = visiveis(caixa); while (blocos.length === 1 && visiveis(blocos[0]).length) { caixa = blocos[0]; blocos = visiveis(caixa); } }
-    if (!blocos.length) return;
-    var faixa = document.createElement('div'); faixa.className = 'bv-minis'; faixa.setAttribute('aria-hidden', 'true'); faixa.setAttribute('inert', '');
-    blocos = blocos.slice(0, 3);
-    blocos.forEach(function (bloco) {
-      var copia = bloco.cloneNode(true), titulo = bloco.querySelector('h1, h2, h3, h4') || bloco.querySelector('b, strong');
-      // mantém a cadeia de pais, para o estilo da tela continuar valendo
-      for (var p = bloco.parentElement; p && p.id !== 'app'; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;overflow:visible;transform:none'; pai.appendChild(copia); copia = pai; }
-      var cartao = copia; while (cartao.style.position === 'static' && cartao.children.length === 1) cartao = cartao.firstElementChild;
-      cartao.style.margin = '0'; cartao.style.position = 'static'; cartao.style.width = '100%'; cartao.style.maxHeight = 'none';
-      [copia].concat([].slice.call(copia.querySelectorAll('[id], [name]'))).forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
-      var fig = document.createElement('figure'); fig.className = 'bv-mini';
-      fig.innerHTML = '<div class="bv-quadro"><div class="bv-palco"></div></div>' + (titulo ? '<figcaption></figcaption>' : '');
-      if (titulo) fig.lastChild.textContent = titulo.textContent.replace(/[\s\d?]+$/, '');
-      var palco = fig.querySelector('.bv-palco'); palco.style.width = bloco.getBoundingClientRect().width + 'px'; palco.appendChild(copia); faixa.appendChild(fig);
-    });
-    balao.insertBefore(faixa, balao.querySelector('.aj-linha'));
-    [].forEach.call(faixa.querySelectorAll('.bv-palco'), function (palco) { palco.style.transform = 'scale(' + (palco.parentNode.clientWidth / parseFloat(palco.style.width)) + ')'; });
+    var tela = document.querySelector('#app main');
+    if (!passo[4] || !tela) return;
+    var estilo = getComputedStyle(tela), largura = tela.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+    var copia = tela.cloneNode(true);
+    // mantém a cadeia de pais, para o estilo da tela continuar valendo
+    for (var p = tela.parentElement; p && p.id !== 'app'; p = p.parentElement) { var pai = p.cloneNode(false); pai.style.cssText = 'display:block;position:static;width:100%;height:auto;margin:0;padding:0;border:0;overflow:visible;transform:none'; pai.appendChild(copia); copia = pai; }
+    [copia].concat([].slice.call(copia.querySelectorAll('[id], [name]'))).forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
+    var quadro = document.createElement('div'); quadro.className = 'bv-quadro'; quadro.setAttribute('aria-hidden', 'true'); quadro.setAttribute('inert', '');
+    var palco = document.createElement('div'); palco.className = 'bv-palco'; palco.style.width = largura + 'px';
+    palco.appendChild(copia); quadro.appendChild(palco); balao.insertBefore(quadro, balao.querySelector('.aj-linha'));
+    var escala = quadro.clientWidth / largura, desce = Math.min(palco.offsetHeight - quadro.clientHeight / escala, 900);
+    var topo = 'scale(' + escala + ') translateY(0)', baixo = 'scale(' + escala + ') translateY(' + -Math.max(0, desce) + 'px)';
+    palco.style.transform = topo;
+    if (desce > 20 && palco.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      palco.animate([{ transform: topo }, { transform: topo, offset: 0.15 }, { transform: baixo, offset: 0.85 }, { transform: baixo }], { duration: 6500, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    }
   }
   function ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || memoria; } catch (e) { return memoria; } }
   function guardar(x) { memoria = x; try { localStorage.setItem(CHAVE, JSON.stringify(x)); } catch (e) { /* fica na memória */ } }
