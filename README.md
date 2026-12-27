@@ -26,17 +26,17 @@ Link público, sem conta e sem instalação. Na tela inicial, escolha o perfil e
 
 | Critério (peso) | O que foi entregue | No protótipo | No repositório |
 |---|---|---|---|
-| **UI/UX e fluidez** (25) | uma plataforma para três perfis, no computador, tablet, celular e dobrável | escolha do perfil, passeio e explicações na tela | [design system](docs/design-system.md) · [celular](docs/celular.md) |
+| **UI/UX e fluidez** (25) | uma plataforma para três perfis, no computador, tablet, celular e dobrável | escolha do perfil, passeio e explicações na tela | [design system](docs/experiencia/design-system.md) · [celular](docs/experiencia/celular.md) |
 | **Inteligência e valor** (25) | cada informação leva a uma decisão ou ação | Vagas, Minha área e Visão geral | [decisões que o produto permite](#informação-que-vira-decisão) |
-| **Fluência no uso de IA** (15) | equipe de agentes, com revisão separada de quem constrói | | [registro de uso](docs/registro-de-uso-de-ia.md) · [agentes](docs/agentes.md) |
-| **Jornadas funcionando** (10) | as duas jornadas, nos três perfis | [o que ver em cada perfil](#o-que-ver-em-cada-perfil) | [produto e jornadas](docs/produto.md#jornadas) |
-| **Problema e solução** (10) | problema, pessoas, visão e decisões | Central de Ajuda | [documento de apoio](docs/documento-de-apoio.md) · [decisões](docs/decisoes.md) |
-| **Matching** (5) | regra explicável, com peso, motivo e o que falta | Vagas, ao abrir uma vaga | [regras](docs/regras-de-negocio.md) · [código](src/js/matching.js) · [testes](tests/testes.html) |
-| **Privacidade e viés** (5) | dados protegidos fora do cálculo, com teste automático | Perfil, "Como protegemos esses dados" | [privacidade, LGPD e Lei 9.029](docs/apoio-privacidade.md) |
+| **Fluência no uso de IA** (15) | equipe de agentes, com revisão separada de quem constrói | | [registro de uso](docs/entregas/registro-de-uso-de-ia.md) · [agentes](docs/engenharia/agentes.md) |
+| **Jornadas funcionando** (10) | as duas jornadas, nos três perfis | [o que ver em cada perfil](#o-que-ver-em-cada-perfil) | [produto e jornadas](docs/produto/produto.md#jornadas) |
+| **Problema e solução** (10) | problema, pessoas, visão e decisões | Central de Ajuda | [documento de apoio](docs/entregas/documento-de-apoio.md) · [decisões](docs/produto/decisoes.md) |
+| **Matching** (5) | regra explicável, com peso, motivo e o que falta | Vagas, ao abrir uma vaga | [regras](docs/produto/regras-de-negocio.md) · [código](src/js/matching.js) · [testes](tests/testes.html) |
+| **Privacidade e viés** (5) | dados protegidos fora do cálculo, com teste automático | Perfil, "Como protegemos esses dados" | [privacidade, LGPD e Lei 9.029](docs/produto/apoio-privacidade.md) |
 | **Priorização, métricas e defesa** (5) | ordem de entrega, métrica principal, limites e próximos passos | Administrador, Visão geral | [priorização](#priorização) · [métricas](#métricas-de-sucesso) |
 | **Outros módulos** (até +5) | competências, desempenho, metas e OKR, sucessão e engajamento | Desenvolvimento, Pessoas e Visão geral | [além do pedido](#além-do-pedido) |
 
-O detalhe, requisito a requisito, está na [matriz de requisitos](docs/case/requisitos.md), e o resumo por critério em [atendimento ao case](docs/atendimento-ao-case.md).
+O detalhe, requisito a requisito, está na [matriz de requisitos](docs/case/requisitos.md), e o resumo por critério em [atendimento ao case](docs/case/atendimento-ao-case.md).
 
 ## O que ver em cada perfil
 
@@ -81,7 +81,7 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 | **Colaborador** | Perfil: preencher e atualizar | Vagas: entender a nota e candidatar-se |
 | **Líder** | Minha área e Organograma: acesso aos perfis da área | Meu time › Vagas: candidatos e sugeridos |
 
-A escolha, o argumento e o benefício de cada caminho estão no [documento de apoio](docs/documento-de-apoio.md).
+A escolha, o argumento e o benefício de cada caminho estão no [documento de apoio](docs/entregas/documento-de-apoio.md).
 
 ## Matching que se explica
 
@@ -114,12 +114,12 @@ A escala de 1 a 4 segue o material público da Mereo; os pesos e as faixas são 
 
 - Gênero, idade, estado civil e filhos **não chegam ao cálculo**: a função de matching recebe apenas competências, formação e vaga.
 - Um teste automático altera esses dados e confere que faixa e ordem não mudam.
-- O produto mostra, informação por informação, [quem vê o quê](docs/regras-de-negocio.md#5-quem-vê-o-quê).
-- O tratamento dos dados está explicado em [privacidade, LGPD e Lei 9.029/1995](docs/apoio-privacidade.md).
+- O produto mostra, informação por informação, [quem vê o quê](docs/produto/regras-de-negocio.md#5-quem-vê-o-quê).
+- O tratamento dos dados está explicado em [privacidade, LGPD e Lei 9.029/1995](docs/produto/apoio-privacidade.md).
 
 ### O líder deve saber que alguém se candidatou a outra vaga?
 
-**Sim.** A liderança direta sempre fica sabendo quando a candidatura avança, e o momento depende da escolha de quem se candidata. A pessoa pode informar no envio ou depois; se não informar, a liderança é avisada automaticamente quando a candidatura chega à entrevista. O produto incentiva a conversa desde o início, e um gestor que convida alguém de outra liderança precisa confirmar que já falou com ela. O raciocínio e as referências estão em [decisões de produto](docs/decisoes.md).
+**Sim.** A liderança direta sempre fica sabendo quando a candidatura avança, e o momento depende da escolha de quem se candidata. A pessoa pode informar no envio ou depois; se não informar, a liderança é avisada automaticamente quando a candidatura chega à entrevista. O produto incentiva a conversa desde o início, e um gestor que convida alguém de outra liderança precisa confirmar que já falou com ela. O raciocínio e as referências estão em [decisões de produto](docs/produto/decisoes.md).
 
 ## Informação que vira decisão
 
@@ -209,7 +209,7 @@ Também construí a Central de Ajuda, o passeio de boas-vindas, a visão do prot
   </tr>
 </table>
 
-No celular a navegação fica embaixo; no dobrável aberto e no tablet, na lateral. Formatos conferidos em tamanhos simulados no navegador, e a candidatura também em um celular físico. [Critérios do celular](docs/celular.md).
+No celular a navegação fica embaixo; no dobrável aberto e no tablet, na lateral. Formatos conferidos em tamanhos simulados no navegador, e a candidatura também em um celular físico. [Critérios do celular](docs/experiencia/celular.md).
 
 ## Produto construído com uma equipe de agentes
 
@@ -227,7 +227,7 @@ flowchart LR
   Q --> R[release]
 ```
 
-[Equipe, competências e portões de qualidade](docs/agentes.md) · [o que a IA errou e como foi corrigido](docs/registro-de-uso-de-ia.md)
+[Equipe, competências e portões de qualidade](docs/engenharia/agentes.md) · [o que a IA errou e como foi corrigido](docs/entregas/registro-de-uso-de-ia.md)
 
 ## Engenharia
 
@@ -244,7 +244,7 @@ flowchart LR
 | `tools/` | montagem, testes, validação e capturas de tela |
 | `.claude/` | agentes e skills |
 
-[Arquitetura](docs/arquitetura.md) · [Qualidade](docs/qualidade.md) · [Índice da documentação](docs/README.md)
+[Arquitetura](docs/engenharia/arquitetura.md) · [Qualidade](docs/engenharia/qualidade.md) · [Índice da documentação](docs/README.md)
 
 ```powershell
 pwsh tools/testar.ps1     # testes das regras (FALHAS: 0)
@@ -253,4 +253,4 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 ---
 
-<sub>Protótipo conceitual com dados fictícios. Não é um produto da Mereo e não representa a empresa. © 2026 Murilo Salla · [LICENSE](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Referências](docs/referencias.md)</sub>
+<sub>Protótipo conceitual com dados fictícios. Não é um produto da Mereo e não representa a empresa. © 2026 Murilo Salla · [LICENSE](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Referências](docs/produto/referencias.md)</sub>

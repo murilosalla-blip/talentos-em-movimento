@@ -33,7 +33,7 @@ Competências, desempenho, metas e sucessão costumam estar registrados, mas rar
 | **Regras iguais para todos** | O administrador define pesos e critérios, vê o efeito antes de publicar e guarda as versões. A liderança define o que cada cargo exige. |
 | **Um produto para três papéis** | Líder e administrador também são colaboradores, por isso os menus se somam. |
 
-![Vaga com a nota de cada requisito](imagens/vaga-nota.png)
+![Vaga com a nota de cada requisito](../imagens/vaga-nota.png)
 
 Antes de se candidatar, o colaborador vê a nota de 1 a 4 e a de cada requisito da vaga.
 
@@ -84,7 +84,7 @@ Não construí login e permissões reais, servidor, integrações (inclusive com
 
 A métrica principal é a proporção de vagas preenchidas por quem já trabalha na empresa, porque mostra se a mobilidade acontece.
 
-![Indicadores da Visão geral do administrador](imagens/rh-visao-geral.png)
+![Indicadores da Visão geral do administrador](../imagens/rh-visao-geral.png)
 
 Visão geral do administrador, com dados fictícios. A métrica principal aparece ali como **Contratações internas**, ao lado das vagas com alguém pronto, das pessoas que podem se candidatar, da sucessão, da retenção e das vagas paradas há mais de 60 dias. A meta é reduzir as paradas e aumentar os demais. No teste de usabilidade, observarei se as tarefas são concluídas sem ajuda.
 

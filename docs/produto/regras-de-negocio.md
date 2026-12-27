@@ -1,6 +1,6 @@
 # Regras de negócio
 
-O que o produto faz hoje. A fonte é o código ([matching.js](../src/js/matching.js), [dados.js](../src/js/dados.js), [partes por perfil](../src/partes/README.md)); os testes estão em [tests/testes.html](../tests/testes.html).
+O que o produto faz hoje. A fonte é o código ([matching.js](../../src/js/matching.js), [dados.js](../../src/js/dados.js), [partes por perfil](../../src/partes/README.md)); os testes estão em [tests/testes.html](../../tests/testes.html).
 
 ## 1. Nota de uma pessoa em uma vaga
 

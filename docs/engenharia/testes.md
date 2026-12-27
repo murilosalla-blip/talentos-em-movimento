@@ -1,6 +1,6 @@
 # Testes
 
-79 casos automáticos sobre as regras e os dados, em [tests/testes.html](../tests/testes.html), executados sem instalação em um navegador e na integração contínua a cada envio.
+79 casos automáticos sobre as regras e os dados, em [tests/testes.html](../../tests/testes.html), executados sem instalação em um navegador e na integração contínua a cada envio.
 
 ```powershell
 pwsh tools/testar.ps1     # resultado esperado: FALHAS: 0
@@ -111,7 +111,7 @@ pwsh tools/validar.ps1    # agentes, matriz do case, links e privacidade
 
 ## Conferências de tela
 
-Scripts em `tools/` que percorrem o produto aberto no navegador.
+Scripts em `tools/conferencias/` que percorrem o produto aberto no navegador.
 
 | Script | O que verifica |
 |---|---|

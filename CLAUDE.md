@@ -13,7 +13,7 @@ Três públicos: colaboradores que testam **sem explicação**, avaliadores e o 
 - `src/index.html`, `src/partes/<perfil>/` (telas; o pacote `src/js/<perfil>.js` é gerado por `tools/montar.ps1`), `src/js/dados.js` (todos os dados e textos), `src/js/matching.js` (regras de nota e alcance), `src/css/<perfil>.css`; cada perfil é independente (ver `src/partes/README.md`)
 - `tests/testes.html`: testes das regras; o resultado precisa ser `FALHAS: 0`
 - `tools/validar.ps1`: confere agentes, matriz e o que não pode subir
-- `.claude/agents/`: equipe (mapa em `docs/agentes.md`)
+- `.claude/agents/`: equipe (mapa em `docs/engenharia/agentes.md`)
 - `.claude/skills/`: `/orquestrar`, `/ciclo`, `/pronto`, `/cobertura`
 
 ## Verificação
@@ -23,7 +23,7 @@ Três públicos: colaboradores que testam **sem explicação**, avaliadores e o 
 A CI roda as duas conferências a cada envio.
 
 ## Ao mudar o produto
-Atualizar na mesma entrega: Central de Ajuda (R21), `docs/regras-de-negocio.md` se mudou regra, `docs/case/requisitos.md` e `CHANGELOG.md`.
+Atualizar na mesma entrega: Central de Ajuda (R21), `docs/produto/regras-de-negocio.md` se mudou regra, `docs/case/requisitos.md` e `CHANGELOG.md`.
 
 ## Ao terminar qualquer ajuste (R26)
 Seguir a skill `/publicar`: documentos e capturas aderentes, `validar` e `testar` sem erro, commit, envio ao GitHub e CI verde. Não perguntar antes: a autorização é permanente para o repositório.

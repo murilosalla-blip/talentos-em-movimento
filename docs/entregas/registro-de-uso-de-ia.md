@@ -43,7 +43,7 @@ Montei e dirigi uma equipe de agentes: defini as regras, orientei cada etapa e v
 
 Esses prompts são uma síntese das instruções dadas no decorrer da construção.
 
-**Fluxo de trabalho:** eu (direção e critérios) → coordenador (liga ao case e delega) → construtores (telas e regras) → revisores (QA, experiência e privacidade) → eu (teste e aceite). A equipe está descrita na [página dos agentes](agentes.md).
+**Fluxo de trabalho:** eu (direção e critérios) → coordenador (liga ao case e delega) → construtores (telas e regras) → revisores (QA, experiência e privacidade) → eu (teste e aceite). A equipe está descrita na [página dos agentes](../engenharia/agentes.md).
 
 ## O que a IA errou e como corrigi
 
@@ -61,4 +61,4 @@ Simulador de prazo e cenários, sem dados que o sustentem; prontidão em percent
 
 ## Como a qualidade foi conferida
 
-Testes de regras e de viés e validador a cada envio; revisão por agentes independentes, como descrito na [página de qualidade](qualidade.md); e a minha validação dos três perfis, no computador e no celular.
+Testes de regras e de viés e validador a cada envio; revisão por agentes independentes, como descrito na [página de qualidade](../engenharia/qualidade.md); e a minha validação dos três perfis, no computador e no celular.

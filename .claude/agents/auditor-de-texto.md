@@ -27,7 +27,7 @@ Usa o produto no navegador e roda as conferências de `tools/`. Não edita códi
 
 ## Antes de agir
 
-Ler `docs/case/regras-rigidas.md` e `docs/design-system.md`.
+Ler `docs/case/regras-rigidas.md` e `docs/experiencia/design-system.md`.
 
 ## Processo
 

@@ -24,11 +24,11 @@ Qualidade em camadas: o que a máquina consegue verificar é verificado a cada e
 ## Portões antes de entregar
 
 1. Testes e validador sem erro.
-2. Cada requisito com evidência na [matriz](case/requisitos.md) e revisor diferente de quem constrói.
+2. Cada requisito com evidência na [matriz](../case/requisitos.md) e revisor diferente de quem constrói.
 3. Telas em computador, tablet, celular e dobrável, sem rolagem lateral.
 4. Central de Ajuda, regras de negócio e histórico atualizados junto com o produto.
 5. Integração contínua verde.
 
 ## Formatos de tela
 
-Computador, tablet, celular e dobráveis (fechado e aberto), conferidos em tamanhos simulados; a candidatura também foi testada em um celular físico. Critérios e medidas em [celular](celular.md).
+Computador, tablet, celular e dobráveis (fechado e aberto), conferidos em tamanhos simulados; a candidatura também foi testada em um celular físico. Critérios e medidas em [celular](../experiencia/celular.md).

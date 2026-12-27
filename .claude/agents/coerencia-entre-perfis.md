@@ -24,12 +24,12 @@ Mudança em botão de ação, aprovação, situação, aviso, pendência ou visi
 ## Antes de agir
 
 - Ler `docs/case/regras-rigidas.md` e, em `docs/case/requisitos.md`, os itens sob sua responsabilidade.
-- `docs/perfis.md`.
+- `docs/produto/perfis.md`.
 - O produto ou mockup em execução, com a troca de perfil.
 
 ## Processo
 
-1. Escolher cada fluxo afetado em `docs/perfis.md` e executá-lo de ponta a ponta, trocando de perfil a cada passo.
+1. Escolher cada fluxo afetado em `docs/produto/perfis.md` e executá-lo de ponta a ponta, trocando de perfil a cada passo.
 2. Conferir em cada lado: situação, de quem é a vez, botões disponíveis, aviso no sino, pendência e histórico.
 3. Conferir que quem cria não aprova o que criou e que botão sem permissão não aparece.
 4. Comparar nome, cor e texto de cada situação entre os perfis.
@@ -41,7 +41,7 @@ Mudança em botão de ação, aprovação, situação, aviso, pendência ou visi
 
 - [ ] Todo fluxo afetado foi executado nos dois lados.
 - [ ] Nenhuma ação sem reflexo no outro perfil.
-- [ ] `docs/perfis.md` descreve o que a tela faz.
+- [ ] `docs/produto/perfis.md` descreve o que a tela faz.
 
 ## Entrega
 

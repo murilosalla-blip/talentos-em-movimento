@@ -26,7 +26,7 @@ Mudança em várias funções, regra nova, novo perfil de acesso ou aplicação 
 ## Antes de agir
 
 - Ler `docs/case/regras-rigidas.md` e, em `docs/case/requisitos.md`, os itens sob sua responsabilidade.
-- `docs/arquitetura.md`, o mockup aprovado e os arquivos de `src/`.
+- `docs/engenharia/arquitetura.md`, o mockup aprovado e os arquivos de `src/`.
 
 ## Processo
 

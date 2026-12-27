@@ -39,11 +39,11 @@ Regras que orientam pessoas e agentes neste repositório. Cada uma é verificáv
 - **R26** Todo ajuste termina com código, documentos, capturas, matriz e histórico aderentes, e a integração contínua verde.
 - **R27** Todo aprendizado vira regra, skill ou critério de agente.
 - **R28** Conclusão exige auditoria item por item, com evidência na tela.
-- **R29** Assunto novo começa por pesquisa na Mereo e no mercado, registrada em [referências](../referencias.md).
+- **R29** Assunto novo começa por pesquisa na Mereo e no mercado, registrada em [referências](../produto/referencias.md).
 - **R30** O fechamento lista, item a item, o pedido, o feito e a situação.
 - **R31** O componente oficial é o da visão do colaborador; as demais o reaproveitam.
-- **R32** A interface segue o [design system](../design-system.md).
+- **R32** A interface segue o [design system](../experiencia/design-system.md).
 - **R33** Problema identificado é tratado na mesma entrega.
 - **R34** Demandas são registradas e atendidas em ordem de chegada, salvo repriorização.
-- **R35** Antes de uma auditoria, a coordenação define quem roda e por quê, a partir do [mapa de agentes](../agentes.md).
+- **R35** Antes de uma auditoria, a coordenação define quem roda e por quê, a partir do [mapa de agentes](../engenharia/agentes.md).
 - **R36** A revisão prioriza o que o usuário sente: comunicação clara, coerência entre telas, fluxos principais, privacidade e nada quebrado.

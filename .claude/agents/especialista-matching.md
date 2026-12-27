@@ -24,14 +24,14 @@ Mudança em nota, faixa, ordenação, sugestão ou elegibilidade.
 ## Antes de agir
 
 - Ler `docs/case/regras-rigidas.md` e, em `docs/case/requisitos.md`, os itens sob sua responsabilidade.
-- `src/js/matching.js`, `tests/testes.html` e `docs/regras-de-negocio.md`.
+- `src/js/matching.js`, `tests/testes.html` e `docs/produto/regras-de-negocio.md`.
 
 ## Processo
 
 1. Explicar a regra em uma frase antes de codificar.
 2. Escrever o teste, inclusive da exceção.
 3. Mostrar antes e depois numa amostra quando a nota mudar.
-4. Atualizar `docs/regras-de-negocio.md` e a Central de Ajuda.
+4. Atualizar `docs/produto/regras-de-negocio.md` e a Central de Ajuda.
 
 ## Critérios de aceite
 

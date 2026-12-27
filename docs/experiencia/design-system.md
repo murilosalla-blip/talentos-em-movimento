@@ -31,7 +31,7 @@ Tokens declarados em `:root`. A cor tem papel fixo e, quando carrega significado
 | `--menu` | `#2C2C38` | navegação e avisos | 13,8:1 com branco |
 | `--fundo` · `--cab` · `--borda` · `--cinza-claro` | `#F3F3F5` · `#FAFAFB` · `#DFE0E4` · `#ECECEF` | superfícies e divisórias | |
 
-A paleta parte da identidade pública da Mereo ([referências](referencias.md#identidade-visual-da-mereo)). Os contrastes foram calculados pela fórmula da WCAG 2.
+A paleta parte da identidade pública da Mereo ([referências](../produto/referencias.md#identidade-visual-da-mereo)). Os contrastes foram calculados pela fórmula da WCAG 2.
 
 ## Forma e elevação
 
@@ -151,7 +151,7 @@ Entrada curta em cascata, anel que se preenche e retorno visível da ação conc
 - Ao comparar requisito e pessoa lado a lado, o bloco da vaga diz só o que a vaga pede; o que a pessoa tem fica no bloco dela, sem marcação repetida do outro lado.
 - Sobre uma pessoa, a ordem é: quem é, trajetória, entregas, leitura da pessoa frente à vaga.
 - Blocos lado a lado que se comparam têm título cada um, no mesmo estilo ("A vaga" e "Sobre Renata").
-- **Voltar é sempre uma tela atrás**, exatamente de onde a pessoa saiu: mesma aba, mesmo item aberto, mesmas seções abertas e mesma altura da página. Conferência: `tools/conferir-voltar.js`, três níveis de profundidade.
+- **Voltar é sempre uma tela atrás**, exatamente de onde a pessoa saiu: mesma aba, mesmo item aberto, mesmas seções abertas e mesma altura da página. Conferência: `tools/conferencias/conferir-voltar.js`, três níveis de profundidade.
 - **Depois de uma ação, a tela fica como a pessoa deixou:** o que estava aberto continua aberto e a página fica na mesma altura.
 - Filtros, prazo e botões de uma tela ficam em **uma linha**: filtros à esquerda, ações à direita.
 - A mesma ação não aparece no aviso e na barra: o aviso leva ao lugar da tela onde o assunto está.
@@ -159,7 +159,7 @@ Entrada curta em cascata, anel que se preenche e retorno visível da ação conc
 - Nada fica preso enquanto a página rola, a não ser as abas.
 - Painel não sobe nem muda de tamanho no mouse; o contorno aparece inteiro.
 - Controles que cabem na mesma linha ficam na mesma linha; filtro ou botão sozinho tem a largura do que mostra, nunca a linha inteira.
-- **Respiro mínimo:** 8 px entre botões, 10 px do texto à borda do botão ou do quadro, 32 px de altura em controles. Conferido por `tools/conferir-espaco.js`.
+- **Respiro mínimo:** 8 px entre botões, 10 px do texto à borda do botão ou do quadro, 32 px de altura em controles. Conferido por `tools/conferencias/conferir-espaco.js`.
 - **Régua do dia:** trabalho, almoço, hora extra e em aberto têm a mesma altura; o almoço é um tom claro do azul do trabalho, para não se confundir com férias.
 - **Tabelas:** toda célula é célula de tabela, alinhada ao meio; a linha divisória vai de ponta a ponta. Nome com avatar não muda o formato da célula.
 - **Mural de recados:** cartão claro, um recado por vez (6 s) subindo de baixo, cada um com sua cor, emoji animado e barra de tempo; tem botão de pausa e play na frente da barra (vale até sair ou recarregar); com menos movimento, vira lista parada. Na coluna do computador: data no topo, menu centralizado e mural esticado embaixo. Recados ficam em `dados.js`.
@@ -179,7 +179,7 @@ Entrada curta em cascata, anel que se preenche e retorno visível da ação conc
 
 ## Conferência automática
 
-`tools/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Todo padrão mensurável ganha uma conferência própria.
+`tools/conferencias/conferir-tela.js` reprova, entre outros: abas com aparências diferentes, rótulo de filtro desalinhado, blocos grudados, foto deformada, nome repetido em cartões seguidos, cartão grande para pouco conteúdo e lista suspensa fora do tamanho. Todo padrão mensurável ganha uma conferência própria.
 
 ## Peças da visão do líder
 

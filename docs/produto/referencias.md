@@ -87,7 +87,7 @@ Página [linkedin.com/company/mereobrasil](https://www.linkedin.com/company/mere
 |---|---|
 | Ecossistema em que pessoas e negócio performam juntos; empresa fundada em 2012, em Belo Horizonte | contexto do problema |
 | Ciclo integrado: direcionamento, engajamento, desenvolvimento e recompensa | jornadas e dados dos módulos no produto |
-| Soluções: metas, OKRs, competências, feedback, pesquisas de clima e pulso, sucessão, remuneração variável e capacitação | conexões do diferencial no [documento de apoio](documento-de-apoio.md) |
+| Soluções: metas, OKRs, competências, feedback, pesquisas de clima e pulso, sucessão, remuneração variável e capacitação | conexões do diferencial no [documento de apoio](../entregas/documento-de-apoio.md) |
 
 ## Medidas dos dobráveis
 

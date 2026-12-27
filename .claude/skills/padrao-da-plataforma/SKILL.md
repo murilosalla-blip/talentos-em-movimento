@@ -161,8 +161,8 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Sugeridos separados em "do seu time" e "de outros times"; o aviso de liderança só vale para o segundo.
 
 **Travas automáticas**
-- Todo padrão que dá para medir ganha uma trava: teste, item em `tools/conferir-tela.js` ou critério de um agente. Só a regra escrita não basta quando dá para medir.
-- Antes de mostrar uma tela: rodar `tools/conferir-tela.js` em computador e celular; a lista precisa sair vazia.
+- Todo padrão que dá para medir ganha uma trava: teste, item em `tools/conferencias/conferir-tela.js` ou critério de um agente. Só a regra escrita não basta quando dá para medir.
+- Antes de mostrar uma tela: rodar `tools/conferencias/conferir-tela.js` em computador e celular; a lista precisa sair vazia.
 - Reaproveitar o componente existente antes de criar outro: o que já foi conferido não volta a quebrar.
 
 **Só o que foi pedido (R02)**
@@ -173,7 +173,7 @@ Antes de desenhar, leia. Antes de mostrar, confira uma a uma.
 - Contagem em aba ou menu é **bolinha em cima do nome**, nunca `(n)`; o mesmo número não aparece duas vezes no mesmo bloco.
 
 **Referência antes de desenhar (R29)**
-- Só para **assunto novo, do zero**: pesquisar Mereo e mercado, registrar em `docs/referencias.md` (o que veio de onde; o que é escolha própria) e mostrar junto com o mockup.
+- Só para **assunto novo, do zero**: pesquisar Mereo e mercado, registrar em `docs/produto/referencias.md` (o que veio de onde; o que é escolha própria) e mostrar junto com o mockup.
 - Refinamento: ler o registro que já existe; não pesquisar de novo.
 
 ## O layout oficial é o do colaborador (R31)
@@ -191,11 +191,11 @@ Listar item a item, curto: o que o responsável pelo produto pediu, o que foi fe
 
 ## Design system (R32)
 
-Antes de desenhar ou revisar uma tela, leia `docs/design-system.md`: fontes, espaçamentos, componentes e comportamento. O que fugir dele reprova. Componente novo entra no documento no mesmo commit.
+Antes de desenhar ou revisar uma tela, leia `docs/experiencia/design-system.md`: fontes, espaçamentos, componentes e comportamento. O que fugir dele reprova. Componente novo entra no documento no mesmo commit.
 
 ## Borda esquerda
 
-Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botões de ação, abas e conteúdo. Recuo só no cartão. Antes de entregar, rodar `tools/conferir-tela.js` em todas as telas; qualquer "recuo diferente no mesmo cartão" reprova.
+Tudo que está empilhado no mesmo cartão começa na mesma borda: título, botões de ação, abas e conteúdo. Recuo só no cartão. Antes de entregar, rodar `tools/conferencias/conferir-tela.js` em todas as telas; qualquer "recuo diferente no mesmo cartão" reprova.
 
 ## Simples antes de tudo
 
@@ -203,7 +203,7 @@ Use o menor sinal que resolve: para abrir e fechar, uma seta ao lado do nome, n�
 
 ## Voltar
 
-Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes de entregar qualquer tela de detalhe, rodar `tools/conferir-voltar.js` com três níveis; uma falha reprova.
+Todo Voltar leva à tela imediatamente anterior, no estado em que estava. Antes de entregar qualquer tela de detalhe, rodar `tools/conferencias/conferir-voltar.js` com três níveis; uma falha reprova.
 
 ## A tela fica como a pessoa deixou
 

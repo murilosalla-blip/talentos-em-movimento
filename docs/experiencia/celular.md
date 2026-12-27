@@ -136,7 +136,7 @@ Os tamanhos foram simulados no navegador, e a candidatura foi testada também em
 | Tablet em pé, maior | 820 × 1180 | líder e administrador (colaborador: tela Início) |
 | Tablet deitado | 1024 × 768 | colaborador e administrador |
 
-**Medidas dos dobráveis:** são as da prévia "Celular/Tablet" do produto, calculadas a partir da resolução dos aparelhos. Fontes em [referências](referencias.md#medidas-dos-dobráveis).
+**Medidas dos dobráveis:** são as da prévia "Celular/Tablet" do produto, calculadas a partir da resolução dos aparelhos. Fontes em [referências](../produto/referencias.md#medidas-dos-dobráveis).
 
 O que foi conferido:
 

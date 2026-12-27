@@ -25,7 +25,7 @@ Mudança em dado pessoal, cálculo, filtro, sugestão, visibilidade ou texto sob
 
 - Ler `docs/case/regras-rigidas.md` e, em `docs/case/requisitos.md`, os itens sob sua responsabilidade.
 - No briefing, o diff da mudança (este agente não tem terminal).
-- `matching.js`, a tabela "Quem vê o quê" e `docs/apoio-privacidade.md`.
+- `matching.js`, a tabela "Quem vê o quê" e `docs/produto/apoio-privacidade.md`.
 
 ## Processo
 

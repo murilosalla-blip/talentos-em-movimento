@@ -35,7 +35,7 @@ Depois de construir ou corrigir, sobre o que mudou e as telas vizinhas; rodada c
 3. Ida e volta; lista e detalhe coerentes; contagens iguais na origem e no destino.
 4. Janelas: proporção, Esc, clique fora, foco.
 5. Estados vazios, erro, clique repetido, recarregar.
-6. Rodar `tools/conferir-tela.js` em cada tela: a lista precisa sair vazia.
+6. Rodar `tools/conferencias/conferir-tela.js` em cada tela: a lista precisa sair vazia.
 7. Todo indicador leva a uma tela própria; todo botão está junto do que afeta; toda decisão pede confirmação e fica registrada.
 8. Usar pessoas diferentes (colaborador, liderança, gêneros).
 
@@ -61,4 +61,4 @@ A primeira linha é o status: **PASSA**, **NÃO PASSA** ou **BLOQUEADO** (faltou
 
 ## Medição obrigatória de espaço e aperto
 
-Antes do veredito, rodar no navegador `await espaco()` (`tools/conferir-espaco.js`), `await varredura()` (`tools/conferir-telas-todas.js`) e `await quietude()` (`tools/conferir-quietude.js`), nas duas visões, em 1280, 768 e 375. Todo achado é defeito até prova em contrário, com captura. Olhar a tela continua obrigatório: a medição não vê harmonia, cor nem hierarquia.
+Antes do veredito, rodar no navegador `await espaco()` (`tools/conferencias/conferir-espaco.js`), `await varredura()` (`tools/conferencias/conferir-telas-todas.js`) e `await quietude()` (`tools/conferencias/conferir-quietude.js`), nas duas visões, em 1280, 768 e 375. Todo achado é defeito até prova em contrário, com captura. Olhar a tela continua obrigatório: a medição não vê harmonia, cor nem hierarquia.
