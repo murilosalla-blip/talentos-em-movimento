@@ -2,6 +2,12 @@
 
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
+## Regras globais nas três visões (27/12/2026)
+
+- Com nota mínima abaixo de 3, o item atendido aparece como "Atende o pedido", e não mais como "Atende parcialmente" ao lado do ✓.
+- A nota esperada que a liderança vê e grava acompanha a regra, sem somar o ajuste duas vezes; a jornada de carreira e os critérios no RH também seguem a regra.
+- No formulário de vaga, os percentuais somam 100, iguais aos da vaga, e o percentual deixou de aparecer repetido na linha.
+
 ## Convite e "quase pronta" (27/12/2026)
 
 - O convite do passeio, depois de respondido, não volta na mesma aba, mesmo que a plataforma seja aberta em outra.

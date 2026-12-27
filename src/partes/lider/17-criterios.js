@@ -30,7 +30,7 @@
   }
   function critJanela(id) {
     var r = critRasc(id); if (!r) return;
-    var atual = {}; (r.exig || exgDo(r.area, r.cargo)).forEach(function (e) { atual[e.competencia] = e.nivel || window.Regras.notaAtende; });
+    var atual = {}; (r.exig || exgDo(r.area, r.cargo)).forEach(function (e) { atual[e.competencia] = M.exigida(e); });
     var lista = Object.keys(D.competencias).sort(function (a, b) { return (b in atual) - (a in atual) || comp(a).localeCompare(comp(b), 'pt-BR'); });
     var formacoes = [['', 'Não pede formação'], ['*', 'Qualquer área']].concat(Object.keys(D.base.areasFormacao).map(function (k) { return [k, D.base.areasFormacao[k]]; }));
     abrirJanela('Critérios · ' + critTitulo(r), '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' + critPassos(r.status) +
@@ -46,8 +46,9 @@
   function adPlural(n) { return ltPl(n, 'competência', 'competências'); }
   function critEnviar(id) {
     var r = critRasc(id); if (!r) return;
+    var antes = {}; (r.exig || exgDo(r.area, r.cargo)).forEach(function (e) { antes[e.competencia] = e.nivel; });
     var lista = [].map.call(janela.querySelectorAll('[data-crit]:checked'), function (c) {
-      var k = c.getAttribute('data-crit'); return { competencia: k, peso: 1, nivel: Number(janela.querySelector('[data-crit-n="' + k + '"]').value) };
+      var k = c.getAttribute('data-crit'); return { competencia: k, peso: 1, nivel: M.nivelBase(Number(janela.querySelector('[data-crit-n="' + k + '"]').value), antes[k]) };
     });
     if (!lista.length) return avisar('Marque ao menos uma competência.');
     critLog(r.id, r.exig ? 'Critérios reenviados pelo gestor' : 'Critérios definidos pelo gestor', adPlural(lista.length));

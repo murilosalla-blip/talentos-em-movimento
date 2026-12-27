@@ -12,7 +12,7 @@ O que o produto faz hoje. A fonte é o código ([matching.js](../../src/js/match
 | Formação | quando a vaga pede, é mais um item: vale 3 se há formação **concluída** na área, senão 0 |
 | Nota final | média ponderada pelo peso de cada item |
 | Grupo com peso 0% | não conta na nota e deixa de ser exigido (não impede a pessoa de ficar pronta); se a vaga só pede itens zerados, eles voltam a valer por igual |
-| Atende um item | nota ≥ 3 (algumas competências de liderança pedem 4) |
+| Atende um item | nota ≥ 3 (algumas competências de liderança pedem 4). Ao mudar a nota mínima, todas as exigências sobem ou descem junto, entre 1 e 4, em todas as visões |
 
 | Nota final | Faixa |
 |---|---|

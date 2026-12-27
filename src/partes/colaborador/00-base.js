@@ -551,7 +551,8 @@
   function explica(chave) { return dica(D.base.explicacoes[chave], true); }
   // liderança pede 4 em algumas: quem tem 3 precisa saber por que ainda falta
   function pedeMais(i) { return !i.formacao && !i.atende && !i.semAvaliacao && i.nivel > 3 ? ' <em class="pede">a vaga pede ' + i.nivel + '</em>' : ''; }
-  function resultadoItem(i) { return (pedeMais(i) ? 'Abaixo do pedido' : conceito(i)) + pedeMais(i); }
+  // com a nota mínima abaixo de 3, quem atende não pode ler "Atende parcialmente"
+  function resultadoItem(i) { return (pedeMais(i) ? 'Abaixo do pedido' : i.atende && !i.formacao && !i.semAvaliacao && i.nota < 3 ? 'Atende o pedido' : conceito(i)) + pedeMais(i); }
   function classeNota(i) { return i.semAvaliacao ? 'sem' : 'n' + i.nota; }
   function quemAvaliou(i) { return i.formacao ? 'Formação do perfil' : i.semAvaliacao ? 'Sem nota' : i.validado ? 'Avaliada pelo líder' : 'Autoavaliação'; }
 
@@ -3055,7 +3056,7 @@
     var todas = D.vagas.concat(D.vagasFinalizadas || []), vs = vpVagasDe(todas, d), p = eu();
     if (!vs.length) vs = todas.filter(function (v) { return v.area === d.area && v.familia === d.familia; });
     var l = [], vistos = {};
-    vs.forEach(function (v) { v.exigencias.forEach(function (x) { var k = x.competencia; if (vistos[k]) return; vistos[k] = 1; var r = p.competencias[k], pede = x.nivel || 3; l.push({ k: k, nome: comp(k), pede: pede, nota: r ? r.nota : 0, ok: !!r && r.nota >= pede, lider: !!r && r.origem === 'avaliada', minha: !!r && r.origem === 'autodeclarada' }); }); });
+    vs.forEach(function (v) { v.exigencias.forEach(function (x) { var k = x.competencia; if (vistos[k]) return; vistos[k] = 1; var r = p.competencias[k], pede = M.exigida(x); l.push({ k: k, nome: comp(k), pede: pede, nota: r ? r.nota : 0, ok: !!r && r.nota >= pede, lider: !!r && r.origem === 'avaliada', minha: !!r && r.origem === 'autodeclarada' }); }); });
     var f = vs.filter(function (v) { return v.formacao; })[0];
     if (f) { var area = D.base.areasFormacao[f.formacao]; l.push({ k: 'formacao', formacao: true, nome: 'Formação em ' + area, nota: 0, ok: p.formacao.some(function (x) { return x[3] === f.formacao && x[4] !== 'andamento' && x[4] !== 'trancado'; }) }); }
     return l;

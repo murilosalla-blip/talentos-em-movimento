@@ -31,7 +31,9 @@
     return { itens: itens, formacao: formacao, total: itens.reduce(function (s, x) { return s + x; }, formacao) || 1 };
   }
   // nota que a competência precisa ter: a da vaga, deslocada pela régua que o RH publicou
-  function exigida(ex) { var n = regras().notaAtende; return ex.nivel ? Math.max(1, Math.min(4, ex.nivel + n - NOTA_REFERENCIA)) : n; }
+  function exigida(ex) { var n = regras().notaAtende; return ex.nivel != null ? Math.max(1, Math.min(4, ex.nivel + n - NOTA_REFERENCIA)) : n; }
+  // o caminho de volta: a nota escolhida na tela vira a nota guardada, para a régua não somar duas vezes
+  function nivelBase(valor, antes) { return antes != null && valor === exigida({ nivel: antes }) ? antes : valor - regras().notaAtende + NOTA_REFERENCIA; }
   function aplicarRegras(publicadas) {
     var D = global.Dados, r = {}, k;
     for (k in D.regrasPadrao) r[k] = D.regrasPadrao[k];
@@ -190,5 +192,5 @@
     return t;
   }
 
-  global.Matching = { aplicarRegras: aplicarRegras, pesos: repartir, alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
+  global.Matching = { aplicarRegras: aplicarRegras, exigida: exigida, nivelBase: nivelBase, pesos: repartir, alcance: alcance, foraDoCriterio: foraDoCriterio, funcao: funcao, degrau: degrau, quer: quer, proximo: proximo, sugerivel: sugerivel, pontos: pontos,  movimento: movimento, FAIXAS: FAIXAS, NOTA_REFERENCIA: NOTA_REFERENCIA, calcular: calcular, avaliar: avaliar, rankear: rankear, sugeridos: sugeridos };
 })(typeof window !== 'undefined' ? window : this);

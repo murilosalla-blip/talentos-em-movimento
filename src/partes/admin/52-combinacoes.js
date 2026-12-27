@@ -219,7 +219,7 @@
   function cbConferir(id) {
     var r = critRasc(id);
     adJanela('Conferir · ' + critTitulo(r), critPassos(r.status) + '<p class="sub">' + D.areas[r.area] + ' · gestor: ' + esc(nomeDe(r.lider)) + ' · ' + esc(r.modelo) + ' · ' + adPl(r.posicoes, 'posição', 'posições') + ' · inscrições até ' + data(r.prazo) + '</p><p>' + esc(r.resumo) + '</p>' +
-      '<h3>Critérios do gestor</h3><div class="rh-chips">' + r.exig.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + e.nivel + '</b></span>'; }).join('') + '</div>' +
+      '<h3>Critérios do gestor</h3><div class="rh-chips">' + r.exig.map(function (e) { return '<span>' + comp(e.competencia) + ' <b>nota ' + M.exigida(e) + '</b></span>'; }).join('') + '</div>' +
       '<p class="sub">Formação: ' + (r.formacao === '' ? 'não pede' : r.formacao === '*' ? 'qualquer área' : D.base.areasFormacao[r.formacao]) + '</p>' +
       rhCampo('Comentário para o gestor (se for devolver)', '<textarea id="rh-comentario" rows="2" maxlength="200"></textarea>', true) + '<p class="rh-erro" role="alert"></p>' +
       '<div class="dlg-botoes">' + rhBotao('publicar-vaga', id, 'Publicar vaga', '') + rhBotao('devolver', id, 'Devolver ao gestor', 'sec') + rhBotao('editar-vaga', id, 'Editar dados', 'sec') + '</div>' + critHist(id));

@@ -7,12 +7,12 @@
   // o que vale para o cargo: o que a liderança gravou, senão a vaga aberta, senão o padrão da matriz
   function exgDo(area, cargo) {
     var gravado = E.exig[area + '|' + cargo]; if (gravado) return gravado;
-    var v = exgVagas(area, cargo)[0]; if (v) return v.exigencias.map(function (e) { return { competencia: e.competencia, nivel: e.nivel || window.Regras.notaAtende }; });
-    return D.exigenciasDe(area, M.degrau(cargo), cargo).map(function (x) { return { competencia: x[0], nivel: window.Regras.notaAtende }; });
+    var v = exgVagas(area, cargo)[0]; if (v) return v.exigencias.map(function (e) { return { competencia: e.competencia, nivel: e.nivel != null ? e.nivel : M.NOTA_REFERENCIA }; });
+    return D.exigenciasDe(area, M.degrau(cargo), cargo).map(function (x) { return { competencia: x[0], nivel: M.NOTA_REFERENCIA }; });
   }
   function exgJanela() {
     var cargos = exgCargos(); if (cargos.indexOf(EXG.cargo) < 0) EXG.cargo = cargos[0];
-    var atual = {}; exgDo(exgArea(), EXG.cargo).forEach(function (e) { atual[e.competencia] = e.nivel; });
+    var atual = {}; exgDo(exgArea(), EXG.cargo).forEach(function (e) { atual[e.competencia] = M.exigida(e); });
     var lista = Object.keys(D.competencias).sort(function (a, b) { return (b in atual) - (a in atual) || comp(a).localeCompare(comp(b), 'pt-BR'); });
     abrirJanela('O que cada cargo exige', '<button type="button" class="fechar-x" data-acao="fechar" aria-label="Fechar">×</button>' +
       '<p class="sub">Você escolhe as competências e a nota esperada. O peso de cada uma é definido pelo RH para toda a empresa.</p>' +
@@ -23,8 +23,9 @@
       '<div class="dlg-botoes"><button type="button" class="mini" data-exg-salvar>Salvar exigências</button><button type="button" class="sec mini" data-acao="fechar">Cancelar</button></div>', 'exg-janela');
   }
   function exgSalvar() {
+    var antes = {}; exgDo(exgArea(), EXG.cargo).forEach(function (e) { antes[e.competencia] = e.nivel; });
     var lista = [].map.call(janela.querySelectorAll('[data-exg]:checked'), function (c) {
-      var k = c.getAttribute('data-exg'); return { competencia: k, peso: 1, nivel: Number(janela.querySelector('[data-exg-n="' + k + '"]').value) };
+      var k = c.getAttribute('data-exg'); return { competencia: k, peso: 1, nivel: M.nivelBase(Number(janela.querySelector('[data-exg-n="' + k + '"]').value), antes[k]) };
     });
     if (!lista.length) return avisar('Marque ao menos uma competência.');
     E.exig[exgArea() + '|' + EXG.cargo] = lista;
