@@ -1,6 +1,6 @@
 # Talentos em Movimento
 
-Documento de apoio ao case Mereo · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
+Documento de apoio ao case Mereo · Murilo Salla · protótipo com dados fictícios
 
 Para onde cada um pode crescer, o que falta e qual é o próximo passo. Atualizado em 27/12/2026.
 
