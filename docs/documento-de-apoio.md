@@ -58,7 +58,7 @@ Gênero, nascimento, estado civil e filhos são vistos pela própria pessoa e pe
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador** | **Escolha:** gerenciar o sistema e o cadastro de pessoas em um só lugar, com plano de sucessão e retenção.<br>**Argumento:** todas as sugestões dependem de um cadastro correto, por isso os incompletos ficam visíveis e ninguém é apagado, apenas inativado.<br>**Benefício:** base confiável, com histórico preservado. | **Escolha:** ver as sugestões entre vagas e perfis, nos dois sentidos, publicar vagas e gerenciar as regras globais de matching.<br>**Argumento:** a empresa precisa comparar possibilidades e aplicar o mesmo critério a todos.<br>**Benefício:** saber onde movimentar pessoas e onde contratar. |
+| **Administrador** | **Escolha:** gerenciar o sistema, com as regras globais de cálculo, e o cadastro de pessoas, com plano de sucessão e retenção.<br>**Argumento:** todas as sugestões dependem de um cadastro correto, por isso os incompletos ficam visíveis e ninguém é apagado, apenas inativado.<br>**Benefício:** base confiável, com histórico preservado. | **Escolha:** ver as sugestões entre vagas e perfis, nos dois sentidos, e publicar vagas.<br>**Argumento:** a empresa precisa comparar possibilidades e aplicar o mesmo critério a todos.<br>**Benefício:** saber onde movimentar pessoas e onde contratar. |
 | **Colaborador** | **Escolha:** preencher e atualizar o perfil com dados pessoais e profissionais, formação, histórico e tempo de empresa.<br>**Argumento:** o formato de rede profissional é familiar e a importação do LinkedIn, simulada, reduz a digitação.<br>**Benefício:** perfil completo e sugestões melhores. | **Escolha:** ver as vagas abertas, a nota explicada e o que falta, e candidatar-se.<br>**Argumento:** quem entende o resultado consegue agir sobre ele.<br>**Benefício:** escolher onde concorrer, o que desenvolver e quais são os próximos passos. |
 | **Líder** | **Escolha:** acessar os perfis da área, com o mapa de competências e as exigências de cada cargo.<br>**Argumento:** antes de decidir, é preciso enxergar o que a área já tem.<br>**Benefício:** saber o que falta e onde o conhecimento depende de uma só pessoa. | **Escolha:** ver quem se candidatou e quem foi sugerido, convidar pessoas e conduzir as etapas.<br>**Argumento:** os motivos de cada nota tornam a comparação mais justa.<br>**Benefício:** decidir com critério e conhecer talentos fora do próprio time. |
 
@@ -118,7 +118,7 @@ Os próximos passos partem do que ficou de fora e abrem caminho para novos módu
 | Sucessão | cargos críticos com e sem sucessor | quem preparar antes da saída do titular |
 | Engajamento | índice somado por área, sem respostas individuais | onde investigar o risco de perder pessoas |
 
-Além do que foi pedido, construí a Central de Ajuda, a gestão do tempo, a retenção, a remuneração, o organograma, o ciclo de PDI e metas e as regras globais configuráveis. Obrigado pela leitura!
+Além do que foi pedido, construí a Central de Ajuda, a gestão do tempo, a remuneração e a análise detalhada das saídas da empresa. Obrigado pela leitura!
 
 ## Fontes
 

@@ -24,7 +24,7 @@ Para cada critério de avaliação: o que foi entregue e onde conferir. O detalh
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| Administrador | gerencia o sistema e o cadastro | vê sugestões entre vagas e perfis e gerencia as regras de matching |
+| Administrador | gerencia o sistema, com as regras globais, e o cadastro | vê sugestões entre vagas e perfis |
 | Colaborador | preenche e atualiza o perfil | vê vagas e se candidata |
 | Líder | acessa perfis da sua área | vê quem se candidatou ou foi sugerido |
 

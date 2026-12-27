@@ -36,7 +36,7 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador** | Pessoas: gerenciamento do sistema e do cadastro, plano de sucessão e retenção | Recrutamento interno e Regras globais: sugestões entre vagas e perfis, pesos e critérios |
+| **Administrador** | Regras globais e Pessoas: gerenciamento do sistema e do cadastro, plano de sucessão e retenção | Recrutamento interno: sugestões entre vagas e perfis |
 | **Colaborador** | Perfil: preencher e atualizar | Vagas: entender a nota e candidatar-se |
 | **Líder** | Minha área e Organograma: acesso aos perfis da área | Meu time › Vagas: candidatos e sugeridos |
 
