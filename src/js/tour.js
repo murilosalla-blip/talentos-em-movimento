@@ -71,7 +71,8 @@
     });
     // nas opções do topo a tela de trás já volta ao Início, para o tour terminar na tela principal
     var casa = menu('c-inicio') ? 'c-inicio' : passos[0][0];
-    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([casa, t[0], t[1], '', t[2]]); });
+    // só entra o que está à vista: no celular o botão Celular/Tablet fica escondido
+    TOPO.forEach(function (t) { var alvo = document.querySelector(t[0]); if (alvo && alvo.getClientRects().length) passos.push([casa, t[0], t[1], '', t[2]]); });
     window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, tempo: 7000, ilustrar: ilustrar });
   }
 

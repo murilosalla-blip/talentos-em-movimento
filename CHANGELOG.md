@@ -9,7 +9,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
 ## Tour de boas-vindas (27/12/2026)
 
-- Ao entrar em cada perfil, um convite para conhecer os menus, a troca de perfil e a visão no celular.
+- Ao entrar em cada perfil, um convite para conhecer os menus, a troca de perfil e, em telas maiores, a visão no celular.
 - Passo a passo com voltar, avançar, reproduzir, pausar e fechar; pode ser revisto na Central de Ajuda.
 - Avança sozinho desde o início, mostra uma miniatura em movimento da tela de cada menu e termina com o Início ao fundo.
 - Convite com capa animada: logo, saudação e os menus do perfil passando.
