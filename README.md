@@ -253,4 +253,4 @@ pwsh tools/validar.ps1    # agentes, matriz, links e privacidade
 
 ---
 
-<sub>Protótipo conceitual com dados fictícios. Não é um produto da Mereo e não representa a empresa. © 2026 Murilo Salla · [LICENSE](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Referências](docs/produto/referencias.md)</sub>
+<sub>Protótipo conceitual com dados fictícios. © 2026 Murilo Salla · [LICENSE](LICENSE) · [Histórico de versões](CHANGELOG.md) · [Referências](docs/produto/referencias.md)</sub>
