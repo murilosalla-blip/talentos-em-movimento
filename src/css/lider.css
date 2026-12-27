@@ -3211,7 +3211,6 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 /* convite do tour */
 .caixa.tour-convite { padding:0 !important; border-top:0 !important; overflow:hidden auto; max-width:440px; text-align:center; }
 .tour-convite > .dlg-icone { display:none !important; }
-.tour-convite .fechar-x { color:#fff !important; background:transparent !important; border:0 !important; box-shadow:none !important; z-index:2; }
 .tour-capa { background:linear-gradient(150deg,#26124d,#3b1a14 60%,#7a2a17); color:#fff; padding:22px 0 16px; overflow:hidden; }
 .tour-capa h2 { margin:8px 16px 2px !important; font-size:19px; color:#fff !important; text-align:center; }
 .tour-capa small { display:block; color:#ffd9cf; font-size:13px; }
@@ -3228,3 +3227,5 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 @keyframes tour-traco { 0% { stroke-dashoffset:230; } 45%, 85% { stroke-dashoffset:0; } 100% { stroke-dashoffset:-230; } }
 @keyframes tour-corre { to { transform:translateX(-50%); } }
 @media (prefers-reduced-motion:reduce) { .tour-faixa, .tour-arco path { animation:none; stroke-dasharray:none; } }
+.caixa.tour-convite { position:relative; }
+html body .fundo-janela.dialogo .caixa.tour-convite > .fechar-x { position:absolute !important; top:8px; right:8px; margin:0 !important; color:#fff !important; background:transparent !important; border:0 !important; box-shadow:none !important; z-index:5; }
