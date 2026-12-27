@@ -115,9 +115,9 @@ O que é igual ao colaborador (Início, Vagas, Perfil, Desenvolvimento, Gestão 
 | Minha área > Perfis | Reduzido | busca, líder em foto e lista; cargo e demais filtros em folha |
 | Minha área > Competências | Reduzido | "N de M atendem" por competência e quem falta; matriz por liderança no computador ou tablet |
 
-## Administrador (RH)
+## Administrador
 
-As telas do RH (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular.
+As telas do administrador (Visão geral, Pessoas, Recrutamento interno e Regras globais) seguem os mesmos critérios de abas, cartões e toque, e foram conferidas em computador, tablet e celular.
 
 ## Como o celular foi validado
 
@@ -125,16 +125,16 @@ Os tamanhos foram simulados no navegador, e a candidatura foi testada também em
 
 | Formato | Tamanho conferido | Perfis |
 |---|---|---|
-| Celular | 375 × 812 (captura em 390 × 844) | colaborador, líder e RH |
-| Dobrável estreito (modelos anteriores), fechado | 344 × 882 | colaborador, líder e RH |
-| Fold8, fechado | 416 × 657 | colaborador, líder e RH |
-| Fold8 Ultra, fechado | 360 × 840 | colaborador, líder e RH |
-| Dobrável (modelos anteriores), aberto | 690 × 829 | colaborador, líder e RH |
-| Fold8, aberto | 816 × 616 (também 840 × 1113) | colaborador, líder e RH |
-| Fold8 Ultra, aberto | 645 × 715 (também 752 × 835 e 859 × 954) | colaborador, líder e RH |
-| Tablet em pé | 768 × 1024 | colaborador, líder e RH |
-| Tablet em pé, maior | 820 × 1180 | líder e RH (colaborador: tela Início) |
-| Tablet deitado | 1024 × 768 | colaborador e RH |
+| Celular | 375 × 812 (captura em 390 × 844) | colaborador, líder e administrador |
+| Dobrável estreito (modelos anteriores), fechado | 344 × 882 | colaborador, líder e administrador |
+| Fold8, fechado | 416 × 657 | colaborador, líder e administrador |
+| Fold8 Ultra, fechado | 360 × 840 | colaborador, líder e administrador |
+| Dobrável (modelos anteriores), aberto | 690 × 829 | colaborador, líder e administrador |
+| Fold8, aberto | 816 × 616 (também 840 × 1113) | colaborador, líder e administrador |
+| Fold8 Ultra, aberto | 645 × 715 (também 752 × 835 e 859 × 954) | colaborador, líder e administrador |
+| Tablet em pé | 768 × 1024 | colaborador, líder e administrador |
+| Tablet em pé, maior | 820 × 1180 | líder e administrador (colaborador: tela Início) |
+| Tablet deitado | 1024 × 768 | colaborador e administrador |
 
 **Medidas dos dobráveis:** são as da prévia "Celular/Tablet" do produto, calculadas a partir da resolução dos aparelhos. Fontes em [referências](referencias.md#medidas-dos-dobráveis).
 

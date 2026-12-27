@@ -28,7 +28,7 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 |---|---|---|
 | **Colaborador** | Onde posso chegar e o que me falta? | vagas compatíveis, nota explicada, lacunas e próximo passo |
 | **Líder** | Quem pode ocupar minha vaga, além de quem já conheço? | candidatos e sugeridos com motivos, e o mapa de competências da área |
-| **RH** | Onde a empresa precisa agir agora? | vagas, lacunas, sucessão e retenção, com a ação ao lado do número |
+| **Administrador** | Onde a empresa precisa agir agora? | vagas, lacunas, sucessão e retenção, com a ação ao lado do número |
 
 <p align="center"><img src="docs/imagens/inicio.png" alt="Início do colaborador com a jornada e as candidaturas" width="100%"></p>
 
@@ -36,7 +36,7 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador (RH)** | Pessoas: cadastro, plano de sucessão e retenção | Recrutamento interno: sugestões entre vagas e perfis |
+| **Administrador** | Pessoas: cadastro, plano de sucessão e retenção | Recrutamento interno: sugestões entre vagas e perfis |
 | **Colaborador** | Perfil: preencher e atualizar | Vagas: entender a nota e candidatar-se |
 | **Líder** | Minha área e Organograma: perfis das pessoas | Meu time › Vagas: candidatos e sugeridos |
 
@@ -63,7 +63,7 @@ flowchart LR
 | Formação na área, concluída | 3 | atende |
 | **Nota final** | **3,0** | **Dentro do esperado** |
 
-A escala de 1 a 4 segue o material público da Mereo. O RH ajusta pesos e faixas para a empresa toda, vê o efeito antes de publicar e mantém o histórico. A nota apoia; quem decide é o gestor.
+A escala de 1 a 4 segue o material público da Mereo. O administrador ajusta pesos e faixas para a empresa toda, vê o efeito antes de publicar e mantém o histórico. A nota apoia; quem decide é o gestor.
 
 ## Privacidade e viés
 
@@ -92,8 +92,8 @@ A escala de 1 a 4 segue o material público da Mereo. O RH ajusta pesos e faixas
     <td><b>Líder · Minha área</b><br>Competências que existem, faltam ou dependem de uma só pessoa.<br><img src="docs/imagens/lider-area.png" alt="Minha área com o mapa de competências"></td>
   </tr>
   <tr>
-    <td><b>RH · visão geral</b><br>Vagas preenchidas internamente, lacunas e riscos que pedem ação.<br><img src="docs/imagens/rh-visao-geral.png" alt="Visão geral do RH"></td>
-    <td><b>RH · recrutamento interno</b><br>Sugestões entre vagas e perfis, com simulação de movimentação.<br><img src="docs/imagens/rh-recrutamento.png" alt="Recrutamento interno"></td>
+    <td><b>Administrador · visão geral</b><br>Vagas preenchidas internamente, lacunas e riscos que pedem ação.<br><img src="docs/imagens/rh-visao-geral.png" alt="Visão geral do administrador"></td>
+    <td><b>Administrador · recrutamento interno</b><br>Sugestões entre vagas e perfis, com simulação de movimentação.<br><img src="docs/imagens/rh-recrutamento.png" alt="Recrutamento interno"></td>
   </tr>
 </table>
 
@@ -166,7 +166,7 @@ Item a item na [matriz de requisitos](docs/case/requisitos.md).
 
 ## Próximos passos
 
-Teste de usabilidade, entrevistas com liderança e RH, login e permissões, integração com os módulos da Mereo e IA com revisão humana para sugerir competências e ações de desenvolvimento.
+Teste de usabilidade, entrevistas com liderança e administrador, login e permissões, integração com os módulos da Mereo e IA com revisão humana para sugerir competências e ações de desenvolvimento.
 
 ---
 

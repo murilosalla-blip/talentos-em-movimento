@@ -8,23 +8,23 @@ Cada item tem responsável pela construção, revisor diferente e evidência. `o
 |---|---|---|---|---|---|---|
 | 1.1 | Protótipo navegável é a principal entrega | jornadas | release | guardiao-do-case | ok | [link do protótipo](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ) e `src/` |
 | 1.2 | Central de pessoas no estilo LinkedIn | ux | construtor-colaborador | qa | ok | Perfil com iniciais como avatar, resumo, competências e histórico; menu Perfil |
-| 1.3 | Reúne o perfil de cada colaborador | ux | construtor-colaborador | qa | ok | Menu Perfil; RH > Pessoas |
-| 1.4 | Sugere combinações entre pessoas e vagas | matching | especialista-matching | qa | ok | Vagas compatíveis; aba Sugeridos da vaga; RH > Recrutamento interno |
+| 1.3 | Reúne o perfil de cada colaborador | ux | construtor-colaborador | qa | ok | Menu Perfil; Administrador > Pessoas |
+| 1.4 | Sugere combinações entre pessoas e vagas | matching | especialista-matching | qa | ok | Vagas compatíveis; aba Sugeridos da vaga; Administrador > Recrutamento interno |
 | 2.1 | Perfil: dados pessoais | ux | construtor-colaborador | qa | ok | Perfil > dados pessoais |
-| 2.2 | Gênero nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em RH > Pessoas |
-| 2.3 | Idade nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais (idade); na ficha do RH, data de nascimento |
-| 2.4 | Estado civil nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em RH > Pessoas |
-| 2.5 | Filhos nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em RH > Pessoas |
+| 2.2 | Gênero nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em Administrador > Pessoas |
+| 2.3 | Idade nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais (idade); na ficha do administrador, data de nascimento |
+| 2.4 | Estado civil nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em Administrador > Pessoas |
+| 2.5 | Filhos nos dados pessoais | privacidade | construtor-colaborador | privacidade-vies | ok | Perfil > dados pessoais; ficha em Administrador > Pessoas |
 | 2.6 | Perfil: dados profissionais | ux | construtor-colaborador | qa | ok | Perfil > dados profissionais |
 | 2.7 | Perfil: formação acadêmica | ux | construtor-colaborador | qa | ok | Perfil > formação |
 | 2.8 | Perfil: histórico | ux | construtor-colaborador | qa | ok | Perfil > histórico de cargos |
 | 2.9 | Perfil: tempo de empresa | ux | construtor-colaborador | qa | ok | Perfil > tempo de empresa |
 | 2.10 | Vagas abertas | jornadas | construtor-colaborador | qa | ok | Menu Vagas |
 | 2.11 | Candidatura pelo próprio colaborador | jornadas | construtor-colaborador | qa | ok | Menu Vagas > vaga > candidatar-se |
-| 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | ok | Líder: aba Sugeridos; RH > Recrutamento interno |
+| 2.12 | Sugestão de pessoas para cada vaga | matching | especialista-matching | qa | ok | Líder: aba Sugeridos; Administrador > Recrutamento interno |
 | 2.13 | Explicação do porquê de cada sugestão | matching | especialista-matching | revisor-ux | ok | Nota de 1 a 4, peso e o que falta em cada requisito; `src/js/matching.js` |
-| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | ok | RH > Pessoas, Recrutamento interno e Regras globais |
-| 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | ok | RH > Recrutamento interno |
+| 3.1 | Administrador: gerencia o sistema e o cadastro | jornadas | construtor-admin | qa | ok | Administrador > Pessoas, Recrutamento interno e Regras globais |
+| 3.2 | Administrador: vê sugestões entre vagas e perfis | jornadas | construtor-admin | qa | ok | Administrador > Recrutamento interno |
 | 3.3 | Colaborador: preenche e atualiza o perfil | jornadas | construtor-colaborador | qa | ok | Colaborador > Perfil, com edição |
 | 3.4 | Colaborador: vê vagas e se candidata | jornadas | construtor-colaborador | qa | ok | Colaborador > Vagas |
 | 3.5 | Líder: acessa perfis da sua área | jornadas | construtor-lider | qa | ok | Líder > Minha área e Meu time |
@@ -50,9 +50,9 @@ Cada item tem responsável pela construção, revisor diferente e evidência. `o
 | 5.3 | Colaborador: próximos passos de carreira | valor | inteligencia-e-valor | teste-usuario-novo | ok | Colaborador > Desenvolvimento: PDI e próximo cargo |
 | 5.4 | Líder: quem pode ocupar a vaga, com motivos | valor | inteligencia-e-valor | qa | ok | Líder > vaga: candidatos e sugeridos com motivos |
 | 5.5 | Líder: competências que existem ou faltam | valor | inteligencia-e-valor | qa | ok | Líder > Minha área: competências cobertas, escassas e sem ninguém |
-| 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | ok | RH > Visão geral: contratações internas |
-| 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | ok | RH > Visão geral e Pessoas: procura x oferta de competências |
-| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok | RH > Visão geral: vagas paradas, sucessão e contratação externa; RH > Pessoas > Retenção |
+| 5.6 | Empresa: vagas preenchidas internamente | valor | inteligencia-e-valor | qa | ok | Administrador > Visão geral: contratações internas |
+| 5.7 | Empresa: lacunas de competências | valor | inteligencia-e-valor | qa | ok | Administrador > Visão geral e Pessoas: procura x oferta de competências |
+| 5.8 | Empresa: riscos que pedem ação | valor | inteligencia-e-valor | qa | ok | Administrador > Visão geral: vagas paradas, sucessão e contratação externa; Administrador > Pessoas > Retenção |
 | 5.9 | Cada informação leva a uma decisão ou ação | valor | inteligencia-e-valor | guardiao-do-case | ok | [Documento de apoio](../documento-de-apoio.md): informação e decisão que ela permite |
 | 6.1 | Registro de uso de IA com até 1 página | ia | documentador | guardiao-do-case | ok | [Registro de uso de IA](../registro-de-uso-de-ia.md); o PDF de 1 página segue na entrega |
 | 6.2 | Ferramentas e em que etapas | ia | documentador | guardiao-do-case | ok | [Registro](../registro-de-uso-de-ia.md): ferramentas, etapas e tempo |
@@ -94,9 +94,9 @@ Cada item tem responsável pela construção, revisor diferente e evidência. `o
 | 9.5 | Entrega em até uma semana a partir do envio do teste | jornadas | release | guardiao-do-case | entrega | Feita pelo responsável pelo produto |
 | 10.1 | Diferencial: competências | diferencial | inteligencia-e-valor | qa | ok | Nota da vaga, PDI e mapa da área; [documento de apoio](../documento-de-apoio.md) |
 | 10.2 | Diferencial: desempenho | diferencial | inteligencia-e-valor | qa | ok | Resultado do ciclo como contexto da decisão |
-| 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | ok | Metas e OKR no perfil e na visão do líder e do RH |
-| 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok | RH > Visão geral: cargos críticos e sucessores |
-| 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok | RH > Visão geral: engajamento agregado por área |
+| 10.3 | Diferencial: metas e OKR | diferencial | inteligencia-e-valor | qa | ok | Metas e OKR no perfil e na visão do líder e do administrador |
+| 10.4 | Diferencial: sucessão | diferencial | inteligencia-e-valor | qa | ok | Administrador > Visão geral: cargos críticos e sucessores |
+| 10.5 | Diferencial: engajamento | diferencial | inteligencia-e-valor | qa | ok | Administrador > Visão geral: engajamento agregado por área |
 
 A apresentação (8.16) acontece depois do teste de usabilidade. Os itens 3.7, 3.8 e 8.3 a 8.8 estão no [documento de apoio](../documento-de-apoio.md).
 

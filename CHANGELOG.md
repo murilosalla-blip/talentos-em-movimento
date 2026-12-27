@@ -5,7 +5,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 ## Documentação do produto
 - README como vitrine, produto e jornadas, arquitetura com modelo de dados e algoritmo, catálogo da equipe de agentes e decisões de produto.
 
-## Retenção e visão do RH
+## Retenção e visão do administrador
 - Aba Retenção: indicadores, movimento do quadro mês a mês, áreas, quem saiu com ficha e perfil, filtro de período em calendário e artigo de ajuda.
 - Reativação como recadastro, com tipo de retorno.
 - Visão geral, Pessoas, Recrutamento interno com simulação e Regras globais com efeito antes de publicar.

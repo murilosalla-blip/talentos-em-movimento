@@ -11,7 +11,7 @@ flowchart LR
     M["matching.js<br/>regras puras e testáveis"] --> E
     E --> A["colaborador"]
     E --> L["líder"]
-    E --> R["RH (soma as partes do líder)"]
+    E --> R["Administrador (soma as partes do líder)"]
     A <--> S[("localStorage<br/>estado da demonstração")]
     L <--> S
     R <--> S
@@ -57,7 +57,7 @@ faixa     = acima (≥ 3,5) · dentro (≥ 2,5) · abaixo
 ordem     = faixa, depois aderência, depois nome
 ```
 
-- **Pesos:** iguais por padrão; o RH pode repartir por parte (técnicas, comportamentais, formação).
+- **Pesos:** iguais por padrão; o administrador pode repartir por parte (técnicas, comportamentais, formação).
 - **Alcance:** candidatura do nível atual até dois acima; coordenação e supervisão pedem sênior.
 - **Sugestão:** quem aceita ser sugerido, cumpriu o tempo mínimo no cargo, não está acima do nível da vaga e está dentro ou acima do esperado.
 - **Fora do cálculo:** gênero, idade, estado civil, filhos, tempo de casa, desempenho, metas e a resposta sobre a liderança.

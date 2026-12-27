@@ -52,12 +52,12 @@ Fontes de fornecedores do mercado. Links: https://www.vectorsolutions.com/resour
 
 **Sem material público:** não foi encontrada página da Mereo sobre férias ou ausências. O limite de "duas ou mais pessoas fora no mesmo dia" é critério de exemplo.
 
-## Visão do administrador (RH), antes do desenho
-- **Verificado:** o administrador configura o cruzamento por competências ([Workday](https://doc.workday.com/admin-guide/en-us/human-capital-management/talent/talent-marketplace/wgz1588867597766.html)); o recrutamento interno depende do cadastro integrado ([Gupy](https://www.gupy.io/integracao/fluxo-recrutamento-interno)); RH ou administrador cadastra competências, escalas, ciclos e papéis de acesso ([Senior](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-desempenho-carreira/avaliacao-por-competencias)); indicadores usuais são preenchimento interno, tempo de preenchimento, lacunas e sucessores de cargos críticos ([Workday](https://www.workday.com/en-us/perspectives/hr/workforce-planning-metrics-to-measure.html), [Worklytics](https://www.worklytics.co/blog/internal-mobility-succession-planning-metrics)).
+## Visão do administrador, antes do desenho
+- **Verificado:** o administrador configura o cruzamento por competências ([Workday](https://doc.workday.com/admin-guide/en-us/human-capital-management/talent/talent-marketplace/wgz1588867597766.html)); o recrutamento interno depende do cadastro integrado ([Gupy](https://www.gupy.io/integracao/fluxo-recrutamento-interno)); o administrador cadastra competências, escalas, ciclos e papéis de acesso ([Senior](https://documentacao.senior.com.br/seniorxplatform/manual-do-usuario/hcm/gestao-desempenho-carreira/avaliacao-por-competencias)); indicadores usuais são preenchimento interno, tempo de preenchimento, lacunas e sucessores de cargos críticos ([Workday](https://www.workday.com/en-us/perspectives/hr/workforce-planning-metrics-to-measure.html), [Worklytics](https://www.worklytics.co/blog/internal-mobility-succession-planning-metrics)).
 - **Sem material público:** documentação oficial da Mereo sobre o perfil administrador.
 - **Definição do produto:** menus Empresa, Pessoas e Configurações; no máximo três itens de atenção; lacuna medida como vagas que pedem a competência contra pessoas com nota 4 ou mais.
 
-## Configurações do RH
+## Configurações do administrador
 - **Verificado:** pesos em percentual somando 100% ([UKG](https://payrolllink.zendesk.com/hc/en-us/articles/17165759428371-UKG-Performance-Review-Wizard-Configuration-Guide), [PeopleForce](https://help.peopleforce.io/en/articles/8385275-performance-score-and-competency-weights)); a Gupy deixa a empresa definir pesos e mostra o motivo critério a critério ([Gupy](https://www.gupy.io/blog/triagem-de-candidatos)); agrupar ajustes e mostrar o valor atual ([Android](https://developer.android.com/design/ui/mobile/guides/patterns/settings)).
 - **Sem material público:** como a Mereo configura pesos.
 - **Definição do produto:** um assunto por vez, sem abas aninhadas, exemplo real ao lado e publicar só depois de ver o efeito.

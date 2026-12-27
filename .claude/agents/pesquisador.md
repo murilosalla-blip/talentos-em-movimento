@@ -29,7 +29,7 @@ Antes de função nova, de termo novo ou de afirmação sobre lei, mercado ou Me
 ## Processo
 
 1. Ordem das fontes: repositório, materiais públicos da Mereo, fontes oficiais, mercado.
-2. Comparar soluções de RH e mobilidade interna, dizendo o que é consenso, diferencial e o que evitar.
+2. Comparar soluções de administração de pessoas e mobilidade interna, dizendo o que é consenso, diferencial e o que evitar.
 3. Separar verificado (link e data), interpretação e não encontrado.
 4. Registrar em `docs/referencias.md`.
 

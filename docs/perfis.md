@@ -1,8 +1,8 @@
 # Perfis: quem vê, quem faz, quem aprova
 
-Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador é o RH (Gente e Gestão), com papéis que se somam (decisões em `decisoes.md`). O RH cuida do cadastro, da publicação de vagas e das regras globais, e não decide no lugar do líder.
+Fonte única da coerência entre perfis. Toda ação, situação ou dado novo entra aqui antes de ir para a tela. O administrador tem papéis que se somam (decisões em `decisoes.md`). O administrador cuida do cadastro, da publicação de vagas e das regras globais, e não decide no lugar do líder.
 
-Situação: as visões do colaborador, do líder e do administrador (RH) estão no produto (`src/`).
+Situação: as visões do colaborador, do líder e do administrador estão no produto (`src/`).
 
 ## Fluxos com dois lados
 

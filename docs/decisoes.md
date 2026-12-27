@@ -35,13 +35,13 @@ O colaborador compara a si mesmo com a vaga, não com as outras pessoas. Isso re
 
 Desempenho mostra como a pessoa foi onde estava; competências mostram o quanto está pronta para onde quer ir. Quem decide vê os dois. Referência: [Benson, Li e Shue, Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly).
 
-## 6. Regras de cálculo são globais e do RH
+## 6. Regras de cálculo são globais e do administrador
 
-A liderança define o que cada cargo exige; o RH define como se calcula, para todos, vê o efeito antes de publicar e mantém versões. Ninguém ajusta a conta para favorecer uma vaga ou pessoa.
+A liderança define o que cada cargo exige; o administrador define como se calcula, para todos, vê o efeito antes de publicar e mantém versões. Ninguém ajusta a conta para favorecer uma vaga ou pessoa.
 
 ## 7. Um produto, três papéis que se somam
 
-Líder e RH também são colaboradores. Os menus se acumulam, sem segunda plataforma e sem trocar de contexto. O RH não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do RH fica registrada.
+Líder e administrador também são colaboradores. Os menus se acumulam, sem segunda plataforma e sem trocar de contexto. O administrador não decide no lugar do líder, ninguém aprova o que criou, excluir é inativar e toda alteração do administrador fica registrada.
 
 ## 8. Processo seletivo transparente
 
@@ -53,7 +53,7 @@ Líder e RH também são colaboradores. Os menus se acumulam, sem segunda plataf
 
 ## 9. Abertura de vaga com conferência
 
-O RH abre com os dados, o gestor define competências, notas e formação, e o RH publica ou devolve com comentário. A vaga aberta pela liderança segue o mesmo controle.
+O administrador abre com os dados, o gestor define competências, notas e formação, e o administrador publica ou devolve com comentário. A vaga aberta pela liderança segue o mesmo controle.
 
 ## 10. Entrada simples
 
@@ -61,7 +61,7 @@ Uma tela inicial com a escolha do perfil em uma lista, para quem testa começar 
 
 ## 11. Ausências: a liderança vê o motivo
 
-A liderança direta vê motivo e datas para planejar o trabalho; o documento (atestado, comprovante) fica com o RH. A validação jurídica desse ponto é recomendada no produto real.
+A liderança direta vê motivo e datas para planejar o trabalho; o documento (atestado, comprovante) fica com o administrador. A validação jurídica desse ponto é recomendada no produto real.
 
 ## 12. Base de demonstração
 

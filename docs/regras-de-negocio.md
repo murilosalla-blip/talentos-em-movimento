@@ -20,7 +20,7 @@ O que o produto faz hoje. A fonte é o código ([matching.js](../src/js/matching
 | 2,50 a 3,49 | Dentro do esperado |
 | 0 a 2,49 | Abaixo do esperado |
 
-Os valores acima são o padrão; o RH pode alterá-los para a empresa toda em Regras globais. A nota de uma pessoa para uma vaga aparece sempre de 1 a 4; em Minha área, o anel mostra quantas competências avaliadas a pessoa atende.
+Os valores acima são o padrão; o administrador pode alterá-los para a empresa toda em Regras globais. A nota de uma pessoa para uma vaga aparece sempre de 1 a 4; em Minha área, o anel mostra quantas competências avaliadas a pessoa atende.
 
 **O cálculo recebe apenas competências, formação e a vaga.** Gênero, idade, estado civil, filhos, tempo de casa, desempenho, metas e a resposta sobre o líder não chegam a ele. Há testes automáticos para isso.
 
@@ -30,7 +30,7 @@ Os valores acima são o padrão; o RH pode alterá-los para a empresa toda em Re
 - Coordenação e supervisão pedem pelo menos o nível sênior.
 - Menos de 6 meses no cargo atual gera um aviso, sem impedir.
 
-A demonstração tem 25 vagas: 24 abertas e 1 congelada. Por isso os indicadores do RH contam 24.
+A demonstração tem 25 vagas: 24 abertas e 1 congelada. Por isso os indicadores do administrador contam 24.
 
 ## 3. Sugestão de pessoas para uma vaga
 
@@ -59,7 +59,7 @@ stateDiagram-v2
 
 ## 5. Quem vê o quê
 
-| Dado | A pessoa | Liderança direta | Colegas | RH | Entra na nota |
+| Dado | A pessoa | Liderança direta | Colegas | Administrador | Entra na nota |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Gênero, nascimento, estado civil, filhos | ✓ | | | ✓ | **nunca** |
 | Nascimento e idade, contato de emergência e holerite | ✓ | só o time direto | | ✓ | **nunca** |
@@ -93,7 +93,7 @@ stateDiagram-v2
 ## Quem define o quê
 
 - **Liderança:** o que cada cargo exige (competências e nota esperada), em Minha área e no formulário da vaga.
-- **RH:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
+- **Administrador:** regras de cálculo, globais: peso por tipo de competência e da formação, nota que atende, faixas, quase pronto, tempo mínimo no cargo, farol das metas, resultado do ciclo e peso entre metas. Publicadas em Regras globais, com efeito visto antes e versões que dá para retomar.
 - **Líder:** vê pesos e pontuações, sem alterar. O peso deixou de ser escolhido vaga a vaga.
 - Sem nada publicado, valem os padrões anteriores.
 
@@ -105,7 +105,7 @@ stateDiagram-v2
 - **Saída no primeiro ano:** de quem entrou no período, quantos já saíram.
 - **Perda com impacto:** pedido de demissão com último desempenho de 90% ou mais.
 - **Custo de reposição:** estimativa de metade a duas vezes o salário de um ano, pelo salário médio do nível.
-- **Quem vê:** só o RH. Gênero, idade, estado civil e filhos não entram em nenhum corte.
+- **Quem vê:** só o administrador. Gênero, idade, estado civil e filhos não entram em nenhum corte.
 - **Quem saiu:** é o mesmo cadastro, inativo; aparece no Cadastro, na Retenção e na Visão geral.
 - **Custo de quem saiu:** salários pagos, 13º e adicional de férias, FGTS de 8%, INSS patronal de 20%, benefícios e, no desligamento, multa de 40% do FGTS. É estimativa.
 - **Admissão:** nenhum registro de ponto, meta ou plano é anterior à data de admissão.
@@ -124,7 +124,7 @@ stateDiagram-v2
 - **Recontratação:** contrato novo, com admissão e salário informados de novo; o vínculo anterior fica guardado e a saída continua na Retenção.
 - **Reintegração:** o contrato anterior volta a valer, com a admissão original; a saída deixa de contar.
 - Afastamento e cadastro inativado por engano: retorno ao quadro, com a admissão original.
-- O perfil de quem saiu continua consultável pelo RH, com contatos profissionais e pessoais.
+- O perfil de quem saiu continua consultável pelo administrador, com contatos profissionais e pessoais.
 
 ## Período da Retenção
 

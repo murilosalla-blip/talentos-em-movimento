@@ -10,13 +10,13 @@ Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com da
 |---|---|
 | **Colaborador** | Vagas → abrir uma vaga e ver o porquê da nota → Candidatar-se · Desenvolvimento → Próximos passos · Perfil → Meus dados → "Como protegemos esses dados" |
 | **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
-| **Administrador (RH)** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
+| **Administrador** | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
 
 **Experiência:** a candidatura é feita em poucos passos, a partir da própria vaga; as ações mostram retorno, os formulários avisam o que corrigir e as listas sem resultado têm mensagem própria. Telas conferidas nos três perfis em computador, tablet, celular e dobrável (fechado e aberto), com tamanhos simulados; a candidatura também foi testada em um celular físico.
 
 ## 1. Problema
 
-A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o RH vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Que os módulos da Mereo ainda não convertam esses dados em mobilidade é uma hipótese deste trabalho, a validar.
+A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Que os módulos da Mereo ainda não convertam esses dados em mobilidade é uma hipótese deste trabalho, a validar.
 
 ## 2. Decisões
 
@@ -24,9 +24,9 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 |---|---|
 | **Matching explicável, por regra** | Cada competência vale de 1 a 4; a nota da vaga é a média ponderada, com formação concluída quando a vaga pede. A tela mostra nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas são decisão deste projeto. Regra em vez de IA ao vivo: precisa ser explicável, testável e abrir sem conta. |
 | **A nota apoia, quem decide é o gestor** | Sem ranking entre colegas visível ao colaborador. Desempenho e metas aparecem como contexto e ficam fora da nota: mostram como a pessoa foi onde estava, não o quanto está pronta para onde quer ir [1]. |
-| **Regras de cálculo globais** | O RH define pesos e critérios, vê o efeito antes de publicar e mantém histórico. A liderança define o que cada cargo exige. Ninguém ajusta o cálculo para uma vaga específica. |
+| **Regras de cálculo globais** | O administrador define pesos e critérios, vê o efeito antes de publicar e mantém histórico. A liderança define o que cada cargo exige. Ninguém ajusta o cálculo para uma vaga específica. |
 | **Dados protegidos fora do cálculo** | Gênero, idade, estado civil e filhos não entram na nota, na ordem das pessoas nem nas sugestões; testes automáticos alteram esses dados e conferem que o resultado não muda. |
-| **Um produto, três papéis** | Líder e RH também são colaboradores: os menus se somam, sem segunda plataforma. |
+| **Um produto, três papéis** | Líder e administrador também são colaboradores: os menus se somam, sem segunda plataforma. |
 
 ### O líder deve saber que alguém da sua área se candidatou a outra vaga?
 
@@ -34,7 +34,7 @@ A empresa registra competências, desempenho, metas e sucessão, mas esses dados
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
-A própria pessoa e o RH veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica no RH, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Na evolução do produto: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, só em números somados, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
+A própria pessoa e o administrador veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica na visão do administrador, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Na evolução do produto: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, só em números somados, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
 
 | Ponto | Exigência do case | Decisão do projeto |
 |---|---|---|
@@ -48,7 +48,7 @@ O case não define quais desses dados o líder vê. Para a liderança, a data de
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador (RH)** | **Escolha:** cadastro único, com cadastros incompletos à vista e inativação em vez de exclusão.<br>**Benefício:** base confiável, sem perder histórico. | **Escolha:** ver da vaga para as pessoas e da pessoa para as vagas, com simulação de movimentação.<br>**Benefício:** saber onde movimentar e onde contratar fora. |
+| **Administrador** | **Escolha:** cadastro único, com cadastros incompletos à vista e inativação em vez de exclusão.<br>**Benefício:** base confiável, sem perder histórico. | **Escolha:** ver da vaga para as pessoas e da pessoa para as vagas, com simulação de movimentação.<br>**Benefício:** saber onde movimentar e onde contratar fora. |
 | **Colaborador** | **Escolha:** perfil no formato de rede profissional, com importação do LinkedIn simulada e indicação do que falta.<br>**Benefício:** menos digitação e melhores sugestões. | **Escolha:** nota explicada antes da candidatura e controle sobre avisar a liderança.<br>**Benefício:** saber onde concorrer, o que desenvolver e candidatar-se com segurança. |
 | **Líder** | **Escolha:** perfis da área com mapa de competências e exigências por cargo.<br>**Benefício:** ver o que há, o que falta e onde se depende de uma só pessoa. | **Escolha:** candidatos e sugeridos separados, cada um com os motivos e as etapas do processo.<br>**Benefício:** decidir com critério e descobrir talentos fora do próprio time. |
 
@@ -69,12 +69,12 @@ O case não define quais desses dados o líder vê. Para a liderança, a data de
 
 ### Como as entregas foram priorizadas
 
-Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e o que o case exige; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e RH (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
+Primeiro o que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e o que o case exige; depois o que aumenta o valor sem criar dependência. A ordem foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e administrador (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
 
 ## 4. O que ficou de fora
 
 - **Por escolha:** IA ao vivo no matching; nota de desempenho no cálculo; recrutamento externo; simulador de prazo e de cenários para o colaborador; aviso à liderança sem perguntar no envio.
-- **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do RH.
+- **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do administrador.
 
 ## 5. Métricas de sucesso
 
@@ -92,7 +92,7 @@ Não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indica
 
 ## 6. Próximos passos
 
-1. **Aprender:** teste de usabilidade, entrevistas com líderes e RH, validação dos pesos e faixas com a regra que a Mereo usa.
+1. **Aprender:** teste de usabilidade, entrevistas com líderes e administrador, validação dos pesos e faixas com a regra que a Mereo usa.
 2. **Fundamentar:** login, perfis de acesso, registro de alterações e privacidade revisada pelo jurídico.
 3. **Integrar:** ler dos módulos de competências, desempenho, metas, sucessão e engajamento.
 4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável. A qualidade seria medida pelas sugestões aceitas ou corrigidas pela pessoa, com acompanhamento de diferenças entre grupos para detectar viés.

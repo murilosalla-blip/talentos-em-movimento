@@ -2,11 +2,11 @@
 
 ## Visão
 
-Transformar os dados que a empresa já tem sobre as pessoas em decisões de mobilidade interna: quem quer crescer sabe por onde, quem contrata enxerga quem já está dentro, e o RH age antes do problema.
+Transformar os dados que a empresa já tem sobre as pessoas em decisões de mobilidade interna: quem quer crescer sabe por onde, quem contrata enxerga quem já está dentro, e o administrador age antes do problema.
 
 ## Problema
 
-Competências, desempenho, metas e sucessão costumam estar registrados, mas raramente viram decisão. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o RH vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Hipótese a validar com clientes: os dados dos módulos de gestão de pessoas podem sustentar essa decisão sem nova coleta.
+Competências, desempenho, metas e sucessão costumam estar registrados, mas raramente viram decisão. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Hipótese a validar com clientes: os dados dos módulos de gestão de pessoas podem sustentar essa decisão sem nova coleta.
 
 ## Quem usa
 
@@ -14,7 +14,7 @@ Competências, desempenho, metas e sucessão costumam estar registrados, mas rar
 |---|---|---|---|
 | **Colaborador** | crescer com clareza | expor-se e ser retaliado | nota explicada, próximo passo e controle sobre quando a liderança sabe |
 | **Líder** | preencher a vaga com a pessoa certa e desenvolver o time | decidir no escuro ou perder alguém de surpresa | candidatos e sugeridos com motivos, mapa de competências e aviso na entrevista |
-| **RH** | mobilidade, sucessão e retenção | descobrir tarde | indicadores com a ação ao lado, regras únicas e histórico |
+| **Administrador** | mobilidade, sucessão e retenção | descobrir tarde | indicadores com a ação ao lado, regras únicas e histórico |
 
 ## Jornadas
 
@@ -34,7 +34,7 @@ Competências, desempenho, metas e sucessão costumam estar registrados, mas rar
 3. **Minha área:** perfis da área e competências cobertas, escassas e sem ninguém.
 4. **Exigências do cargo:** a liderança define o que cada cargo pede.
 
-### RH
+### Administrador
 
 1. **Visão geral:** vagas preenchidas internamente, lacunas, sucessão e engajamento.
 2. **Pessoas:** cadastro, plano de sucessão e retenção, com quem saiu e o movimento do quadro.
@@ -59,7 +59,7 @@ Competências, desempenho, metas e sucessão costumam estar registrados, mas rar
 ## Priorização
 
 1. **Dor central e exigências do case:** saber onde crescer, o que falta e quem pode ocupar a vaga.
-2. **Uma visão antes da outra:** colaborador, depois líder, depois RH, para validar o padrão antes de repeti-lo.
+2. **Uma visão antes da outra:** colaborador, depois líder, depois administrador, para validar o padrão antes de repeti-lo.
 3. **Valor sem dependência:** entra o que funciona e se explica sem servidor.
 4. **Depois do teste de usabilidade:** tarefa não concluída sem ajuda passa à frente de qualquer função nova.
 
