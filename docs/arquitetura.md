@@ -74,13 +74,12 @@ ordem     = faixa, depois aderência, depois nome
 
 ## Caminho para produto
 
-| Hoje no protótipo | No produto |
+| Hoje no protótipo | Em um ambiente real |
 |---|---|
-| `localStorage` | API e banco, com registro de alterações |
-| escolha de perfil na entrada | login e permissões por papel |
+| dados guardados no navegador | API e banco de dados, com registro de alterações |
+| escolha do perfil na entrada | login e permissões por papel |
 | dados gerados | integração com os módulos da empresa |
 | regras no navegador | o mesmo cálculo como serviço, com os mesmos testes |
-| telas comuns repetidas entre perfis | biblioteca única de componentes |
 
 ## Como conferir
 

@@ -24,7 +24,7 @@ Para cada critério de avaliação: o que foi entregue e onde conferir. O detalh
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| Administrador | gerencia o sistema e o cadastro | vê sugestões entre vagas e perfis |
+| Administrador | gerencia o sistema e o cadastro | vê sugestões entre vagas e perfis e gerencia as regras de matching |
 | Colaborador | preenche e atualiza o perfil | vê vagas e se candidata |
 | Líder | acessa perfis da sua área | vê quem se candidatou ou foi sugerido |
 
@@ -43,7 +43,7 @@ Regra explicável: nota de 1 a 4, peso de cada item, o que falta e sugestão com
 - **O líder deve saber da candidatura?** [Resposta e raciocínio](documento-de-apoio.md#o-líder-deve-saber-que-alguém-da-sua-área-se-candidatou-a-outra-vaga).
 
 ## Priorização, métricas e defesa · 5 pontos
-[Priorização](produto.md#priorização), [métricas](produto.md#métricas-de-sucesso), [o que ficou de fora](documento-de-apoio.md#4-o-que-ficou-de-fora) e [próximos passos](documento-de-apoio.md#6-próximos-passos).
+[Priorização](produto.md#priorização), [métricas consultáveis no produto](produto.md#métricas-de-sucesso), [o que ficou de fora](documento-de-apoio.md#4-o-que-ficou-de-fora) e [próximos passos](documento-de-apoio.md#6-próximos-passos).
 
 ## Diferencial: outros módulos · até +5 pontos
 Competências, desempenho, metas e OKR, sucessão e engajamento [conectados às decisões](documento-de-apoio.md#conexão-com-os-módulos-e-o-que-foi-além-do-pedido).

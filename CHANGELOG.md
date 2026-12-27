@@ -3,7 +3,7 @@
 Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 
 ## Documentação do produto
-- README como vitrine, produto e jornadas, arquitetura com modelo de dados e algoritmo, catálogo da equipe de agentes e decisões de produto. Design system completo, acessibilidade, testes, glossário, atendimento ao case e índice.
+- README como vitrine, produto e jornadas, arquitetura com modelo de dados e algoritmo, catálogo da equipe de agentes e decisões de produto. Design system completo, acessibilidade, testes, glossário, atendimento ao case e índice. Documento de apoio revisado, com as regras de aviso à liderança, as métricas consultáveis no produto e os próximos passos.
 
 ## Retenção e visão do administrador
 - Aba Retenção: indicadores, movimento do quadro mês a mês, áreas, quem saiu com ficha e perfil, filtro de período em calendário e artigo de ajuda.

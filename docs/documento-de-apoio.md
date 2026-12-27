@@ -2,114 +2,124 @@
 
 Documento de apoio ao case Mereo · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
 
-Olá! Este documento conta como pensei o produto. Parti de uma pergunta simples: **se a empresa já sabe tanto sobre as pessoas, por que é tão difícil alguém crescer dentro dela?**
+Olá! Neste documento eu conto como pensei o produto e por que tomei cada decisão. O ponto de partida foi perceber que as empresas costumam registrar muitas informações sobre as pessoas, mas essas informações raramente ajudam alguém a encontrar a próxima oportunidade dentro de casa. Organizei a experiência em três perfis, que se complementam.
+
+- **Colaborador:** atualiza o perfil, vê as vagas que combinam com ele, entende a nota que recebeu e se candidata.
+- **Líder:** acompanha os perfis da sua área e compara quem se candidatou ou foi sugerido para as vagas que abriu.
+- **Administrador:** cuida do cadastro, das vagas e das regras de cálculo, e acompanha os indicadores. É usado principalmente pelo RH.
 
 ## Como acessar e usar
 
-**Protótipo:** [claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ). Na tela inicial, escolha o perfil e toque em **Acessar**. Para trocar de perfil, use **Sair**. Funciona no computador, no tablet e no celular. O que for alterado fica só no seu navegador. Dúvidas de uso: menu **Central de Ajuda**.
+**[▶ Abrir o protótipo Talentos em Movimento](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ)** · **[★ Abrir o repositório no GitHub](https://github.com/murilosalla-blip/talentos-em-movimento)**
+
+O protótipo abre no navegador, sem criar conta. Na primeira tela, escolha o perfil e toque em **Acessar**; para trocar, use **Sair**. Se surgir alguma dúvida, a **Central de Ajuda** explica cada tela. Para conhecer os caminhos principais, sugiro o roteiro abaixo.
 
 | Perfil | Roteiro sugerido |
 |---|---|
-| **Colaborador** | Vagas → abrir uma vaga e ver o porquê da nota → Candidatar-se · Desenvolvimento → Próximos passos · Perfil → Meus dados → "Como protegemos esses dados" |
-| **Líder** | Meu time → Vagas → Candidatos e Sugeridos · Minha área (competências que existem e que faltam) · Organograma → Ver ficha |
-| **Administrador** (usado principalmente pelo RH) | Visão geral (indicadores e riscos) · Pessoas → Incluir pessoa e Retenção · Recrutamento interno · Regras globais |
+| **Colaborador** | Em Vagas, abra uma vaga, veja a explicação da nota e candidate-se. Depois, visite Desenvolvimento e Perfil. |
+| **Líder** | Em Meu time, abra Vagas para ver candidatos e sugeridos. Em Minha área, veja as competências das pessoas. |
+| **Administrador** | Comece pela Visão geral e passe por Pessoas, Recrutamento interno e Regras globais. |
 
-Cuidei para que a candidatura saia em poucos passos, direto da vaga, com retorno a cada ação, avisos nos formulários e mensagem própria nas listas vazias. Conferi os três perfis em computador, tablet, celular e dobrável, em tamanhos simulados, e testei a candidatura em um celular físico.
+Procurei deixar a candidatura simples, feita a partir da própria vaga e em poucos passos. Cada ação mostra um retorno na tela, os formulários avisam o que precisa ser corrigido e as listas vazias explicam o motivo. Conferi os três perfis em tamanhos de computador, tablet, celular e dobrável simulados no navegador, e testei a candidatura em um celular físico.
 
 ## 1. Problema
 
-A empresa registra competências, desempenho, metas e sucessão, mas esses dados raramente viram decisão de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Minha hipótese, a validar, é que os dados dos módulos de gestão de pessoas ainda não se convertem em mobilidade.
+Competências, desempenho, metas e sucessão costumam estar registrados, mas raramente se transformam em decisões de mobilidade interna. O colaborador não sabe onde pode crescer nem o que falta para chegar lá. O líder tende a considerar apenas as pessoas que já conhece. O administrador descobre tarde as lacunas e os riscos. Além disso, muitas pessoas deixam de se candidatar por receio da reação da própria liderança.
 
 ## 2. Decisões
 
-| Decisão | Por quê |
+| Decisão | Por que decidi assim |
 |---|---|
-| **Matching explicável, por regra** | Cada competência vale de 1 a 4; a nota da vaga é a média ponderada, com formação concluída quando a vaga pede. A tela mostra nota, faixa (abaixo, dentro ou acima do esperado), peso de cada item e o que falta. A escala segue o material público da Mereo; a soma por peso e os limites das faixas defini eu. Preferi regra a IA ao vivo: precisa ser explicável, testável e abrir sem conta. |
-| **A nota apoia, quem decide é o gestor** | Sem ranking entre colegas visível ao colaborador. Desempenho e metas aparecem como contexto e ficam fora da nota: mostram como a pessoa foi onde estava, não o quanto está pronta para onde quer ir [1]. |
-| **Regras de cálculo globais** | O administrador define pesos e critérios, vê o efeito antes de publicar e mantém histórico. A liderança define o que cada cargo exige. Ninguém ajusta o cálculo para uma vaga específica. |
-| **Dados protegidos fora do cálculo** | Gênero, idade, estado civil e filhos não entram na nota, na ordem das pessoas nem nas sugestões; testes automáticos alteram esses dados e conferem que o resultado não muda. |
-| **Um produto, três papéis** | Líder e administrador também são colaboradores: os menus se somam, sem segunda plataforma. |
+| **Matching por regra, com explicação** | Cada competência recebe uma nota de 1 a 4, na escala que a Mereo apresenta em seus materiais públicos, e a nota da vaga é a média ponderada dessas notas, incluindo a formação quando a vaga pede. Defini o peso de cada item e os limites das faixas para este produto. Preferi uma regra a uma IA ao vivo porque a pessoa avaliada precisa entender o resultado e porque a regra pode ser testada. |
+| **A nota apoia o gestor** | A decisão continua sendo do gestor da vaga. O colaborador não vê um ranking entre colegas. Desempenho e metas aparecem como contexto, fora da nota, porque mostram como a pessoa foi na posição atual, e não o quanto está pronta para a próxima [1]. |
+| **Regras de cálculo iguais para todos** | O administrador define os pesos e critérios, visualiza o efeito antes de publicar e mantém o histórico das versões. A liderança define o que cada cargo exige. |
+| **Dados protegidos fora do cálculo** | Gênero, idade, estado civil e filhos não entram na nota, na ordem das pessoas nem nas sugestões. Testes automáticos alteram esses dados e confirmam que o resultado continua o mesmo. |
+| **Um produto para três papéis** | Líder e administrador também são colaboradores, por isso os menus se somam na mesma plataforma. |
 
 ### O líder deve saber que alguém da sua área se candidatou a outra vaga?
 
-**Minha resposta: sim, no momento certo. Recomendo o alinhamento, sem obrigar no envio.** A pessoa escolhe entre **informar** a liderança direta ou **não informar por enquanto**. Se avançar para a entrevista, a liderança é informada, para planejar a transição. Quando ela é quem contrata, o produto avisa antes que ela verá a candidatura. O motivo é o receio de retaliação: numa grande indústria, 41% temiam se candidatar se o gestor soubesse [2]. A escolha não entra na nota, e o aviso é sempre na entrevista; permitir que cada empresa configure esse momento é um próximo passo. Os dois lados são atendidos: quem se candidata decide quando contar, e a liderança sabe antes da calibragem com o gestor da vaga. Aceito um prazo menor para a liderança para que o receio não impeça a candidatura. O produto registra no histórico se o alinhamento foi feito pela pessoa ou se a liderança foi informada na entrevista.
+Sim. A liderança direta sempre fica sabendo quando a candidatura avança, e o que muda é o momento, de acordo com a escolha de quem se candidata. No envio, a pessoa pode informar a liderança ou deixar para depois. O envio sem aviso é permitido para que o receio não impeça a candidatura: em um estudo com uma grande indústria, 41% das pessoas temiam se candidatar se o gestor soubesse [2]. Mesmo assim, o produto incentiva a conversa em todas as etapas, porque ela ajuda a carreira e permite que a liderança planeje a transição.
+
+| Situação | O que acontece |
+|---|---|
+| A pessoa informa a liderança no envio ou depois | A liderança direta passa a ver a candidatura. Esse aviso não pode ser desfeito. |
+| A pessoa prefere não informar por enquanto | A candidatura segue para a análise, e o produto lembra que vale conversar com a liderança. |
+| A candidatura avança para a entrevista | A liderança direta é informada automaticamente, e a pessoa é avisada disso. |
+| Antes do resultado | O gestor da vaga conversa com a liderança direta, na etapa de calibragem. |
+| A pessoa desiste antes da entrevista sem ter informado | A liderança direta não é informada. |
+| A liderança direta é a própria gestora da vaga | O produto avisa, antes do envio, que ela verá a candidatura. |
+| Um gestor convida alguém que responde a outra liderança | O gestor confirma que já conversou com a liderança direta, que também recebe o aviso. A pessoa decide se quer se candidatar. |
 
 ### Quem vê os dados protegidos (LGPD e Lei 9.029/1995)
 
-A própria pessoa e o administrador veem gênero, nascimento, estado civil e filhos; a liderança direta vê apenas nascimento e idade do time direto; colegas não veem. De quem saiu da empresa, a ficha completa fica na visão do administrador, para obrigações legais e recadastro em caso de retorno; o prazo de guarda é definido com o jurídico. O produto mostra essa tabela, informação por informação. Na evolução do produto: base legal principal na execução do contrato e em obrigação legal (proposta, a validar com o jurídico), canal para os direitos do titular e acompanhamento periódico dos resultados por grupo, só em números somados, para achar viés que a regra não mostra, como o da avaliação feita pela liderança [3] [4].
-
-| Ponto | Exigência do case | Decisão do projeto |
-|---|---|---|
-| Gênero, idade, estado civil e filhos | não pesam no matching; mostrar como se garante e quem vê | fora do cálculo, com teste automático |
-| O que a liderança vê desses dados | não define | nascimento e idade, só do time direto |
-| Candidatura a outra vaga | responder se o líder deve saber | a pessoa escolhe quando informar, até a entrevista |
-
-O case não define quais desses dados o líder vê. Para a liderança, a data de nascimento e a idade aparecem só as do time direto, com quem a liderança já convive, para reconhecer aniversários; não entram no cálculo nem são mostradas fora dele. O risco de viés é conhecido, e restringir a dia e mês é uma opção de configuração a validar com a empresa.
+Gênero, nascimento, estado civil e filhos são vistos pela própria pessoa e pelo administrador. A liderança direta vê apenas a data de nascimento e a idade das pessoas do seu time, com quem já convive, para lembrar os aniversários; o case não define esse ponto. Colegas não veem nenhum desses dados, e nada disso entra no cálculo. O produto mostra essa informação item por item. Os dados de quem saiu da empresa ficam disponíveis apenas para o administrador, para atender obrigações legais e facilitar um eventual retorno [3] [4].
 
 ## 3. Jornadas: escolhas e benefícios por perfil
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador** | **Escolha:** cadastro único, com cadastros incompletos à vista e inativação em vez de exclusão.<br>**Benefício:** base confiável, sem perder histórico. | **Escolha:** ver da vaga para as pessoas e da pessoa para as vagas, com simulação de movimentação.<br>**Benefício:** saber onde movimentar e onde contratar fora. |
-| **Colaborador** | **Escolha:** perfil no formato de rede profissional, com importação do LinkedIn simulada e indicação do que falta.<br>**Benefício:** menos digitação e melhores sugestões. | **Escolha:** nota explicada antes da candidatura e controle sobre avisar a liderança.<br>**Benefício:** saber onde concorrer, o que desenvolver e candidatar-se com segurança. |
-| **Líder** | **Escolha:** perfis da área com mapa de competências e exigências por cargo.<br>**Benefício:** ver o que há, o que falta e onde se depende de uma só pessoa. | **Escolha:** candidatos e sugeridos separados, cada um com os motivos e as etapas do processo.<br>**Benefício:** decidir com critério e descobrir talentos fora do próprio time. |
+| **Administrador** | **Escolha:** gerenciar o sistema e o cadastro de pessoas em um só lugar, com plano de sucessão e retenção.<br>**Argumento:** todas as sugestões dependem de um cadastro correto, por isso os incompletos ficam visíveis e ninguém é apagado, apenas inativado.<br>**Benefício:** base confiável, com histórico preservado. | **Escolha:** ver as sugestões entre vagas e perfis, nos dois sentidos, publicar vagas e gerenciar as regras globais de matching.<br>**Argumento:** a empresa precisa comparar possibilidades e aplicar o mesmo critério a todos.<br>**Benefício:** saber onde movimentar pessoas e onde contratar. |
+| **Colaborador** | **Escolha:** preencher e atualizar o perfil com dados pessoais e profissionais, formação, histórico e tempo de empresa.<br>**Argumento:** o formato de rede profissional é familiar e a importação do LinkedIn, simulada, reduz a digitação.<br>**Benefício:** perfil completo e sugestões melhores. | **Escolha:** ver as vagas abertas, a nota explicada e o que falta, e candidatar-se.<br>**Argumento:** quem entende o resultado consegue agir sobre ele.<br>**Benefício:** escolher onde concorrer, o que desenvolver e quais são os próximos passos. |
+| **Líder** | **Escolha:** acessar os perfis da área, com o mapa de competências e as exigências de cada cargo.<br>**Argumento:** antes de decidir, é preciso enxergar o que a área já tem.<br>**Benefício:** saber o que falta e onde o conhecimento depende de uma só pessoa. | **Escolha:** ver quem se candidatou e quem foi sugerido, convidar pessoas e conduzir as etapas.<br>**Argumento:** os motivos de cada nota tornam a comparação mais justa.<br>**Benefício:** decidir com critério e conhecer talentos fora do próprio time. |
 
 ### Informação e decisão que ela permite
 
 | Informação | Decisão ou ação |
 |---|---|
 | Colaborador: vagas compatíveis e nota explicada | Candidatar-se ou escolher o que desenvolver antes |
-| Colaborador: o que falta e próximos passos | Incluir ação no PDI e acompanhar a distância até o cargo desejado |
+| Colaborador: o que falta e próximos passos | Incluir uma ação no PDI e acompanhar a distância até o cargo |
 | Líder: quem pode ocupar a vaga, com os motivos | Avaliar, convidar, entrevistar ou recusar com justificativa |
-| Líder: competências que existem ou faltam na área | Desenvolver o time, dividir conhecimento concentrado ou contratar |
-| Vagas preenchidas internamente | Reforçar a mobilidade onde a contratação é quase toda externa |
-| Procura x oferta de competências | Priorizar o plano de desenvolvimento ou contratar |
-| Vagas paradas e sem candidato interno | Rever requisitos ou abrir recrutamento externo |
-| Pessoas prontas que querem mudar | Convidar antes que busquem fora |
-| Cargos críticos sem sucessor | Preparar sucessão |
-| Retenção por área, perdas com impacto e movimento do quadro | Agir onde as saídas se concentram e conversar antes que virem saída |
+| Líder: competências que existem ou faltam na área | Desenvolver o time, dividir o conhecimento ou contratar |
+| Empresa: vagas preenchidas internamente | Incentivar a mobilidade onde a contratação externa predomina |
+| Empresa: procura e oferta de competências | Priorizar o desenvolvimento ou a contratação |
+| Empresa: vagas paradas e sucessão descoberta | Rever requisitos, abrir contratação externa ou preparar um sucessor |
+| Empresa: pessoas prontas para mudar e retenção por área | Convidar para uma vaga antes que a pessoa procure fora |
 
 ### Como as entregas foram priorizadas
 
-Comecei pelo que resolve a dor central (saber onde crescer, o que falta e quem pode ocupar a vaga) e pelo que o case exige; depois, o que aumenta o valor sem criar dependência. A ordem que segui foi colaborador (perfil, vagas, candidatura e nota explicada), líder (candidatos, sugeridos e competências da área) e administrador (cadastro, sugestões e visão da empresa), para validar o padrão em uma visão antes de repeti-lo. Ficou fora o que dependia de servidor ou não seria explicável. Depois do teste de usabilidade, tarefa não concluída sem ajuda passa à frente de qualquer função nova.
+Comecei pelo que resolve a dor principal, que é saber onde crescer, o que falta e quem pode ocupar uma vaga, e pelo que o case pede. Construí primeiro a visão do colaborador, depois a do líder e por último a do administrador, para validar o padrão em uma visão antes de repeti-lo nas outras. Em seguida, acrescentei recursos que ampliam o valor sem depender de um servidor.
 
 ## 4. O que ficou de fora
 
-- **Por escolha:** IA ao vivo no matching; nota de desempenho no cálculo; recrutamento externo; simulador de prazo e de cenários para o colaborador; aviso à liderança sem perguntar no envio.
-- **Por ser protótipo:** login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mail e notificações, níveis de acesso dentro do administrador.
+Nesta versão, não construí login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mails e notificações fora da plataforma nem recrutamento externo.
 
 ## 5. Métricas de sucesso
 
-Ainda não há linha de base: o primeiro ciclo a mede. As metas iniciais abaixo indicam direção e mínimo aceitável; os números são fixados com a empresa a partir dessa medida. Proposta de gatilho: métrica que não melhora no ciclo seguinte abre revisão da regra ou da tela correspondente.
+Escolhi como métrica principal a proporção de vagas preenchidas por quem já trabalha na empresa, porque ela mostra se a mobilidade realmente acontece. Ela pode ser consultada na Visão geral do administrador, junto com os indicadores que ajudam a explicar o resultado.
 
-| Métrica | Como medir | Meta inicial | O que indica |
-|---|---|---|---|
-| **Principal:** vagas preenchidas internamente | contratações internas ÷ total de contratações | subir a cada ciclo | a mobilidade acontece |
-| Tempo para preencher a vaga | dias entre publicação e aceite, internas x externas | interna mais rápida que a externa | agilidade |
-| Adoção | perfis completos e candidaturas internas por vaga | subir a cada ciclo | uso e confiança |
-| Desenvolvimento | lacunas com ação no PDI; cargos críticos com sucessor | mais lacunas com ação; menos cargos sem sucessor | preparo para o futuro |
-| Guarda contra viés | sugeridos, entrevistados e aprovados por grupo, só agregado | nenhuma diferença entre grupos sem explicação | desigualdade a investigar |
-| Guarda de retenção | saída de quem não foi aprovado, até 6 meses depois | saída não maior que a de quem não se candidatou | o processo não pode afastar pessoas |
-| Usabilidade | tarefas principais concluídas sem ajuda no teste | todas as tarefas principais sem ajuda | o produto se explica |
+![Indicadores da Visão geral do administrador](imagens/rh-visao-geral.png)
+
+| Indicador | O que mostra | Resultado esperado |
+|---|---|---|
+| **Contratações internas** (principal) | quantas vagas preenchidas ficaram com quem já estava na empresa | aumentar a cada ciclo |
+| Vagas com gente pronta | vagas abertas com ao menos uma pessoa preparada | aumentar |
+| Pessoas elegíveis | quem está pronto ou quase pronto para alguma vaga aberta | aumentar |
+| Sucessão coberta | cargos críticos que já têm sucessor | cobrir todos |
+| Retenção em 12 meses | pessoas que continuam na empresa, com o detalhe das saídas | aumentar |
+| Vagas paradas | vagas abertas há mais de 60 dias | diminuir |
+
+No teste de usabilidade, também vou observar se as pessoas concluem as tarefas principais sem precisar de ajuda.
 
 ## 6. Próximos passos
 
-1. **Aprender:** teste de usabilidade, entrevistas com líderes e administrador, validação dos pesos e faixas com a regra que a Mereo usa.
-2. **Fundamentar:** login, perfis de acesso, registro de alterações e privacidade revisada pelo jurídico.
-3. **Integrar:** ler dos módulos de competências, desempenho, metas, sucessão e engajamento.
-4. **IA com revisão humana (proposta, não construída):** sugerir competências a partir da experiência para a pessoa confirmar, rascunhar requisitos de vaga para o gestor revisar e propor ações de PDI. Não decide, não recebe dado protegido e não substitui a nota explicável. Eu mediria a qualidade pelas sugestões aceitas ou corrigidas pela pessoa, com acompanhamento de diferenças entre grupos para detectar viés.
+Os próximos passos partem do que ficou de fora e abrem caminho para novos módulos. Primeiro, eu levaria o produto para um ambiente real, com login, permissões, servidor, integração com os módulos da Mereo e com o LinkedIn, e avisos por e-mail. Depois, avaliaria estes acréscimos:
+
+- **Recrutamento externo**, para dar continuidade a uma vaga quando não houver candidato interno.
+- **Trilhas de capacitação** ligadas ao que falta para cada vaga, para que a pessoa vá da lacuna direto ao curso indicado.
+- **Mentoria e projetos temporários**, para que a pessoa experimente uma área antes de mudar de cargo.
+- **IA com revisão humana**, para sugerir competências a partir da experiência e rascunhar requisitos de vaga. A pessoa confirma cada sugestão, e a IA não decide nem recebe dados protegidos.
 
 ## Conexão com os módulos e o que foi além do pedido
 
 | Módulo | O que entra na jornada | Decisão que muda |
 |---|---|---|
-| Competências | notas do líder ou autoavaliação: base da nota da vaga, do PDI e do mapa da área | quem pode concorrer e o que desenvolver |
-| Desempenho, metas e OKR | resultado do ciclo e atingimento, como contexto fora da nota | o gestor avalia o momento da pessoa antes de decidir |
-| Sucessão | cargos críticos com e sem sucessor | onde preparar alguém antes da saída do titular |
-| Engajamento | índice agregado por área, nunca individual | em que área investigar o risco de perda de pessoas |
+| Competências | notas do líder ou autoavaliação, usadas na nota, no PDI e no mapa da área | quem pode concorrer e o que desenvolver |
+| Desempenho, metas e OKR | resultado do ciclo e atingimento, como contexto | como o gestor avalia o momento da pessoa |
+| Sucessão | cargos críticos com e sem sucessor | quem preparar antes da saída do titular |
+| Engajamento | índice somado por área, sem respostas individuais | onde investigar o risco de perder pessoas |
 
-Além do pedido, construí Central de Ajuda, gestão do tempo, retenção, remuneração, organograma, ciclo de PDI e metas e regras globais configuráveis. Obrigado pela leitura!
+Além do que foi pedido, construí a Central de Ajuda, a gestão do tempo, a retenção, a remuneração, o organograma, o ciclo de PDI e metas e as regras globais configuráveis. Obrigado pela leitura!
 
 ## Fontes
 
-[1] [Benson, Li e Shue, NBER: Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly) · [2] [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) · [3] [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [4] [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm) · Sobre a Mereo: [mereo.com](https://mereo.com/) e [help.mereo.com](https://help.mereo.com/). A identidade segue os materiais públicos da Mereo.
+[1] [Benson, Li e Shue, NBER: Princípio de Peter](https://www.nber.org/digest/may18/peter-principle-isnt-just-real-its-costly) · [2] [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) · [3] [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) · [4] [Lei 9.029/1995](https://www.planalto.gov.br/ccivil_03/leis/l9029.htm) · Sobre a Mereo: [mereo.com](https://mereo.com/) e [help.mereo.com](https://help.mereo.com/).

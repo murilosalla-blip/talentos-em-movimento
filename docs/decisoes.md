@@ -4,18 +4,20 @@ Cada decisão com o contexto, o caminho escolhido e o que foi considerado.
 
 ## 1. O líder atual deve saber da candidatura?
 
-**Decisão:** recomendar o alinhamento sem obrigar no envio; informar a liderança direta quando a candidatura chega à entrevista.
+**Decisão:** sim. A liderança direta sempre fica sabendo quando a candidatura avança, e o momento depende da escolha de quem se candidata. O produto incentiva a conversa desde o início, sem tornar o aviso obrigatório no envio.
 
-- No envio, a pessoa escolhe **informar** (o aviso não se desfaz) ou **não informar por enquanto** (pode informar depois).
-- Na entrevista, a liderança direta é informada, para planejar a transição.
-- Quando a liderança direta é quem contrata, o produto avisa antes que ela verá a candidatura.
-- A escolha não entra na nota e não aparece como critério para o gestor da vaga.
+- Quem informa no envio, ou depois, torna a candidatura visível para a liderança direta, e esse aviso não pode ser desfeito.
+- Quem prefere não informar segue para a análise e recebe lembretes para conversar com a liderança.
+- Na entrevista, a liderança direta é informada automaticamente, e a pessoa é avisada disso.
+- Antes do resultado, o gestor da vaga conversa com a liderança direta, na etapa de calibragem.
+- Quando um gestor convida alguém de outra liderança, ele confirma que já conversou com ela, que também recebe o aviso.
+- Quando a liderança direta é a própria gestora da vaga, o produto avisa antes do envio.
 
-| Alternativa | Por que não |
+| Alternativa considerada | Por que não foi escolhida |
 |---|---|
-| Aprovação obrigatória do líder | permite reter talento e desestimula a candidatura |
-| Avisar já no envio, sem perguntar | o receio de retaliação reduz candidaturas |
-| Avisar só na aprovação | a liderança fica sem tempo de planejar |
+| Exigir a aprovação da liderança | permitiria reter talentos e desestimularia a candidatura |
+| Avisar sempre no envio | o receio da reação reduziria as candidaturas |
+| Avisar somente na aprovação | a liderança ficaria sem tempo para planejar a transição |
 
 Referências: [Haegele, Talent Hoarding](https://arxiv.org/html/2206.15098) (41% temem se candidatar se o gestor souber) · [Gartner, via SHRM](https://www.shrm.org/in/topics-tools/news/talent-acquisition/just-one-third-workers-consider-internal-role-quitting) (17% dizem que o gestor facilita) · [política de exemplo da Lattice](https://lattice.com/templates/internal-hiring-process-policy-template).
 
@@ -37,7 +39,7 @@ Desempenho mostra como a pessoa foi onde estava; competências mostram o quanto 
 
 ## 6. Regras de cálculo são globais e do administrador
 
-A liderança define o que cada cargo exige; o administrador define como se calcula, para todos, vê o efeito antes de publicar e mantém versões. Ninguém ajusta a conta para favorecer uma vaga ou pessoa.
+A liderança define o que cada cargo exige; o administrador define como se calcula, para todos, vê o efeito antes de publicar e mantém versões.
 
 ## 7. Um produto, três papéis que se somam
 
@@ -61,7 +63,7 @@ Uma tela inicial com a escolha do perfil em uma lista, para quem testa começar 
 
 ## 11. Ausências: a liderança vê o motivo
 
-A liderança direta vê motivo e datas para planejar o trabalho; o documento (atestado, comprovante) fica com o administrador. A validação jurídica desse ponto é recomendada no produto real.
+A liderança direta vê motivo e datas para planejar o trabalho; o documento (atestado, comprovante) fica com o administrador.
 
 ## 12. Base de demonstração
 

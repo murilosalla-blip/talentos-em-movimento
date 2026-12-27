@@ -36,9 +36,9 @@ Empresas registram competências, desempenho, metas e sucessão, mas esses dados
 
 | Perfil | Jornada 1: central de pessoas | Jornada 2: matching de vagas internas |
 |---|---|---|
-| **Administrador** | Pessoas: cadastro, plano de sucessão e retenção | Recrutamento interno: sugestões entre vagas e perfis |
+| **Administrador** | Pessoas: gerenciamento do sistema e do cadastro, plano de sucessão e retenção | Recrutamento interno e Regras globais: sugestões entre vagas e perfis, pesos e critérios |
 | **Colaborador** | Perfil: preencher e atualizar | Vagas: entender a nota e candidatar-se |
-| **Líder** | Minha área e Organograma: perfis das pessoas | Meu time › Vagas: candidatos e sugeridos |
+| **Líder** | Minha área e Organograma: acesso aos perfis da área | Meu time › Vagas: candidatos e sugeridos |
 
 O perfil Administrador é usado principalmente pelo RH. Detalhe de cada caminho em [produto e jornadas](docs/produto.md).
 
@@ -70,11 +70,11 @@ A escala de 1 a 4 segue o material público da Mereo. O administrador ajusta pes
 - Gênero, idade, estado civil e filhos **não chegam ao cálculo**: a função de matching recebe apenas competências, formação e vaga.
 - Um teste automático altera esses dados e confere que faixa e ordem não mudam.
 - O produto mostra, informação por informação, [quem vê o quê](docs/regras-de-negocio.md#5-quem-vê-o-quê).
-- Base legal e direitos do titular em [privacidade, LGPD e Lei 9.029/1995](docs/apoio-privacidade.md).
+- O tratamento dos dados está explicado em [privacidade, LGPD e Lei 9.029/1995](docs/apoio-privacidade.md).
 
 ### O líder deve saber que alguém se candidatou a outra vaga?
 
-**Sim, no momento certo.** A pessoa escolhe informar a liderança direta já no envio ou depois. Ao chegar à entrevista, a liderança é informada, para planejar a transição. Assim o receio não impede a candidatura, e ninguém é pego de surpresa. O raciocínio e as referências estão em [decisões de produto](docs/decisoes.md).
+**Sim.** A liderança direta sempre fica sabendo quando a candidatura avança, e o momento depende da escolha de quem se candidata. A pessoa pode informar no envio ou depois; se não informar, a liderança é avisada automaticamente quando a candidatura chega à entrevista. O produto incentiva a conversa desde o início, e um gestor que convida alguém de outra liderança precisa confirmar que já falou com ela. O raciocínio e as referências estão em [decisões de produto](docs/decisoes.md).
 
 ## O produto por perfil
 

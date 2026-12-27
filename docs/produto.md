@@ -6,7 +6,7 @@ Transformar os dados que a empresa já tem sobre as pessoas em decisões de mobi
 
 ## Problema
 
-Competências, desempenho, metas e sucessão costumam estar registrados, mas raramente viram decisão. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas. Hipótese a validar com clientes: os dados dos módulos de gestão de pessoas podem sustentar essa decisão sem nova coleta.
+Competências, desempenho, metas e sucessão costumam estar registrados, mas raramente viram decisão. O colaborador não sabe onde pode crescer nem o que falta; o líder tende a considerar quem já conhece; o administrador vê tarde as lacunas e os riscos; e o receio da reação da liderança trava candidaturas.
 
 ## Quem usa
 
@@ -39,7 +39,7 @@ O perfil Administrador é usado principalmente pelo RH.
 ### Administrador
 
 1. **Visão geral:** vagas preenchidas internamente, lacunas, sucessão e engajamento.
-2. **Pessoas:** cadastro, plano de sucessão e retenção, com quem saiu e o movimento do quadro.
+2. **Pessoas:** gerenciamento do sistema e do cadastro, plano de sucessão e retenção, com quem saiu e o movimento do quadro.
 3. **Recrutamento interno:** da vaga para as pessoas e da pessoa para as vagas, com simulação de movimentação.
 4. **Regras globais:** pesos, faixas e critérios, com efeito visto antes de publicar e versões que podem ser retomadas.
 
@@ -60,32 +60,23 @@ O perfil Administrador é usado principalmente pelo RH.
 
 ## Priorização
 
-1. **Dor central e exigências do case:** saber onde crescer, o que falta e quem pode ocupar a vaga.
-2. **Uma visão antes da outra:** colaborador, depois líder, depois administrador, para validar o padrão antes de repeti-lo.
-3. **Valor sem dependência:** entra o que funciona e se explica sem servidor.
-4. **Depois do teste de usabilidade:** tarefa não concluída sem ajuda passa à frente de qualquer função nova.
+Comecei pela dor principal e pelo que o case pede, que é saber onde crescer, o que falta e quem pode ocupar uma vaga. Construí primeiro a visão do colaborador, depois a do líder e por último a do administrador, para validar o padrão em uma visão antes de repeti-lo nas outras. Em seguida, acrescentei recursos que ampliam o valor sem depender de um servidor.
 
-Ficaram fora por escolha: IA ao vivo no cálculo, nota de desempenho no matching, recrutamento externo, simulador de cenários e aviso à liderança sem perguntar no envio.
+Nesta versão, ficaram de fora login e permissões reais, servidor, integrações (inclusive com o LinkedIn), envio de e-mails e notificações fora da plataforma e recrutamento externo.
 
 ## Métricas de sucesso
 
-O primeiro ciclo de uso estabelece a linha de base.
+A métrica principal é a proporção de vagas preenchidas por quem já trabalha na empresa, porque ela mostra se a mobilidade realmente acontece. Ela e os indicadores que ajudam a explicá-la podem ser consultados na Visão geral do administrador.
 
-| Métrica | Como medir | Direção |
+| Indicador | O que mostra | Resultado esperado |
 |---|---|---|
-| **Principal:** vagas preenchidas internamente | contratações internas ÷ total | subir a cada ciclo |
-| Tempo para preencher | dias da publicação ao aceite | interna mais rápida que externa |
-| Adoção | perfis completos e candidaturas por vaga | subir |
-| Desenvolvimento | lacunas com ação no PDI; cargos críticos com sucessor | subir |
-| Guarda contra viés | sugeridos, entrevistados e aprovados por grupo, só agregado | sem diferença inexplicada |
-| Guarda de retenção | saída de quem não foi aprovado, em 6 meses | não maior que a dos demais |
-| Usabilidade | tarefas principais concluídas sem ajuda | todas |
+| **Contratações internas** (principal) | vagas preenchidas que ficaram com quem já estava na empresa | aumentar a cada ciclo |
+| Vagas com gente pronta | vagas abertas com ao menos uma pessoa preparada | aumentar |
+| Pessoas elegíveis | quem está pronto ou quase pronto para alguma vaga aberta | aumentar |
+| Sucessão coberta | cargos críticos que já têm sucessor | cobrir todos |
+| Retenção em 12 meses | pessoas que continuam na empresa | aumentar |
+| Vagas paradas | vagas abertas há mais de 60 dias | diminuir |
 
-## Evolução
+## Próximos passos
 
-| Etapa | Entrega |
-|---|---|
-| **Aprender** | teste de usabilidade, entrevistas, validação de pesos e faixas |
-| **Fundamentar** | login, perfis de acesso, registro de alterações, privacidade com o jurídico |
-| **Integrar** | competências, desempenho, metas, sucessão e engajamento |
-| **IA com revisão humana** | sugerir competências, rascunhar requisitos e ações de PDI; a pessoa confirma, a IA não decide nem recebe dado protegido |
+Primeiro, levar o produto para um ambiente real, com login, permissões, servidor, integração com os módulos da Mereo e com o LinkedIn, e avisos por e-mail. Depois, avaliar recrutamento externo, trilhas de capacitação ligadas ao que falta para cada vaga, mentoria, projetos temporários e uma IA com revisão humana, que sugere competências sem decidir nem receber dados protegidos.

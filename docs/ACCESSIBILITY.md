@@ -14,7 +14,3 @@ Objetivo: que qualquer pessoa entenda a tela, saiba o que fazer e perceba o que 
 | Movimento | `prefers-reduced-motion` respeitado |
 | Compreensão | "?" nos indicadores, explicação da nota e Central de Ajuda |
 | Telas pequenas | sem rolagem lateral; navegação inferior no celular |
-
-## Próximos passos
-
-Auditoria com leitor de tela, percurso completo só por teclado, revisão dos alvos de toque em aparelhos reais e teste com pessoas com deficiência.
