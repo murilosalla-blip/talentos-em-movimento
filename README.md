@@ -18,7 +18,7 @@ Case para a Mereo · Murilo Salla
 
 ### [▶ Abrir o protótipo](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ)
 
-Link público, sem conta e sem instalação. Na tela inicial, escolha o perfil e toque em **Acessar**; para trocar, use **Sair**. O produto se explica sozinho: há explicação em cada indicador e uma Central de Ajuda com demonstrações.
+Link público, sem conta e sem instalação. Na tela inicial, escolha o perfil e toque em **Acessar**; para trocar, use **Sair**. O produto se explica sozinho: há explicação em cada indicador e uma Central de Ajuda com demonstrações. Ao entrar em um perfil, um convite oferece um passeio rápido pelos menus, que pode ser recusado agora e visto depois pela Central de Ajuda.
 
 ## O problema
 

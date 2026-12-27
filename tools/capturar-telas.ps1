@@ -34,6 +34,9 @@ $roteiro = @'
 '@
 $indice = Join-Path $tmp 'src/index.html'
 $html = [IO.File]::ReadAllText($indice)
+# o convite do passeio de boas-vindas abre sozinho e cobriria as telas; fica fora só da cópia temporária
+$html = $html -replace '<script[^>]*js/tour\.js[^>]*></script>', ''
+if ($html -match 'js/tour\.js') { 'ERRO  o passeio continua na cópia; ajuste o roteiro'; exit 1 }
 [IO.File]::WriteAllText($indice, ([regex]'<head>').Replace($html, { "<head>`n$roteiro" }, 1), (New-Object Text.UTF8Encoding($false)))
 $base = ([Uri]$indice).AbsoluteUri
 
