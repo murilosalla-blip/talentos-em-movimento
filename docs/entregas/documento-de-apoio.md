@@ -106,7 +106,7 @@ Primeiro, eu levaria o produto a um ambiente real, com login, permissões, servi
 | Sucessão | cargos críticos com e sem sucessor | quem preparar antes da saída |
 | Engajamento | índice por área, sem respostas individuais | onde investigar o risco de saídas |
 
-Além do pedido, construí a Central de Ajuda, a gestão do tempo, a remuneração e a análise das saídas. Obrigado pela leitura!
+Além do pedido, construí a Central de Ajuda, o passeio de boas-vindas, a gestão do tempo, a remuneração e a análise das saídas. Obrigado pela leitura!
 
 ## Fontes
 
