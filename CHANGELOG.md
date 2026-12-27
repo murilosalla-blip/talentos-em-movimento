@@ -7,6 +7,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 - Com nota mínima abaixo de 3, o item atendido aparece como "Atende o pedido", e não mais como "Atende parcialmente" ao lado do ✓.
 - A nota esperada que a liderança vê e grava acompanha a regra, sem somar o ajuste duas vezes; a jornada de carreira e os critérios no RH também seguem a regra.
 - No formulário de vaga, os percentuais somam 100, iguais aos da vaga, e o percentual deixou de aparecer repetido na linha.
+- A vaga preenchida por quem aceita a proposta passa a contar em "Contratações internas", no painel do administrador.
 
 ## Convite e "quase pronta" (27/12/2026)
 

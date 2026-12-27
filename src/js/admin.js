@@ -9491,10 +9491,14 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
     if (quase) l.push(['#E0A100', adPl(quase, 'vaga tem candidato interno quase pronto', 'vagas têm candidatos internos quase prontos'), 'Um plano de desenvolvimento pode completar o que falta.', 'kpi', 'quase', 'Ver quais']);
     return '<div class="vg-avisos">' + l.map(function (x) { return vgBt(x[3], x[4], '<b>' + x[1] + '</b><span class="sub">' + x[2] + '</span><em>' + x[5] + ' ›</em>' + (x[3] === 'fora' ? vgBola(nf, adPl(nf, 'vaga sem candidato interno', 'vagas sem candidato interno')) : ''), 'vg-aviso', ' style="--c:' + x[0] + '"'); }).join('') + '</div>';
   }
+  // o histórico de 2026 mais as vagas preenchidas por quem aceitou a proposta nesta demonstração
+  function vgPreenchidas() {
+    return D.vagasPreenchidas.concat(Object.keys(E.ltMot || {}).filter(function (id) { return E.ltMot[id].contratado && vaga(id); }).map(function (id) { var v = vaga(id); return { titulo: v.titulo, area: v.area, origem: 'interna', mes: E.ltMot[id].em.slice(0, 7) }; }));
+  }
   function vgIndicadores(el) {
     var g = vgGente(), v = vgVagas(), ids = el.ids.filter(function (i) { return vgDaArea(pessoa(i).area); });
     var pr = v.filter(function (x) { return cbSituacao(x).id === 'pronto'; }).length, pa = v.filter(function (x) { return adDias(x.aberta) > 60; }).length;
-    var f = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }), int = f.filter(function (x) { return x.origem === 'interna'; }).length;
+    var f = vgPreenchidas().filter(function (x) { return vgDaArea(x.area); }), int = f.filter(function (x) { return x.origem === 'interna'; }).length;
     var cr = vgCriticos(), cob = cr.filter(function (c) { return c.sucessores.length; }).length;
     var q = [['prontas', 'Vagas com gente pronta', v.length ? pr / v.length * 100 : 0, '#1B8F4E', pr + '/' + v.length, 'com candidato interno pronto'],
       ['elegiveis', 'Pessoas elegíveis', g.length ? ids.length / g.length * 100 : 0, '#2C7FD1', String(ids.length), 'de ' + g.length + ' podem se candidatar hoje'],
@@ -9534,7 +9538,7 @@ function ltMapaTela() { return (location.hash === '#c-area' ? ltTopoArea() : '')
       var rt = rtConta(VG.area, 12); t = 'Quem pediu demissão ou foi desligado';
       c = '<p>' + vgBt('retencao', '', 'Abrir a visão de Retenção', 'vg-acao') + '</p>' + rt.s.slice().sort(function (a, b) { return a.saida < b.saida ? 1 : -1; }).map(function (x) { return rtBt('pessoa', x.id, '<span class="vg-t"><b>' + esc(x.nome) + '</b><small>' + D.areas[x.area] + ' · ' + data(x.saida) + ' · ' + x.motivo + '</small></span>' + vgEtq(RT_TIPO[x.tipo][1], RT_TIPO[x.tipo][0]), 'vg-li'); }).join('');
     } else if (VG.kpi === 'origem') {
-      t = 'Contratações de 2026'; c = D.vagasPreenchidas.filter(function (x) { return vgDaArea(x.area); }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + x.titulo + '</b><small>' + D.areas[x.area] + ' · ' + x.mes.split('-').reverse().join('/') + '</small></span>' + vgEtq(x.origem === 'interna' ? 'verde' : 'azul', x.origem) + '</div>'; }).join('');
+      t = 'Contratações de 2026'; c = vgPreenchidas().filter(function (x) { return vgDaArea(x.area); }).map(function (x) { return '<div class="vg-li"><span class="vg-t"><b>' + x.titulo + '</b><small>' + D.areas[x.area] + ' · ' + x.mes.split('-').reverse().join('/') + '</small></span>' + vgEtq(x.origem === 'interna' ? 'verde' : 'azul', x.origem) + '</div>'; }).join('');
     } else if (VG.kpi === 'sucessao') {
       t = 'Cargos críticos'; c = vgCriticos().map(function (x) {
         return '<div class="vg-li"><span class="vg-t"><b>' + x.cargo + '</b><small>Hoje com ' + esc(nomeDe(x.titular)) + ' · risco de saída ' + x.risco.toLowerCase() + '</small><small>' + (x.sucessores.map(function (s) { return esc(nomeDe(s[0])) + ', ' + s[1].toLowerCase(); }).join(' · ') || 'Sem sucessor indicado') + '</small></span>' + vgEtq(x.sucessores.length ? 'verde' : 'vermelho', x.sucessores.length ? 'coberto' : 'descoberto') + (x.sucessores.length ? '' : vgBola(1, 'Cargo crítico sem sucessor')) + '</div>';
