@@ -69,10 +69,10 @@
       var rota = link.getAttribute('href').slice(1), a = 'a[href="#' + rota + '"]';
       if (textos[rota]) passos.push([rota, '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', textos[rota], '', 'tela']);
     });
-    // as opções do topo ficam sobre a última tela vista, e o tour termina ali
-    var ultima = passos[passos.length - 1][0];
-    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([ultima, t[0], t[1], '', t[2]]); });
-    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: ultima, tempo: 7000, ilustrar: ilustrar });
+    // nas opções do topo a tela de trás já volta ao Início, para o tour terminar na tela principal
+    var casa = menu('c-inicio') ? 'c-inicio' : passos[0][0];
+    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([casa, t[0], t[1], '', t[2]]); });
+    window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, tempo: 7000, ilustrar: ilustrar });
   }
 
   document.addEventListener('click', function (ev) {
