@@ -91,13 +91,15 @@
   }
   window.addEventListener('hashchange', naEntrada);
   naEntrada();
+  // o que a pessoa encontra em cada menu, em poucas palavras, para os cartões do convite
+  var RESUMOS = { 'c-inicio': 'O que precisa de você hoje', 'c-vagas': 'Vagas abertas e a sua nota', 'c-perfil': 'Formação e experiências', 'c-dev': 'Seu plano para o próximo passo', 'c-tempo': 'Horas, férias e ausências', 'c-pessoas': 'Quem é quem nas áreas', 'c-time': 'Candidatos e pedidos do time', 'c-area': 'Competências da sua área', 'c-empresa': 'O que pede decisão hoje', 'c-rh-pessoas': 'Sucessão e retenção', 'c-rh-match': 'Vagas e quem combina', 'c-rh-config': 'Pesos e critérios da nota', 'c-ajuda': 'Cada tela explicada' };
   // o convite ganha capa com o logo se desenhando, a saudação e os menus do perfil passando
   function enfeitar() {
     var botao = document.querySelector('#janela [data-acao="tour-comecar"]'); if (!botao) return;
     var caixa = botao.closest('.caixa'), titulo = caixa.querySelector('h2'), nome = document.querySelector('.tm-menu p');
     var cartoes = [].map.call(document.querySelectorAll('.gaveta a[href^="#c-"]'), function (a) {
       var icone = a.querySelector('svg'), rotulo = a.querySelector('span');
-      return '<div class="tour-cartao">' + (icone ? icone.outerHTML : '') + '<b>' + (rotulo ? rotulo.textContent : '') + '</b><i></i><i></i></div>';
+      return '<div class="tour-cartao">' + (icone ? icone.outerHTML : '') + '<b>' + (rotulo ? rotulo.textContent : '') + '</b><p>' + (RESUMOS[a.getAttribute('href').slice(1)] || '') + '</p></div>';
     }).join('');
     var capa = document.createElement('div'); capa.className = 'tour-capa';
     capa.innerHTML = '<svg class="tour-arco" viewBox="0 0 90 48" aria-hidden="true"><path d="M6 42c0-18 18-18 18 0 0-30 27-30 27 0 0-48 33-48 33 0"/></svg><small>Seu próximo passo começa por aqui</small><div class="tour-faixa" aria-hidden="true">' + cartoes + cartoes + '</div>';
