@@ -2,7 +2,7 @@
    Carregado antes de entrada.js, para continuar ligado quando o perfil muda. */
 (function () {
   'use strict';
-  var CHAVE = 'talentos-tour', memoria = { convites: {}, por: {} }, aberto = '';
+  var CHAVE = 'talentos-tour', memoria = { convites: {} }, aberto = '';
   var MENUS = [
     ['c-inicio', 'O resumo do seu dia: o que precisa de você e as novidades.'],
     ['c-vagas', 'As vagas abertas, com a sua nota de 1 a 4, o que falta e o botão para se candidatar.'],
@@ -41,29 +41,20 @@
       palco.animate([{ transform: topo }, { transform: topo, offset: 0.04 }, { transform: baixo, offset: 0.92 }, { transform: baixo }], { duration: 7000, iterations: Infinity, direction: 'alternate', easing: 'linear' });
     }
   }
-  function ler() { try { var x = JSON.parse(localStorage.getItem(CHAVE)) || memoria; if (!x.por) x.por = {}; return x; } catch (e) { return memoria; } }
+  function ler() { try { return JSON.parse(localStorage.getItem(CHAVE)) || memoria; } catch (e) { return memoria; } }
   function guardar(x) { memoria = x; try { localStorage.setItem(CHAVE, JSON.stringify(x)); } catch (e) { /* fica na memória */ } }
   function menu(rota) { return document.querySelector('.gaveta a[href="#' + rota + '"]'); }
 
-  // só pula o que já foi visto em OUTRO perfil; o mesmo perfil, em outra aba, vê tudo
-  function visto(x, item) { return x.por[item] && x.por[item] !== window.Perfil.ativo; }
-
-  function iniciar(rever) {
-    var x = ler(), perfil = window.Perfil.ativo, passos = [];
+  // cada perfil vê o tour inteiro, na ordem em que os menus aparecem na barra lateral
+  function iniciar() {
+    var passos = [], textos = {};
+    MENUS.forEach(function (m) { textos[m[0]] = m[1]; });
     var casa = menu('c-inicio') ? 'c-inicio' : 'c-empresa';
-    // quem já viu um menu em outro perfil vê só o que é novo
-    MENUS.forEach(function (m) {
-      if (!menu(m[0]) || (!rever && visto(x, m[0]))) return;
-      var a = 'a[href="#' + m[0] + '"]';
-      passos.push([m[0], '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', m[1], '', m[0] !== 'c-ajuda']);
-      if (!x.por[m[0]]) x.por[m[0]] = perfil;
+    [].forEach.call(document.querySelectorAll('.gaveta a[href^="#c-"]'), function (link) {
+      var rota = link.getAttribute('href').slice(1), a = 'a[href="#' + rota + '"]';
+      if (textos[rota]) passos.push([rota, '.gaveta ' + a + ', .abas-baixo ' + a + ', .abas-baixo .om-botao-mais', textos[rota], '', rota !== 'c-ajuda']);
     });
-    TOPO.forEach(function (t) {
-      if (!document.querySelector(t[0]) || (!rever && visto(x, t[0]))) return;
-      passos.push([casa, t[0], t[1]]);
-      if (!x.por[t[0]]) x.por[t[0]] = perfil;
-    });
-    guardar(x);
+    TOPO.forEach(function (t) { if (document.querySelector(t[0])) passos.push([casa, t[0], t[1]]); });
     var nome = casa === 'c-inicio' ? 'Início' : 'Visão geral';
     passos.push([casa, '.gaveta a[href="#' + casa + '"], .abas-baixo a[href="#' + casa + '"], main', 'Pronto! ' + (casa === 'c-inicio' ? 'O Início' : 'A Visão geral') + ' é o seu ponto de partida: ali aparece o que precisa de você.']);
     window.AjudaTour.iniciar({ id: 'boas-vindas', t: 'Boas-vindas', demo: passos, fim: casa, botao: casa === 'c-inicio' ? 'Ir para o Início' : 'Ir para a ' + nome, tempo: 7000, ilustrar: ilustrar });
@@ -73,7 +64,7 @@
     var b = ev.target.closest && ev.target.closest('[data-acao^="tour-"]'); if (!b || !window.AjudaTour) return;
     var acao = b.getAttribute('data-acao');
     if (acao === 'tour-pular') window.AjudaTour.fechar();
-    else { window.AjudaTour.fechar(); iniciar(acao === 'tour-rever'); }
+    else { window.AjudaTour.fechar(); iniciar(); }
   });
 
   // convida em cada perfil até a pessoa responder: começar, pular ou fechar
@@ -87,7 +78,6 @@
     if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name.indexOf('tm-celular') === 0) return;
     if (/^#?(entrada)?$/.test(location.hash) || !document.querySelector('.gaveta') || (janela && janela.children.length)) return;
     var x = ler(); if (x.convites[perfil] || document.getElementById('aj-tour')) return;
-    if (!MENUS.some(function (m) { return menu(m[0]) && !visto(x, m[0]); })) return;
     window.AjudaTour.convidar(); aberto = perfil;
   }, 700);
 })();
