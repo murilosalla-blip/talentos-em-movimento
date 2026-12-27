@@ -537,7 +537,7 @@
         ? 'Nesta etapa desde ' + diaMes(h.data) + (dias ? ' (' + dias + (dias > 1 ? ' dias' : ' dia') + ')' : ' (hoje)') + ' · responsável: ' + quemE(h.conduz[0], h.conduz[1])
         : diaMes(h.data) + ' · registrado por ' + quemE(h.por, h.papel);
       return '<li class="' + (h.atual ? 'atual' : 'feita') + '"' + (h.atual ? ' aria-current="step"' : '') + '><b>' + nome + (h.etapa === 4 && c.situacao !== 'alinhamento' ? ' ' + chip(c.situacao) : '') + '</b><span>' + texto + '</span>' + par + '</li>';
-    }).join('') + '</ol></section>';
+    }).join('') + '</ol>' + (c.motivoRecusa ? '<p class="lt-motivo-vaga"><b>Motivo informado</b><span>' + esc(c.motivoRecusa) + '</span></p>' : '') + '</section>';
   }
   function tagGestor(c) {
     if (c.alinhamento === 'proprio') return '';

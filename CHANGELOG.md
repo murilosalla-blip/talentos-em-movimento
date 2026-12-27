@@ -8,6 +8,7 @@ Marcos do produto. O detalhe de cada mudança está no histórico de commits.
 - A nota esperada que a liderança vê e grava acompanha a regra, sem somar o ajuste duas vezes; a jornada de carreira e os critérios no RH também seguem a regra.
 - No formulário de vaga, os percentuais somam 100, iguais aos da vaga, e o percentual deixou de aparecer repetido na linha.
 - A vaga preenchida por quem aceita a proposta passa a contar em "Contratações internas", no painel do administrador.
+- Quem não é aprovado passa a ver, na tela da vaga, o motivo informado pela liderança.
 
 ## Convite e "quase pronta" (27/12/2026)
 
