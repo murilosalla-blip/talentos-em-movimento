@@ -82,8 +82,18 @@
     else { window.AjudaTour.fechar(); iniciar(); }
   });
 
+  // cada volta à escolha de perfil zera as respostas, para o convite aparecer de novo na entrada
+  function naEntrada() {
+    if (!/^#?(entrada)?$/.test(location.hash)) return false;
+    aberto = '';
+    if (Object.keys(ler().convites).length) guardar({ convites: {} });
+    return true;
+  }
+  window.addEventListener('hashchange', naEntrada);
+  naEntrada();
   // convida em cada perfil até a pessoa responder: começar, pular ou fechar
   window.setInterval(function () {
+    if (naEntrada()) return;
     var perfil = window.Perfil && window.Perfil.ativo, janela = document.getElementById('janela');
     if (aberto) {
       if (janela && janela.querySelector('[data-acao="tour-comecar"]')) return;
