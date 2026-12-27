@@ -3208,3 +3208,23 @@ html body .fundo-janela.dialogo .caixa > .fechar-x { position:sticky !important;
 .tour-quadro iframe { display:block; width:375px; height:900px; border:0; }
 .tour-palco .caixa { max-height:none !important; max-width:none !important; box-shadow:none !important; margin:0 !important; }
 @media (max-height:700px) { .aj-balao > .tour-quadro.fone { width:120px; height:150px; } }
+/* convite do tour */
+.caixa.tour-convite { padding:0 !important; border-top:0 !important; overflow:hidden auto; max-width:440px; text-align:center; }
+.tour-convite > .dlg-icone { display:none !important; }
+.tour-convite .fechar-x { color:#fff !important; background:transparent !important; border:0 !important; box-shadow:none !important; z-index:2; }
+.tour-capa { background:linear-gradient(150deg,#26124d,#3b1a14 60%,#7a2a17); color:#fff; padding:22px 0 16px; overflow:hidden; }
+.tour-capa h2 { margin:8px 16px 2px !important; font-size:19px; color:#fff !important; text-align:center; }
+.tour-capa small { display:block; color:#ffd9cf; font-size:13px; }
+.tour-arco { width:86px; height:46px; fill:none; }
+.tour-arco path { fill:none; stroke:var(--coral); stroke-width:8; stroke-linecap:round; stroke-dasharray:230; animation:tour-traco 3.2s ease-in-out infinite; }
+.tour-faixa { display:flex; width:max-content; margin-top:16px; animation:tour-corre 24s linear infinite; }
+.tour-cartao { flex:none; width:128px; margin-right:10px; background:#fff; border-radius:10px; padding:10px; color:var(--texto); text-align:left; font-size:11px; }
+.tour-cartao svg { width:20px; height:20px; fill:none; stroke:var(--coral); stroke-width:1.8; }
+.tour-cartao b { display:block; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tour-cartao i { display:block; height:5px; border-radius:4px; background:var(--cinza-claro); margin-top:6px; }
+.tour-cartao i:last-child { width:60%; }
+.tour-corpo { padding:16px 22px 20px; }
+.tour-corpo p { margin:0 0 14px; }
+@keyframes tour-traco { 0% { stroke-dashoffset:230; } 45%, 85% { stroke-dashoffset:0; } 100% { stroke-dashoffset:-230; } }
+@keyframes tour-corre { to { transform:translateX(-50%); } }
+@media (prefers-reduced-motion:reduce) { .tour-faixa, .tour-arco path { animation:none; stroke-dasharray:none; } }

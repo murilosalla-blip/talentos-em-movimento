@@ -91,6 +91,23 @@
   }
   window.addEventListener('hashchange', naEntrada);
   naEntrada();
+  // o convite ganha capa com o logo se desenhando, a saudação e os menus do perfil passando
+  function enfeitar() {
+    var botao = document.querySelector('#janela [data-acao="tour-comecar"]'); if (!botao) return;
+    var caixa = botao.closest('.caixa'), titulo = caixa.querySelector('h2'), nome = document.querySelector('.tm-menu p');
+    var cartoes = [].map.call(document.querySelectorAll('.gaveta a[href^="#c-"]'), function (a) {
+      var icone = a.querySelector('svg'), rotulo = a.querySelector('span');
+      return '<div class="tour-cartao">' + (icone ? icone.outerHTML : '') + '<b>' + (rotulo ? rotulo.textContent : '') + '</b><i></i><i></i></div>';
+    }).join('');
+    var capa = document.createElement('div'); capa.className = 'tour-capa';
+    capa.innerHTML = '<svg class="tour-arco" viewBox="0 0 90 48" aria-hidden="true"><path d="M6 42c0-18 18-18 18 0 0-30 27-30 27 0 0-48 33-48 33 0"/></svg><small>Seu próximo passo começa por aqui</small><div class="tour-faixa" aria-hidden="true">' + cartoes + cartoes + '</div>';
+    titulo.textContent = 'Que bom ter você aqui' + (nome ? ', ' + nome.textContent.split(' ')[0] : '') + '!';
+    capa.insertBefore(titulo, capa.querySelector('small'));
+    var corpo = document.createElement('div'); corpo.className = 'tour-corpo';
+    corpo.appendChild(botao.closest('.dlg-botoes').previousElementSibling); corpo.appendChild(botao.closest('.dlg-botoes'));
+    botao.textContent = 'Fazer o passeio'; corpo.querySelector('[data-acao="tour-pular"]').textContent = 'Explorar sozinho';
+    caixa.appendChild(capa); caixa.appendChild(corpo); caixa.classList.add('tour-convite');
+  }
   // convida em cada perfil até a pessoa responder: começar, pular ou fechar
   window.setInterval(function () {
     if (naEntrada()) return;
@@ -103,6 +120,6 @@
     if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name.indexOf('tm-celular') === 0) return;
     if (/^#?(entrada)?$/.test(location.hash) || !document.querySelector('.gaveta') || (janela && janela.children.length)) return;
     var x = ler(); if (x.convites[perfil] || document.getElementById('aj-tour')) return;
-    window.AjudaTour.convidar(); aberto = perfil;
+    window.AjudaTour.convidar(); enfeitar(); aberto = perfil;
   }, 700);
 })();
