@@ -14,7 +14,7 @@
 
 **Uma central de pessoas que liga cada colaborador às vagas internas, sempre dizendo o porquê, o que falta e o próximo passo.**
 
-Case de Product Owner para a Mereo · Murilo Salla
+Case para a Mereo · Murilo Salla
 
 ### [▶ Abrir o protótipo](https://claude.ai/artifact/7rkmsvmSvDaAJrvrjfYunQ)
 

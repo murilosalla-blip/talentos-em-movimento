@@ -1,6 +1,6 @@
 # Talentos em Movimento
 
-Documento de apoio ao case de Product Owner · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
+Documento de apoio ao case Mereo · Murilo Salla · protótipo com dados fictícios, sem vínculo oficial com a Mereo
 
 Olá! Este documento conta como pensei o produto. Parti de uma pergunta simples: **se a empresa já sabe tanto sobre as pessoas, por que é tão difícil alguém crescer dentro dela?**
 
