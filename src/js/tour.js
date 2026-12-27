@@ -84,7 +84,7 @@
 
   // cada volta à escolha de perfil zera as respostas, para o convite aparecer de novo na entrada
   function naEntrada() {
-    if (!/^#?(entrada)?$/.test(location.hash)) return false;
+    if (window.name === 'tm-celular-mini' || !/^#?(entrada)?$/.test(location.hash)) return false;
     aberto = '';
     if (Object.keys(ler().convites).length) guardar({ convites: {} });
     return true;
@@ -121,7 +121,9 @@
       var y = ler(); y.convites[aberto] = dono; guardar(y); aberto = '';
       return;
     }
-    if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name.indexOf('tm-celular') === 0) return;
+    if (!window.AjudaTour || window.AjudaTour.perfil !== perfil || window.name === 'tm-celular-mini') return;
+    // com o celular simulado aberto, o convite é dele: nada aparece por cima do aparelho
+    if (document.getElementById('tr-celular')) return;
     if (/^#?(entrada)?$/.test(location.hash) || !document.querySelector('.gaveta') || (janela && janela.children.length)) return;
     var x = ler(); var quem = (document.querySelector('.tm-menu p') || {}).textContent || perfil;
     // a resposta vale para aquela pessoa: trocando de pessoa, o convite volta
