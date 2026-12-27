@@ -56,6 +56,7 @@ stateDiagram-v2
 - Quando a liderança direta é quem contrata, não há pergunta: há um único envio, com o aviso de que ela verá a candidatura, e sem a etapa Calibragem.
 - Desistindo antes da entrevista, a liderança direta que não sabia continua sem saber.
 - Vaga encerrada ou congelada aparece como resultado, sem justificativa.
+- No convite a alguém de outra liderança, o gestor da vaga confirma que já conversou com a liderança direta, que também recebe o aviso; a pessoa decide se quer se candidatar.
 
 ## 5. Quem vê o quê
 

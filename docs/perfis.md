@@ -9,7 +9,7 @@ Situação: as visões do colaborador, do líder e do administrador estão no pr
 | Objeto | Colaborador faz | Líder ou gestor faz | Quem dá a palavra final | O outro lado vê |
 |---|---|---|---|---|
 | Candidatura | candidata-se, informa horários, retira, aceita a proposta | gestor da vaga: chama para entrevista, leva à calibragem, registra o resultado, recusa com motivo em qualquer etapa | a vaga só fecha quando a pessoa aceita a proposta | etapa, de quem é a vez e histórico |
-| Convite para vaga | decide se vai se candidatar | gestor da vaga convida; líder direto registra se houve alinhamento | a pessoa convidada | o alinhamento é visto só pela liderança |
+| Convite para vaga | decide se vai se candidatar | gestor da vaga convida; se a pessoa responde a outra liderança, ele confirma que já conversou com ela | a pessoa convidada | o alinhamento é visto só pela liderança |
 | Meta | propõe, lança o realizado | líder valida, devolve ou recusa; quando cria, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico |
 | PDI | propõe, atualiza o andamento | líder aprova ou recusa; quando sugere, a pessoa aceita ou recusa com motivo | quem não criou | situação e histórico |
 | Competência | faz a autoavaliação | líder dá a nota | líder | as duas notas |

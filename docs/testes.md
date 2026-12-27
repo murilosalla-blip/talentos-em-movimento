@@ -41,7 +41,7 @@ pwsh tools/validar.ps1    # agentes, matriz do case, links e privacidade
 - Só a senioridade marcada vale em todas as áreas
 - Nada marcado não traz vagas por interesse
 - Todas as senioridades e áreas mostram todas as vagas
-- 25 vagas abertas, com pelo menos duas em cada área
+- 25 vagas na base, com pelo menos duas em cada área
 - Cargo marcado afunila dentro da área
 - O interesse não altera a nota
 - Vagas finalizadas não aparecem entre as abertas
